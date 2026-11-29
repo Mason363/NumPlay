@@ -964,13 +964,12 @@ Roll the ball and rock it back and forth to climb the walls. Collect seven circl
 
 | Key | What it does |
 | --- | --- |
-| **OK**, **EXE**, **Arrows**, **shift** or **alpha** | Flip gravity (1P) |
-| **Arrows** | Move in menus, switch unlocked characters on the title screen |
-| **shift**, **EXE**, **Left**, **Right**, **7**, **9**, **0**, **⌫** | Default keys for 2–8 player Multiplayer (rebindable in the lobby) |
-| **Back** | Pause, go back, or leave the main menu |
+| **OK**, **EXE**, **arrows**, **shift** or **alpha** | Flip gravity |
+| **Arrows** | Move in the menus, change runner on the title |
+| **Back** | Pause, or go back |
 | **Home** | Save and quit |
 
-Run across floors, ceilings, walls and curved tracks, flipping gravity whenever you touch a surface to dodge barriers and gaps. Includes all 3 Story levels (30 checkpoints and 6 hidden orbs), Endless mode (63 streaming chunks and the 7th orb) and 6-round Multiplayer for 2 to 8 human or CPU runners. Progress saves to `gswitch2.sav` and is copied into `gswitch2_saves.py` so installing again doesn't erase it.
+You run by yourself. Flip gravity to fall to the ceiling or back to the floor, past gaps and barriers. Don't fall off the screen or get left behind. Story has 3 levels with checkpoints, Endless goes on as far as you last, and Multiplayer is 2 to 8 players on one calculator, each with a key picked in the lobby.
 
 <br clear="right">
 
