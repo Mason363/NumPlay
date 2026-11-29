@@ -6,9 +6,35 @@
 #include "../../common/epsilon_files.h"
 #include "nb.h"
 
-uint32_t plat_keys(void) { return keys_of(eadk_keyboard_scan()); }
+/* The NumWorks's keys are a matrix of rows of six (a key's number: its row x 6 + its column) with nothing to stop
+ * three keys held at three corners of a rectangle from reading the fourth as held too: Sneak (alpha) with the camera's
+ * Up and Right opened the inventory (var), Jump (shift) with Down and Left dropped the item (x,n,t)
+ * (Mason363/NumPlay#547). Which of the corners is pressed can't be told, so a key that comes with such a rectangle
+ * is left out unless it's an arrow (the camera, the keys most held together); one held before stays. */
+static uint64_t keys_held(void) {
+  uint64_t raw = eadk_keyboard_scan();
+#ifndef NP_PORT /* (the other calculators' keys are their own) */
+  static uint64_t before;
+  uint64_t out = raw;
+  for (int r1 = 0; r1 < 9; r1++) {
+    unsigned a = (unsigned)(raw >> (6 * r1)) & 63;
+    for (int r2 = r1 + 1; a & (a - 1) && r2 < 9; r2++) {
+      unsigned both = a & ((unsigned)(raw >> (6 * r2)) & 63);
+      if (!(both & (both - 1))) continue; /* (fewer than two columns in common) */
+      uint64_t corners = ((uint64_t)both << (6 * r1) | (uint64_t)both << (6 * r2)) & ~before;
+      out &= ~(corners & ~(uint64_t)0xF);
+    }
+  }
+  before = out;
+  return out;
+#else
+  return raw;
+#endif
+}
 
-uint64_t plat_scan(void) { return eadk_keyboard_scan(); }
+uint32_t plat_keys(void) { return keys_of(keys_held()); }
+
+uint64_t plat_scan(void) { return keys_held(); }
 uint32_t plat_millis(void) { return (uint32_t)eadk_timing_millis(); }
 void plat_sleep(uint32_t ms) { eadk_timing_msleep(ms); }
 void plat_push(int x, int y, int w, int h, const uint16_t *px) {
