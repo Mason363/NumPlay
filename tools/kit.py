@@ -261,15 +261,17 @@ def main():
     if not 0 <= runtime < 4096:
         sys.exit(f"kit: installed_size says {installed_size(nwa)}, nwlink {len(bins[0])}")
     # NumPlay's own bytes, with the library functions its games call (a big game brings its own): with each
-    # game's "flash", what a NumPlay with any of them takes at most ("base")
-    base = len(bins[0]) - sum(raw[g["id"]] for g in games if g["default"])
+    # game's "flash", what a NumPlay with any of them takes at most ("base", including the most padding
+    # base.o's aligned sections can need after the games' blocks)
+    tail_pad = sum(s[4] - 4 for s in sections(local["base.o"])
+                   if s[2] & SHF_ALLOC and s[1] != SHT_NOBITS and s[4] > 4)
+    base = len(bins[0]) - sum(raw[g["id"]] for g in games if g["default"]) + tail_pad
     if base + sum(g["flash"] for g in games if g["default"]) > a.app_space:
         sys.exit(f"kit: NumPlay's games' sizes add up to more than the app space")
     # ...and with big games only, the launcher alone, as each big game linked with it shows (and the most padding
     # its code can need after their blocks)
-    tail = max([4] + [s[4] for s in sections(local["base.o"]) if s[2] & SHF_ALLOC and s[1] != SHT_NOBITS])
     base_alone = max(installed_size(os.path.join(tmp, f"xl-{g['id']}.nwa")) + runtime - g["flash"]
-                     for g in games if g["xl"]) + tail - 4
+                     for g in games if g["xl"]) + tail_pad
     # a big game that only fits the app area without the launcher goes on its own, as its own app
     apps = dict(x.split("=", 1) for x in a.alone.split())
     for g in games:

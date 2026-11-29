@@ -2207,5 +2207,26 @@
       "web",
       "nspire"
     ]
+  },
+  {
+    "id": "gswitch2",
+    "rank": 50,
+    "title": "G-Switch 2",
+    "tagline": "Flip gravity at full speed",
+    "credit": "Based on G-Switch 2 by Vasco Freitas",
+    "top": "0x168CA8",
+    "bottom": "0x0B2638",
+    "accent": "0x4CEEFF",
+    "colors": 16,
+    "records": [
+      "gswitch2.sav",
+      "gswitch2_saves.py"
+    ],
+    "shots": [
+      "docs/shot.png"
+    ],
+    "repo": "https://github.com/Mason363/NumPlay/tree/main/games/gswitch2",
+    "default": false,
+    "xl": true
   }
 ]

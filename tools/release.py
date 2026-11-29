@@ -77,6 +77,7 @@ ALONE = {
     "circloo": ("circloO", "Florian van Strien's physics game: its 14 levels and 6 hard mode levels, read from the game's own files"),
     "doodlejump": ("Doodle Jump", "Lima Sky's endless climb on graph paper: every platform, spring, jetpack and monster, with the game's own pictures"),
     "flappydunk": ("Flappy Dunk", "Voodoo's winged ball through the hoops: the endless run and all 51 challenges, with the game's balls, wings, hoops and flames"),
+    "gswitch2": ("G-Switch 2", "Vasco Freitas's gravity-flipping runner: all 3 Story levels (30 checkpoints), 63 Endless chunks and 2 to 8 player Multiplayer"),
     "numpico": ("NumPico", "PICO-8 carts on the calculator: add your own .p8 and .p8.png carts in NumPlay Studio"),
 }
 VARIANTS = [
