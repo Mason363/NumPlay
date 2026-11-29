@@ -2,6 +2,12 @@
 
 What's new in each version of NumPlay. Every file of every version is on the [downloads page](https://github.com/Mason363/NumPlay/releases).
 
+## 1.24.30: NumPlay on the TI and Casio calculators
+
+- **TI-Nspire, Casio fx-CG50, TI-84 Plus CE:** NumPlay in one file, behind one menu. NumPlay.tns has 35 games, NumPlay.g3a 25, NumPlay.b84 and NumPlay.b83 15.
+- **Casio fx-CG50:** Cookie Clicker counts right and no longer freezes, as do the other games' big numbers. Taps aren't missed in slow frames.
+- **NumBlocks:** three keys held together no longer open the inventory, jump or drop the item.
+
 ## 1.24.29: The Casio games right
 
 - **Casio fx-CG50:** Cookie Clicker, Angry Birds, Moto X3M, Among Us and Doom start. Five Nights at Freddy's 1 to 4, The Binding of Isaac, Plants vs. Zombies, Kingdom Rush, Mr Bullet, Sonic the Hedgehog, The Final Earth 2, PolyTrack, Subway Surfers, Friday Night Funkin', NumPowder, Famidash, Chrome Dino and NumVisuals look and play as on the NumWorks.
