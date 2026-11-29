@@ -87,7 +87,7 @@ if ! built newlib "$NEWLIB"; then
 fi
 
 # GCC again, C and C++, with newlib where it looks for its C library: libstdc++, for the fx-CG like newlib
-if ! built gcc-cxx "$GCC $NEWLIB"; then
+if ! built gcc-cxx "$GCC $NEWLIB libgcc-gcc-abi"; then
   fetch "$GCC" "$GCC_SUM" "https://ftpmirror.gnu.org/gnu/gcc/${GCC%.tar.*}" \
     "https://mirrors.kernel.org/gnu/gcc/${GCC%.tar.*}"
   mkdir -p "$DIR/sh3eb/sh3eb-elf/include" "$DIR/sh3eb/sh3eb-elf/lib"
@@ -102,13 +102,16 @@ if ! built gcc-cxx "$GCC $NEWLIB"; then
     --disable-libvtv --disable-libada --disable-libquadmath --disable-libgomp --disable-libstdcxx-verbose \
     --disable-libstdcxx-pch --with-endian=big --with-multilib-list=m4a-nofpu --with-system-zlib --disable-werror \
     $HOST
-  make -j"$JOBS" all-gcc
+  # (libgcc without -mhitachi: GCC calls its arithmetic with its own convention, a double's halves in registers; built
+  # for the fx-CG's, its double functions took them from the stack, and every double came out wrong)
+  libgcc_flags="-mb -m4a-nofpu -O2 -g -ffunction-sections -fdata-sections"
+  make -j"$JOBS" all-gcc CFLAGS_FOR_TARGET="$libgcc_flags"
   make install-gcc
-  make -j"$JOBS" all-target-libgcc
+  make -j"$JOBS" all-target-libgcc CFLAGS_FOR_TARGET="$libgcc_flags"
   make install-target-libgcc
   make -j"$JOBS" all-target-libstdc++-v3
   make install-target-libstdc++-v3
-  echo "$GCC $NEWLIB" > "$DIR/.built-gcc-cxx"
+  echo "$GCC $NEWLIB libgcc-gcc-abi" > "$DIR/.built-gcc-cxx"
 fi
 
 # libfxcg: its syscalls and helpers compiled one by one (its own Makefiles want a toolchain set up its way)
