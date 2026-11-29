@@ -1,4 +1,4 @@
-> **G-Switch 2 is a [NumPlay](../../README.md) game that comes on its own** (and can be added to a custom NumPlay in NumPlay Studio). Get `GSwitch2.nwa` from the [latest release](https://github.com/Mason363/NumPlay/releases/latest).
+> **G-Switch 2 is a [NumPlay](../../README.md) game that comes on its own.** It is too big to fit next to NumPlay on the calculator. Get `GSwitch2.nwa` from the [latest release](https://github.com/Mason363/NumPlay/releases/latest).
 
 <p align="center">
   <img src="src/icon.png" width="84" alt="G-Switch 2 icon">
@@ -7,8 +7,8 @@
 <h1 align="center">G-Switch 2</h1>
 
 <p align="center">
-  <b>Flip gravity at full speed across floors, ceilings, walls and curved tracks, on the NumWorks calculator.</b><br>
-  Story mode, Endless mode and 2 to 8 player local Multiplayer.
+  <b>Run and flip gravity at full speed, on the NumWorks calculator.</b><br>
+  The 3 Story levels, Endless and 2 to 8 player Multiplayer.
 </p>
 
 <p align="center">
@@ -17,36 +17,54 @@
 </p>
 
 <p align="center">
-  <img src="../../docs/media/gallery/gswitch2.gif" width="640" alt="G-Switch 2 on NumWorks: the title wheel, then Story Level 1 flipping gravity past barriers">
+  <img src="../../docs/media/gallery/gswitch2.gif" width="640" alt="G-Switch 2: the runner flips between floor and ceiling, then rides a curved track down">
 </p>
 
 ## Highlights
 
-* **All 3 Story levels (30 checkpoints):** every tile, curved quarter-circle track, speed pad, direction inverter, secret orb and ending dialog from the original game.
-* **Endless mode:** all 63 chunks stitched dynamically in a bounded ring buffer with zero heap allocation and saved high scores.
-* **2–8 player Multiplayer:** all 6 tournament rounds with Human and CPU slots, rebindable keys across the NumWorks keypad, player stacking and rankings.
-* **8 unlockable runners:** collect the 7 hidden secret orbs across Story and Endless modes to unlock characters.
-* **Fast on every NumWorks:** fixed 60 Hz catch-up physics, 10-band (`320×24`) RGB565 renderer, `~482 KB` flash and `~54 KB` RAM (fits N0110, N0115, N0120, custom Epsilon and Upsilon).
-* **Saves:** progress, best times, Endless high score, unlocked characters and Multiplayer key bindings save to `gswitch2.sav` and are mirrored in `gswitch2_saves.py` so installing the app again doesn't erase them.
+* **The game's own runner:** its physics, tracks, curves, speed pads and direction switches, from its web version's code.
+* **Story:** all 3 levels and their 30 checkpoints, secret orbs and endings.
+* **Endless:** its 63 pieces of track, one after another, and your best distance kept.
+* **Multiplayer:** 2 to 8 players on one calculator, people or the computer, all 6 rounds, each with a key of their own.
+* **8 runners:** the 7 secret orbs unlock them.
+* **Saved as you go:** checkpoints, best times, the Endless best, runners and keys. It is copied into `gswitch2_saves.py` too, so installing the app again doesn't erase it.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/title.png" width="390" alt="The title"><br><sub>The title</sub></td>
+    <td align="center"><img src="docs/curve.png" width="390" alt="A curved track in Story level 1"><br><sub>Story level 1</sub></td>
+  </tr>
+</table>
+
+## How to play
+
+You run by yourself. Press a key to flip gravity and fall to the ceiling or back to the floor. Don't fall off the screen or get left behind. In Story, you start again at the last checkpoint.
 
 ## Controls
 
 | Key | What it does |
 | --- | --- |
-| **Arrows** | Navigate menus, switch unlocked characters on the title screen |
-| **OK** or **EXE** | Confirm in menus; flip gravity in 1P gameplay |
-| **Arrows**, **Shift** or **Alpha** | Flip gravity in 1P gameplay |
-| **Shift**, **EXE**, **Left**, **Right**, **7**, **9**, **0**, **⌫** | Default 8-player Multiplayer flip keys (rebindable in the lobby) |
-| **Back** | Pause (or go back in menus; leave main menu) |
-| **Home** or **On/Off** | Save and quit |
+| OK, EXE, arrows, shift or alpha | Flip gravity; in the menus, choose |
+| Arrows | Move in the menus, change runner on the title |
+| Back | Pause (Main Menu, Continue), or go back |
+| Home | Save and quit |
 
-## Building & Testing
+In Multiplayer, each player picks a key in the lobby.
 
-```bash
-make -C games/gswitch2 build check NWLINK=nwlink
-make -C games/gswitch2 host test
-```
+## Good to know
+
+* **On its own:** G-Switch 2 is too big to fit next to NumPlay. Installing it from the NumWorks website swaps out NumPlay and the other apps, and installing NumPlay again swaps it back out. Your progress in each one is kept. NumPlay Studio can put it in a NumPlay of your own.
+* **What's left out:** music and sound.
 
 ## Credits
 
-Based on **G-Switch 2** by Vasco Freitas (Serius Games), with artwork by Frederico Martins. Unofficial fan port under NumPlay's [GPL-3.0 license](../../LICENSE); not affiliated with Vasco Freitas, Serius Games or NumWorks.
+Inspired by G-Switch 2 by Vasco Freitas (Serius Games), not affiliated with them. Go play the original.
+
+* The pictures (by Frederico Martins), levels and lettering come from the game's web version, and its rules and numbers follow the game's own code.
+* **thatbignguy** brought G-Switch 2 to NumPlay.
+
+Made by Mason Chen as part of NumPlay.
+
+## License
+
+The game's code is licensed under the GNU General Public License v3.0: see the `LICENSE` file at the root of the repository. The game's pictures, levels and lettering keep their own terms (see Credits).

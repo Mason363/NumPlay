@@ -1,4 +1,4 @@
-/* G-Switch 2 — 320x240 RGB565 Banded Software Renderer Implementation */
+/* G-Switch 2: 320x240 RGB565 Banded Software Renderer Implementation */
 #include "gs_gfx.h"
 #include <math.h>
 #include <string.h>

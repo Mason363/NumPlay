@@ -1,4 +1,4 @@
-/* G-Switch 2 — Core Engine Data Structures & Constants */
+/* G-Switch 2: Core Engine Data Structures & Constants */
 #ifndef GSWITCH2_TYPES_H
 #define GSWITCH2_TYPES_H
 
@@ -74,7 +74,8 @@ typedef enum {
     GS_OVERLAY_NONE = 0,
     GS_OVERLAY_PAUSE,
     GS_OVERLAY_ORB,
-    GS_OVERLAY_WINNER
+    GS_OVERLAY_WINNER,
+    GS_OVERLAY_QUIT     /* the pause menu's Main Menu, asked first */
 } GsPlayOverlay;
 
 /* Persistent save struct (packed binary with magic + version + FNV-1a checksum) */

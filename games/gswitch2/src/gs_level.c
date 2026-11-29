@@ -1,4 +1,4 @@
-/* G-Switch 2 — Level Streaming, Pool Management, Triggers & Endless Generator */
+/* G-Switch 2: Level Streaming, Pool Management, Triggers & Endless Generator */
 #include "gs_level.h"
 #include "gs_physics.h"
 #include <math.h>

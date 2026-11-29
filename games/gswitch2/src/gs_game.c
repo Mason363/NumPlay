@@ -1,4 +1,4 @@
-/* G-Switch 2 — Complete Core Engine, Menus, Camera, Parallax & Gameplay Loop */
+/* G-Switch 2: Complete Core Engine, Menus, Camera, Parallax & Gameplay Loop */
 #include "gs_game.h"
 #include "gs_gfx.h"
 #include "gs_level.h"
@@ -1033,18 +1033,31 @@ static void step_play(GsGame *g) {
             g->overlay = GS_OVERLAY_NONE;
         } else if (key_confirm(kp)) {
             if (g->modal_cursor == 0) {
-                /* Main Menu */
-                g->overlay = GS_OVERLAY_NONE;
-                g->cam.fade_color = COL_BLACK;
-                g->cam.fade_alpha = 0.0f;
-                g->cam.fade_duration = 0.3f;
-                g->cam.fade_in = false;
-                g->cam.fade_active = true;
-                g->cam.fade_cb = 3u;
+                /* Main Menu: asked first */
+                g->overlay = GS_OVERLAY_QUIT;
+                g->modal_cursor = 1; /* No */
             } else {
                 /* Continue */
                 g->overlay = GS_OVERLAY_NONE;
             }
+        }
+        return;
+    }
+    if (g->overlay == GS_OVERLAY_QUIT) {
+        if (gs_key_down(kp, GS_KEY_LEFT) || gs_key_down(kp, GS_KEY_RIGHT)) {
+            g->modal_cursor = 1 - g->modal_cursor;
+        }
+        if (gs_key_down(kp, GS_KEY_BACK) || (key_confirm(kp) && g->modal_cursor == 1)) {
+            g->overlay = GS_OVERLAY_PAUSE;
+            g->modal_cursor = 0;
+        } else if (key_confirm(kp)) {
+            g->overlay = GS_OVERLAY_NONE;
+            g->cam.fade_color = COL_BLACK;
+            g->cam.fade_alpha = 0.0f;
+            g->cam.fade_duration = 0.3f;
+            g->cam.fade_in = false;
+            g->cam.fade_active = true;
+            g->cam.fade_cb = 3u;
         }
         return;
     }
@@ -1707,7 +1720,7 @@ void gs_game_step(GsGame *g, uint64_t keys_mask) {
 }
 
 /* -------------------------------------------------------------------------
- * Banded Rendering — Parallax, Tiles, Players, HUD, Dialogs & Menus
+ * Banded Rendering: Parallax, Tiles, Players, HUD, Dialogs & Menus
  * ------------------------------------------------------------------------- */
 static void render_parallax(const GsBand *b, const GsGame *g, bool is_menu) {
     /* Sky clear (L4 top peach down to L1 haze gray-blue) */
@@ -2014,13 +2027,19 @@ static void render_play_band(const GsBand *b, const GsGame *g) {
         }
     }
 
-    /* 6. Modals (authentic generic_plate + lone_button — Pause, Orb Unlocked, Winner) */
+    /* 6. Modals (authentic generic_plate + lone_button: Pause, Orb Unlocked, Winner) */
     if (g->overlay == GS_OVERLAY_PAUSE) {
         gs_gfx_fill_rect_alpha(b, 0, 0, GS_SCREEN_W, GS_SCREEN_H, COL_BLACK, 14);
         gs_gfx_draw_alpha_rle(b, &gs_ui_generic_plate, 0, 42, 32u);
         gs_gfx_draw_text(b, &gs_font_medium, "Game Paused", 12, 48, 185, GS_ALIGN_LEFT, COL_WHITE, false, 0);
         draw_lone_button(b, 12, 110, "Main Menu", g->modal_cursor == 0);
         draw_lone_button(b, 148, 110, "Continue", g->modal_cursor == 1);
+    } else if (g->overlay == GS_OVERLAY_QUIT) {
+        gs_gfx_fill_rect_alpha(b, 0, 0, GS_SCREEN_W, GS_SCREEN_H, COL_BLACK, 14);
+        gs_gfx_draw_alpha_rle(b, &gs_ui_generic_plate, 0, 42, 32u);
+        gs_gfx_draw_text(b, &gs_font_medium, "Quit to menu?", 12, 48, 185, GS_ALIGN_LEFT, COL_WHITE, false, 0);
+        draw_lone_button(b, 12, 110, "Yes", g->modal_cursor == 0);
+        draw_lone_button(b, 148, 110, "No", g->modal_cursor == 1);
     } else if (g->overlay == GS_OVERLAY_ORB) {
         gs_gfx_fill_rect_alpha(b, 0, 0, GS_SCREEN_W, GS_SCREEN_H, COL_BLACK, 14);
         gs_gfx_draw_alpha_rle(b, &gs_ui_generic_plate, 0, 42, 32u);
@@ -2107,7 +2126,7 @@ static void render_menu_band(const GsBand *b, const GsGame *g) {
         gs_gfx_draw_text(b, &gs_font_medium, "Credits", 4, 192, 68, GS_ALIGN_RIGHT, COL_WHITE, false, 0);
 
         /* Small port credit at bottom of main menu (no controls tooltip bar) */
-        gs_gfx_draw_text(b, &gs_font_tiny, "Ported to numworks/numplay by N",
+        gs_gfx_draw_text(b, &gs_font_tiny, "Made by Mason Chen as part of NumPlay",
                          0, 228, GS_SCREEN_W, GS_ALIGN_CENTER, COL_WHITE, true, COL_DARK);
 
         /* Continue Previous Game Modal (authentic generic_plate + lone_button) */
@@ -2289,7 +2308,7 @@ static void render_menu_band(const GsBand *b, const GsGame *g) {
                          10, 118, 216, GS_ALIGN_CENTER, COL_WHITE, false, 0);
 
         gs_gfx_fill_rect_alpha(b, 20, 134, 196, 1, COL_WHITE, 18);
-        gs_gfx_draw_text(b, &gs_font_small, "Ported to numworks/numplay by N",
+        gs_gfx_draw_text(b, &gs_font_small, "Made by Mason Chen as part of NumPlay",
                          8, 141, 216, GS_ALIGN_CENTER, COL_WHITE, true, COL_BLUE_DARK);
 
         gs_gfx_draw_alpha_rle(b, &gs_ui_serius_logo, 224, 128, 32u);

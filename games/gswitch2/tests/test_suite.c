@@ -1,4 +1,4 @@
-/* G-Switch 2 — Automated Verification Suite (Physics, Levels, Endless, Multi, Save, Budgets) */
+/* G-Switch 2: Automated Verification Suite (Physics, Levels, Endless, Multi, Save, Budgets) */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>

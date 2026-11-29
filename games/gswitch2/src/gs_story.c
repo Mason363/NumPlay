@@ -1,4 +1,4 @@
-/* G-Switch 2 — Exact Story Ending Dialog Sequences (PlayState.js L565-L594, L1838-L1903) */
+/* G-Switch 2: Exact Story Ending Dialog Sequences (PlayState.js L565-L594, L1838-L1903) */
 #include "gs_story.h"
 
 typedef struct {

@@ -1,4 +1,4 @@
-/* G-Switch 2 — Bare-metal Platform Interface (NumWorks eadk / SDL2 / Test) */
+/* G-Switch 2: Bare-metal Platform Interface (NumWorks eadk / SDL2 / Test) */
 #ifndef GSWITCH2_PLATFORM_H
 #define GSWITCH2_PLATFORM_H
 

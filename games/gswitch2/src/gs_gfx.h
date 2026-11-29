@@ -1,4 +1,4 @@
-/* G-Switch 2 — 320x240 RGB565 Banded Software Renderer (15.4 KB RAM) */
+/* G-Switch 2: 320x240 RGB565 Banded Software Renderer (15.4 KB RAM) */
 #ifndef GS_GFX_H
 #define GS_GFX_H
 

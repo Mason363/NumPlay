@@ -1,4 +1,4 @@
-/* G-Switch 2 — Exact 1-to-1 Flixel Physics, Player, RoundCalculations & Multi Stacking */
+/* G-Switch 2: Exact 1-to-1 Flixel Physics, Player, RoundCalculations & Multi Stacking */
 #include "gs_physics.h"
 #include <math.h>
 #include <string.h>

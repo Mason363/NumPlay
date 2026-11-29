@@ -1,4 +1,4 @@
-/* G-Switch 2 — Exact 1-to-1 Flixel Physics, Player & RoundCalculations */
+/* G-Switch 2: Exact 1-to-1 Flixel Physics, Player & RoundCalculations */
 #ifndef GS_PHYSICS_H
 #define GS_PHYSICS_H
 

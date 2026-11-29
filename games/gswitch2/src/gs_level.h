@@ -1,4 +1,4 @@
-/* G-Switch 2 — Level Streaming, Triggers & Endless Chunk Generator */
+/* G-Switch 2: Level Streaming, Triggers & Endless Chunk Generator */
 #ifndef GS_LEVEL_H
 #define GS_LEVEL_H
 

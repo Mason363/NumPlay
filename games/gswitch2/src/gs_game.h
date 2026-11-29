@@ -1,4 +1,4 @@
-/* G-Switch 2 — Top-Level Core Engine API */
+/* G-Switch 2: Top-Level Core Engine API */
 #ifndef GS_GAME_H
 #define GS_GAME_H
 
