@@ -958,6 +958,22 @@ Roll the ball and rock it back and forth to climb the walls. Collect seven circl
 
 <br clear="right">
 
+## G-Switch 2
+
+<img src="../games/gswitch2/docs/shot.png" width="320" align="right" alt="G-Switch 2">
+
+| Key | What it does |
+| --- | --- |
+| **OK**, **EXE**, **Arrows**, **shift** or **alpha** | Flip gravity (1P) |
+| **Arrows** | Move in menus, switch unlocked characters on the title screen |
+| **shift**, **EXE**, **Left**, **Right**, **7**, **9**, **0**, **⌫** | Default keys for 2–8 player Multiplayer (rebindable in the lobby) |
+| **Back** | Pause, go back, or leave the main menu |
+| **Home** | Save and quit |
+
+Run across floors, ceilings, walls and curved tracks, flipping gravity whenever you touch a surface to dodge barriers and gaps. Includes all 3 Story levels (30 checkpoints and 6 hidden orbs), Endless mode (63 streaming chunks and the 7th orb) and 6-round Multiplayer for 2 to 8 human or CPU runners. Progress saves to `gswitch2.sav` and is copied into `gswitch2_saves.py` so installing again doesn't erase it.
+
+<br clear="right">
+
 ## NumPico
 
 <img src="../games/numpico/docs/shot.png" width="320" align="right" alt="NumPico playing Combo Pool">
