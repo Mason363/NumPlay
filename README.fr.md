@@ -1,4 +1,4 @@
-<!-- README.md translated: 89778b2010a0cc8491eb52d4f4938f6e667c3936 -->
+<!-- README.md translated: a3d8ebedc42e187b581a150ab97be2687472de7d -->
 <p align="center">
   <img src="docs/media/icon.png" width="96" alt="Icône de NumPlay">
 </p>
@@ -59,9 +59,9 @@ Dépose tes fichiers dans [NumPlay Studio](https://mason363.github.io/NumPlay/cu
 <table>
   <tr>
     <td align="center" width="20%"><a href="docs/calculators/numworks.md"><img src="docs/media/calcs/numworks.png" height="150" alt="NumWorks"><br><b>NumWorks</b></a><br><sub>N0110, N0115, N0120<br>77 jeux</sub><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay.nwa">Télécharger</a></td>
-    <td align="center" width="20%"><a href="docs/calculators/ti-84-plus-ce.md"><img src="docs/media/calcs/ti84ce.png" height="150" alt="TI-84 Plus CE"><br><b>TI-84 Plus CE</b></a><br><sub>et TI-83 Premium CE<br>15 jeux</sub><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay-TI84CE.zip">Télécharger</a></td>
-    <td align="center" width="20%"><a href="docs/calculators/ti-nspire.md"><img src="docs/media/calcs/nspire.png" height="150" alt="TI-Nspire CX II"><br><b>TI-Nspire CX</b></a><br><sub>CX et CX II, avec Ndless<br>78 jeux</sub><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay-Nspire.zip">Télécharger</a></td>
-    <td align="center" width="20%"><a href="docs/calculators/casio-fx-cg50.md"><img src="docs/media/calcs/casio_cg50.png" height="150" alt="Casio fx-CG50"><br><b>Casio fx-CG50</b></a><br><sub>et Graph 90+E, fx-CG10, fx-CG20<br>73 jeux</sub><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay-CasioCG.zip">Télécharger</a></td>
+    <td align="center" width="20%"><a href="docs/calculators/ti-84-plus-ce.md"><img src="docs/media/calcs/ti84ce.png" height="150" alt="TI-84 Plus CE"><br><b>TI-84 Plus CE</b></a><br><sub>et TI-83 Premium CE<br>15 jeux</sub><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay-TI84CE.zip">Télécharger</a> · <a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay.b84">En un fichier</a></td>
+    <td align="center" width="20%"><a href="docs/calculators/ti-nspire.md"><img src="docs/media/calcs/nspire.png" height="150" alt="TI-Nspire CX II"><br><b>TI-Nspire CX</b></a><br><sub>CX et CX II, avec Ndless<br>78 jeux</sub><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay-Nspire.zip">Télécharger</a> · <a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay.tns">En un fichier</a></td>
+    <td align="center" width="20%"><a href="docs/calculators/casio-fx-cg50.md"><img src="docs/media/calcs/casio_cg50.png" height="150" alt="Casio fx-CG50"><br><b>Casio fx-CG50</b></a><br><sub>et Graph 90+E, fx-CG10, fx-CG20<br>73 jeux</sub><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay-CasioCG.zip">Télécharger</a> · <a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay.g3a">En un fichier</a></td>
     <td align="center" width="20%"><a href="docs/porting.md"><img src="docs/media/calcs/raspberrypi.png" height="110" alt="Un Raspberry Pi 5"><br><b>Autre chose</b></a><br><sub>un ordinateur, un Raspberry Pi,<br>une carte avec un écran</sub></td>
   </tr>
 </table>

@@ -95,6 +95,12 @@ CALCULATORS = (  # (the zip, the calculators, their page in docs/calculators, th
     ("NumPlay-Nspire.zip", "TI-Nspire CX and CX II, with Ndless", "ti-nspire.md", "nspire"),
     ("NumPlay-CasioCG.zip", "Casio fx-CG50 and Graph 90+E", "casio-fx-cg50.md", "casio-cg"),
 )
+BUNDLES = (  # (NumPlay itself on the other calculators, tools/bundle.py: the file, the calculators, the target)
+    ("NumPlay.b84", "TI-84 Plus CE", "ti84ce"),
+    ("NumPlay.b83", "TI-83 Premium CE", "ti84ce"),
+    ("NumPlay.tns", "TI-Nspire CX and CX II, with Ndless", "nspire"),
+    ("NumPlay.g3a", "Casio fx-CG50 and Graph 90+E", "casio-cg"),
+)
 UPSILON = ("NumPlay-Upsilon.nwa", "For calculators running Upsilon (N0110, N0115): the 24 games that fit in the memory "
            "Upsilon gives apps. Install it with nwlink, see the README")
 
@@ -154,9 +160,13 @@ def main():
     # the other calculators' zips (the Ports workflow puts them on the release): each with its install page
     ported = lambda t: sum(t in g.get("ports", []) for g in json.load(open(os.path.join(ROOT, "games", "games.json"))))
     notes += ["### On a TI or Casio calculator", "", "| File | |", "| --- | --- |"]
+    import bundle  # (NumPlay itself on each: its games in one file)
     for name, calc, page, target in CALCULATORS:
         notes.append(f"| **{link(name)}** | {ported(target)} games for the {calc}. "
                      f"[How to install]({REPO}/blob/main/docs/calculators/{page}) |")
+    for name, calc, target in BUNDLES:
+        notes.append(f"| **{link(name)}** | NumPlay for the {calc}: {len(bundle.GAMES[target].split())} games in "
+                     f"one file, behind a menu. |")
     notes += ["", "### The same app, in disguise", "", "| File | |", "| --- | --- |"]
     for name, what in VARIANTS:
         files.append((os.path.join(a.build, name), f"{name} · {what}"))

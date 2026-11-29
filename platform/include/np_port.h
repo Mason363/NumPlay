@@ -25,4 +25,14 @@ const char *np_target(void);
 void np_begin(void);
 int np_end(void);
 
+#if NP_BUNDLE
+/* NumPlay itself, its games in one file (platform/common/np_bundle.c): the keys held since the game started (a game
+ * left with Home leaves NumPlay too), NumPlay's file (the Nspire's argv[0]), the game about to run (its files' name),
+ * and NumPlay's end (`return np_bundle_end();` from main) */
+extern uint64_t np_bundle_keys;
+void np_bundle_start(const char *file);
+void np_bundle_game(const char *files_id);
+int np_bundle_end(void);
+#endif
+
 #endif

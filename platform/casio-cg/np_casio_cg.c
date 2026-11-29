@@ -7,7 +7,8 @@
  * clock, 128 ticks a second. The files: <game>.sav in the storage memory, written when the game saves (at most
  * every few seconds) and when it ends.
  *
- * Build defines: NP_APP_ID (the game's id). */
+ * Build defines: NP_APP_ID (the game's id), or NP_BUNDLE: NumPlay itself, the games in one add-in, whose launcher
+ * (platform/common/np_bundle.c) names the game that runs (np_bundle_game). */
 #include <fxcg/display.h>
 #include <fxcg/file.h>
 #include <fxcg/keyboard.h>
@@ -17,9 +18,15 @@
 #include <string.h>
 #include <eadk.h>
 #include "np_port.h"
+#include "../common/np_keys_drawn.h"
 
 #ifndef NP_APP_ID
 #define NP_APP_ID "numplay"
+#endif
+#if NP_BUNDLE /* (the running game's files' name, set by the launcher) */
+static const char *np_files_id = "numplay";
+#undef NP_FILES_ID
+#define NP_FILES_ID np_files_id
 #endif
 #ifndef NP_FILES_ID /* (its files' name: the game's own, or that of the game whose saves it shares) */
 #define NP_FILES_ID NP_APP_ID
@@ -37,6 +44,10 @@ static int16_t row_to[EADK_SCREEN_HEIGHT]; /* the screen row a picture row goes 
 static int16_t row_from[VH];              /* the picture row a screen row shows */
 static bool started, dirty;
 static uint32_t last_update, drawn_at, waited_at, frame_ms; /* (ms) */
+/* the keys pressed while a frame is drawn (platform/common/np_keys_drawn.h, as on the TI-Nspire): push_rect reads them
+   when 30 ms have gone by since the last read, so a tap during a slow frame isn't lost */
+static uint32_t keys_read;
+static eadk_keyboard_state_t keys_now(void);
 static uint32_t now_ms(void) { return (uint32_t)eadk_timing_millis(); }
 
 static int ticks(void) { return RTC_GetTicks(); } /* 1/128 s, from midnight */
@@ -80,6 +91,7 @@ static void drawn(void) {
   uint32_t now = now_ms();
   if (!dirty) dirty = true, drawn_at = now;
   else if (now - drawn_at >= clamp_ms(2 * frame_ms, 300, 1000)) update();
+  if (now - keys_read >= 30) np_keys_drawing(keys_now()), keys_read = now;
 }
 void eadk_display_push_rect(eadk_rect_t r, const eadk_color_t *px) {
   start();
@@ -141,17 +153,25 @@ static bool held(const uint16_t *k, int code) {
   int row = code % 10, col = code / 10 - 1;
   return k[row >> 1] >> (col + 8 * (row & 1)) & 1;
 }
+static eadk_keyboard_state_t keys_now(void) {
+  uint16_t k[8];
+  memcpy(k, (const void *)0xA44B0000, sizeof k);
+  eadk_keyboard_state_t s = 0;
+  for (unsigned i = 0; i < sizeof KEYS / sizeof KEYS[0]; i++)
+    if (held(k, KEYS[i].code)) s |= (eadk_keyboard_state_t)1 << KEYS[i].to;
+  return s;
+}
 eadk_keyboard_state_t eadk_keyboard_scan(void) {
   start();
   /* the frame's end in a game that doesn't wait between frames (60 a second at most): not in one that waited
      lately, whose keys may be read while it draws (NumDash reads them between its strips) */
   uint32_t now = now_ms();
   if (dirty && now - last_update >= 16 && now - waited_at >= clamp_ms(2 * frame_ms, 100, 1000)) update();
-  uint16_t k[8];
-  memcpy(k, (const void *)0xA44B0000, sizeof k);
-  eadk_keyboard_state_t s = 0;
-  for (unsigned i = 0; i < sizeof KEYS / sizeof KEYS[0]; i++)
-    if (held(k, KEYS[i].code)) s |= (eadk_keyboard_state_t)1 << KEYS[i].to;
+  keys_read = now;
+  eadk_keyboard_state_t s = np_keys_scan(keys_now());
+#if NP_BUNDLE
+  np_bundle_keys |= s;
+#endif
   return s;
 }
 eadk_event_t eadk_event_get(int32_t *timeout) {
@@ -260,6 +280,16 @@ int np_end(void) {
   if (unsaved) save_now();
   return 0;
 }
+#if NP_BUNDLE
+uint64_t np_bundle_keys;
+void np_bundle_start(const char *file) { (void)file; }
+void np_bundle_game(const char *files_id) {
+  if (unsaved) save_now();
+  np_files_id = files_id, loaded = false;
+  np_bundle_keys = 0;
+}
+int np_bundle_end(void) { return np_end(); }
+#endif
 
 /* ---- the C library's ties to the calculator (newlib, built without its own malloc and system calls) ---- */
 #include <fxcg/heap.h>

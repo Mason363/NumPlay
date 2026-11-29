@@ -204,7 +204,9 @@ static int build_items(home_t *h) {
   h->n = 0;
   for (int i = 0; i < np_game_count && h->n < NP_MAX_GAMES; i++)
     if (np_game_installed(i)) h->item[h->n++] = (int8_t)i;
+#if !NP_BUNDLE /* (NumPlay on the other calculators has no settings) */
   h->item[h->n++] = -1;
+#endif
   return h->n;
 }
 

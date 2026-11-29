@@ -14,6 +14,10 @@ Every NumPlay game talks to its calculator through one interface: [EADK](include
 
 `games/games.json` lists each game's targets (`"ports"`). `python3 tools/ports.py build <target>` builds them all, `python3 tools/ports.py run` plays each computer build for a few seconds without a window and saves its screens.
 
+## NumPlay in one file
+
+`python3 tools/bundle.py nspire`, `casio-cg` or `ti84ce` makes NumPlay for that calculator: `build/ports/NumPlay.tns`, `NumPlay.g3a`, or `NumPlay.b84` and `.b83` (TI Connect CE sends a bundle in one go). On the TI-Nspire and the Casio, each game is linked in as a module of its own behind the NumWorks's home screen ([np_bundle.c](common/np_bundle.c)): its RAM made fresh before it starts, what it left allocated freed after. On the CE, a program holds one game: the bundle has each game's program and [NUMPLAY](../launcher/ce/main.c), a menu that starts them. The games each holds are listed in `tools/bundle.py`.
+
 ## A game on another target
 
 A game's Makefile names its files and includes [port.mk](port.mk):

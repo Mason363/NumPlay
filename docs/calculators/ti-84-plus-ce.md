@@ -17,6 +17,8 @@
 
 On OS 5.5 and newer, programs like these need [arTIfiCE](https://yvantt.github.io/arTIfiCE/) first. Each game also needs the CE C libraries (`clibs.8xg` from [the CE toolchain's releases](https://github.com/CE-Programming/libraries/releases/latest)), sent once. Balatro and FNAF need most of the RAM free: if one doesn't start, archive your other programs.
 
+Or send just [NumPlay.b84](https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay.b84) ([NumPlay.b83](https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay.b83) on a TI-83 Premium CE), all 15 games in one file, and start **NUMPLAY** to pick one.
+
 Or pick just the games you want in [NumPlay Studio](https://mason363.github.io/NumPlay/customize/?calc=ti84ce).
 
 ## Keys

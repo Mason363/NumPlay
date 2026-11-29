@@ -21,6 +21,8 @@ PAGES = [
 
 On OS 5.5 and newer, programs like these need [arTIfiCE](https://yvantt.github.io/arTIfiCE/) first. Each game also needs the CE C libraries (`clibs.8xg` from [the CE toolchain's releases](https://github.com/CE-Programming/libraries/releases/latest)), sent once. Balatro and FNAF need most of the RAM free: if one doesn't start, archive your other programs.
 
+Or send just [NumPlay.b84]({REL}/download/NumPlay.b84) ([NumPlay.b83]({REL}/download/NumPlay.b83) on a TI-83 Premium CE), all 15 games in one file, and start **NUMPLAY** to pick one.
+
 Or pick just the games you want in [NumPlay Studio](https://mason363.github.io/NumPlay/customize/?calc=ti84ce).""",
      "ti84ce", "The CE is the slowest of these calculators (48 MHz, no floating point unit) and has the least memory, so it gets the lighter games, and Balatro and Five Nights at Freddy's in versions made for it."),
     ("ti-nspire", "nspire", "TI-Nspire CX", "nspire.png",
@@ -30,6 +32,8 @@ Or pick just the games you want in [NumPlay Studio](https://mason363.github.io/N
 3. Copy the games you want (`.tns` files) to the calculator with TI-Nspire Link or the TI-Nspire computer software.
 4. Open a game from **My Documents**.
 
+Or copy just [NumPlay.tns]({REL}/download/NumPlay.tns), 35 of the games in one file with NumPlay's menu.
+
 Or pick just the games you want in [NumPlay Studio](https://mason363.github.io/NumPlay/customize/?calc=nspire).""",
      "nspire", ""),
     ("casio-fx-cg50", "casio-cg", "Casio fx-CG50", "casio_cg50.png",
@@ -38,6 +42,8 @@ Or pick just the games you want in [NumPlay Studio](https://mason363.github.io/N
 2. Plug the calculator in with its USB cable and pick **USB Flash** on it: it shows up as a drive.
 3. Copy the games you want (`.g3a` files) to it, then eject it.
 4. Press **MENU** and pick a game.
+
+Or copy just [NumPlay.g3a]({REL}/download/NumPlay.g3a), 25 of the games in one add-in with NumPlay's menu.
 
 Or pick just the games you want in [NumPlay Studio](https://mason363.github.io/NumPlay/customize/?calc=casio-cg).""",
      "casio-cg", "An add-in can be 2 MB at most, so Celeste, FNAF World and Champion Island aren't here."),

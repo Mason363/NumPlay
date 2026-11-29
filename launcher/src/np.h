@@ -60,7 +60,7 @@ typedef struct {
   uint8_t nshots;
   const char *const *records;            /* save files, deleted on uninstall (name*: all starting so) */
   const char *const *progress;           /* the ones Reset deletes (not levels made in an editor) */
-#if NP_SIMULATOR
+#if NP_SIMULATOR || NP_BUNDLE
   uint32_t est_size;                     /* code and data, for the simulator */
 #else
   uint32_t heap;                         /* the least RAM the game takes after its own (its heap) */
@@ -69,7 +69,7 @@ typedef struct {
 
 /* every game of games.json, the kit's too, can be in one NumPlay (tools/gen_games.py checks it) */
 #define NP_MAX_GAMES 96
-#if NP_SIMULATOR
+#if NP_SIMULATOR || NP_BUNDLE /* (NP_BUNDLE: NumPlay on the other calculators, platform/common/np_bundle.c) */
 extern const np_game_t np_games[];
 extern const int np_game_count;
 #else

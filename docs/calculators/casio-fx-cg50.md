@@ -16,6 +16,8 @@
 3. Copy the games you want (`.g3a` files) to it, then eject it.
 4. Press **MENU** and pick a game.
 
+Or copy just [NumPlay.g3a](https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay.g3a), 25 of the games in one add-in with NumPlay's menu.
+
 Or pick just the games you want in [NumPlay Studio](https://mason363.github.io/NumPlay/customize/?calc=casio-cg).
 
 ## Keys

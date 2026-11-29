@@ -16,6 +16,8 @@
 3. Copy the games you want (`.tns` files) to the calculator with TI-Nspire Link or the TI-Nspire computer software.
 4. Open a game from **My Documents**.
 
+Or copy just [NumPlay.tns](https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay.tns), 35 of the games in one file with NumPlay's menu.
+
 Or pick just the games you want in [NumPlay Studio](https://mason363.github.io/NumPlay/customize/?calc=nspire).
 
 Retro-Go plays the games in a folder named **retrogo** in My Documents: Game Boy, Game Boy Color, NES, Master System, Game Gear, SG-1000, ColecoVision, Game & Watch and Mega Drive files (`.gb` `.gbc` `.nes` `.sms` `.gg` `.sg` `.col` `.gw` `.md` `.gen` `.bin` `.smd`). Not Game Boy Advance.

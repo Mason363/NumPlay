@@ -84,6 +84,8 @@ jobs:
           export ${{ matrix.toolchain }}
           python3 tools/ports.py build "$TARGET" -j 4
           python3 tools/ports.py pack "$TARGET" "build/ports/$ZIP"
+          # NumPlay itself, its games in one file (NumPlay.tns, NumPlay.g3a, NumPlay.b84 and .b83)
+          python3 tools/bundle.py "$TARGET" -j 4
 
       # (and pack's list of which file is whose, for the kit)
       - uses: actions/upload-artifact@v4
@@ -92,6 +94,10 @@ jobs:
           path: |
             build/ports/${{ matrix.zip }}
             build/ports/*.json
+            build/ports/NumPlay.tns
+            build/ports/NumPlay.g3a
+            build/ports/NumPlay.b84
+            build/ports/NumPlay.b83
           if-no-files-found: error
 
   web:
@@ -225,6 +231,9 @@ jobs:
     permissions:
       contents: write
     steps:
+      # (tools/bundle.py: how many games each NumPlay has)
+      - uses: actions/checkout@v4
+
       - uses: actions/download-artifact@v4
         with:
           pattern: NumPlay-*
@@ -244,8 +253,13 @@ jobs:
             sleep 30
           done
           n() { unzip -Z1 "zips/$1" | grep -vc '^README.txt$'; }
+          b() { python3 -c "import sys; sys.path.insert(0, 'tools'); import bundle; print(len(bundle.GAMES['$1'].split()))"; }
           for _ in 1 2 3; do
             gh release upload "$tag" --clobber \
+              "zips/NumPlay.b84#NumPlay.b84 · NumPlay for the TI-84 Plus CE: $(b ti84ce) games in one file" \
+              "zips/NumPlay.b83#NumPlay.b83 · NumPlay for the TI-83 Premium CE: $(b ti84ce) games in one file" \
+              "zips/NumPlay.tns#NumPlay.tns · NumPlay for the TI-Nspire CX and CX II: $(b nspire) games in one file" \
+              "zips/NumPlay.g3a#NumPlay.g3a · NumPlay for the Casio fx-CG50 and Graph 90+E: $(b casio-cg) games in one file" \
               "zips/NumPlay-TI84CE.zip#NumPlay-TI84CE.zip · $(unzip -Z1 zips/NumPlay-TI84CE.zip | grep -c '\.8xp$') games for the TI-84 Plus CE and TI-83 Premium CE" \
               "zips/NumPlay-Nspire.zip#NumPlay-Nspire.zip · $(n NumPlay-Nspire.zip) games for the TI-Nspire CX and CX II, with Ndless" \
               "zips/NumPlay-CasioCG.zip#NumPlay-CasioCG.zip · $(n NumPlay-CasioCG.zip) games for the Casio fx-CG50 and Graph 90+E" \

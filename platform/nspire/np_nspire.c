@@ -9,7 +9,8 @@
  * key's too, and on real calculators the games calling it hundreds of times a second (Undertale, Isaac, Among Us...)
  * soon waited there for good, with only the reset button left.
  *
- * Build defines: NP_APP_ID (the game's id). */
+ * Build defines: NP_APP_ID (the game's id), or NP_BUNDLE: NumPlay itself, the games in one file, whose launcher
+ * (platform/common/np_bundle.c) names the game that runs (np_bundle_game). */
 #include <libndls.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -21,6 +22,11 @@
 
 #ifndef NP_APP_ID
 #define NP_APP_ID "numplay"
+#endif
+#if NP_BUNDLE /* (the running game's files' name, set by the launcher) */
+static const char *np_files_id = "numplay";
+#undef NP_FILES_ID
+#define NP_FILES_ID np_files_id
 #endif
 #ifndef NP_FILES_ID /* (its files' name: the game's own, or that of the game whose saves it shares) */
 #define NP_FILES_ID NP_APP_ID
@@ -222,11 +228,13 @@ static const struct {
 /* numplay_keys.tns: lines "nspire key = numworks key" (# starts a note), as text, next to the game or in
  * /documents/ndless; for every game. "del = back", "up = 8", "click = none"... */
 static const char *program; /* the game's file (main's argv[0]: port.mk links main through __wrap_main) */
+#if !NP_BUNDLE
 int __real_main(int argc, char **argv);
 int __wrap_main(int argc, char **argv) {
   program = argc > 0 ? argv[0] : NULL;
   return __real_main(argc, argv);
 }
+#endif
 static char *trim(char *s) {
   while (*s == ' ' || *s == '\t') s++;
   char *e = s + strlen(s);
@@ -329,7 +337,11 @@ eadk_keyboard_state_t eadk_keyboard_scan(void) {
   uint32_t now = (uint32_t)eadk_timing_millis();
   if (dirty && now - last_blit >= 16 && now - waited_at >= clamp_ms(2 * frame_ms, 100, 1000)) blit();
   keys_read = now;
-  return np_keys_scan(keys_now());
+  eadk_keyboard_state_t k = np_keys_scan(keys_now());
+#if NP_BUNDLE
+  np_bundle_keys |= k;
+#endif
+  return k;
 }
 eadk_event_t eadk_event_get(int32_t *timeout) {
   static eadk_keyboard_state_t before = ~(eadk_keyboard_state_t)0;
@@ -484,7 +496,16 @@ static bool loaded;
 #define DOCS "/documents/ndless/"
 #define LOG_PATH DOCS "numplay.sav.tns"
 #define NEW_PATH DOCS "numplay.sav.new.tns"
+#if NP_BUNDLE
+static const char *own_path(void) {
+  static char p[80];
+  strcpy(p, DOCS "numplay_"), strncat(p, NP_FILES_ID, 40), strcat(p, ".sav.tns");
+  return p;
+}
+#define OWN_PATH own_path()
+#else
 #define OWN_PATH DOCS "numplay_" NP_FILES_ID ".sav.tns"
+#endif
 #define ID_MAX 31
 #define GAMES_MAX 256
 static struct {
@@ -679,8 +700,26 @@ void np_storage_changed(void) {
 bool np_slow(void) { return false; }
 const char *np_target(void) { return "nspire"; }
 void np_begin(void) { start(); }
-int np_end(void) {
+static void stop(void) {
   if (started) timer_stop(), lcd_init(SCR_TYPE_INVALID), started = false;
   refresh_osscr();
+}
+#if NP_BUNDLE
+/* a game ends: NumPlay's home screen goes on drawing */
+int np_end(void) { return 0; }
+uint64_t np_bundle_keys;
+void np_bundle_start(const char *file) { program = file; }
+void np_bundle_game(const char *files_id) {
+  np_files_id = files_id, loaded = false, own_file = false;
+  np_bundle_keys = 0;
+}
+int np_bundle_end(void) {
+  stop();
   return 0;
 }
+#else
+int np_end(void) {
+  stop();
+  return 0;
+}
+#endif
