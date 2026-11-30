@@ -1,4 +1,4 @@
-<!-- README.md translated: dd22c2b7ed0f5f06fc8532b64197125956943021 -->
+<!-- README.md translated: 208c90cf4cc33f2d238dce0494d862d3743aa270 -->
 <p align="center">
   <img src="docs/media/icon.png" width="96" alt="Icône de NumPlay">
 </p>
@@ -492,7 +492,7 @@ NumPlay est un projet de fan. Si un jeu te plaît, joue à l'original et soutien
 - **Mr Bullet - Spy Puzzles** de Lion Studios et 1Button a inspiré le Mr Bullet de NumPlay, qui joue les niveaux Classic, Grenades, Hostages et Friendly Fire du jeu avec ses images, lues dans sa version Android, et suit ses règles et ses nombres. Sa physique est **Box2D 2.3.1** d'Erin Catto (licence zlib, [licence](LICENSES/Zlib-Box2D.txt)), le moteur du jeu. Sans lien avec Lion Studios.
 - **Moto X3M** de Madpuffers a inspiré le Moto X3M de NumPlay, qui joue les 50 niveaux du jeu avec ses images et ses polices **Impact** et **CF Crack and Bold**, lues dans sa version web, et suit ses règles et ses nombres. Sa physique est **[Nape](https://github.com/deltaluca/nape)** de Luca Deltodesco (licence BSD, [licence](LICENSES/BSD-2-Clause-Nape.txt)), le moteur du jeu, porté en C. Sans lien avec Madpuffers.
 - **circloO** de Florian van Strien a inspiré le circloO de NumPlay, qui joue les 14 niveaux et les 6 niveaux du mode difficile du jeu, lus dans sa version web, et suit ses règles, ses couleurs et ses nombres. Sa physique suit **[Box2D](https://box2d.org)** d'Erin Catto (licence zlib, [licence](LICENSES/Zlib-Box2D.txt)), le moteur du jeu, et sa police est **Open Sans** (Apache License 2.0, [licence](LICENSES/Apache-2.0-OpenSans.txt)). Sans lien avec Florian van Strien.
-- **G-Switch 2** de Vasco Freitas (Serius Games) a inspiré le G-Switch 2 de NumPlay, qui reprend les images de Frederico Martins, les niveaux et le lettrage du jeu, lus dans sa version web, et suit ses règles et ses nombres. **thatbignguy** l'a apporté à NumPlay. Sans lien avec eux.
+- **G-Switch 2** de Vasco Freitas (Serius Games) a inspiré le G-Switch 2 de NumPlay, qui reprend les images de Frederico Martins et les niveaux du jeu, lus dans sa version web, son lettrage, Verdana de Matthew Carter pour Microsoft, et suit ses règles et ses nombres. **thatbignguy** l'a apporté à NumPlay. Sans lien avec eux.
 - **Among Us** d'Innersloth a inspiré l'Among Us de NumPlay, qui joue le Skeld avec les images du jeu, lues dans sa version Android, et suit ses règles et ses nombres. Ses bots sont ceux de NumPlay. Ses textes sont en **Liberation Sans** (SIL Open Font License, [licence](LICENSES/OFL-1.1-LiberationSans.txt)). Sans lien avec Innersloth.
 - Le jeu de soirée **Imposter** a inspiré l'Imposter de NumPlay, écrit en C pour NumPlay avec ses propres mots et images et la police Nunito de NumPlay.
 - L'app de soirée **2 3 4 Player Games** de JindoBlu a inspiré le 2 3 4 Players de NumPlay, écrit en C pour NumPlay avec ses propres mini-jeux, joueurs et images et la police Nunito de NumPlay. Sans lien avec eux.

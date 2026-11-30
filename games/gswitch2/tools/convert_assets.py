@@ -2,7 +2,7 @@
 """
 G-Switch 2 Sprite & Font Asset Converter
 
-Converts the web build's assets/images/**/*.png and assets/data/*.ttf
+Converts the web build's assets/images/**/*.png and assets/data/*.ttf (or .woff)
 into compact const RGB565-paletted + row-RLE C tables in src/assets/.
 
 Usage:
@@ -802,7 +802,10 @@ def build_fonts():
     font_tables = []
 
     for cname, ttf_name, px_size, line_h, thr in font_specs:
-        font = ImageFont.truetype(os.path.join(FONT_DIR, ttf_name), px_size)
+        font_path = os.path.join(FONT_DIR, ttf_name)
+        if not os.path.exists(font_path):
+            font_path = font_path[:-4] + ".woff"
+        font = ImageFont.truetype(font_path, px_size)
         ascent, descent = font.getmetrics()
         glyphs = []
         for code in range(32, 127):

@@ -60,7 +60,8 @@ In Multiplayer, each player picks a key in the lobby.
 
 Inspired by G-Switch 2 by Vasco Freitas (Serius Games), not affiliated with them. Go play the original.
 
-* The pictures (by Frederico Martins), levels and lettering come from the game's web version, and its rules and numbers follow the game's own code.
+* The pictures (by Frederico Martins) and levels come from the game's web version, and its rules and numbers follow the game's own code.
+* The lettering is Verdana, by Matthew Carter for Microsoft.
 * **thatbignguy** brought G-Switch 2 to NumPlay.
 
 Made by Mason Chen as part of NumPlay.
