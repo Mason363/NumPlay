@@ -2,14 +2,15 @@
 """
 G-Switch 2 Level & Endless Chunk Converter
 
-Converts all 72 extracted level JSONs (levels/Level1..3, M1..M6, E1..E63) and
-classes/Endless.js into compact, naturally aligned const C tables in src/assets/.
+Reads all 72 levels (Level1..3, M1..M6, E1..E63) and Endless chunk pools
+directly from the web build's G-Switch2.js (or from an extracted directory
+containing levels/*.json and classes/Endless.js) and writes compact,
+naturally aligned const C tables to src/assets/.
 
 Usage:
-    python3 tools/convert_levels.py <extracted_dir> [out_dir]
+    python3 tools/convert_levels.py <G-Switch2.js | web_build_dir> [out_dir]
 
-Where <extracted_dir> contains levels/*.json and classes/Endless.js from the
-G-Switch 2 web build, and [out_dir] defaults to games/gswitch2/src/assets.
+Where [out_dir] defaults to games/gswitch2/src/assets.
 """
 
 import json
@@ -18,9 +19,7 @@ import re
 import sys
 
 GAME_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-SRC_DIR = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(GAME_DIR, "extracted")
-LEVELS_DIR = os.path.join(SRC_DIR, "levels")
-ENDLESS_JS = os.path.join(SRC_DIR, "classes", "Endless.js")
+SRC_PATH = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(GAME_DIR, "raw", "game", "G-Switch2.js")
 OUT_DIR = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else os.path.join(GAME_DIR, "src", "assets")
 
 # Exact tile image mapping (checkpoint.png == static10.png byte-identical)
@@ -125,34 +124,71 @@ def pack_attr(t: dict) -> int:
     return attr
 
 
-def parse_endless_js():
-    """Parse Endless.js directly to get exact 1-to-1 chunk pools."""
-    text = open(ENDLESS_JS, "r", encoding="utf-8").read()
-    sym_map = {}
-    for m in re.finditer(r"//\s+(\w+)\s+->\s+levels\.E(\d+)", text):
-        sym_map[m.group(1)] = int(m.group(2))
+def extract_brace_block(s: str, start_brace: int) -> str:
+    """Return the balanced '{...}' block starting at start_brace, skipping string literals."""
+    assert s[start_brace] == "{"
+    depth = 0
+    in_str = None
+    esc = False
+    for i in range(start_brace, len(s)):
+        ch = s[i]
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == in_str:
+                in_str = None
+        else:
+            if ch in ('"', "'"):
+                in_str = ch
+            elif ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    return s[start_brace : i + 1]
+    raise ValueError("Unclosed brace block in G-Switch2.js")
 
+
+def parse_js_int(expr: str) -> int:
+    """Parse a JS integer/scientific literal or chunk-relative expression (e.g. 'e+396', 'c+-36', '-1E3')."""
+    s = re.sub(r"\s+", "", expr)
+    if re.fullmatch(r"[A-Za-z_$][A-Za-z0-9_$]*", s):
+        return 0
+    m = re.fullmatch(r"[A-Za-z_$][A-Za-z0-9_$]*([+-].+)", s)
+    if m:
+        s = m.group(1)
+    while s[:2] in ("+-", "-+", "--", "++"):
+        s = ("-" if s[:2] in ("+-", "-+") else "+") + s[2:]
+    return int(float(s))
+
+
+def parse_endless_pools(text: str, sym_map: dict) -> dict:
+    """Parse Endless.createNewSection to get exact 1-to-1 chunk pools."""
     # Split outer switch(d) cases: case 1:, case 2:, case 4:, case 6:
     pools = {}
     outer_re = re.compile(
-        r"b\s*=\s*0;\s*switch\s*\(d\)\s*\{\s*case 1:(.*?)\}\s*break;\s*case 2:(.*?)\}\s*break;\s*case 4:(.*?)\}\s*break;\s*case 6:(.*?)\}\s*break;\s*default:",
+        r"b\s*=\s*0\s*;\s*switch\s*\(\s*d\s*\)\s*\{\s*case\s+1\s*:(.*?)\}\s*break\s*;\s*"
+        r"case\s+2\s*:(.*?)\}\s*break\s*;\s*case\s+4\s*:(.*?)\}\s*break\s*;\s*"
+        r"case\s+6\s*:(.*?)\}\s*break\s*;\s*default\s*:",
         re.S,
     )
     om = outer_re.search(text)
-    assert om, "Failed to locate outer switch(d) in Endless.js"
+    assert om, "Failed to locate outer switch(d) in Endless.createNewSection"
 
     for pool_dir, body in zip([1, 2, 4, 6], om.groups()):
         entries = []
         # Match each inner case N: ... sym.LoadLevel(a, expr1 | 0, expr2 | 0)
-        case_chunks = re.split(r"case\s+(\d+):", body)[1:]
+        case_chunks = re.split(r"case\s+(\d+)\s*:", body)[1:]
         for i in range(0, len(case_chunks), 2):
             case_idx = int(case_chunks[i])
             snippet = case_chunks[i + 1]
             # Extract speed bounds: `MIN < n.levelSpeed` and optional `MAX > n.levelSpeed`
-            min_m = re.search(r"(\d+(?:E\d+)?)\s*<\s*n\.levelSpeed", snippet)
-            max_m = re.search(r"(\d+(?:E\d+)?)\s*>\s*n\.levelSpeed", snippet)
+            min_m = re.search(r"(\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*<\s*[A-Za-z0-9_$]+\s*\.\s*levelSpeed", snippet)
+            max_m = re.search(r"(\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*>\s*[A-Za-z0-9_$]+\s*\.\s*levelSpeed", snippet)
             load_m = re.search(
-                r"(\w+)\.LoadLevel\(\s*a\s*,\s*([me])\s*-\s*(\d+)\s*\|\s*0\s*,\s*([me])\s*-\s*(\d+)\s*\|\s*0\s*\)",
+                r"([A-Za-z0-9_$]+)\s*\.\s*LoadLevel\s*\(\s*a\s*,\s*([me])\s*-\s*(\d+)\s*\|\s*0\s*,\s*([me])\s*-\s*(\d+)\s*\|\s*0\s*\)",
                 snippet,
             )
             assert min_m and load_m, f"Failed parsing pool {pool_dir} case {case_idx}: {snippet}"
@@ -177,15 +213,144 @@ def parse_endless_js():
     return pools
 
 
-def load_level_json(name: str) -> dict:
-    path = os.path.join(LEVELS_DIR, f"{name}.json")
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
+def load_from_bundle_js(js_path: str, level_names: list):
+    """Extract all 72 levels and Endless chunk pools directly from G-Switch2.js."""
+    with open(js_path, "r", encoding="utf-8") as f:
+        js = f.read()
+
+    # Map Haxe class names ("levels.Level1", "levels.E10", ...) -> minified JS symbols
+    lvl_sym = {}
+    endless_sym_map = {}
+    for m in re.finditer(r'\[\s*"levels\.([^"]+)"\s*\]\s*=\s*([A-Za-z0-9_$]+)\s*;', js):
+        name, sym = m.group(1), m.group(2)
+        lvl_sym[name] = sym
+        if name.startswith("E") and name[1:].isdigit():
+            endless_sym_map[sym] = int(name[1:])
+
+    # Parse Endless.createNewSection
+    em = re.search(r'(?:\.\s*Endless|\[\s*"Endless"\s*\])\s*=\s*([A-Za-z0-9_$]+)\s*;', js)
+    assert em, "Failed to locate Endless class in G-Switch2.js"
+    esym = em.group(1)
+    ep = re.search(rf'{re.escape(esym)}\s*\.\s*createNewSection\s*=\s*function\s*\([^)]*\)\s*\{{', js)
+    assert ep, f"Failed to locate {esym}.createNewSection in G-Switch2.js"
+    ebody = extract_brace_block(js, ep.end() - 1)
+    endless_pools = parse_endless_pools(ebody, endless_sym_map)
+
+    # Index all <sym>.LoadLevel = function(...) blocks in one fast pass
+    load_levels = {}
+    for m in re.finditer(r'\.LoadLevel\s*=\s*function\s*\(([^)]*)\)\s*\{', js):
+        prefix = js[max(0, m.start() - 32) : m.start()]
+        sm = re.search(r'([A-Za-z0-9_$]+)\s*$', prefix)
+        if sm:
+            load_levels[sm.group(1)] = (m.group(1), m.end() - 1)
+
+    # Parse each level's LoadLevel(...)
+    levels = {}
+    meta_re = re.compile(
+        r'\.\s*(lowestLevelData[XY]|highestLevelData[XY]|sectionHeight|player\d*Start[XY])\s*=\s*(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)'
+    )
+    for name in level_names:
+        assert name in lvl_sym, f"Missing levels.{name} in G-Switch2.js"
+        sym = lvl_sym[name]
+        assert sym in load_levels, f"Missing {sym}.LoadLevel for levels.{name}"
+        raw_params, brace_pos = load_levels[sym]
+        params = [p.strip() for p in raw_params.split(",") if p.strip()]
+        p_arr = params[0]
+        p_cp = params[1] if len(params) == 2 else None
+        body = extract_brace_block(js, brace_pos)
+
+        n_pushes = len(re.findall(rf'\b{re.escape(p_arr)}\s*\.\s*push\s*\(\s*\[\s*\]\s*\)', body))
+        sections = [[] for _ in range(max(1, n_pushes))]
+
+        # Extract tiles; omit the '7 > h.numPlayers && ...' narrow-corridor tiles in M1/M3/M5/M6
+        # so the stored layout supports up to 8 players (matching PlayState with 8 players).
+        tile_re = re.compile(
+            rf'(?P<guard>7\s*>\s*[A-Za-z0-9_$]+\s*\.\s*numPlayers\s*&&\s*)?'
+            rf'\b{re.escape(p_arr)}\s*\[\s*(?P<sec>\d+)\s*\]\s*\.\s*push\s*\(\s*new\s+[A-Za-z0-9_$]+\s*\((?P<args>[^)]*)\)\s*\)'
+        )
+        for tm in tile_re.finditer(body):
+            if tm.group("guard"):
+                continue
+            sec_idx = int(tm.group("sec"))
+            while sec_idx >= len(sections):
+                sections.append([])
+            args = [a.strip() for a in tm.group("args").split(",")]
+            assert len(args) == 10, f"Unexpected tile constructor args in {name}: {args}"
+            img_name = args[7].strip().strip('"').strip("'")
+            sections[sec_idx].append({
+                "x": parse_js_int(args[0]),
+                "y": parse_js_int(args[1]),
+                "w": parse_js_int(args[2]),
+                "h": parse_js_int(args[3]),
+                "type": parse_js_int(args[4]),
+                "imageName": img_name,
+                "collidableSides": parse_js_int(args[8]),
+                "angle": parse_js_int(args[9]),
+            })
+
+        # Extract metadata and player start positions
+        meta = {"checkpoints": [], "extraProps": {}}
+        for mm in meta_re.finditer(body):
+            key, val = mm.group(1), int(float(mm.group(2)))
+            if re.fullmatch(r'player[2-8]Start[XY]', key):
+                meta["extraProps"][key] = val
+            else:
+                meta[key] = val
+
+        # Extract checkpoints (Story and Multiplayer)
+        if p_cp:
+            cp_re = re.compile(
+                rf'\b{re.escape(p_cp)}\s*\.\s*push\s*\(\s*new\s+[A-Za-z0-9_$]+\s*\(([^)]*)\)\s*\)'
+            )
+            for cm in cp_re.finditer(body):
+                cargs = [a.strip() for a in cm.group(1).split(",")]
+                assert len(cargs) == 3, f"Unexpected checkpoint args in {name}: {cargs}"
+                meta["checkpoints"].append({
+                    "x": parse_js_int(cargs[0]),
+                    "y": parse_js_int(cargs[1]),
+                    "angle": parse_js_int(cargs[2]),
+                })
+
+        levels[name] = {"meta": meta, "sections": sections}
+
+    return levels, endless_pools
+
+
+def load_from_extracted_dir(src_dir: str, level_names: list):
+    """Load levels and Endless chunk pools from pre-extracted levels/*.json + classes/Endless.js."""
+    endless_js = os.path.join(src_dir, "classes", "Endless.js")
+    with open(endless_js, "r", encoding="utf-8") as f:
+        text = f.read()
+    sym_map = {m.group(1): int(m.group(2)) for m in re.finditer(r"//\s+(\w+)\s+->\s+levels\.E(\d+)", text)}
+    endless_pools = parse_endless_pools(text, sym_map)
+
+    levels_dir = os.path.join(src_dir, "levels")
+    levels = {}
+    for name in level_names:
+        with open(os.path.join(levels_dir, f"{name}.json"), "r", encoding="utf-8") as f:
+            levels[name] = json.load(f)
+    return levels, endless_pools
+
+
+def resolve_source(src_path: str, level_names: list):
+    """Accept G-Switch2.js, a web build directory containing it, or an extracted/ directory."""
+    if os.path.isfile(src_path):
+        return load_from_bundle_js(src_path, level_names)
+    for rel in ("G-Switch2.js", os.path.join("game", "G-Switch2.js")):
+        cand = os.path.join(src_path, rel)
+        if os.path.isfile(cand):
+            return load_from_bundle_js(cand, level_names)
+    if os.path.isdir(os.path.join(src_path, "levels")) and os.path.isfile(
+        os.path.join(src_path, "classes", "Endless.js")
+    ):
+        return load_from_extracted_dir(src_path, level_names)
+    raise FileNotFoundError(
+        f"Could not find G-Switch2.js or extracted levels/ in {src_path}"
+    )
 
 
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
-    endless_pools = parse_endless_js()
 
     # Ordered list of all 72 levels:
     #   0..2   : Level1..Level3 (Story)
@@ -196,6 +361,8 @@ def main():
         + [f"M{i}" for i in range(1, 7)]
         + [f"E{i}" for i in range(1, 64)]
     )
+
+    levels, endless_pools = resolve_source(SRC_PATH, level_names)
 
     tile_x = []
     tile_y = []
@@ -210,7 +377,7 @@ def main():
     endless_tiles = 0
 
     for idx, name in enumerate(level_names):
-        d = load_level_json(name)
+        d = levels[name]
         meta = d["meta"]
         lv_tile_start = len(tile_x)
         lv_sec_start = len(sec_start)
