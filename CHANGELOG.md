@@ -2,6 +2,10 @@
 
 What's new in each version of NumPlay. Every file of every version is on the [downloads page](https://github.com/Mason363/NumPlay/releases).
 
+## 1.24.32: Epsilon 26.4.1
+
+- **Epsilon 26.4.1:** the home screen no longer smears and NumPlay no longer restarts the calculator. When the calculator keeps only part of NumPlay, the Settings card says so.
+
 ## 1.24.31: G-Switch 2
 
 - **G-Switch 2:** run and flip gravity. The 3 Story levels, Endless and 2 to 8 player Multiplayer. GSwitch2.nwa, brought by thatbignguy.
