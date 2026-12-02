@@ -4,9 +4,12 @@
 
 color_t *gfx_buf;
 int gfx_y0, gfx_y1;
-int gfx_clip_x0 = 0, gfx_clip_x1 = SCREEN_W;
+int gfx_clip_x0, gfx_clip_x1; /* (set here, not by initial values: Epsilon 26.4.1 can leave an app's .data wrong) */
 
-void gfx_init(void) { gfx_buf = np_alloc(SCREEN_W * STRIP_H * sizeof(color_t)); }
+void gfx_init(void) {
+  gfx_buf = np_alloc(SCREEN_W * STRIP_H * sizeof(color_t));
+  gfx_clip_x0 = 0, gfx_clip_x1 = SCREEN_W;
+}
 
 #ifndef __TICE__
 void gfx_render(gfx_scene_t scene, void *ctx, int y0, int y1) {

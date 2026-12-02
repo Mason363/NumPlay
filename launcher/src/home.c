@@ -31,7 +31,7 @@ typedef struct {
   float intro;
 } home_t;
 
-static bool first_open = true;
+static bool opened; /* (not first_open = true: Epsilon 26.4.1 can leave an app's .data wrong) */
 
 static uint32_t item_color(int game, int which) {
   if (game < 0) return which == 0 ? SETTINGS_TOP : which == 1 ? SETTINGS_BOTTOM : SETTINGS_ACCENT;
@@ -43,7 +43,14 @@ static const char *item_title(int game) { return game < 0 ? T("Settings") : np_g
 /* under the name, the tagline; or, when the calculator's software gives apps too little RAM for the
  * game, how much it lacks */
 static const char *item_tagline(int game) {
-  if (game < 0) return T("Reset, uninstall, more");
+  if (game < 0) {
+#if !NP_BUNDLE
+    static bool checked, damaged;
+    if (!checked) checked = true, damaged = np_games_damaged() > 0;
+    if (damaged) return T("Games missing: install NumPlay again");
+#endif
+    return T("Reset, uninstall, more");
+  }
   uint32_t missing = np_game_ram_missing(game);
   if (!missing) return np_games[game].tagline;
   static char line[96];
@@ -229,9 +236,9 @@ int np_home(int *selected, bool returning) {
   if (*selected == -1) h.sel = h.n - 1;
   if (h.n == 1) h.sel = 0;
   h.pos = h.sel;
-  if (first_open) {
+  if (!opened) {
     h.pos = h.sel + 1.2f;
-    first_open = false;
+    opened = true;
   }
   bool unzooming = returning && h.item[h.sel] == *selected && *selected >= 0;
   if (unzooming) h.zoom = 1;

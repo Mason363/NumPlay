@@ -12,16 +12,46 @@
 bool np_sim_removed[NP_MAX_GAMES];
 #endif
 
+#if !NP_SIMULATOR
+/* The table's word on where a game's block is, checked before reading through it: inside the app's flash
+ * (_eadk_app_end, from the installer's script), should its install be damaged. */
+extern const char _eadk_app_end[] __attribute__((weak));
+static bool block_ok(const np_game_t *g) {
+  uintptr_t a = (uintptr_t)g->begin, b = (uintptr_t)g->end, end = (uintptr_t)_eadk_app_end;
+  return a % 4 == 0 && b % 4 == 0 && a >= 0x90000000u && a < b && b <= (end ? end : 0x90800000u);
+}
+#endif
+
 bool np_game_installed(int i) {
   const np_game_t *g = &np_games[i];
 #if NP_SIMULATOR
   (void)g;
   return !np_sim_removed[i];
 #else
+  if (!block_ok(g)) return false;
   /* volatile: this flash changes under the compiler's feet when uninstalling */
   const volatile uint32_t *head = g->begin, *tail = g->end - 1;
   return head[0] == HEAD_MAGIC && tail[0] == TAIL_MAGIC;
 #endif
+}
+
+/* Games whose block is neither whole nor as uninstalling leaves it (its first word cleared, or the sector it starts
+ * erased): the install was cut short. Epsilon 26.4.1 has been seen to (Mason363/NumPlay#556). */
+int np_games_damaged(void) {
+  int n = 0;
+#if !NP_SIMULATOR
+  for (int i = 0; i < np_game_count; i++) {
+    const np_game_t *g = &np_games[i];
+    if (np_game_installed(i)) continue;
+    if (!block_ok(g)) {
+      n++;
+      continue;
+    }
+    uint32_t head = *(const volatile uint32_t *)g->begin;
+    if (!(head == 0 || (head == 0xFFFFFFFFu && (uintptr_t)g->begin % 0x10000 == 0))) n++;
+  }
+#endif
+  return n;
 }
 
 uint32_t np_game_size(int i) {

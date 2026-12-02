@@ -132,6 +132,7 @@ Based on Retro-Go by ducalex	D'après Retro-Go de ducalex
 # a game the RAM of the calculator's software is too small for
 Needs 	Il manque 
  KB more memory	 Ko de mémoire
+Games missing: install NumPlay again	Jeux manquants : réinstallez NumPlay
 
 Sokoban	Sokoban
 Push every box home	Pousse chaque caisse à sa place

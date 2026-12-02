@@ -210,6 +210,8 @@ $(B)/%.nwa: $(KIT)/base.o $(B)/arm/arena.o $(NP_GAMES) $(B)/variant/%-name.o $(B
 	  $(B)/variant/$*-name.o $(B)/variant/$*-icon.o $(NP_GAMES) -o $@
 	arm-none-eabi-strip --strip-unneeded $@
 	@if [ "$*" = NumPlay ]; then $(PY) tools/sizes.py $@ $(B)/modules; fi
+	@! arm-none-eabi-size -A $@ | awk '$$1 == ".data" && $$2 > 0 {f = 1} END {exit !f}' || \
+	  { echo "$@ has a .data section: Epsilon 26.4.1 can leave it wrong (#556)"; exit 1; }
 
 # ------------------------------------------------------------------ the website's kit
 # build/site-kit: what the customizer website (site/) downloads to link a NumPlay of your own

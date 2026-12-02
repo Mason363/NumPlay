@@ -131,6 +131,7 @@ Based on Retro-Go by ducalex	改编自 ducalex 的 Retro-Go
 # a game the RAM of the calculator's software is too small for
 Needs 	内存还差 
  KB more memory	 KB
+Games missing: install NumPlay again	游戏缺失：请重新安装 NumPlay
 
 Sokoban	推箱子
 Push every box home	把每个箱子推到位

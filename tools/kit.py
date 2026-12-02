@@ -236,7 +236,7 @@ def main():
         # must find the launcher's; a game's heap is in the arena, its malloc's the launcher's)
         nm = subprocess.run(["arm-none-eabi-nm", "-u", nwa], capture_output=True, text=True, check=True).stdout
         loose = [l.split()[-1] for l in nm.splitlines()
-                 if not re.match(r"(eadk_|_heap_end$|_data_section_|_bss_section_)", l.split()[-1])
+                 if not re.match(r"(eadk_|_heap_end$|_eadk_app_end$|_data_section_|_bss_section_)", l.split()[-1])
                  and l.split() not in (["w", "__sf"], ["w", "_printf_float"],  # (newlib's own weak hooks)
                                        ["w", "np_carts"])]  # (NumPico's carts: the website links them)
         if loose:

@@ -54,3 +54,13 @@ void *np_alloc(uint32_t size) {
   return p;
 }
 void np_alloc_reset(void) { alloc_pos = 0; }
+
+#if PLATFORM_DEVICE && !NP_SIMULATOR
+/* errno, for the maths library (logf, powf...): the C library's is reached through a pointer in .data
+ * (_impure_ptr), and Epsilon 26.4.1 can leave an app's .data wrong. NumPlay keeps none (Makefile). */
+int *__errno(void) __attribute__((used));
+int *__errno(void) {
+  static int e;
+  return &e;
+}
+#endif

@@ -15,7 +15,13 @@ static color_t *pal;    /* 256 colours */
 static int16_t *scr;    /* the background's tables */
 static uint32_t scr_size;
 static bool ready;
-static int mode = LIVE_COUNT; /* none until Backspace picks one: the home screen as it always was */
+/* none (LIVE_COUNT) until Backspace picks one: the home screen as it always was. Set at run time, never by an
+ * initial value: Epsilon 26.4.1 can leave an app's .data wrong */
+static int mode;
+static bool mode_set;
+static void mode_default(void) {
+  if (!mode_set) mode = LIVE_COUNT, mode_set = true;
+}
 static int now, last, acc;
 static int plasma_k, plasma_speed;
 static uint32_t seed;
@@ -136,6 +142,7 @@ static void start(void) {
 }
 
 void live_init(void) {
+  mode_default();
   ready = false;
   scr_size = need(mode);
   sn = np_alloc(256 * sizeof(int16_t));
@@ -152,14 +159,18 @@ void live_init(void) {
 }
 
 bool live_ready(void) { return ready; }
-bool live_active(void) { return ready && mode < LIVE_COUNT; }
-int live_mode(void) { return mode; }
+bool live_active(void) { return ready && (unsigned)mode < LIVE_COUNT; }
+int live_mode(void) {
+  mode_default();
+  return mode;
+}
 void live_set(int m) {
   mode = (m >= 0 && m <= LIVE_COUNT) ? m : LIVE_COUNT;
+  mode_set = true;
   if (need(mode) > scr_size) ready = false; /* (Tunnel's and Fire's tables: live_init makes room) */
   else if (ready) start();
 }
-void live_next(void) { live_set((mode + 1) % (LIVE_COUNT + 1)); }
+void live_next(void) { live_set((live_mode() + 1) % (LIVE_COUNT + 1)); }
 
 /* ---------------------------------------------------------------- per frame */
 static void frame_aurora(void) {

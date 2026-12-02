@@ -79,6 +79,7 @@ extern const np_game_t np_games[], np_games_end[];
 #endif
 
 bool np_game_installed(int i);
+int np_games_damaged(void);              /* games a cut-short install left broken */
 uint32_t np_game_size(int i);            /* bytes of flash */
 uint32_t np_game_ram_missing(int i);  /* the bytes of RAM a game needs more than there is, or 0 */
 void np_game_run(int i);
