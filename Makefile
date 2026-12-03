@@ -485,12 +485,14 @@ apps: | $(B)
 	cp $(word 1,$(subst :, ,$(APP_flappydunk))) $(B)/apps/$(word 2,$(subst :, ,$(APP_flappydunk)))
 	cp $(word 1,$(subst :, ,$(APP_gswitch2))) $(B)/apps/$(word 2,$(subst :, ,$(APP_gswitch2)))
 	arm-none-eabi-strip --strip-unneeded $(B)/apps/Tetris.nwa
+	$(PY) tools/nwa_data.py $(B)/apps/*.nwa
 
 STD_APPS = $(foreach g,$(STD_GAMES),$(B)/apps/$(NWA_$(g)))
 apps: $(STD_APPS)
 $(STD_APPS): $(B)/apps/%.nwa: FORCE | $(B)
 	$(MAKE) --no-print-directory -C games/$(APPID_$*) build NWLINK="$(NWLINK)" $(if $(filter $(APPID_$*),$(GAMES_REDIRECT)),$(call GAME_REDIRECT_ARG,$(APPID_$*)),)
 	cp $(if $(filter $(APPID_$*),$(GAMES_REDIRECT)),$(B)/games/$(APPID_$*)/$(APPID_$*).nwa,games/$(APPID_$*)/output/$(APPID_$*).nwa) $@
+	$(PY) tools/nwa_data.py $@
 
 # ------------------------------------------------------------------ simulator
 SIM_numdash = games/numdash/build/sim-module.o

@@ -41,6 +41,8 @@ import subprocess
 import sys
 import tempfile
 
+import nwa_data
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SHF_ALLOC = 2
 SHT_NOBITS = 8
@@ -280,6 +282,9 @@ def main():
         if g["id"] not in apps:
             sys.exit(f"kit: {g['id']} doesn't fit beside the launcher, and --alone hasn't got its own app")
         src, name = apps[g["id"]].split(":")
+        shutil.copy(src, os.path.join(tmp, name))
+        src = os.path.join(tmp, name)
+        nwa_data.process(src)   # (its .data inside its size, as make apps does)
         b = os.path.join(tmp, "alone.bin")
         subprocess.run([a.nwlink, "nwa-bin", "--ram-length", str(ram), src, b], check=True, stdout=subprocess.DEVNULL)
         if os.path.getsize(b) > max(a.app_space, a.xl_app_space):   # (one that only fits Nwagra's 6 MB: there)

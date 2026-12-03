@@ -94,6 +94,7 @@ $(BUILD_DIR)/retrogo-app.o: $(CORE_O) $(APP_O) $(BUILD_DIR)/gfx.o $(BUILD_DIR)/f
 	@echo "LD      $@"
 	$(Q) $(CC) $(CFLAGS) $(LDFLAGS) $(filter %.o,$^) -o $@.tmp
 	$(Q) arm-none-eabi-strip --strip-unneeded -K np_roms -K np_retrogo_end -o $@ $@.tmp && rm -f $@.tmp
+	$(Q) $(PY) ../../tools/nwa_data.py $@
 # (the same, stripped: what goes on the calculator; retrogo-full.nwa keeps its symbols, for tools/emu.py --profile)
 $(BUILD_DIR)/retrogo.nwa: $(BUILD_DIR)/retrogo-full.nwa
 	$(Q) arm-none-eabi-strip --strip-unneeded -o $@ $<
