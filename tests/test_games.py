@@ -602,6 +602,15 @@ def dk_frames(v):
     return raw[0x381] * 256 + raw[0x384] if len(raw) > 0x384 else -1
 
 
+def play_time_grows(magic, at, seed):
+    """checks of a save whose play time (a float at `at`) each session adds a second to at least, from the seed's"""
+    last = [seed]
+    def grew(v, since):
+        last[0] = struct.unpack_from("<f", v, at)[0] if v[:len(magic)] == magic else -1
+        return last[0] > since + 1
+    return (lambda v: grew(v, seed)), (lambda v: grew(v, last[0]))
+
+
 CHECKS = {
     # the island remembers where Lucky was; after the reinstall, from the copy
     "championisland": (lambda v: v[:3] == b"CI1" and b"PLAYER_LOC" in v,) * 2,
@@ -647,9 +656,9 @@ CHECKS = {
     # a game saved ("HKSV", then the play time at 152); after the reinstall, from the copy, it goes on
     "hollowknight": (lambda v: v[:4] == b"HKSV" and struct.unpack_from("<f", v, 152)[0] > 0,
                      lambda v: v[:4] == b"HKSV" and struct.unpack_from("<f", v, 152)[0] > 10),
-    # (the seed's play time 3.8 s, the way taken spent: played on, saved; then again)
-    "hkfungal": (lambda v: v[:4] == b"HKSV" and struct.unpack_from("<f", v, 152)[0] > 6,
-                 lambda v: v[:4] == b"HKSV" and struct.unpack_from("<f", v, 152)[0] > 10),
+    # (the seed's play time 3.8 s, the way taken spent: played on, saved; then again. With the RAM of custom
+    # builds of 25.2 (tests/test_kit.py) it loads 2 s slower, so each session adds a second at least, not 4)
+    "hkfungal": play_time_grows(b"HKSV", 152, 3.78),
     "numvisuals": (lambda v: v[:2] == b"V\1" and v[3] == 4 and struct.unpack_from("<i", v, 8)[0] == 2,
                    lambda v: struct.unpack_from("<i", v, 8)[0] == 3),  # the add-on and its count
     # the first version's records carried over (best 57, 33 games, its Ocean ball as the football), a game played;

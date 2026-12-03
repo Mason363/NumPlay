@@ -280,16 +280,16 @@ def main():
                 continue
             print(f"space {sp['id']}: {size} bytes from {start:#x}, {len(ids)} games installed as {n} bytes, "
                   f"up to {start + n:#x}", flush=True)
-            xl = sp["end"] > emu.EXT_FLASH_END
+            past = sp["end"] > emu.EXT_FLASH_END
             ram = a.ram or (CUSTOM_RAM if max(kit.ram(i) for i in ids) <= CUSTOM_RAM else RAM_LIMIT)
-            emu.configure("n0120", "epsilon", ram, xl=xl, apps_start=start)
+            emu.configure("n0120", "epsilon", ram, xl=past, apps_start=start)
             # (where each game's block is, from the symbols of the NumPlay the emulator runs)
             c = _Calculator(nwa)
             at = {i: c.symbols.get(f"np_{i}_begin", 0) for i in ids}
             # the last of NumPlay's games in the app area, and the first and last big games: in it or just past it,
             # and the furthest out (the others are where the sets have them)
             big = [x for x in ids if x in XL]
-            for i in ([] if xl else [x for x in ids if x in SMALL][-1:]) + big[:1] + big[1:][-1:]:
+            for i in ([] if past else [x for x in ids if x in SMALL][-1:]) + big[:1] + big[1:][-1:]:
                 where = ("past the app area, in the second slot" if at[i] >= 0x90400000 else
                          "past the app area" if at[i] >= emu.EXT_FLASH_END else "in the app area")
                 problems, stack, heap = session(nwa, ids, i, a.out, f"space_{sp['id']}_{i}")
