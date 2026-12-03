@@ -12,6 +12,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <stddef.h>
 #include <string.h>
 #include "draw.h"
 #include "game.h"
@@ -366,7 +367,21 @@ static void saves(void) {
   storage_full = true;
   CHECK(!save_write(&p), "a full storage says so");
   storage_full = false;
-  printf("saves: round trip, the copy, %d damaged saves, both damaged, none, a full storage\n", n);
+  /* version 1's file, as it was: still read */
+  SaveFile v1 = {AB_MAGIC, 1, sizeof v1, p, 0};
+  v1.sum = save_sum(&v1, offsetof(SaveFile, sum));
+  plat_save(AB_SAVE_NAME, &v1, sizeof v1);
+  CHECK(save_load(&q) && !memcmp(&p, &q, sizeof p), "a version 1 save is read");
+  /* a few levels played: under 512 bytes, not 3 KB */
+  memset(files, 0, sizeof files);
+  save_fresh(&q);
+  for (int l = 0; l < 12; l++) q.best[l] = 30000 + (uint32_t)l * 1337u, q.stars[l] = 3, q.flags[l] = LV_CLEARED | LV_OPEN;
+  q.guide = 1, q.played = 1800;
+  save_write(&q);
+  uint32_t small = 0;
+  CHECK(plat_load(AB_SAVE_NAME, &small) && small < 512, "a save of 12 levels is small (%u bytes)", small);
+  printf("saves: round trip, the copy, %d damaged saves, both damaged, none, a full storage, version 1, %u bytes\n", n,
+         small);
 }
 
 /* ------------------------------------------------------------------ the same twice */

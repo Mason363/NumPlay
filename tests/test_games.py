@@ -517,6 +517,17 @@ def famidash_ok(v):
     return struct.unpack_from("<I", v, len(v) - 4)[0] == h
 
 
+def angrybirds_progress(v):
+    """angrybirds.sav's progress, unpacked, or None"""
+    from test_progress import lz_unpack
+    if len(v) < 12 or v[:4] != b"ABS1" or v[4] != 2 or struct.unpack_from("<H", v, 6)[0] != len(v):
+        return None
+    try:
+        return lz_unpack(v[8:-4], 3020)
+    except (ValueError, IndexError):
+        return None
+
+
 def clashroyale_ok(v):
     """Clash Royale's profile: "CRY1", version 1, 48 bytes, an FNV-1a sum of the rest at the end"""
     if len(v) != 48 or v[:4] != b"CRY1" or struct.unpack_from("<HH", v, 4) != (1, 48):
@@ -757,12 +768,12 @@ CHECKS = {
     # on (at 8), the guide still read
     "fnf": (lambda v: len(v) == 1552 and v[:4] == b"FNFS" and v[4] == 1 and v[9] == 1 and v[8] == 0,
             lambda v: len(v) == 1552 and v[:4] == b"FNFS" and v[9] == 1 and v[8] == 1),
-    # "ABS1", version 1, its size (3032): how to play shown (guide at 3014), the first level last played (3012), some
-    # seconds of play (3024); after the reinstall, from the copy, more of them
-    "angrybirds": (lambda v: len(v) == 3032 and v[:4] == b"ABS1" and v[3014] == 1
-                   and struct.unpack_from("<H", v, 3012)[0] == 0 and struct.unpack_from("<I", v, 3024)[0] >= 2,
-                   lambda v: len(v) == 3032 and v[:4] == b"ABS1" and v[3014] == 1
-                   and struct.unpack_from("<I", v, 3024)[0] >= 4),
+    # "ABS1", version 2, its size, the progress packed (3020 bytes): how to play shown (guide at 3006), the first level
+    # last played (3004), some seconds of play (3016); after the reinstall, from the copy, more of them
+    "angrybirds": (lambda v: (p := angrybirds_progress(v)) is not None and p[3006] == 1
+                   and struct.unpack_from("<H", p, 3004)[0] == 0 and struct.unpack_from("<I", p, 3016)[0] >= 2,
+                   lambda v: (p := angrybirds_progress(v)) is not None and p[3006] == 1
+                   and struct.unpack_from("<I", p, 3016)[0] >= 4),
     # "PTK1", version 1, its size (768): the guide read (763), Summer 1 chosen (760), its checksum good (FNV-1a at 764);
     # after the reinstall, from the copy, the same
     "polytrack": (lambda v: polytrack_ok(v) and v[763] == 1 and v[760] == 0,

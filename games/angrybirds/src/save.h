@@ -1,8 +1,10 @@
 /* Angry Birds: what is kept, in angrybirds.sav, and a copy of it in a Python script, angrybirds_saves.py
  * (installing apps from the NumWorks website keeps only scripts, so the save comes back from it).
  *
- * One format: a magic, a version, its size, then the progress, then a checksum of all before it. A file that is
- * damaged, cut short or from elsewhere is not read: the copy is tried, then a fresh start. */
+ * A magic, a version, the file's size, then the progress, then a checksum of all before it. Version 2 packs the
+ * progress (games/common/np_lz.h): mostly zeros, 3 KB become a few hundred bytes of the calculator's 42 KB.
+ * Version 1 (as it is) is still read. A file that is damaged, cut short or from elsewhere is not read: the copy is
+ * tried, then a fresh start. */
 #ifndef AB_SAVE_H
 #define AB_SAVE_H
 #include <stdbool.h>
@@ -12,7 +14,7 @@
 #define AB_SAVE_NAME "angrybirds.sav"
 #define AB_COPY_NAME "angrybirds_saves.py"
 #define AB_MAGIC 0x31534241u     /* "ABS1" */
-#define AB_VERSION 1
+#define AB_VERSION 2
 
 enum { LV_CLEARED = 1, LV_FEATHER = 2, LV_OPEN = 4 };
 
@@ -30,6 +32,7 @@ typedef struct {
   uint32_t played;                /* seconds of play */
 } Progress;
 
+/* version 1's file */
 typedef struct {
   uint32_t magic;
   uint16_t version, size;
@@ -39,11 +42,10 @@ typedef struct {
 
 /* the memory saving and loading work in (the work buffer main.c keeps on the stack, free while the game saves):
    at least SAVE_SCRATCH bytes */
-#define SAVE_SCRATCH 8192
+#define SAVE_SCRATCH (20 * 1024)
 void save_scratch(void *mem);
 void save_fresh(Progress *p);
 uint32_t save_sum(const void *data, uint32_t n);
-bool save_ok(const SaveFile *f);
 bool save_load(Progress *p);      /* false: a fresh start */
 bool save_write(const Progress *p);
 #endif

@@ -234,6 +234,7 @@ static bool next_level_exists(void) {
 }
 
 /* ------------------------------------------------------------------ frame */
+_Static_assert(SAVE_SCRATCH <= WORK_BYTES, "the work buffer holds the save's scratch memory");
 void ui_init(void *mem, int size, uint16_t *strip) {
   arena = mem, arena_size = size;
   gfx_buf = strip;
@@ -721,7 +722,8 @@ static void scene_message(void *ctx) {
   panel(20, 50, 280, 130);
   if (screen == S_SAVE_ERROR) {
     gfx_text_center(&np_font_title, SCREEN_W / 2, 82, "Storage is full", COL_CREAM, 256);
-    gfx_text_center(&np_font_body, SCREEN_W / 2, 112, "Delete a file to save your progress.", COL_CREAM, 256);
+    gfx_text_center(&np_font_body, SCREEN_W / 2, 112, "Delete a script in Python, or reset", COL_CREAM, 256);
+    gfx_text_center(&np_font_body, SCREEN_W / 2, 130, "a game in NumPlay's Settings.", COL_CREAM, 256);
     key_line("OK try again  -  Back quit without saving");
   } else {
     gfx_text_center(&np_font_title, SCREEN_W / 2, 82, "Too big", COL_CREAM, 256);
