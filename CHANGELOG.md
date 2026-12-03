@@ -2,6 +2,11 @@
 
 What's new in each version of NumPlay. Every file of every version is on the [downloads page](https://github.com/Mason363/NumPlay/releases).
 
+## 1.24.33: Angry Birds saves small
+
+- **Angry Birds:** its save takes about 1 KB instead of 7 KB of the calculator's 42 KB, so "Storage is full" is rare. When it is, the game says how to make room.
+- **Epsilon 26.4.1:** the games on their own (Doom.nwa, CookieClicker.nwa and the others) start as NumPlay does since 1.24.32. So does Retro-Go from NumPlay Studio.
+
 ## 1.24.32: Epsilon 26.4.1
 
 - **Epsilon 26.4.1:** the home screen no longer smears and NumPlay no longer restarts the calculator. When the calculator keeps only part of NumPlay, the Settings card says so.
