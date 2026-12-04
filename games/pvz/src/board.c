@@ -102,6 +102,7 @@ int board_collect(float x, float y, float r) {
     float dx = c->x - x, dy = c->y - y;
     if (dx * dx + dy * dy > r * r) continue;
     B.money += c->value;
+    progress.money = progress.money + c->value > 999990 ? 999990 : progress.money + c->value;
     fx_add(FX_COINFLY, c->x, c->y, 60, c->value);
     B.coins[i--] = B.coins[--B.ncoins];
     n++;
