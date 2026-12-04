@@ -2,6 +2,10 @@
 
 What's new in each version of NumPlay. Every file of every version is on the [downloads page](https://github.com/Mason363/NumPlay/releases).
 
+## 1.24.34: Plants vs. Zombies' money
+
+- **Plants vs. Zombies:** the coins you pick up add to your money.
+
 ## 1.24.33: Angry Birds saves small
 
 - **Angry Birds:** its save takes about 1 KB instead of 7 KB of the calculator's 42 KB, so "Storage is full" is rare. When it is, the game says how to make room.
