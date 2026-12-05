@@ -2,7 +2,7 @@
 
 <img src="../media/calcs/numworks.png" height="200" align="right" alt="NumWorks">
 
-27 games in one app, NumPlay.nwa, and 51 big games that install on their own. For the N0110, N0115 and N0120.
+27 games in one app, NumPlay.nwa, and 52 big games that install on their own. For the N0110, N0115 and N0120.
 
 ## Install
 
@@ -53,7 +53,7 @@ The games use the calculator's own keys: arrows to move, **OK** and **EXE** to a
 | [Ultimate Tic-Tac-Toe](../../games/uttt/README.md) | Tic-tac-toe in tic-tac-toe |
 | [Sokoban](../../games/sokoban/README.md) | Push every box home |
 
-## The 51 big games
+## The 52 big games
 
 Each one installs on its own, the same way.
 
@@ -110,6 +110,7 @@ Each one installs on its own, the same way.
 | [Hollow Knight: Fungal Wastes](../../games/hkfungal/README.md) | Hallownest past Greenpath | [HollowKnightFungalWastes.nwa](https://github.com/Mason363/NumPlay/releases/latest/download/HollowKnightFungalWastes.nwa) |
 | [circloO](../../games/circloo/README.md) | Roll the ball, grow the circle | [CircloO.nwa](https://github.com/Mason363/NumPlay/releases/latest/download/CircloO.nwa) |
 | [G-Switch 2](../../games/gswitch2/README.md) | Flip gravity at full speed | [GSwitch2.nwa](https://github.com/Mason363/NumPlay/releases/latest/download/GSwitch2.nwa) |
+| [The World's Hardest Game](../../games/worldshardestgame/README.md) | Dodge the dots, grab the coins | [WorldsHardestGame.nwa](https://github.com/Mason363/NumPlay/releases/latest/download/WorldsHardestGame.nwa) |
 
 <br clear="right">
 

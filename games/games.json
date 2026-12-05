@@ -2228,5 +2228,32 @@
     "repo": "https://github.com/Mason363/NumPlay/tree/main/games/gswitch2",
     "default": false,
     "xl": true
+  },
+  {
+    "id": "worldshardestgame",
+    "rank": 51,
+    "title": "The World's Hardest Game",
+    "tagline": "Dodge the dots, grab the coins",
+    "credit": "Based on The World's Hardest Game by Snubby Land",
+    "top": "0x7375F0",
+    "bottom": "0x1E1F6E",
+    "accent": "0xFF2525",
+    "colors": 16,
+    "records": [
+      "whg.sav",
+      "whg_saves.py"
+    ],
+    "shots": [
+      "docs/shot.png"
+    ],
+    "repo": "https://github.com/Mason363/NumPlay/tree/main/games/worldshardestgame",
+    "default": false,
+    "xl": true,
+    "ports": [
+      "sdl",
+      "web",
+      "nspire",
+      "casio-cg"
+    ]
   }
 ]

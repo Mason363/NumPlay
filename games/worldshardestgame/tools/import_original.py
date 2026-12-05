@@ -211,7 +211,7 @@ def main():
     rgb[:,:,3]=alpha;im=Image.fromarray(rgb).resize((300,78),Image.Resampling.LANCZOS)
     im.save(ROOT/'docs/original-title.png');q=im.convert('RGB').quantize(colors=31,dither=Image.Dither.NONE);p=q.getpalette()[:93]
     cp=[0]+[((p[i]>>3)<<11)|((p[i+1]>>2)<<5)|(p[i+2]>>3)for i in range(0,93,3)]
-    raw=[v+1 if alpha>=128 else 0 for v,alpha in zip(q.tobytes(),im.getchannel('A').tobytes())];rle=[];at=0
+    raw=[v+1 if alpha>=128 else 0 for v,alpha in zip(q.tobytes(),im.getchannel('A').tobytes())];raw[77*300:]=[0]*(len(raw)-77*300);rle=[];at=0  # (row 77: the top of the original's VERSION 1.0)
     while at<len(raw):
         end=at+1
         while end<len(raw) and raw[end]==raw[at] and end-at<255:end+=1

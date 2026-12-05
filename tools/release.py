@@ -26,7 +26,6 @@ REPO = "https://github.com/Mason363/NumPlay"
 EXTRAS = set()
 # games too big to fit next to NumPlay on the calculator: only on their own, in a section of their own
 ALONE = {
-    "worldshardestgame": ("The World's Hardest Game", "all 30 original stages, with coins, checkpoints and local records; by Bobydeluxe"),
     "celeste": ("Celeste", "the whole climb up Celeste Mountain"),
     "hollowknight": ("Hollow Knight", "from King's Pass to Hornet in Greenpath"),
     "hkfungal": ("Hollow Knight: Fungal Wastes", "Hallownest past Greenpath, sharing Hollow Knight's saves"),
@@ -79,6 +78,7 @@ ALONE = {
     "doodlejump": ("Doodle Jump", "Lima Sky's endless climb on graph paper: every platform, spring, jetpack and monster, with the game's own pictures"),
     "flappydunk": ("Flappy Dunk", "Voodoo's winged ball through the hoops: the endless run and all 51 challenges, with the game's balls, wings, hoops and flames"),
     "gswitch2": ("G-Switch 2", "Vasco Freitas's gravity-flipping runner: all 3 Story levels (30 checkpoints), 63 Endless chunks and 2 to 8 player Multiplayer"),
+    "worldshardestgame": ("The World's Hardest Game", "Snubby Land's red square past the blue dots: all 30 levels, read from the original"),
     "numpico": ("NumPico", "PICO-8 carts on the calculator: add your own .p8 and .p8.png carts in NumPlay Studio"),
 }
 VARIANTS = [

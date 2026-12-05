@@ -2,7 +2,7 @@
 
 <img src="../media/calcs/nspire.png" height="200" align="right" alt="TI-Nspire CX">
 
-78 games for the TI-Nspire CX and CX II, CAS or not: NumBlocks, Hollow Knight, NumDrive, Celeste, Balatro, Undertale and more. The same games as on the NumWorks, made for this calculator's screen and keys.
+79 games for the TI-Nspire CX and CX II, CAS or not: NumBlocks, Hollow Knight, NumDrive, Celeste, Balatro, Undertale and more. The same games as on the NumWorks, made for this calculator's screen and keys.
 
 <a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay-Nspire.zip"><img src="https://img.shields.io/badge/Download-NumPlay--Nspire.zip-1E7F74?style=for-the-badge" alt="Download NumPlay-Nspire.zip"></a>
 
@@ -91,7 +91,7 @@ The NumWorks keys: `left`, `up`, `down`, `right`, `ok`, `back`, `home`, `onoff`,
 
 A key you set gives only the new key: `del = back` takes ⌫ off del. Two Nspire keys can give the same NumWorks key.
 
-## The 78 games
+## The 79 games
 
 | Game | |
 | --- | --- |
@@ -173,6 +173,7 @@ A key you set gives only the new key: `del = back` takes ⌫ off del. Two Nspire
 | [2 3 4 Players](../../games/fourplayer/README.md) | One key each, 14 party games |
 | [Hollow Knight: Fungal Wastes](../../games/hkfungal/README.md) | Hallownest past Greenpath |
 | [circloO](../../games/circloo/README.md) | Roll the ball, grow the circle |
+| [The World's Hardest Game](../../games/worldshardestgame/README.md) | Dodge the dots, grab the coins |
 
 <br clear="right">
 

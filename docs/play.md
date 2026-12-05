@@ -973,6 +973,22 @@ You run by yourself. Flip gravity to fall to the ceiling or back to the floor, p
 
 <br clear="right">
 
+## The World's Hardest Game
+
+<img src="../games/worldshardestgame/docs/shot.png" width="320" align="right" alt="The World's Hardest Game">
+
+| Key | What it does |
+| --- | --- |
+| **Arrows** | Move the red square, diagonals too |
+| **OK** or **EXE** | Choose, and start a level |
+| **EXE** on the title | A new run |
+| **Back** | Pause: Resume, Retry checkpoint, How to play, Main menu, Quit game |
+| **Home** | Save and quit |
+
+You're the red square. Dodge the blue dots, take every yellow coin, and reach the green zone at the other end. The green zones in between are checkpoints. Touching a dot sends you back to the last one and takes back the coins you got since. There are 30 levels, and your deaths are counted.
+
+<br clear="right">
+
 ## NumPico
 
 <img src="../games/numpico/docs/shot.png" width="320" align="right" alt="NumPico playing Combo Pool">

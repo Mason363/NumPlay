@@ -1,90 +1,69 @@
-# The World's Hardest Game for NumWorks
+> **The World's Hardest Game is a [NumPlay](../../README.md) game that comes on its own.** Get `WorldsHardestGame.nwa` from the [latest release](https://github.com/Mason363/NumPlay/releases/latest).
 
-A native adaptation of **Snubby Land's original version 1.0**, with all **30
-levels**, for N0110, N0115 and N0120. Adapted by **Bobydeluxe**. Everything in the
-game is in English.
+<p align="center">
+  <img src="src/icon.png" width="84" alt="The World's Hardest Game icon">
+</p>
 
-![Menu](docs/menu.png)
-![Native gameplay](docs/gameplay.gif)
+<h1 align="center">The World's Hardest Game</h1>
 
-Move the red square through each maze, avoid the enemy circles, collect every
-yellow coin and reach the green finish. Other green regions are checkpoints.
-Deaths are unlimited; fewer deaths is a better score. A death removes that
-level's collected coins and returns the player to the latest checkpoint.
+<p align="center">
+  <b>Dodge the dots and grab the coins, on the NumWorks calculator.</b><br>
+  All 30 levels of the original.
+</p>
 
-The stage layouts, checkpoints, visible coins, palettes and enemy trajectories
-come from the original Flash game, rather than newly invented levels. Player
-movement retains its original three pixels per 30 Hz step, including independent
-diagonal movement. The original five collision probes and inset wall probes are
-preserved. Obstacles continue moving during the original death fade. The three
-advice screens and stage announcements are retained.
+<p align="center">
+  <a href="https://github.com/Mason363/NumPlay/releases/latest/download/WorldsHardestGame.nwa"><b>Download WorldsHardestGame.nwa</b></a>
+  &nbsp;·&nbsp; <a href="#controls">Controls</a>
+</p>
 
-## Install and play
+<p align="center">
+  <img src="../../docs/media/gallery/worldshardestgame.gif" width="640" alt="The World's Hardest Game: the red square slips past the blue dots to clear level 1, then level 2's dots start">
+</p>
 
-Install **WorldsHardestGame.nwa** with the NumWorks external-app installer.
+## Highlights
 
-| Key | Action |
+* **The original's 30 levels:** their walls, coins, checkpoints and every dot's path, read from the game's Flash file.
+* **Its moves:** the square's speed, its diagonals and its walls, as in the original.
+* **Its tips and taunts** before the levels.
+* **Your records:** the fewest deaths, the last run and the furthest level.
+* **Saved as you go:** your run comes back where you left it. It is copied into `whg_saves.py` too, so installing the app again doesn't erase it.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/title.png" width="260" alt="The title"><br><sub>The title</sub></td>
+    <td align="center"><img src="docs/coins.png" width="260" alt="Level 18, a field of coins and dots"><br><sub>Level 18</sub></td>
+    <td align="center"><img src="docs/level29.png" width="260" alt="Level 29"><br><sub>Level 29</sub></td>
+  </tr>
+</table>
+
+## How to play
+
+You're the red square. Dodge the blue dots, take every yellow coin, and reach the green zone at the other end. The green zones in between are checkpoints. Touching a dot sends you back to the last one and takes back the coins you got since.
+
+## Controls
+
+| Key | What it does |
 | --- | --- |
-| Arrows | Move the square; select menu options |
-| OK | Select; advance an advice screen or skip a stage announcement |
-| EXE on the home menu | Start a new run, with confirmation if one exists |
-| Back | Pause, return or cancel |
-| Home / Power | Save and exit safely |
+| Arrows | Move, diagonals too; in the menus, choose |
+| OK or EXE | Choose, and start a level |
+| EXE on the title | A new run |
+| Back | Pause (Resume, Retry checkpoint, How to play, Main menu, Quit game), or go back |
+| Home | Save and quit |
 
-The pause menu offers Resume, Retry checkpoint, How to play, Main menu and Quit
-game. Retry checkpoint counts as a death. Pausing freezes the enemy cycles too.
-Continue resumes the saved square position, coins, checkpoint, death count and
-enemy phase. Starting a new run keeps completed-run records.
+## Good to know
 
-## Calculator changes
-
-The 550 x 400 original scene is scaled to the calculator's 320 x 240 screen.
-The title uses the original artwork; interactive text uses native antialiased
-fonts. Board rows share a compact 32-colour palette. Local completed-run records
-replace the website's online leaderboard, and the web-link buttons become How to
-play and Credits. A pause menu and saved Continue are added. There is no audio:
-NumWorks calculators have no speaker. This is a native adaptation, not a Flash
-emulator or a claim of pixel-identical output on a smaller screen.
-
-`whg.sav` is a versioned, CRC-checked **72-byte** profile. `whg_save.py` is its
-inert hexadecimal backup in comments. The NumWorks installer preserves Python
-scripts, so keeping this script lets progress return after an app reinstall.
-It is never executed. A full calculator reset deletes both. Full storage offers
-retry, return, or an explicit exit without saving; other files are preserved.
-
-All stages and animation data stay in flash. The game uses a 10 KiB drawing strip
-and fixed-size state, without a framebuffer, decoded atlas, heap or runtime
-download. Logic runs at the original **30 Hz**, independently of drawing speed.
-Static menus and advice pages redraw only when needed.
-
-See [validation](docs/validation.md) for measured sizes, timing and test limits,
-and [reference data](docs/reference.md) for provenance and regeneration.
-
-## Build and test
-
-Requirements: ARM GCC with newlib, nwlink 1.0.0, Python 3 with Pillow,
-pyelftools and Unicorn 2.1.4, plus a C compiler for host tests.
-
-```sh
-make -C games/worldshardestgame build NWLINK=nwlink
-make -C games/worldshardestgame test
-make -C games/worldshardestgame test-arm NWLINK=nwlink
-```
-
-`PYTHON`, `TOOLCHAIN`, `HOST_CC` and `NWLINK` can be supplied to Make. The release
-output is `games/worldshardestgame/output/WorldsHardestGame.nwa`.
-The generated tables are included: JPEXS and the original SWF are not required
-to compile or play. It is a separate download in NumPlay's big-game section, outside the default launcher and customizer kit. From the repository root, `make build/data/apps/WorldsHardestGame.nwa` or `python tools/build.py --game worldshardestgame` builds it.
+* **On its own:** installing it from the NumWorks website swaps out NumPlay and the other apps, and installing NumPlay again swaps it back out. Your progress in each one is kept. NumPlay Studio can put it in a NumPlay of your own.
+* **What's left out:** music and sound, and the online scores.
 
 ## Credits
 
-- **Stephen Critoph / Snubby Land** created The World's Hardest Game; **Armor
-  Games** published it. Original levels, trajectories, title and visual design
-  remain credited to their creators. [Original game](https://armorgames.com/play/1043/the-worlds-hardest-game).
-- Original music by **Snayk** and sounds credited to **Flashkit.com**; neither is
-  installed in this adaptation.
-- Native adaptation, controls, save system and tests by **Bobydeluxe**.
-- NumPlay supplies its strip renderer, fonts and firmware/file helpers under
-  GPL-3.0. The original game's materials retain their original ownership.
+Inspired by The World's Hardest Game by Stephen Critoph (Snubby Land), published by Armor Games, not affiliated with them. Go play the original.
 
-This unofficial adaptation is not affiliated with Snubby Land or Armor Games.
+* The levels, the dots' paths and the title come from the game's Flash file ([how](docs/reference.md)).
+* **Bobydeluxe** brought The World's Hardest Game to NumPlay.
+
+Made by Mason Chen as part of NumPlay.
+
+## License
+
+The game's code is licensed under the GNU General Public License v3.0: see the `LICENSE` file at the root of the repository. The game's levels and title keep their own terms (see Credits).

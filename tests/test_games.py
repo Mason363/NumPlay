@@ -19,6 +19,7 @@ import os
 import struct
 import sys
 import tempfile
+import zlib
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
 import emu  # noqa: E402
@@ -353,6 +354,10 @@ GAMES = {
     "gswitch2": ("GSwitch2.nwa", "gswitch2.sav",
                  presses((1500, "ok"), (2800, "ok"), (3800, "ok")), 5500,
                  presses((1500, "down"), (2100, "ok")), 3800),
+    # Play, level 1's taunt, then down and right a while; Home saves. Next time, from the copy, the menu, then On/Off
+    "worldshardestgame": ("WorldsHardestGame.nwa", "whg.sav",
+                          presses((1500, "ok"), (2500, "ok"), (3200, "down", 600), (3900, "right", 1500)), 6500,
+                          presses((1500, "right")), 3500),
     # Play, the first level, the gas held a while; Home saves. Next time, from the copy, the map, then On/Off
     "motox3m": ("MotoX3M.nwa", "motox3m.sav",
                 presses((1500, "ok"), (2200, "ok"), (3000, "up", 4000)), 9000,
@@ -484,7 +489,8 @@ COPIES = {"championisland": "champion_saves.py", "numblocks": "numblocks_saves.p
           "kingdomrush": "kingdomrush_saves.py",
           "mrbullet": "mrbullet_saves.py", "motox3m": "motox3m_saves.py", "amongus": "amongus_saves.py", "imposter": "imposter_saves.py",
           "fourplayer": "fourplayer_saves.py", "circloo": "circloo_saves.py", "doodlejump": "doodlejump_saves.py",
-          "flappydunk": "flappydunk_saves.py", "gswitch2": "gswitch2_saves.py"}
+          "flappydunk": "flappydunk_saves.py", "gswitch2": "gswitch2_saves.py",
+          "worldshardestgame": "whg_saves.py"}
 
 
 def paperclips_ok(v):
@@ -546,6 +552,11 @@ def doodlejump_ok(v):
     for x in v[8:]:
         h = (h ^ x) * 16777619 & 0xFFFFFFFF
     return struct.unpack_from("<I", v, 4)[0] == h
+
+
+def whg_ok(v):
+    """The World's Hardest Game's save: "WHG1", version 1, 72 bytes, a run under way, a CRC-32 of the rest at the end"""
+    return len(v) == 72 and v[:5] == b"WHG1\1" and v[5] == 1 and zlib.crc32(v[:68]) == struct.unpack_from("<I", v, 68)[0]
 
 
 def gswitch2_ok(v):
@@ -842,6 +853,8 @@ CHECKS = {
     "circloo": (lambda v: len(v) == 112 and v[:8] == b"COOS\x01\x00\x68\x00" and v[8:10] == bytes([2, 2]),) * 2,
     # "GSW2", version 1, 56 bytes with FNV-1a checksum; after the reinstall, restored from gswitch2_saves.py
     "gswitch2": (gswitch2_ok, gswitch2_ok),
+    # "WHG1", version 1, 72 bytes with a CRC-32: a run under way; after the reinstall, restored from whg_saves.py
+    "worldshardestgame": (whg_ok, whg_ok),
     "breakout": (lambda v: len(v) == 12 and v[:2] == b"B\2" and v[4] == 1 and struct.unpack_from("<I", v, 8)[0] >= 10,
                  lambda v: v[4] == 0 and struct.unpack_from("<I", v, 8)[0] >= 1),  # best kept, shake off
     # Air Hockey and the easy computer chosen; then the normal computer and Tanks, the tallies of the six games kept
