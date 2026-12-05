@@ -2,6 +2,11 @@
 
 What's new in each version of NumPlay. Every file of every version is on the [downloads page](https://github.com/Mason363/NumPlay/releases).
 
+## 1.24.35: The World's Hardest Game
+
+- **The World's Hardest Game:** dodge the dots and grab the coins. All 30 levels of the original. WorldsHardestGame.nwa, brought by Bobydeluxe.
+- **Tetris:** a little smaller.
+
 ## 1.24.34: Plants vs. Zombies' money
 
 - **Plants vs. Zombies:** the coins you pick up add to your money.
