@@ -1,6 +1,6 @@
 {
- "version": "1.24.34",
- "commit": "cceecb9721d18145c00f52b8bcd55869606c2595",
+ "version": "1.24.35",
+ "commit": "840e8c9567576e5947ce283e7747fa6922c289c9",
  "targets": {
   "ti84ce": {
    "balatro": {
@@ -406,6 +406,10 @@
    "circloo": {
     "file": "circloo.tns",
     "size": 192092
+   },
+   "worldshardestgame": {
+    "file": "worldshardestgame.tns",
+    "size": 289156
    }
   },
   "casio-cg": {
@@ -700,6 +704,10 @@
    "fourplayer": {
     "file": "fourplayer.g3a",
     "size": 121016
+   },
+   "worldshardestgame": {
+    "file": "worldshardestgame.g3a",
+    "size": 293192
    }
   }
  }
