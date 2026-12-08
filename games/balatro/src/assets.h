@@ -5,8 +5,8 @@
 
 #define ART_CW 35
 #define ART_CH 47
-#define ART_NSPRITES 385
-#define ART_NGROUPS 6
+#define ART_NSPRITES 399
+#define ART_NGROUPS 7
 #define ART_TMPL_JOKER 0
 #define ART_TMPL_CONS 157
 #define ART_TMPL_VOUCH 211
@@ -16,6 +16,7 @@
 #define ART_G_DECK 3
 #define ART_G_MISC 4
 #define ART_G_LOGO 5
+#define ART_G_BACK 6
 #define SPR_TMPL_JOKER 0
 #define SPR_J 1
 #define SPR_JSOUL 151
@@ -35,6 +36,7 @@
 #define SPR_STAKE 382
 #define SPR_CHIP 383
 #define SPR_LOGO 384
+#define SPR_BACK 385
 typedef struct { uint32_t off : 24, group : 8; uint8_t w, h; } art_sprite_t;
 extern const art_sprite_t art_sprites[ART_NSPRITES];
 extern const uint8_t art_blob[];

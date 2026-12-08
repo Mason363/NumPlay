@@ -198,7 +198,7 @@ Don't floor it the whole way: too much gas flips the car.
 | **Toolbox** / **Var** | Run info / your deck |
 | **Back** | Options |
 
-Hold **OK** or **EXE** to speed up the scoring.
+Hold **OK** or **EXE** to speed up the scoring. **Left / Right** picks the deck for a new run.
 
 <br clear="right">
 

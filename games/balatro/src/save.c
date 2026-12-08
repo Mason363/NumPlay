@@ -10,13 +10,13 @@
 
 static const char NAME[] = "balatro.sav";
 #define MAGIC 0xBA
-#define VERSION 1
+#define VERSION 2 /* 2: the run's deck (version 1 runs are Red Deck) */
 settings_t S = {1, 0, 0, 0, 0, 0};
 
 #include "gfx.h"
 static uint8_t *buf;
 static int bufsize;
-static int pos, len, reading, bad;
+static int pos, len, reading, bad, version;
 
 static void blk(void *p, int n) {
   if (bad || n < 0) return;
@@ -65,6 +65,7 @@ static void sync_run(void) {
   F(npack);
   A(pack, R.npack, MAXPACK);
   blk(&R.cash_blind, (int)(offsetof(run_t, end_marker) - offsetof(run_t, cash_blind)));
+  if (version >= 2) F(back), F(cash_discards);
 }
 
 static uint32_t sum(const uint8_t *p, int n) {
@@ -75,7 +76,7 @@ static uint32_t sum(const uint8_t *p, int n) {
 
 void save_write(int with_run) {
   buf = g_scratch(&bufsize);
-  pos = 0, reading = 0, bad = 0;
+  pos = 0, reading = 0, bad = 0, version = VERSION;
   uint8_t head[3] = {MAGIC, VERSION, (uint8_t)(with_run ? 1 : 0)};
   blk(head, 3);
   blk(&S, (int)sizeof S);
@@ -97,17 +98,18 @@ int save_read(void) {
   len = (int)n;
   uint32_t h;
   memcpy(&h, buf + n - 4, 4);
-  if (buf[0] != MAGIC || buf[1] != VERSION || sum(buf, (int)n - 4) != h) return 0;
-  pos = 3, reading = 1, bad = 0;
+  if (buf[0] != MAGIC || buf[1] < 1 || buf[1] > VERSION || sum(buf, (int)n - 4) != h) return 0;
+  pos = 3, reading = 1, bad = 0, version = buf[1];
   settings_t s2;
   blk(&s2, (int)sizeof s2);
   if (bad) return 0;
   if (s2.speed > 3) s2.speed = 1;
+  if (s2.deck >= N_BACK) s2.deck = 0;
   S = s2;
   if (!buf[2]) return 0;
   memset(&R, 0, sizeof R);
   sync_run();
-  if (bad || pos != len - 4 || R.phase > PH_WIN || R.njokers > MAXJ || R.ncons > MAXCONS) {
+  if (bad || pos != len - 4 || R.phase > PH_WIN || R.njokers > MAXJ || R.ncons > MAXCONS || R.back >= N_BACK) {
     memset(&R, 0, sizeof R);
     return 0;
   }

@@ -22,6 +22,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 A = os.path.join(ROOT, "assets")
 CW, CH = 35, 47
 MAXCOL = 24  # colours per sprite
+BACKCOL = 16  # deck backs (a palette of their own)
 
 
 def sheet(name):
@@ -75,6 +76,8 @@ BOOSTER_POS = [[(0, 0), (0, 2), (2, 2)], [(0, 1), (0, 3), (2, 3)], [(0, 6), (0, 
 # Enhancers.png: back, base, stone, gold, bonus, mult, wild, lucky, glass, steel
 ENH_POS = [(0, 0), (1, 0), (5, 0), (6, 0), (1, 1), (2, 1), (3, 1), (4, 1), (5, 1), (6, 1)]
 SEAL_POS = [(2, 0), (5, 4), (6, 4), (4, 4)]  # Gold, Red, Blue, Purple
+# deck backs, Blue to Erratic (Red's is E0), from game.lua's P_CENTERS
+BACK_POS = [(0, 2), (1, 2), (2, 2), (3, 2), (0, 3), (3, 0), (6, 2), (3, 3), (1, 3), (3, 4), (4, 3), (2, 4), (4, 2), (2, 3)]
 BLIND_ROWS = 31  # BlindChips.png rows (first frame of each), 34x34
 TAG_POS = [(0, 0), (1, 0), (2, 0), (3, 0), (0, 1), (1, 1), (2, 1), (3, 1), (0, 2), (1, 2), (2, 2), (3, 2), (4, 2),
            (1, 3), (2, 3), (3, 3), (4, 0), (5, 0), (5, 1), (5, 3), (4, 1), (0, 3), (5, 2), (4, 3)]
@@ -112,6 +115,8 @@ def collect():
     out.append(("deck", "DEBUFF", card(E, 4, 0)))
     for i, f in enumerate(faces.make_faces(os.path.join(A, "8BitDeck.png"))):
         out.append(("deck", f"F{i}", f))
+    for i, (x, y) in enumerate(BACK_POS):
+        out.append(("back", f"BACK{i}", card(E, x, y)))
     BC = sheet("BlindChips.png")
     for r in range(BLIND_ROWS):
         out.append(("misc", f"B{r}", cell(BC, 0, r, 34, 34).resize((26, 26), Image.BOX)))
@@ -138,7 +143,7 @@ def quantize_local(img, k):
 
 def build_group(items, ncol=255):
     """Returns palette (list of rgb), [index arrays]."""
-    locs = [quantize_local(im, MAXCOL) for (_, _, im) in items]
+    locs = [quantize_local(im, BACKCOL if g == "back" else MAXCOL) for (g, _, im) in items]
     pix = np.concatenate([rgb[al >= 128] for rgb, al in locs])
     uniq = np.unique(pix, axis=0)
     if len(uniq) <= ncol:
@@ -279,7 +284,7 @@ def pack_font(gl, h, chars=None):
 
 
 # ------------------------------------------------------------------ output
-GROUPS = ["joker", "cons", "vouch", "deck", "misc", "logo"]
+GROUPS = ["joker", "cons", "vouch", "deck", "misc", "logo", "back"]
 TEMPLATED = {"joker", "cons", "vouch"}
 
 

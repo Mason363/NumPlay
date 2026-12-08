@@ -216,6 +216,9 @@ void level_up(int h, int amount, int src) {
   }
 }
 
+/* Plasma Deck: X2 base Blind size (ante_scaling) */
+double blind_target(int b) { return blind_amount(R.ante) * blind_info[b].mult2 / 2.0 * (R.back == PLASMA_DECK ? 2 : 1); }
+
 double blind_amount(int ante) {
   static const int amounts[8] = {300, 800, 2000, 5000, 11000, 20000, 35000, 50000};
   if (ante < 1) return 100;
@@ -693,7 +696,7 @@ static void set_blind(int b) {
   R.blind = (uint8_t)b;
   R.blind_disabled = 0, R.blind_triggered = 0, R.blind_prepped = 1;
   R.blind_hands = 0, R.mouth_hand = -1, R.water_sub = 0, R.needle_sub = 0;
-  R.blind_chips = blind_amount(R.ante) * blind_info[b].mult2 / 2.0;
+  R.blind_chips = blind_target(b);
   R.chips = 0;
   if (b == BL_FISH) R.blind_prepped = 0;
   if (b == BL_WATER) {
@@ -831,9 +834,13 @@ void blind_defeat(void) {
   R.temp_handsize = 0;
   R.temp_reroll = -1;
   reset_round_cards();
-  /* cash out */
+  /* Anaglyph Deck: a Double Tag after each Boss Blind */
+  if (boss && R.back == ANAGLYPH_DECK) add_tag(TAG_DOUBLE);
+  /* cash out (Green Deck: $2 per hand, $1 per discard left, no interest) */
+  int green = R.back == GREEN_DECK;
   R.cash_blind = blind_info[R.blind].dollars;
-  R.cash_hands = R.hands_left;
+  R.cash_hands = (int16_t)(R.hands_left * (green ? 2 : 1));
+  R.cash_discards = green ? R.discards_left : 0;
   int per[MAXJ];
   uint8_t ids[MAXJ];
   R.ncash_joker = (uint8_t)jokers_dollar_bonus(per, ids);
@@ -847,12 +854,12 @@ void blind_defeat(void) {
         break;
       }
   int interest = 0;
-  if (R.money >= 5) {
+  if (R.money >= 5 && !green) {
     int k = R.money / 5, cap = R.interest_cap / 5, amount = 1 + has_joker(J_TO_THE_MOON);
     interest = amount * (k < cap ? k : cap);
   }
   R.cash_interest = (int16_t)interest;
-  int total = R.cash_blind + R.cash_hands + R.cash_tag + R.cash_interest;
+  int total = R.cash_blind + R.cash_hands + R.cash_discards + R.cash_tag + R.cash_interest;
   for (int i = 0; i < R.ncash_joker; i++) total += R.cash_joker[i];
   R.cash_total = (int16_t)total;
   R.phase = won_now ? PH_WIN : PH_CASHOUT;
@@ -1502,7 +1509,7 @@ void sort_hand(int by_suit) {
 }
 
 /* ------------------------------------------------------------------ new run */
-void run_new(const char *seed) {
+void run_new(const char *seed, int back) {
   memset(&R, 0, sizeof R);
   if (seed && seed[0]) {
     for (int i = 0; i < 8 && seed[i]; i++) R.seed[i] = seed[i];
@@ -1513,7 +1520,7 @@ void run_new(const char *seed) {
   R.ante = 1;
   R.round = 0;
   R.base_hands = 4;
-  R.base_discards = 3 + 1; /* Red Deck: +1 discard every round */
+  R.base_discards = 3;
   R.joker_slots = 5;
   R.cons_slots = 2;
   R.interest_cap = 25;
@@ -1527,20 +1534,41 @@ void run_new(const char *seed) {
     R.hands[h].level = 1;
     R.hands[h].visible = h >= H_STRAIGHT_FLUSH;
   }
+  /* the deck (Back:apply_to_run) */
+  int d = R.back = (uint8_t)(back >= 0 && back < N_BACK ? back : RED_DECK);
+  switch (d) {
+    case RED_DECK: R.base_discards++; break;
+    case BLUE_DECK: R.base_hands++; break;
+    case YELLOW_DECK: R.money += 10; break;
+    case BLACK_DECK: R.base_hands--, R.joker_slots++; break;
+    case MAGIC_DECK: redeem(V_CRYSTAL_BALL); break;
+    case NEBULA_DECK: redeem(V_TELESCOPE), R.cons_slots--; break;
+    case GHOST_DECK: R.spectral_rate = 2; break;
+    case ZODIAC_DECK: redeem(V_TAROT_MERCHANT), redeem(V_PLANET_MERCHANT), redeem(V_OVERSTOCK_NORM); break;
+    case PAINTED_DECK: R.hand_size_mod += 2, R.joker_slots--; break;
+  }
   for (int s = 0; s < 4; s++)
     for (int r = 2; r <= 14; r++) {
       card_t c = {0};
       c.rank = (uint8_t)r, c.suit = (uint8_t)s, c.flags = CF_USED;
+      if (d == ABANDONED_DECK && r >= 11 && r <= 13) continue; /* no face cards */
+      if (d == CHECKERED_DECK) c.suit = (uint8_t)(s == S_CLUBS ? S_SPADES : s == S_DIAMONDS ? S_HEARTS : s);
+      if (d == ERRATIC_DECK) { /* each card any of the 52 */
+        int k = rng_int(0, 51);
+        c.rank = (uint8_t)(2 + k % 13), c.suit = (uint8_t)(k / 13);
+      }
       R.cards[R.ncards_alloc] = c;
       R.deck[R.ndeck++] = R.ncards_alloc++;
     }
-  R.starting_deck = 52;
+  R.starting_deck = R.ndeck;
   R.blind_state[0] = BS_SELECT, R.blind_state[1] = BS_UPCOMING, R.blind_state[2] = BS_UPCOMING;
   R.boss = (uint8_t)get_new_boss();
   R.skip_tag[0] = (uint8_t)tag_for_skip();
   R.skip_tag[1] = (uint8_t)tag_for_skip();
   next_voucher();
   reset_round_cards();
+  if (d == MAGIC_DECK) add_cons(C_FOOL, 0), add_cons(C_FOOL, 0);
+  if (d == GHOST_DECK) add_cons(C_HEX, 0);
   R.phase = PH_BLIND_SELECT;
   R.hands_left = (int16_t)round_hands();
   R.discards_left = (int16_t)round_discards();

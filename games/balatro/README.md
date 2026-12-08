@@ -29,7 +29,7 @@
 * **Scoring like the original:** cards score left to right, then held cards, then Jokers, with retriggers, editions and seals, and every chip and mult popping up.
 * **The look of the game:** the original card and Joker art, the moving paint background, the same panels, colours and font, the fire behind a hand that beats the Blind, and the foil, holographic, polychrome and negative sheens.
 * **Saves everything:** press Home at any moment and pick your run back up exactly where you left it.
-* Red Deck, White Stake.
+* All 15 decks, from Red to Erratic, on White Stake.
 
 <table>
   <tr>
@@ -74,7 +74,7 @@ The game speed can be changed in Options. "How to Play" in Options lists the key
 
 Balatro also runs on the TI-84 Plus CE, CE Python and TI-83 Premium CE: the same game, the same art and the moving background, drawn at 8 bits a pixel.
 
-1. Send `BALATRO.8xp` and every `BAL*.8xv` (17 files, about 680 KB of archive) with TI Connect CE.
+1. Send `BALATRO.8xp` and every `BAL*.8xv` (18 files, about 710 KB of archive) with TI Connect CE.
 2. Run `prgmBALATRO` (on OS 5.5 or later through [arTIfiCE](https://yvantt.github.io/arTIfiCE/)). It needs about 110 KB of free RAM, and no C libraries.
 
 | CE key | Action |

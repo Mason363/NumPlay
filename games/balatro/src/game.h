@@ -164,6 +164,9 @@ typedef struct {
   int32_t cards_played, cards_discarded, cards_bought, rerolls;
   int16_t max_ante_reached;
   uint8_t end_marker;
+  /* (save version 2 on) */
+  uint8_t back;          /* the deck: RED_DECK.. (data.h) */
+  int16_t cash_discards; /* Green Deck: $ for the discards left */
 } run_t;
 
 extern run_t R;
@@ -194,10 +197,11 @@ double hand_chips(int h);
 double hand_mult(int h);
 void level_up(int h, int amount, int anim_src);
 double blind_amount(int ante);
+double blind_target(int b);       /* the score blind b asks for this ante */
 const char *blind_name(int b);
 
 /* ------------------------------------------------------------ flow */
-void run_new(const char *seed);
+void run_new(const char *seed, int back);
 void run_start_blind_select(void);
 void blind_select(void);           /* play the blind on deck */
 void blind_skip(void);

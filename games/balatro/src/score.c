@@ -768,6 +768,12 @@ int play_hand(void) {
         hud();
       }
     }
+    /* Plasma Deck: chips and mult balanced (the final scoring step) */
+    if (R.back == PLASMA_DECK) {
+      chips = mult = dfloor((chips + mult) / 2);
+      hud();
+      ev_push(EV_BALANCE);
+    }
     /* destroyed cards: Sixth Sense, glass */
     int nfaces = 0, nglass = 0, ndest = 0;
     for (int i = 0; i < hi.nscoring; i++) {

@@ -17,7 +17,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mkdata import bpe, conv  # noqa: E402
 
-N_TEXTS = 320
+N_TEXTS = 334
 ESC0 = 252
 ENTRY = re.compile(r'T\(\s*"((?:[^"\\]|\\.)*)"\s*\)|"((?:[^"\\]|\\.)*)"')
 

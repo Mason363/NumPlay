@@ -24,7 +24,7 @@ typedef struct {
 static popup_t pops[10];
 static int popup_over(int x0, int y0, int x1, int y1);
 static char banner[40];
-static int banner_t;
+static int banner_t, balance_t;
 static int wait_ms;
 static int levelup_t, levelup_len, levelup_hand, levelup_level, levelup_old;
 static int shake;
@@ -321,6 +321,15 @@ static void play_event(ev_t *e) {
       wait_ms = (int)(1000 / sp);
       break;
     }
+    case EV_BALANCE: {
+      const char *s = T("Balanced");
+      int i = 0;
+      for (; s[i] && i < 39; i++) banner[i] = s[i];
+      banner[i] = 0;
+      banner_t = 2000, balance_t = 6300;
+      wait_ms = (int)(600 / sp);
+      break;
+    }
     case EV_BLIND_FLASH: V.blind_flash = 16; break;
     case EV_SORT: break;
     case EV_FLAME: V.flame = 1; break;
@@ -359,6 +368,7 @@ void ui_update(int dt) {
   for (int i = 0; i < 10; i++)
     if (pops[i].t > 0) pops[i].t -= (int16_t)(dt * (sp > 2 ? 2 : sp));
   if (banner_t > 0) banner_t -= dt;
+  if (balance_t > 0) balance_t -= dt;
   if (shake > 0) shake--;
   if (V.blind_flash) V.blind_flash--;
   /* the fire: while chips x mult on display beats the blind */
@@ -515,8 +525,10 @@ void draw_sidebar(void) {
   }
   int by = hy + 21, bh = 21, cw = 42;
   int cx0 = SB_X + 2, mx0 = SB_X + SB_W - 2 - cw;
-  cell(cx0, by, cw, bh, C_BLUE);
-  cell(mx0, by, cw, bh, C_RED);
+  /* purple a while after the Plasma Deck balanced them, then back */
+  int pk = balance_t >= 2000 ? 32 : balance_t > 0 ? balance_t * 32 / 2000 : 0;
+  cell(cx0, by, cw, bh, mix565(C_BLUE, HEXC(0xCC73D9), pk));
+  cell(mx0, by, cw, bh, mix565(C_RED, HEXC(0xCC73D9), pk));
   /* the flames stand on the boxes (the game's 2.5 unit sprite, bottom
      aligned) and rise a little over the panel's top edge, as in the game */
   g_clip(SB_X - 2, hy - 5, SB_W + 4, 48 + 5);
@@ -712,7 +724,7 @@ void draw_deck_pile(int focused) {
     int layers = n > 40 ? 3 : n > 20 ? 2 : 1;
     for (int k = layers - 1; k >= 0; k--) {
       g_sprite(SPR_E, DECK_X + k + 1, DECK_Y + k + 2, FX_SHADOW, 256);
-      g_sprite(SPR_E, DECK_X + k, DECK_Y - k - (focused ? 3 : 0), 0, 256);
+      g_sprite(BACK_SPR(R.back), DECK_X + k, DECK_Y - k - (focused ? 3 : 0), 0, 256);
     }
   }
   int total = 0;

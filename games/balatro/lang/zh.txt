@@ -583,7 +583,35 @@ Choose {C:attention}#1#{} of up to\n{C:attention}#2#{C:spectral} Spectral{} card
 Jumbo Spectral Pack	巨型幻灵包
 Mega Spectral Pack	超级幻灵包
 Red Deck	红色牌组
-{C:mult}+#1#{} discard\nevery round	每回合\n弃牌次数{C:mult}+#1#
+{C:mult}+#1#{} discard\nevery round	每回合\n{C:mult}+#1#{}次弃牌
+Blue Deck	蓝色牌组
+{C:chips}+#1#{} hand\nevery round	每回合\n{C:chips}+#1#{}次出牌
+Yellow Deck	黄色牌组
+Start with\nextra {C:money}$#1#	开局时\n额外获得{C:money}$#1#
+Green Deck	绿色牌组
+At end of each Round:\n{C:money}$#1# per remaining {C:chips}Hand\n{C:money}$#2# per remaining {C:mult}Discard\nEarn no {C:attention}Interest	每回合结束时：\n每剩一次{C:chips}出牌次数，获得{C:money}$#1#\n每剩一次{C:mult}弃牌次数，获得{C:money}$#2#\n不赚取任何{C:attention}利息
+Black Deck	黑色牌组
+{C:attention}+#1#{} Joker slot\n\n{C:chips}-#2#{} hand\nevery round	小丑牌槽位{C:attention}+#1#{}\n\n每回合\n出牌次数{C:chips}-#2#{}
+Magic Deck	魔法牌组
+Start run with the\n{C:tarot}#1#{} voucher\nand {C:attention}2{} copies\nof {C:tarot}#2#	开局时拥有\n{C:tarot}#1#{}优惠券\n和{C:attention}2{}张{C:tarot}#2#
+Nebula Deck	星云牌组
+Start run with the\n{C:planet}#1#{} voucher\n\n{C:mult}#2#{} consumable slot	开局时拥有\n{C:planet}#1#{}优惠券\n消耗牌槽位{C:mult}#2#{}
+Ghost Deck	幽灵牌组
+{C:spectral}Spectral{} cards may\nappear in the shop,\nstart with a {C:spectral}Hex{} card	商店中可能\n出现{C:spectral}幻灵牌{}\n初始带有{C:spectral}妖法{}牌
+Abandoned Deck	废弃牌组
+Start run with\nno {C:attention}Face Cards\nin your deck	开局时\n玩家牌组中\n没有{C:attention}人头牌
+Checkered Deck	方格牌组
+Start run with\n{C:attention}26{C:spades} Spades{} and\n{C:attention}26{C:mult} Hearts{} in deck	开局时\n牌组中有{C:attention}26{C:spades}张黑桃{}和\n{C:attention}26{C:mult}张红桃{}
+Zodiac Deck	黄道牌组
+Start run with\n{C:tarot}#1#{},\n{C:planet}#2#{},\nand {C:attention}#3#	开局时即拥有\n{C:tarot}#1#{}、\n{C:planet}#2#{}、\n和{C:attention}#3#
+Painted Deck	彩绘牌组
+{C:attention}+#1#{} hand size,\n{C:mult}#2#{} Joker slot	手牌上限{C:attention}+#1#{}\n小丑牌槽位{C:mult}#2#{}
+Anaglyph Deck	浮雕牌组
+After defeating each\n{C:attention}Boss Blind{}, gain a\n{C:attention}#1#	每次击败{C:attention}Boss盲注{}后\n获得一个{C:attention}#1#
+Plasma Deck	等离子牌组
+Balance {C:chips}Chips{} and\n{C:mult}Mult{} when calculating\nscore for played hand\n{C:mult}X#1#{} base Blind size	计算出牌分数时\n平衡{C:chips}筹码{}和{C:mult}倍率{}\n盲注要求分数{C:mult}X#1#{}
+Erratic Deck	古怪牌组
+All {C:attention}Ranks{} and\n{C:attention}Suits{} in deck\nare randomized	牌组中所有牌的\n{C:attention}点数{}和{C:attention}花色{}\n都是随机的
 Jack	J
 Queen	Q
 King	K
@@ -621,7 +649,6 @@ QUIT	退出
 CREDITS	制作者
 New Run	新游戏
 Continue	继续
-\003+1\020 discard\nevery round	每回合弃牌次数\003+1
 Round	回合
 Ante	底注
 Money	资金
@@ -673,6 +700,9 @@ Skip Blind	跳过
 Reroll Boss\n$10	重掷Boss\n$10
 Cash Out: 	兑现：
 Remaining Hands ($1 each)	剩余出牌(每次$1)
+Remaining Hands ($2 each)	剩余出牌(每次$2)
+Remaining Discards ($1 each)	剩余弃牌(每次$1)
+Balanced	平衡
 Defeat the Boss Blind	击败Boss盲注
  interest per $5 (	/每$5利息(最多
  max)	)

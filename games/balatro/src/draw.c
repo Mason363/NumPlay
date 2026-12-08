@@ -109,7 +109,7 @@ void draw_price(int x, int y, int cost, int affordable) {
 static const uint8_t enh_sprite[9] = {1, 4, 5, 6, 8, 9, 2, 3, 7};
 static const uint8_t suit_row[4] = {3, 0, 1, 2};
 
-void draw_card_back(int x, int y, int scale) { g_sprite(SPR_E, x, y, 0, scale); }
+void draw_card_back(int x, int y, int scale) { g_sprite(BACK_SPR(R.back), x, y, 0, scale); }
 
 void draw_card(const vcard_t *c, int x, int y, int scale, int focused) {
   (void)focused;
@@ -135,7 +135,7 @@ void draw_joker_sprite(int id, int ed, int x, int y, int scale, int flags) {
   const art_sprite_t *s = &art_sprites[spr];
   if (flags & 0x100) { /* face down */
     g_sprite(SPR_E, x + 1, y + 2, FX_SHADOW, scale);
-    g_sprite(SPR_E, x, y, 0, scale);
+    draw_card_back(x, y, scale);
     return;
   }
   int ox = (CW - s->w) / 2, oy = id == J_WEE ? (CH - s->h) / 2 : 0;
@@ -467,6 +467,17 @@ static void other_vars(int kind, int id, const void *extra) {
       case E_GOLD: v_int(0, 3); break;
       case E_LUCKY: v_num(0, probs_normal()), v_int(1, 20), v_int(2, 5), v_int(3, 20), v_int(4, 15); break;
     }
+  } else if (kind == TK_BACK) {
+    /* Back:generate_UI's loc_args */
+    static const int8_t n[N_BACK][2] = {{1}, {1}, {10}, {2, 1}, {1, 1}, {0}, {0, -1}, {0}, {0}, {0}, {0}, {2, -1}};
+    if (id < 12) v_int(0, n[id][0]), v_int(1, n[id][1]);
+    if (id == PLASMA_DECK) v_int(0, 2);
+    if (id == MAGIC_DECK) v_str(0, text_get(TXT_VOUCH + V_CRYSTAL_BALL, 0)), v_str(1, text_get(TXT_CONS + C_FOOL, 0));
+    if (id == NEBULA_DECK) v_str(0, text_get(TXT_VOUCH + V_TELESCOPE, 0));
+    if (id == ZODIAC_DECK)
+      v_str(0, text_get(TXT_VOUCH + V_TAROT_MERCHANT, 0)), v_str(1, text_get(TXT_VOUCH + V_PLANET_MERCHANT, 0)),
+          v_str(2, text_get(TXT_VOUCH + V_OVERSTOCK_NORM, 0));
+    if (id == ANAGLYPH_DECK) v_str(0, text_get(TXT_TAG + TAG_DOUBLE, 0));
   } else if (kind == TK_EDITION) {
     static const int e[5] = {0, 50, 10, 0, 1};
     if (id == ED_POLY) v_num(0, 1.5);
@@ -486,6 +497,7 @@ static int text_index(int kind, int id) {
     case TK_EDITION: return TXT_EXTRA + 8 + id - 1;
     case TK_SEAL: return TXT_EXTRA + 12 + id - 1;
     case TK_PACK: return TXT_EXTRA + 16 + id;
+    case TK_BACK: return TXT_BACK + id;
   }
   return 0;
 }
@@ -514,8 +526,11 @@ void desc_text(char *out, int maxlen, int kind, int id, const void *extra) {
     unsigned char c = (unsigned char)*s;
     if (c >= 0x11 && c <= 0x16) {
       for (const char *p = vars[c - 0x11]; *p && n < maxlen - 1; p++) out[n++] = *p;
-    } else
+    } else {
       out[n++] = (char)c;
+      /* a deck's lines each start in the text's colour, as in the game */
+      if (c == '\n' && kind == TK_BACK && n < maxlen - 1) out[n++] = 0x10;
+    }
   }
   out[n] = 0;
 }

@@ -31,6 +31,7 @@ enum {
   EV_SYNC,         /* everything shown takes the rules' state */
   EV_FLAME,        /* score beats the blind: fire on chips x mult */
   EV_SHAKE,
+  EV_BALANCE,      /* Plasma Deck: "Balanced", chips and mult purple a while */
 };
 
 /* popup targets */

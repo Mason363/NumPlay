@@ -4,6 +4,7 @@
 #   make sim      simulator build (output/balatro.nwb) for tools/record.py
 #   make assets   regenerate src/assets.c from assets/ (Python 3, numpy, Pillow)
 #   make run      install on a connected calculator
+#   make test     the decks' rules on the computer
 Q ?= @
 CC = arm-none-eabi-gcc
 NWLINK = npx --yes -- nwlink@1.0.0
@@ -24,7 +25,7 @@ LDFLAGS = -Wl,--relocatable -nostartfiles --specs=nano.specs
 LDFLAGS += -Wl,-e,main -Wl,-u,eadk_app_name -Wl,-u,eadk_app_icon -Wl,-u,eadk_api_level
 LDFLAGS += -Wl,--gc-sections -flinker-output=nolto-rel
 
-.PHONY: build run check sim assets clean module sim-module
+.PHONY: build run check sim assets clean module sim-module host test
 build: $(BUILD_DIR)/balatro.nwa
 
 run: $(BUILD_DIR)/balatro.nwa
@@ -59,6 +60,14 @@ $(BUILD_DIR)/balatro.nwb: $(SRC) $(HDR) | $(BUILD_DIR)
 
 clean:
 	$(Q) rm -rf $(BUILD_DIR)
+
+# the rules on the computer: the decks (tests/test_decks.c)
+RULES = src/game.c src/score.c src/jokers.c src/cons.c src/ev.c src/data.c src/util.c
+host: $(BUILD_DIR)/test_decks
+$(BUILD_DIR)/test_decks: $(RULES) $(HDR) tests/test_decks.c | $(BUILD_DIR)
+	$(Q) cc -std=c99 -O1 -Wall -Isrc -I../../platform/include $(RULES) tests/test_decks.c -lm -o $@
+test: $(BUILD_DIR)/test_decks
+	$(Q) $(BUILD_DIR)/test_decks
 
 # NumPlay launcher: the game as a module (see ../../tools/npmodule.py) for the
 # calculator, and as a relocatable object for the simulator build.

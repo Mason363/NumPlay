@@ -582,7 +582,35 @@ Choose {C:attention}#1#{} of up to\n{C:attention}#2#{C:spectral} Spectral{} card
 Jumbo Spectral Pack	Paquet spectral jumbo
 Mega Spectral Pack	Méga paquet spectral
 Red Deck	Jeu rouge
-{C:mult}+#1#{} discard\nevery round	{C:mult}+#1#{} défausse\npar manche
+{C:mult}+#1#{} discard\nevery round	{C:mult}+#1#{} défausse\nà chaque manche
+Blue Deck	Jeu bleu
+{C:chips}+#1#{} hand\nevery round	{C:chips}+#1#{} main\nà chaque manche
+Yellow Deck	Jeu jaune
+Start with\nextra {C:money}$#1#	Commence avec\n{C:money}$#1#{} supplémentaires
+Green Deck	Jeu vert
+At end of each Round:\n{C:money}$#1# per remaining {C:chips}Hand\n{C:money}$#2# per remaining {C:mult}Discard\nEarn no {C:attention}Interest	À la fin de la manche :\n{C:money}$#1# par {C:chips}main restante\n{C:money}$#2# par {C:mult}défausse restante\nTu ne perçois pas d'{C:attention}intérêts
+Black Deck	Jeu noir
+{C:attention}+#1#{} Joker slot\n\n{C:chips}-#2#{} hand\nevery round	{C:attention}+#1#{} emplacement Joker\n\n{C:chips}-#2#{} main\nà chaque manche
+Magic Deck	Jeu magique
+Start run with the\n{C:tarot}#1#{} voucher\nand {C:attention}2{} copies\nof {C:tarot}#2#	Commence la partie avec le\ncoupon {C:tarot}#1#{}\net {C:attention}2{} copies\nde {C:tarot}#2#
+Nebula Deck	Jeu nébuleux
+Start run with the\n{C:planet}#1#{} voucher\n\n{C:mult}#2#{} consumable slot	Commence la partie avec le\ncoupon {C:planet}#1#{}\n\n{C:mult}#2#{} emplacement de consommable
+Ghost Deck	Jeu fantôme
+{C:spectral}Spectral{} cards may\nappear in the shop,\nstart with a {C:spectral}Hex{} card	Les cartes {C:spectral}Spectrales{} peuvent\napparaître dans le magasin,\net commence avec une\ncarte {C:spectral}Maléfice
+Abandoned Deck	Jeu abandonné
+Start run with\nno {C:attention}Face Cards\nin your deck	Commence la partie\nsans {C:attention}cartes Figure\ndans ton jeu
+Checkered Deck	Jeu en damier
+Start run with\n{C:attention}26{C:spades} Spades{} and\n{C:attention}26{C:mult} Hearts{} in deck	Commence la partie avec\n{C:attention}26 cartes de{C:spades} Pique{} et\n{C:attention}26 cartes de{C:mult} Cœur{} dans ton jeu
+Zodiac Deck	Jeu Zodiac
+Start run with\n{C:tarot}#1#{},\n{C:planet}#2#{},\nand {C:attention}#3#	Commence la partie avec\n{C:tarot}#1#{},\n{C:planet}#2#{},\net {C:attention}#3#
+Painted Deck	Jeu peint
+{C:attention}+#1#{} hand size,\n{C:mult}#2#{} Joker slot	{C:attention}+#1#{} à la taille de la main\n{C:mult}#2#{} emplacement Joker
+Anaglyph Deck	Jeu anaglyphe
+After defeating each\n{C:attention}Boss Blind{}, gain a\n{C:attention}#1#	Après avoir battu chaque\n{C:attention}Blind de boss{}, gagne\n{C:attention}#1#
+Plasma Deck	Jeu plasmique
+Balance {C:chips}Chips{} and\n{C:mult}Mult{} when calculating\nscore for played hand\n{C:mult}X#1#{} base Blind size	Équilibre les {C:chips}Jetons{} et le\n{C:mult}Multi{} lors du calcul du\nscore de la main jouée\nTaille de la Blind de base {C:attention}x#1#{}
+Erratic Deck	Jeu erratique
+All {C:attention}Ranks{} and\n{C:attention}Suits{} in deck\nare randomized	Toutes les {C:attention}Valeurs{} et\nles {C:attention}Couleurs{} du jeu\nsont aléatoires
 Jack	Valet
 Queen	Dame
 King	Roi
@@ -620,7 +648,6 @@ QUIT	QUITTER
 CREDITS	CRÉDITS
 New Run	Nouvelle partie
 Continue	Continuer
-\003+1\020 discard\nevery round	\003+1\020 défausse\npar manche
 Round	Manche
 Ante	Ante
 Money	Argent
@@ -672,6 +699,9 @@ Skip Blind	Passer\nla blind
 Reroll Boss\n$10	Relance boss\n$10
 Cash Out: 	Encaisser : 
 Remaining Hands ($1 each)	Mains restantes ($1 chacune)
+Remaining Hands ($2 each)	Mains restantes ($2 chacune)
+Remaining Discards ($1 each)	Défausses restantes ($1 chacune)
+Balanced	Équilibré
 Defeat the Boss Blind	Vaincre la Blind de boss
  interest per $5 (	 d'intérêt par $5 (
  max)	 max)

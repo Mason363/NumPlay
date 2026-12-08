@@ -156,9 +156,9 @@ static void big_panel(int x, int y, int w, int h) {
 /* a panel's title, large, in the top 20 pixels of the panel */
 static void panel_title(const char *t, int x, int y, int w) { g_text_box(t, x, y + 3, w, 20, F_TITLE, C_WHITE); }
 
-static void tab_button(int x, int y, int w, const char *label, int on) {
+static void tab_button(int x, int y, int w, const char *label, int on, int focused) {
   if (on) g_rect(x + w / 2 - 3, y - 4, 6, 3, C_RED);
-  button(x, y, w, 15, on ? C_RED : HEXC(0x8C3B35), label, F_LABEL, 0, 1);
+  button(x, y, w, 15, on ? C_RED : HEXC(0x8C3B35), label, F_LABEL, focused, 1);
 }
 
 /* a deck or stake row: dark box, art on the left, name over a white box */
@@ -172,19 +172,24 @@ static void setup_row(int y, int h, int bh) {
 static void draw_setup(void) {
   big_panel(30, 10, 260, 214);
   int ntabs = has_save ? 2 : 1;
-  tab_button(ntabs == 1 ? 128 : 94, 20, 64, T("New Run"), ov_tab == 0);
-  if (ntabs == 2) tab_button(162, 20, 64, T("Continue"), ov_tab == 1);
+  tab_button(ntabs == 1 ? 128 : 94, 20, 64, T("New Run"), ov_tab == 0, ov_sel == 2 && ov_tab == 0);
+  if (ntabs == 2) tab_button(162, 20, 64, T("Continue"), ov_tab == 1, ov_sel == 2);
   char t[64];
-  /* the deck: name, then its text or the run's numbers on white */
-  int bh = ov_tab == 0 ? 25 : 45;
+  /* the deck: name (left/right pick another for a new run), then its text or the run's numbers on white */
+  int d = ov_tab == 0 ? S.deck : R.back, bh = 48;
   setup_row(42, 68, bh);
   g_sprite(SPR_E, 69, 53, FX_SHADOW, 256);
-  g_sprite(SPR_E, 67, 51, 0, 256);
+  g_sprite(BACK_SPR(d), 67, 51, 0, 256);
   int wy = 42 + 68 - 4 - bh; /* the white box */
-  g_text_box(T("Red Deck"), 106, 45, 148, wy - 45, F_NAME, C_WHITE);
-  if (ov_tab == 0)
-    g_text_box(T("\003+1\020 discard\nevery round"), 109, wy, 142, bh, F_TEXT, C_TEXT_DARK);
-  else {
+  const char *dn = text_get(TXT_BACK + d, 0);
+  g_text_box(dn, 122, 45, 116, wy - 45, text_fit(dn, 114, T_MED) | T_SHADOW, C_WHITE);
+  if (ov_tab == 0) {
+    button(109, 46, 11, 10, C_RED, "<", F_LABEL, 0, 1);
+    button(240, 46, 11, 10, C_RED, ">", F_LABEL, 0, 1);
+    static char dd[NP_TEXT_EXTRA ? 200 : 120];
+    desc_text(dd, sizeof dd, TK_BACK, d, 0);
+    g_text_box(dd, 109, wy, 142, bh, F_TEXT, C_TEXT_DARK);
+  } else {
     static const char *const lab[4] = {T("Round"), T("Ante"), T("Money"), T("Best Hand")};
     for (int i = 0; i < 4; i++) {
       int yy = wy + 3 + i * 10;
@@ -283,7 +288,7 @@ static void draw_run_info(void) {
   char t[40];
   big_panel(6, 4, 308, 232);
   static const char *const tabs[3] = {T("Poker Hands"), T("Blinds"), T("Vouchers")};
-  for (int i = 0; i < 3; i++) tab_button(40 + i * 82, 12, 76, tabs[i], ov_tab == i);
+  for (int i = 0; i < 3; i++) tab_button(40 + i * 82, 12, 76, tabs[i], ov_tab == i, 0);
   if (ov_tab == 0) {
     static const uint8_t order[12] = {H_FLUSH_FIVE, H_FLUSH_HOUSE, H_FIVE_KIND, H_STRAIGHT_FLUSH, H_FOUR_KIND,
                                       H_FULL_HOUSE, H_FLUSH, H_STRAIGHT, H_THREE_KIND, H_TWO_PAIR, H_PAIR,
@@ -330,7 +335,7 @@ static void draw_run_info(void) {
       g_rrect(x + 4, 88, w - 8, 38, 3, HEXC(0x1D2B2C));
       g_text(T("Score at least"), x + w / 2, 91, F_LABEL | T_CENTER, C_WHITE);
       char n[24];
-      int f = num_fit(n, blind_amount(R.ante) * blind_info[b].mult2 / 2, w - 14, T_LARGE);
+      int f = num_fit(n, blind_target(b), w - 14, T_LARGE);
       g_text(n, x + w / 2, 101 + (11 - g_cap(f) + 1) / 2, f | T_CENTER | T_SHADOW, C_RED);
       label_dollars(T("Reward:"), blind_info[b].dollars, x + w / 2, 116, w - 12);
       if (b >= BL_OX) {
@@ -351,12 +356,13 @@ static void draw_run_info(void) {
   g_text(T("left/right: tabs     back: close"), 160, 225, F_TEXT | T_CENTER, HEXC(0xBBBBBB));
 }
 
-/* View Deck: the cards by suit */
+/* View Deck: the deck on the left, the cards by suit */
+#define DV_X 110 /* the cards' left edge */
 static void draw_deck_view(void) {
   char t[24];
   big_panel(4, 4, 312, 232);
-  tab_button(96, 12, 62, T("Remaining"), ov_tab == 0);
-  tab_button(162, 12, 62, T("Full Deck"), ov_tab == 1);
+  tab_button(146, 12, 62, T("Remaining"), ov_tab == 0, 0);
+  tab_button(212, 12, 62, T("Full Deck"), ov_tab == 1, 0);
   static const uint8_t suit_order[4] = {S_SPADES, S_HEARTS, S_CLUBS, S_DIAMONDS};
   int counts[4] = {0};
   for (int s = 0; s < 4; s++) {
@@ -372,25 +378,41 @@ static void draw_deck_view(void) {
         list[n++] = i;
       }
     counts[s] = n;
-    int step = n > 1 ? (244 - CW) / (n - 1) : 0;
+    int step = n > 1 ? (310 - DV_X - CW) / (n - 1) : 0;
     if (step > 18) step = 18;
     for (int k = 0; k < n; k++) {
       vcard_t v = {0};
       const card_t *c = &R.cards[list[k]];
       v.rank = c->rank, v.suit = c->suit, v.enh = c->enh, v.ed = c->ed, v.seal = c->seal;
-      draw_card(&v, 66 + k * step, y, 256, 0);
+      draw_card(&v, DV_X + k * step, y, 256, 0);
     }
+  }
+  /* the deck: name, back and text, as the game's deck view has them */
+  g_rrect(10, 10, DV_X - 16, 218, 4, HEXC(0x1F2B2D));
+  const char *dn = text_get(TXT_BACK + R.back, 0);
+  g_text_box(dn, 12, 13, DV_X - 20, 14, text_fit(dn, DV_X - 24, T_MED) | T_SHADOW, C_WHITE);
+  {
+    static char d[NP_TEXT_EXTRA ? 200 : 120], w[NP_TEXT_EXTRA ? 220 : 140];
+    desc_text(d, sizeof d, TK_BACK, R.back, 0);
+    wrap_text(w, sizeof w, d, DV_X - 42, F_TEXT);
+    int h = g_lines(w) * LINE_H + 6, y = 31;
+    if (y + 52 + h <= 168) { /* the back too, when there is room */
+      g_sprite(SPR_E, 10 + (DV_X - 16 - CW) / 2 + 1, y + 2, FX_SHADOW, 256);
+      g_sprite(BACK_SPR(R.back), 10 + (DV_X - 16 - CW) / 2, y, 0, 256);
+      y += 52;
+    }
+    g_rrect(16, y, DV_X - 28, h, 3, C_WHITE);
+    g_text_box(w, 16, y + 1, DV_X - 28, h, F_TEXT, C_TEXT_DARK);
   }
   static const char *const sn[4] = {SUIT_SPADE, SUIT_HEART, SUIT_CLUB, SUIT_DIAMOND};
   static const C sc[4] = {HEXC(0x3C4368), HEXC(0xF03464), HEXC(0x235955), HEXC(0xF06B3F)};
-  g_rrect(10, 32, 50, 196, 4, HEXC(0x1F2B2D));
   for (int s = 0; s < 4; s++) {
-    int y = 34 + s * 49 + 16;
-    g_rrect(14, y + 1, 15, 15, 3, HEXC(0x0E181A));
-    g_rrect(14, y, 15, 15, 3, C_WHITE);
-    g_text(sn[s], 18, y + 4, T_SMALL, sc[s]);
+    int x = 15 + (s & 1) * 44, y = 174 + (s >> 1) * 26;
+    g_rrect(x, y + 1, 15, 15, 3, HEXC(0x0E181A));
+    g_rrect(x, y, 15, 15, 3, C_WHITE);
+    g_text(sn[s], x + 4, y + 4, T_SMALL, sc[s]);
     fmt_int(t, counts[s]);
-    g_text_box(t, 30, y, 28, 15, F_VALUE, C_WHITE);
+    g_text_box(t, x + 16, y, 26, 15, F_VALUE, C_WHITE);
   }
 }
 
@@ -813,7 +835,7 @@ static void draw_blind_select(int dt) {
     g_rrect(x + 2, dy, w - 4, 38, 3, HEXC(0x1D2B2C));
     g_text(T("Score at least"), x + w / 2, dy + 3, F_LABEL | T_CENTER, C_WHITE);
     char n[24];
-    int f = num_fit(n, blind_amount(R.ante) * blind_info[b].mult2 / 2, w - 12, T_LARGE);
+    int f = num_fit(n, blind_target(b), w - 12, T_LARGE);
     g_text(n, x + w / 2, dy + 13 + (11 - g_cap(f) + 1) / 2, f | T_CENTER | T_SHADOW, C_RED);
     label_dollars(T("Reward:"), blind_info[b].dollars, x + w / 2, dy + 28, w - 8);
     dy += 42;
@@ -898,7 +920,7 @@ static void draw_cashout(int dt) {
   int x = AREA_X + 3, w = AREA_W - 6, y = 64;
   cash_t += dt;
   /* the panel wraps its rows, as in the game */
-  int ph = 40 + 33 + (R.cash_hands > 0) * 16 + R.ncash_joker * 16 + (R.cash_tag ? 18 : 0) + (R.cash_interest ? 16 : 0) + 6;
+  int ph = 40 + 33 + (R.cash_hands > 0) * 16 + (R.cash_discards > 0) * 16 + R.ncash_joker * 16 + (R.cash_tag ? 18 : 0) + (R.cash_interest ? 16 : 0) + 6;
   if (ph > 174) ph = 174;
   g_rrect(x - 2, y - 2, w + 4, ph + 4, 7, HEXC(0x1A2224));
   g_rrect(x, y, w, ph, 6, HEXC(0x3A5055));
@@ -922,12 +944,16 @@ static void draw_cashout(int dt) {
   for (int d = lx; d < rx; d += 4) g_rect(d, yy - 2, 2, 1, HEXC(0x6A7D80));
   yy += 2;
   /* rows: 15 pixels each */
-  if (R.cash_hands > 0) {
+  /* hands left (Green Deck: $2 each), then its discards left */
+  for (int k = 0; k < 2; k++) {
+    int v = k ? R.cash_discards : R.cash_hands, green = R.back == GREEN_DECK;
+    if (v <= 0) continue;
     if (cash_t < (appear += 300)) goto done;
-    fmt_int(t, R.cash_hands);
-    g_text(t, lx, yy, F_VALUE, C_BLUE);
-    g_text(T("Remaining Hands ($1 each)"), lx + 3 + g_textw(t, T_LARGE), yy + 4, F_LABEL, C_WHITE);
-    dollar_row(t, R.cash_hands);
+    fmt_int(t, k || !green ? v : v / 2);
+    g_text(t, lx, yy, F_VALUE, k ? C_RED : C_BLUE);
+    g_text(k ? T("Remaining Discards ($1 each)") : green ? T("Remaining Hands ($2 each)") : T("Remaining Hands ($1 each)"),
+           lx + 3 + g_textw(t, T_LARGE), yy + 4, F_LABEL, C_WHITE);
+    dollar_row(t, v);
     g_text(t, rx, yy + 2, F_NAME | T_RIGHT, C_MONEY);
     yy += 16;
   }
@@ -1341,7 +1367,7 @@ static void draw_end(int win) {
 }
 
 static void start_new_run(void) {
-  run_new(0);
+  run_new(0, S.deck);
   S.runs++;
   ev_reset();
   memset(&V, 0, sizeof V);
@@ -1451,10 +1477,18 @@ static void overlay_input(void) {
       if (pressed[K_BACK] || pressed[K_OK] || pressed[K_EXE]) overlay = OV_NONE;
       break;
     case OV_SETUP:
-      if ((pressed[K_LEFT] || pressed[K_RIGHT]) && has_save) ov_tab ^= 1;
-      if (pressed[K_UP] || pressed[K_DOWN]) ov_sel ^= 1;
+      /* left/right: the deck for a new run, or the tab (from the tabs, or on Continue) */
+      if (pressed[K_LEFT] || pressed[K_RIGHT]) {
+        if (ov_tab == 0 && ov_sel != 2) S.deck = (uint8_t)((S.deck + (pressed[K_RIGHT] ? 1 : N_BACK - 1)) % N_BACK);
+        else if (has_save) ov_tab ^= 1;
+      }
+      /* up/down: the tabs (with a run to continue), PLAY, Back */
+      if (pressed[K_UP]) ov_sel = ov_sel == 1 ? 0 : ov_sel == 0 && has_save ? 2 : 1;
+      if (pressed[K_DOWN]) ov_sel = ov_sel == 2 ? 0 : ov_sel == 0 ? 1 : has_save ? 2 : 0;
       if (pressed[K_BACK]) overlay = OV_NONE;
-      else if (pressed[K_OK] || pressed[K_EXE]) {
+      else if (ov_sel == 2) {
+        if (pressed[K_OK] || pressed[K_EXE]) ov_tab ^= 1;
+      } else if (pressed[K_OK] || pressed[K_EXE]) {
         if (ov_sel == 1) overlay = OV_NONE;
         else if (ov_tab == 1 && has_save) continue_run();
         else start_new_run();
@@ -1482,9 +1516,12 @@ static int quit(void) {
 }
 
 #ifdef TEST_PHASE
-/* test builds only (make EXTRA=-DTEST_PHASE=...): start in a prepared state */
+/* test builds only (make EXTRA="-DTEST_PHASE=... -DTEST_DECK=..."): start in a prepared state */
 static void test_preset(void) {
-  run_new("TESTSEED");
+#ifndef TEST_DECK
+#define TEST_DECK 0
+#endif
+  run_new("TESTSEED", TEST_DECK);
   R.money = 40;
   static const uint8_t j[5] = {J_JOKER, J_FIBONACCI, J_BLUEPRINT, J_BARON, J_HOLOGRAM};
   for (int i = 0; i < 5; i++) joker_add(j[i], i == 1 ? ED_POLY : i == 3 ? ED_FOIL : 0, 1);
@@ -1496,6 +1533,7 @@ static void test_preset(void) {
   if (TEST_PHASE == 1) shop_enter();
   if (TEST_PHASE == 2) pack_open(PK_ARCANA, 2, 0);
   if (TEST_PHASE == 3) blind_select();
+  if (TEST_PHASE == 4) blind_select(), R.chips = R.blind_chips - 1; /* a hand from winning */
   ev_reset();
   has_save = 1;
   continue_run();
@@ -1508,7 +1546,7 @@ static void test_preset(void) {
 static void test_setup(void) {
   const char *t = getenv("BALATRO_TEST");
   if (!t) return;
-  run_new(getenv("BALATRO_SEED") ? getenv("BALATRO_SEED") : "TESTSEED");
+  run_new(getenv("BALATRO_SEED") ? getenv("BALATRO_SEED") : "TESTSEED", getenv("BALATRO_DECK") ? atoi(getenv("BALATRO_DECK")) : 0);
   R.money = atoi(t) > 0 ? atoi(t) : 50;
   const char *j = getenv("BALATRO_JOKERS");
   while (j && *j) {

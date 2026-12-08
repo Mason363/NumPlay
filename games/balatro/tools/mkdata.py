@@ -321,7 +321,10 @@ def main():
                                      "p_standard_jumbo", "p_standard_mega", "p_buffoon_normal",
                                      "p_buffoon_jumbo", "p_buffoon_mega", "p_spectral_normal",
                                      "p_spectral_jumbo", "p_spectral_mega"]]
-    extra += [("Back", "b_red")]
+    backs = sorted([(v["order"], k) for k, v in C.items() if v.get("set") == "Back" and k.startswith("b_")])
+    backs = [k for o, k in backs if k != "b_challenge"]
+    assert len(backs) == 15, backs
+    extra += [("Back", k) for k in backs]
     for cat, k in extra:
         n, t = desc(cat, k)
         rows.append(("X", k, n, t, {}))
@@ -345,7 +348,8 @@ def main():
         n = sum(1 for r in rows if r[0] == tag)
         h.append(f"#define TXT_{name} {idx}\n#define N_{name} {n}")
         idx += n
-    h.append(f"#define N_TEXTS {idx}")
+    h.append(f"#define N_TEXTS {idx}\n#define TXT_BACK {idx - len(backs)}\n#define N_BACK {len(backs)}")
+    h.append("enum { " + ", ".join(k[2:].upper() + "_DECK" for k in backs) + " };")
     def ename(k, pre):
         return pre + re.sub(r"^(j|c|v|tag|bl)_", "", k).upper()
     for pre, lst in (("J_", [k for o, k, v in jokers]), ("C_", [k for o, k, v in tarots + planets + spectrals]),
@@ -393,7 +397,7 @@ def main():
     c.append("const char *const hand_names[12] = {" + ",".join("T(%s)" % cstr(misc["poker_hands"][x]) for x in hands) + "};")
     open(os.path.join(ROOT, "src", "data.h"), "w").write("\n".join(h) + "\n")
     open(os.path.join(ROOT, "src", "data.c"), "w").write("\n".join(c) + "\n")
-    write_texts([(r[2], r[3]) for r in rows])
+    write_texts([(ascii(r[2]).decode(), ascii(r[3]).decode()) for r in rows])
     print("texts", len(rows), "bytes", pos, "(raw", sum(len(x) for x in raw), ") pairs", len(pairs))
 
 if __name__ == "__main__":

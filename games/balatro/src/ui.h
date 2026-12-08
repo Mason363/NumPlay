@@ -94,6 +94,7 @@ void button(int x, int y, int w, int h, C c, const char *label, int flags, int f
 void keycap(int x, int y, const char *label);
 void draw_card(const vcard_t *c, int x, int y, int scale, int focused);
 void draw_card_back(int x, int y, int scale);
+#define BACK_SPR(d) ((d) ? SPR_BACK + (d) - 1 : SPR_E) /* a deck's back (Red Deck's is SPR_E) */
 void draw_joker_sprite(int id, int ed, int x, int y, int scale, int flags);
 void draw_cons_sprite(int id, int ed, int x, int y, int scale, int flags);
 void draw_item(const sitem_t *it, int x, int y, int scale, int flags);
@@ -108,7 +109,7 @@ int num_fit(char *t, double v, int maxw, int big); /* formats v, returns the lar
 int text_fit(const char *t, int maxw, int big);    /* largest of big, medium, small that fits */
 void wrap_text(char *out, int maxlen, const char *in, int width, int flags);
 extern const C popup_col[];
-enum { TK_JOKER, TK_CONS, TK_VOUCHER, TK_PACK, TK_TAG, TK_BLIND, TK_CARD, TK_EDITION, TK_SEAL, TK_ENH };
+enum { TK_JOKER, TK_CONS, TK_VOUCHER, TK_PACK, TK_TAG, TK_BLIND, TK_CARD, TK_EDITION, TK_SEAL, TK_ENH, TK_BACK };
 
 /* sidebar and common parts (ui.c) */
 void draw_sidebar(void);
