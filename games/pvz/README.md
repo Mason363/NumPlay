@@ -82,7 +82,7 @@
 | ⌫ (Delete) | The shovel: then OK digs up a plant |
 | Back | Put the seed back, or pause: Back to Game, Restart Level, Main Menu, Quit Game |
 | Toolbox | The Almanac, in the menu |
-| Home or On/Off | Keep the level and quit: Continue brings it back |
+| Home | Keep the level and quit: Continue brings it back |
 
 ## Good to know
 

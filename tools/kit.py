@@ -42,6 +42,7 @@ import sys
 import tempfile
 
 import nwa_data
+import onoff
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SHF_ALLOC = 2
@@ -284,7 +285,8 @@ def main():
         src, name = apps[g["id"]].split(":")
         shutil.copy(src, os.path.join(tmp, name))
         src = os.path.join(tmp, name)
-        nwa_data.process(src)   # (its .data inside its size, as make apps does)
+        onoff.process(src)      # (On/Off turns the screen off, and its .data inside its size, as make apps does)
+        nwa_data.process(src)
         b = os.path.join(tmp, "alone.bin")
         subprocess.run([a.nwlink, "nwa-bin", "--ram-length", str(ram), src, b], check=True, stdout=subprocess.DEVNULL)
         if os.path.getsize(b) > max(a.app_space, a.xl_app_space):   # (one that only fits Nwagra's 6 MB: there)

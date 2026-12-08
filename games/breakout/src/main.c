@@ -1152,7 +1152,7 @@ int main(void) {
     uint64_t k = eadk_keyboard_scan();
     ignore &= k; /* keys held from before start count once released */
     k &= ~ignore;
-    if (k & (KEY(eadk_key_home) | KEY(eadk_key_on_off))) break;
+    if (k & KEY(eadk_key_home)) break;
     uint64_t hit = k & ~held;
     held = k;
     bool in_menu = state == S_TITLE || state == S_SET || state >= S_PAUSE;

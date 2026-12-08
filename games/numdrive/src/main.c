@@ -136,7 +136,7 @@ int main(int argc, char **argv) {
     uint64_t k = plat_keys();
     uint64_t hit = k & ~prev;
     prev = k;
-    if (k & (KEY(K_HOME) | KEY(K_ONOFF))) break;
+    if (k & KEY(K_HOME)) break;
     /* frame pacing: fixed 60 Hz simulation, catching up when rendering is slow */
     int steps = 1;
 #ifndef HOST

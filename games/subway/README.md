@@ -34,7 +34,7 @@
 * **The game's screens:** its score plate with the star, its pause button, its pause screen with the missions and QUIT and RESUME, its popups, buttons, icons and logo, in its own lettering. Every screen shows which keys to press.
 * **The shop:** upgrade each power-up (six steps), buy hoverboards, headstarts, score boosters and mystery boxes, and unlock **Tricky**, **Fresh** and **Spike** and the boards.
 * **Smooth:** about 30 frames a second or more on every calculator.
-* **Saved:** your coins, keys, best score, items, upgrades, characters, boards and missions. Home or On/Off saves and quits from anywhere, and keeps the coins of a run. The save is also copied into `subway_saves.py`, so installing the app again doesn't erase it.
+* **Saved:** your coins, keys, best score, items, upgrades, characters, boards and missions. Home saves and quits from anywhere, and keeps the coins of a run. The save is also copied into `subway_saves.py`, so installing the app again doesn't erase it.
 
 <table>
   <tr>
@@ -62,7 +62,7 @@
 | 1 | A headstart (at the start of a run) |
 | 3 | A score booster (at the start of a run) |
 | Back or ⌫ | Pause (QUIT or RESUME, QUIT asks first); back in the menus |
-| Home or On/Off | Save and quit |
+| Home | Save and quit |
 
 On the title, OK plays, and Down goes to the **Shop**, the **Missions** and **Help**. In the shop, Left and Right go from shelf to shelf.
 

@@ -502,7 +502,7 @@ static void dirty_toast(void) { dirty(SIDEW, TOAST_Y, 320 - 2 * SIDEW, 20); }
 static void poll(void) {
   uint64_t k = eadk_keyboard_scan(), e = k & ~held;
   const uint64_t arrows = KEY(eadk_key_left) | KEY(eadk_key_right) | KEY(eadk_key_up) | KEY(eadk_key_down);
-  if (e & (KEY(eadk_key_home) | KEY(eadk_key_on_off))) np_jump(leave);
+  if (e & KEY(eadk_key_home)) np_jump(leave);
   rep &= k; /* only arrows pressed here repeat, not one still held from the launcher */
   if (e & arrows) rep |= e & arrows, repeat_at = now + 320;
   else if (rep && (int32_t)(now - repeat_at) >= 0) e |= rep, repeat_at = now + 80;

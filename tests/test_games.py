@@ -3,7 +3,7 @@
 what used to crash calculators or lose saves:
 
 - the app quits on Home by itself (Epsilon holds Home back while it runs), and
-  on On/Off (the second run), and hands back its RAM cleared, so Epsilon's
+  after On/Off turned the screen off and on (the second run), and hands back its RAM cleared, so Epsilon's
   memory pools come back safely;
 - no unaligned multi-word access (a fault on the Cortex-M7), no write to flash
   or to the firmware's RAM outside the file system;
@@ -68,7 +68,7 @@ GAMES = {
                    presses((1500, "up")), 2500),
     # settings: Speed to Fast, back, then a Custom game; next time Speed goes on to Insane
     # the first version's save read (its guide read), a run started from the title and two flaps; Home keeps it.
-    # Next time, from the copy, another run, quit with On/Off
+    # Next time, from the copy, another run, screen off and on, Home
     "flappydunk": ("FlappyDunk.nwa", "flappydunk.sav", presses((1500, "ok"), (2200, "ok"), (2550, "ok")), 3500,
                    presses((1500, "ok"), (1900, "ok")), 2500),
     # past how to play, a fruit dropped, the cloud moved, another dropped; next time the box is still there, and one
@@ -83,7 +83,7 @@ GAMES = {
                  presses((1500, "back"), (1800, "down"), (2100, "down"), (2400, "ok"), (2800, "right"), (3100, "right"),
                          (3400, "ok")), 4500),
     # past how to play, the title's play: a climb; Home keeps it. Next time, from the copy, back paused on it, OK goes
-    # on, quit with On/Off
+    # on, screen off and on, Home
     "doodlejump": ("DoodleJump.nwa", "doodlejump.sav", presses((1500, "ok"), (2200, "ok")), 3500,
                    presses((1500, "ok")), 2500),
     "flappybird": ("FlappyBird.nwa", "flappy.sav",
@@ -134,7 +134,7 @@ GAMES = {
                    presses(*[(1500 + 250 * i, "up") for i in range(4)], *[(2500 + 250 * i, "left") for i in range(4)],
                            (3600, "ok")), 4500),
     # a game: right to the gap between the first bunkers, and four shots up the third column; Home keeps the
-    # best. Next time another game, five shots, quit with On/Off: the best is read back, kept or beaten
+    # best. Next time another game, five shots, screen off and on, Home: the best is read back, kept or beaten
     "invaders": ("SpaceInvaders.nwa", "invaders.sav",
                  presses((1500, "ok"), (2600, "right", 700), (3500, "ok"), (4100, "ok"), (4700, "ok"), (5300, "ok")), 6000,
                  presses((1500, "ok"), (2600, "right", 700), (3500, "ok"), (4100, "ok"), (4700, "ok"), (5300, "ok"),
@@ -192,7 +192,7 @@ GAMES = {
                           (3800, "right"), (4100, "ok"), (6000, "ok"), (7000, "ok"), (8000, "ok")), 11000,
                   presses((1500, "left", 1000)), 4000),
     # how to play, the title, a run up the middle track through the first coins; Home banks them. Next time
-    # straight from the title into another run, quit with On/Off
+    # straight from the title into another run, screen off and on, Home
     "subway": ("SubwaySurfers.nwa", "subway.sav", presses((1500, "ok"), (2500, "ok")), 8000,
                presses((1500, "ok")), 6000),
     # Continue: the first night's card, then the office; Home keeps the night, and the next start is back in it,
@@ -216,7 +216,7 @@ GAMES = {
     "finalearth2": ("FinalEarth2.nwa", "finalearth2.sav", presses((2000, "ok"), (3000, "ok")), 9000,
                     presses((2000, "ok")), 6000),
     # past the title, a new run as Isaac: the floor's name, then he walks and cries; Home keeps the run. Next time,
-    # Continue, and the run goes on (quitting with On/Off)
+    # Continue, and the run goes on (screen off and on, then Home)
     "isaac": ("BindingOfIsaac.nwa", "isaacrun.sav",
               presses((1500, "ok"), (2200, "ok"), (2800, "ok"), (3400, "ok"), (3900, "left", 1200), (4200, "6", 900),
                       (5400, "up", 600)), 7000,
@@ -240,15 +240,15 @@ GAMES = {
                 presses((1500, "backspace"), (2200, "ok"), (2900, "right"), (3500, "back")), 4500,
                 presses((1500, "backspace"), (2200, "ok"), (2900, "right"), (3500, "back")), 4500),
     # the title, how to play, then the run: a second of it, paused (that saves it); Home keeps it. Next time, from the
-    # copy, it opens paused: Back, another second, paused again, quit with On/Off
+    # copy, it opens paused: Back, another second, paused again, screen off and on, Home
     "jetpackjoyride": ("JetpackJoyride.nwa", "jetpackjoyride.sav", presses((1500, "ok"), (2500, "ok"), (3600, "back")), 5000,
                        presses((1500, "back"), (2700, "back")), 4000),
     # the title, how to play (the first time), then level 1: the stickman falls and swings; Home keeps the level.
-    # Next time, from the copy, Play goes back to it, then Back pauses it; quit with On/Off
+    # Next time, from the copy, Play goes back to it, then Back pauses it; screen off and on, Home
     "stickmanhook": ("StickmanHook.nwa", "stickmanhook.sav", presses((1500, "ok"), (2500, "ok"), (3300, "ok", 700)), 5000,
                      presses((1500, "ok"), (2700, "back")), 4000),
     # the title, how to play, then the game: a second of Kong's climb, paused (that saves it); Home keeps it. Next
-    # time, from the copy, it opens paused: Back, a second more, paused again, quit with On/Off
+    # time, from the copy, it opens paused: Back, a second more, paused again, screen off and on, Home
     "donkeykong": ("DonkeyKong.nwa", "donkeykong.sav", presses((1500, "ok"), (2500, "ok"), (3600, "back")), 5000,
                    presses((1500, "back"), (2700, "back")), 4000),
     # the title, Play, the first press (the guide goes) and the ball rolls; Home keeps the run. Next time, from the
@@ -259,54 +259,54 @@ GAMES = {
     "monkeymart": ("MonkeyMart.nwa", "monkeymart.sav", presses((1500, "ok"), (2500, "ok"), (3200, "ok"), (3900, "back")),
                    5000, presses((1500, "ok"), (2500, "ok"), (3200, "ok"), (3900, "back")), 5000),
     # the title, Arcade, the guide (the first time), then the climb: two dashes, paused (that saves); Home keeps the
-    # run. Next time, from the copy, Arcade starts at once: a dash, paused, quit with On/Off
+    # run. Next time, from the copy, Arcade starts at once: a dash, paused, screen off and on, Home
     "tombofthemask": ("TombOfTheMask.nwa", "tombofthemask.sav",
                       presses((1500, "ok"), (2500, "ok"), (3200, "up"), (3800, "left"), (4400, "back")), 5500,
                       presses((1500, "ok"), (2500, "up"), (3200, "back")), 4500),
     # the title, New game, Deal, how to play (the first time: Back skips it), then the table: the bots play; Home
-    # keeps the game. Next time, from the copy, Continue: back at the table, quit with On/Off
+    # keeps the game. Next time, from the copy, Continue: back at the table, screen off and on, Home
     "uno": ("UNO.nwa", "uno.sav", presses((1500, "ok"), (2200, "ok"), (2900, "back")), 6000,
             presses((1500, "ok")), 4000),
     # the title, Story Mode, Week 1, how to play (the first time: Back skips it), then Bopeebo plays; Home keeps the
-    # guide read. Next time, from the copy: Options, downscroll on (Back saves it), quit with On/Off
+    # guide read. Next time, from the copy: Options, downscroll on (Back saves it), screen off and on, Home
     "fnf": ("FridayNightFunkin.nwa", "fnf.sav", presses((1500, "ok"), (2200, "ok"), (2900, "ok"), (3600, "back")), 7000,
             presses((1500, "ok"), (2200, "down"), (2700, "down"), (3200, "ok"), (3900, "ok"), (4600, "back")), 6000),
     # the title, Poached Eggs, its first level, the story, how to play (the first time), then a bird launched; Home
-    # keeps the play time. Next time, from the copy, the same level without the guide, quit with On/Off
+    # keeps the play time. Next time, from the copy, the same level without the guide, screen off and on, Home
     "angrybirds": ("AngryBirds.nwa", "angrybirds.sav",
                    presses((1500, "ok"), (2200, "ok"), (2900, "ok"), (3600, "ok"), (4300, "ok"), (5500, "ok")), 9000,
                    presses((1500, "ok"), (2200, "ok"), (2900, "ok"), (3600, "ok")), 6000),
     # the title's Play, the first track, the first-run guide's three pages, then the race: flat out, Back to pause,
-    # Home. Next time, from the copy, Play and the track straight into the race (the guide was read), quit with On/Off
+    # Home. Next time, from the copy, Play and the track straight into the race (the guide was read), screen off and on, Home
     "polytrack": ("PolyTrack.nwa", "polytrack.sav",
                   presses((1500, "ok"), (2200, "ok"), (2900, "ok"), (3600, "ok"), (4300, "ok"), (9500, "back"))
                   + [(5000, 9000, K["up"])], 11000, presses((1500, "ok"), (2200, "ok")) + [(3000, 6500, K["up"])], 7500),
     # how to play (the first time: OK starts), then Make Paperclip held, Back to pause (that saves); Home keeps the
-    # clips. Next time, from the copy, no guide: a clip more, quit with On/Off
+    # clips. Next time, from the copy, no guide: a clip more, screen off and on, Home
     "paperclips": ("UniversalPaperclips.nwa", "paperclips.sav",
                    presses((1500, "ok"), (4500, "back")) + [(2200, 4000, K["ok"])], 6000,
                    presses((1500, "ok"), (2000, "ok")), 4000),
     # the title's Normal, how to play (the first time: three pages, OK starts), then the fight: Sans' first
     # words read; Home keeps the guide read and the first attack reached. Next time, from the copy, Normal starts at
-    # once, quit with On/Off
+    # once, screen off and on, Home
     "badtime": ("BadTimeSimulator.nwa", "badtime.sav",
                 presses((1500, "ok"), (2200, "ok"), (2900, "ok"), (3600, "ok"), (5000, "ok")), 6500,
                 presses((1500, "ok")), 4000),
     # how to play read, the Turtle dealt, a tile picked; Home keeps the game. Next time, from the copy, it goes on: the
-    # cursor moved, quit with On/Off
+    # cursor moved, screen off and on, Home
     "mahjong": ("Mahjong.nwa", "mahjong.sav", presses((1500, "ok"), (2200, "ok"), (3000, "ok")), 4000,
                 presses((1500, "right"), (2000, "ok")), 3000),
     # how to play (the first time: OK closes it), the menu's Play, then OK held to ride and flip, Back to pause;
-    # Home keeps the guide read and the time played. Next time, from the copy, Play straight away, quit with On/Off
+    # Home keeps the guide read and the time played. Next time, from the copy, Play straight away, screen off and on, Home
     "rider": ("Rider.nwa", "rider.sav",
               presses((1500, "ok"), (2200, "ok"), (6000, "back")) + [(2800, 5500, K["ok"])], 7000,
               presses((1500, "ok")) + [(2000, 3500, K["ok"])], 4500),
     # the title, Play, how to play (the first time), then the ride: steering, Back to pause, Home. Next time, from
-    # the copy, Play straight into the ride (the guide was read), quit with On/Off
+    # the copy, Play straight into the ride (the guide was read), screen off and on, Home
     "snowrider": ("SnowRider3D.nwa", "snowrider.sav", presses((1500, "ok"), (2200, "ok"), (2900, "ok"), (6500, "back"))
                   + [(4200, 4500, K["left"])], 8000, presses((1500, "ok"), (2200, "ok")), 5000),
     # how to play (the first time), the title's Run: a run with no one playing, until it ends; Home keeps it. Next
-    # time, from the copy, straight from the title into another run, quit with On/Off
+    # time, from the copy, straight from the title into another run, screen off and on, Home
     "templerun": ("TempleRun.nwa", "templerun.sav", presses((1500, "ok"), (2200, "ok")), 9000,
                   presses((1500, "ok")), 4000),
     # Continue: the first night's card, then the office; Home keeps the night, and the next start is back in it,
@@ -320,45 +320,45 @@ GAMES = {
     "fnaf4": ("FiveNightsAtFreddys4.nwa", "fnaf4res.sav", presses((1500, "ok"), (2200, "ok")), 9000,
               presses((1500, "back")), 5000),
     # the title, file 1, New Game, Adventure, Normal, the party (0 done), the map; Home keeps the file. Next time,
-    # from the copy: the title, file 1, Continue, the party, the map, quit with On/Off
+    # from the copy: the title, file 1, Continue, the party, the map, screen off and on, Home
     "fnafworld": ("FiveNightsAtFreddysWorld.nwa", "fnafw1.sav",
                   presses((1500, "ok"), (2200, "ok"), (2900, "ok"), (3600, "ok"), (4300, "ok"),
                           (5200, "0")) + [(6000, 8000, K["right"])], 10000,
                   presses((1500, "ok"), (2200, "ok"), (2900, "down"), (3400, "ok"), (4100, "0"))
                   + [(4800, 6400, K["left"])], 9000),
     # how to play (the first time: two pages), Play, Stereo Madness, OK held to jump, Back to pause; Home keeps the
-    # guide read and the time played. Next time, from the copy, Play straight away, quit with On/Off
+    # guide read and the time played. Next time, from the copy, Play straight away, screen off and on, Home
     "famidash": ("Famidash.nwa", "famidash.sav",
                  presses((1500, "ok"), (2200, "ok"), (3000, "ok"), (4000, "ok"), (8000, "back"))
                  + [(5000, 7000, K["ok"])], 9000,
                  presses((1500, "ok"), (2500, "ok")) + [(3500, 5500, K["ok"])], 6500),
     # Play, How to Play's three pages, the settings' Start, the intro, a walk; Home saves the round. Next time, from
-    # the copy, the title, then On/Off
+    # the copy, the title, then screen off and on, Home
     "amongus": ("AmongUs.nwa", "amongus.sav",
                 presses((1500, "ok"), (2500, "ok"), (3500, "ok"), (4500, "ok"), (5500, "ok"), (7000, "right", 2000)),
                 10000, presses((1500, "down")), 3500),
-    # Start, the first "Pass to", the role; Home saves the round. Next time, from the copy, the settings, then On/Off
+    # Start, the first "Pass to", the role; Home saves the round. Next time, from the copy, the settings, then screen off and on, Home
     "imposter": ("Imposter.nwa", "imposter.sav",
                  presses((1500, "ok"), (2500, "ok"), (3500, "ok")), 6000, presses((1500, "down")), 3500),
     # 4 players, Sumo, its rules, the round and two dashes; Home saves. Next time, from the copy, the players, then
-    # On/Off
+    # screen off and on, Home
     "fourplayer": ("FourPlayers.nwa", "fourplayer.sav",
                    presses((1500, "ok"), (2200, "ok"), (2900, "ok"), (5300, "shift"), (5600, "exe")), 6500,
                    presses((1500, "down")), 3500),
     # level 1 from the main menu, the ball rolled right a while; Home saves. Next time, from the copy, the menu, then
-    # On/Off
+    # screen off and on, Home
     "circloo": ("CircloO.nwa", "circloo.sav",
                 presses((1500, "ok"), (2500, "right", 2000)), 6000, presses((1500, "down")), 3500),
     # Story level 1 from the main menu, flipping gravity twice; Home saves. Next time, from the copy, Endless mode, then
-    # On/Off
+    # screen off and on, Home
     "gswitch2": ("GSwitch2.nwa", "gswitch2.sav",
                  presses((1500, "ok"), (2800, "ok"), (3800, "ok")), 5500,
                  presses((1500, "down"), (2100, "ok")), 3800),
-    # Play, level 1's taunt, then down and right a while; Home saves. Next time, from the copy, the menu, then On/Off
+    # Play, level 1's taunt, then down and right a while; Home saves. Next time, from the copy, the menu, then screen off and on, Home
     "worldshardestgame": ("WorldsHardestGame.nwa", "whg.sav",
                           presses((1500, "ok"), (2500, "ok"), (3200, "down", 600), (3900, "right", 1500)), 6500,
                           presses((1500, "right")), 3500),
-    # Play, the first level, the gas held a while; Home saves. Next time, from the copy, the map, then On/Off
+    # Play, the first level, the gas held a while; Home saves. Next time, from the copy, the map, then screen off and on, Home
     "motox3m": ("MotoX3M.nwa", "motox3m.sav",
                 presses((1500, "ok"), (2200, "ok"), (3000, "up", 4000)), 9000,
                 presses((1500, "ok")), 3500),
@@ -367,7 +367,7 @@ GAMES = {
                presses((1500, "ok"), (2500, "ok"), (3500, "ok")) + every(4000, 7000, 400, "right", 300), 8000,
                presses((1500, "ok")), 4000),
     # Battle: how to play (the first time), then the battle: a card dropped at the bridge; Home keeps the battle and the
-    # profile. Next time, from the copy, Battle goes straight in, quit with On/Off
+    # profile. Next time, from the copy, Battle goes straight in, screen off and on, Home
     "clashroyale": ("ClashRoyale.nwa", "clashroyale.sav",
                     presses((1500, "ok"), (2200, "ok"), (4000, "1"), (4400, "ok"), (6500, "2"), (6900, "ok")), 9000,
                     presses((1500, "ok")), 5000),
@@ -377,13 +377,13 @@ GAMES = {
                  presses((1500, "ok"), (9500, "back")) + [(2500, 9000, K["right"])], 10000,
                  [(1500, 6000, K["right"])], 6500),
     # the title, the map, Southport's Campaign, an archer tower, the first wave and its goblin's notification, Back to
-    # pause; Home keeps it read. Next time, from the copy, the map, quit with On/Off
+    # pause; Home keeps it read. Next time, from the copy, the map, screen off and on, Home
     "kingdomrush": ("KingdomRush.nwa", "kingdomrush.sav",
                     presses((1000, "ok"), (1800, "ok"), (2600, "ok"), (3600, "ok"), (4300, "ok"), (5000, "3"),
                             (8000, "ok"), (8800, "back")), 9500,
                     presses((1500, "ok"), (2200, "back")), 3500),
     # the title's Play, Classic, the first level, how to play (the first time), then one bullet: the level cleared;
-    # Home keeps its three stars. Next time, from the copy, the same level without the guide, quit with On/Off
+    # Home keeps its three stars. Next time, from the copy, the same level without the guide, screen off and on, Home
     "mrbullet": ("MrBullet.nwa", "mrbullet.sav",
                  presses((1500, "ok"), (2200, "ok"), (2900, "ok"), (3600, "ok"), (4300, "ok")), 7500,
                  presses((1500, "ok"), (2200, "ok"), (2900, "ok")), 4500),
@@ -899,15 +899,23 @@ def through_launcher(index, keys, home, start=800):
     return lead + [(a + shift, b + shift, k) for a, b, k in keys], home + shift
 
 
-def run_once(nwa, storage, keys, home, out, tag, quit_key="home"):
+def run_once(nwa, storage, keys, home, out, tag, screen_off=False):
     c = emu.Calculator(nwa, storage_file=storage)
     c.enable_checks(reads=True)
-    c.keys = keys + [(home, home + 400, K[quit_key])]
     c.pending_shots = [(home - 100, os.path.join(out, f"{tag}.png"))]
+    if screen_off:  # On/Off, On/Off again, then Home
+        keys = keys + [(home, home + 200, K["onoff"]), (home + 800, home + 1000, K["onoff"])]
+        home += 1600
+    c.keys = keys + [(home, home + 400, K["home"])]
     c.run(home + 3000)
     problems = []
+    if screen_off:
+        off = home - 1600
+        before = ([b for t, b in c.backlight if t < off] or [128])[-1]
+        if [b for t, b in c.backlight if t >= off][:2] != [0, before]:
+            problems.append(f"On/Off did not turn the screen off and on again (backlight {c.backlight[-4:]})")
     if not c.exited:
-        problems.append(f"did not quit on {'Home' if quit_key == 'home' else 'On/Off'}")
+        problems.append("did not quit on Home")
     if c.violations:
         problems += sorted(set(c.violations))[:8]
     if not c.app_ram_clean():
@@ -988,8 +996,8 @@ def play(name, path, out, index=None, copy=None, tag=None, start=800):
         buf[p + 2:p + size] = b"late.py\0" + late
         struct.pack_into("<H", buf, p + size, 0)
         open(storage, "wb").write(buf)
-        # (quitting with On/Off this time: it saves and leaves as Home does)
-        c2, problems2, stack2 = run_once(path, storage, keys2, home2, out, f"{tag}_2", "onoff")
+        # (the screen turned off and on again first: the game goes on)
+        c2, problems2, stack2 = run_once(path, storage, keys2, home2, out, f"{tag}_2", screen_off=True)
         problems += [f"second run: {x}" for x in problems2]
         try:
             recs2 = dict(records(open(storage, "rb").read()))

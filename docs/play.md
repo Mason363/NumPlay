@@ -9,6 +9,7 @@
 | **Back** | Leave a game's main menu to come back here. On the carousel, quit NumPlay |
 | **⌫** (backspace) | A moving background behind the carousel, one of NumVisuals' 11: Aurora, Sunset Drive, Plasma, Pastel, Lava Lamp, Warp, Tunnel, Fire, Ocean, Bokeh, Code Rain, then none again. NumPlay remembers it |
 | **Home** | Quit, from anywhere |
+| **On/Off** | Turn the screen off, in NumPlay and every game. Press it again to go on |
 
 The last card, **Settings**, can:
 
@@ -399,7 +400,7 @@ Last from 12 AM to 6 AM, five nights in a row. Light the doorways to see who is 
 | **Arrows** (or 4, 6, 8, 2) | Run, look up, duck; **Down** while running rolls |
 | **OK**, **EXE**, 5, 0 or **shift** | Jump |
 | **Back** or **⌫** | Pause: Resume or Quit game |
-| **Home** or **On/Off** | Save and quit: Continue on the title goes back there |
+| **Home** | Save and quit: Continue on the title goes back there |
 
 Run right to the signpost at the end of each act; each zone's third act ends with Dr. Robotnik and the capsule of animals. When something hits you, you drop your rings; with none you lose a life, and 100 give an extra life. Finish an act with 50 rings and jump into the giant ring for a Special Stage: steer through the turning maze to the Chaos Emerald, away from the GOAL blocks. All six emeralds change the ending. Each act is saved as it starts, and the save is copied into `sonic_saves.py`, so installing the app again doesn't erase it.
 
@@ -417,7 +418,7 @@ Run right to the signpost at the end of each act; each zone's third act ends wit
 | **OK**, **EXE** or 5 | Ride a hoverboard: one crash is forgiven |
 | **1** / **3** | At the start of a run: a headstart / a score booster |
 | **Back** | Pause (Resume, Quit game), or go back in menus |
-| **Home** or **On/Off** | Save and quit |
+| **Home** | Save and quit |
 
 Hit the side of a train or a barrier's edge and you stumble: the Inspector and his dog are right behind you, and a second stumble gets you caught. The yard is the classic one: the orange viaduct and its trees, steel bridges over the water, tunnels, and the orange and lime trains. Run into anything head-on and the run is over, unless you spend keys to be saved. Ramps lead up onto the trains' roofs; Super Sneakers jump high enough to land on them. Missions raise your score multiplier, and coins buy upgrades, items, characters and boards in the shop. Your progress is also copied into `subway_saves.py`, so installing the app again doesn't erase it.
 

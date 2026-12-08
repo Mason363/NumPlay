@@ -19,7 +19,7 @@ uint32_t plat_keys(void) {
   if (k & (KEY(eadk_key_up) | KEY(eadk_key_eight))) r |= JK_UP;
   if (k & (KEY(eadk_key_down) | KEY(eadk_key_two))) r |= JK_DOWN;
   if (k & (KEY(eadk_key_back) | KEY(eadk_key_backspace))) r |= JK_BACK;
-  if (k & (KEY(eadk_key_home) | KEY(eadk_key_on_off))) r |= JK_HOME;
+  if (k & KEY(eadk_key_home)) r |= JK_HOME;
   if (k) r |= JK_ANY;
   return r;
 }

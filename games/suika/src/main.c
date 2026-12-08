@@ -659,7 +659,7 @@ int main(void) {
     now = (uint32_t)eadk_timing_millis();
     uint64_t raw = eadk_keyboard_scan(), k = raw & ~(stale &= raw), hit = k & ~held;
     held = k;
-    if (raw & (KEY(eadk_key_home) | KEY(eadk_key_on_off))) break;
+    if (raw & KEY(eadk_key_home)) break;
     bool ok = hit & (KEY(eadk_key_ok) | KEY(eadk_key_exe));
     int dy = !!(hit & KEY(eadk_key_down)) - !!(hit & KEY(eadk_key_up));
     int dir = !!(k & (KEY(eadk_key_right) | KEY(eadk_key_six))) - !!(k & (KEY(eadk_key_left) | KEY(eadk_key_four)));

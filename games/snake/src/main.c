@@ -1292,7 +1292,7 @@ int main(void) {
     last = now;
     uint32_t k = keys(), edge = k & ~held, hit = edge, arrows = DIR_KEYS[0] | DIR_KEYS[1] | DIR_KEYS[2] | DIR_KEYS[3];
     held = k;
-    if (k & (KEY(eadk_key_home) | KEY(eadk_key_on_off))) break;
+    if (k & KEY(eadk_key_home)) break;
     int dk = -1; /* a direction, repeated while held (menus) */
     if (hit & arrows) rep_t = now + 350;
     else if ((k & arrows) && (int)(now - rep_t) >= 0) hit |= k & arrows, rep_t = now + 90;

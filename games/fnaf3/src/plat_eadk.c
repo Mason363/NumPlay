@@ -18,7 +18,7 @@ uint32_t plat_keys(void) {
   if (k & KEY(eadk_key_ok)) r |= K_OK;
   if (k & KEY(eadk_key_exe)) r |= K_EXE;
   if (k & KEY(eadk_key_back)) r |= K_BACK;
-  if (k & (KEY(eadk_key_home) | KEY(eadk_key_on_off))) r |= K_HOME;
+  if (k & KEY(eadk_key_home)) r |= K_HOME;
   if (k & KEY(eadk_key_backspace)) r |= K_DEL;
   for (int i = 0; i < 10; i++)
     if (k & KEY(digits[i])) r |= K_DIGIT(i);

@@ -444,7 +444,7 @@ int main(void) {
     if (hit & arrows) repeat_at = now + 220;
     else if ((k & arrows & ~stale) && (int32_t)(now - repeat_at) >= 0) hit |= k & arrows & ~stale, repeat_at = now + 70;
     held = k;
-    if (k & (KEY(eadk_key_home) | KEY(eadk_key_on_off))) break;
+    if (k & KEY(eadk_key_home)) break;
     bool ok = hit & (KEY(eadk_key_ok) | KEY(eadk_key_exe));
     int dx = !!(hit & KEY(eadk_key_right)) - !!(hit & KEY(eadk_key_left));
     int dy = !!(hit & KEY(eadk_key_down)) - !!(hit & KEY(eadk_key_up));

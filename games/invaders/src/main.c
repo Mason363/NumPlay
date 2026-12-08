@@ -609,7 +609,7 @@ int main(void) {
     uint32_t now = (uint32_t)eadk_timing_millis();
     uint32_t k = keys(), hit = k & ~held;
     stale &= k, held = k, k &= ~stale;
-    if (k & (KEY(eadk_key_home) | KEY(eadk_key_on_off))) break;
+    if (k & KEY(eadk_key_home)) break;
     if (ov) {
       if (hit & (up | down)) sel ^= 1;
       if (hit & (ok | back)) {

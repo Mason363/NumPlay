@@ -85,7 +85,7 @@ const uint32_t eadk_api_level __attribute__((section(".rodata.eadk_api_level")))
 #define DUCK_KEYS (KEY(eadk_key_down) | KEY(eadk_key_two))
 #define RESTART_KEYS KEY(eadk_key_exe)
 #define BACK_KEYS KEY(eadk_key_back)
-#define QUIT_KEYS (KEY(eadk_key_home) | KEY(eadk_key_on_off))
+#define QUIT_KEYS KEY(eadk_key_home)
 #define SAVE_NAME "dinorun.sav"
 
 typedef struct { int16_t x, y, w, h; } box;   /* CollisionBox */

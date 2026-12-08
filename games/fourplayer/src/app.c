@@ -609,7 +609,7 @@ bool app_step(uint64_t keys, uint32_t now) {
     fp_seed ^= now * 2654435761u ^ (uint32_t)hit; /* the moment a key is pressed adds to the chance */
     if (!fp_seed) fp_seed = 1;
   }
-  if (keys & (KEY(FK_HOME) | KEY(FK_ONOFF))) {
+  if (keys & KEY(FK_HOME)) {
     save();
     return false;
   }

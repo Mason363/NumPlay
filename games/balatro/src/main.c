@@ -39,7 +39,7 @@ static void quit_now(void) {
 static void poll_input(int dt) {
   prev_keys = keys;
   keys = eadk_keyboard_scan();
-  if ((keys >> K_HOME) & 1 || (keys >> K_ONOFF) & 1) quit_now();
+  if ((keys >> K_HOME) & 1) quit_now();
   memset(pressed, 0, sizeof pressed);
   for (int k = 0; k < 53; k++)
     if (((keys >> k) & 1) && !((prev_keys >> k) & 1)) {

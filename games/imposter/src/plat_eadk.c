@@ -38,7 +38,7 @@ uint32_t plat_keys(uint32_t *letters) {
   if (k & KEY(eadk_key_ok)) r |= KB_OK;
   if (k & KEY(eadk_key_exe)) r |= KB_EXE;
   if (k & KEY(eadk_key_back)) r |= KB_BACK;
-  if (k & (KEY(eadk_key_home) | KEY(eadk_key_on_off))) r |= KB_HOME;
+  if (k & KEY(eadk_key_home)) r |= KB_HOME;
   if (k & KEY(eadk_key_backspace)) r |= KB_ERASE;
   if (k) r |= KB_ANY;
   if (plat_typing())

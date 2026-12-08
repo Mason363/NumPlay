@@ -1161,7 +1161,7 @@ int main(void) {
     else if ((k & rep & ~stale) && (int32_t)(now - repeat_at) >= 0 && (!scene || ov))
       hit |= k & rep & ~stale, repeat_at = now + 110;
     held = k;
-    if (k & (KEY(eadk_key_home) | KEY(eadk_key_on_off))) break;
+    if (k & KEY(eadk_key_home)) break;
     if (scene) game_keys(hit);
     else title_keys(hit);
     if (leave) break;

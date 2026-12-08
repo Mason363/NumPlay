@@ -298,7 +298,7 @@ int main(void) {
     uint32_t now = (uint32_t)eadk_timing_millis();
     uint32_t k = keys(), hit = k & ~held;
     stale &= k, held = k, k &= ~stale;
-    if (k & (KEY(eadk_key_home) | KEY(eadk_key_on_off))) break;
+    if (k & KEY(eadk_key_home)) break;
     int way = -1, tap = -1; /* the way held, and pressed just now (0 up, 1 right, 2 down, 3 left, 4 undo) */
     for (int i = 0; i < 5; i++) {
       if (k & ways[i]) way = i;

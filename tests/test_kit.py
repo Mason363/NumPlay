@@ -19,7 +19,7 @@ in the ARM emulator, with tests/test_games.py's sessions:
   last big games played where they are, in the app area, past it, and into the second slot.
 
 In each session the game starts and plays, saves, and finds its saves again from its own copy as after
-installing NumPlay again; Home and On/Off take you back out of NumPlay, which clears the RAM, with no
+installing NumPlay again; Home takes you back out of NumPlay, which clears the RAM, with no
 access outside the app's RAM, no write to flash or to the firmware's RAM. nwlink nwa-bin links each
 NumPlay at the app area's start with its whole space (6 MB for the sets).
 

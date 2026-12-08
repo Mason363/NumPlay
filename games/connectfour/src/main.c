@@ -843,7 +843,7 @@ static void flush(void) {
 static void scan(void) {
   uint64_t k = eadk_keyboard_scan();
   hit = k & ~held, held = k;
-  if (hit & (KEY(eadk_key_home) | KEY(eadk_key_on_off))) quit = true;
+  if (hit & KEY(eadk_key_home)) quit = true;
 }
 
 /* ------------------------------------------------------------------ the computer */

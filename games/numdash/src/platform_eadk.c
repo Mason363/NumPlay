@@ -21,7 +21,7 @@ static uint32_t scan_keys(void) {
   static const struct { uint8_t key; uint32_t bit; } map[] = {
     {eadk_key_left, K_LEFT}, {eadk_key_right, K_RIGHT}, {eadk_key_up, K_UP}, {eadk_key_down, K_DOWN},
     {eadk_key_ok, K_OK}, {eadk_key_exe, K_EXE}, {eadk_key_back, K_BACK}, {eadk_key_home, K_HOME},
-    {eadk_key_on_off, K_HOME}, {eadk_key_toolbox, K_TOOL}, {eadk_key_shift, K_SHIFT},
+    {eadk_key_toolbox, K_TOOL}, {eadk_key_shift, K_SHIFT},
     {eadk_key_backspace, K_ERASE}, {eadk_key_var, K_SAVE}, {eadk_key_alpha, K_UNDO},
     {eadk_key_zero, K_CHECK}, {eadk_key_plus, K_PLUS}, {eadk_key_minus, K_MINUS},
     {eadk_key_xnt, K_COPY}, {eadk_key_ln, K_PROPS}};

@@ -25,7 +25,7 @@ bool key_down(int k) { return keys >> k & 1; }
 
 void scan_keys(void) {
   keys = eadk_keyboard_scan();
-  if (key_down(eadk_key_home) || key_down(eadk_key_on_off)) np_jump(leave);
+  if (key_down(eadk_key_home)) np_jump(leave);
 }
 
 /* Menus read the keyboard too (rather than the event queue), so a key
