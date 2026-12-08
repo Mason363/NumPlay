@@ -1366,7 +1366,7 @@ int main(void) {
     uint32_t now = (uint32_t)eadk_timing_millis();
     acc = imin(acc + (int)(now - last) * 3, 200), last = now;
     uint64_t k = eadk_keyboard_scan(), hit = k & ~held;
-    if (k & (KEY(eadk_key_home) | KEY(eadk_key_on_off))) {
+    if (k & KEY(eadk_key_home)) {
       keep_best();
       break;
     }

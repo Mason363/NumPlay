@@ -65,7 +65,7 @@ static void keys(uint32_t now) {
 }
 static bool pressed(int k) { return hit & KEY(k); }
 static bool held(int k) { return (hit & KEY(k)) || (rep && (down & KEY(k))); }
-static bool quit_key(void) { return down & (KEY(eadk_key_home) | KEY(eadk_key_on_off)); }
+static bool quit_key(void) { return down & KEY(eadk_key_home); }
 
 static int u16at(const uint8_t *p) { return p[0] | p[1] << 8; }
 

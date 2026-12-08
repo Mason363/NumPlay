@@ -757,7 +757,7 @@ int main(void) {
     if (hit & 15) repeat_at = now + 250; /* an arrow held repeats */
     else if (arrows && (int32_t)(now - repeat_at) >= 0) hit |= arrows, repeat_at = now + 80;
     held = k;
-    if (k & (K(eadk_key_home) | K(eadk_key_on_off))) break;
+    if (k & K(eadk_key_home)) break;
     int dx = !!(hit & K(eadk_key_right)) - !!(hit & K(eadk_key_left));
     int dy = !!(hit & K(eadk_key_down)) - !!(hit & K(eadk_key_up));
     bool ok = hit & K(eadk_key_ok), exe = hit & K(eadk_key_exe), back = hit & K(eadk_key_back);

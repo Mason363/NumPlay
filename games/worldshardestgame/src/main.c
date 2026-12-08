@@ -69,7 +69,7 @@ int main(void) {
     int dx = !!(hit & KEY(eadk_key_right)) - !!(hit & KEY(eadk_key_left)),
         dy = !!(hit & KEY(eadk_key_down)) - !!(hit & KEY(eadk_key_up)), before = app.screen;
     unsigned phase_before = app.profile.run.phase;
-    if (app.screen != UI_SAVE_ERROR && (raw & (KEY(eadk_key_home) | KEY(eadk_key_on_off)))) {
+    if (app.screen != UI_SAVE_ERROR && (raw & KEY(eadk_key_home))) {
       if (save()) {
         app.quit = true;
         continue;

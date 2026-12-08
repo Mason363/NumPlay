@@ -157,7 +157,7 @@ int main(void) {
   for (bool quit = false; !quit;) {
     uint64_t k = eadk_keyboard_scan(), hit = k & ~held;
     held = k;
-    if (k & (KEY(eadk_key_home) | KEY(eadk_key_on_off))) break;
+    if (k & KEY(eadk_key_home)) break;
     bool ok = hit & (KEY(eadk_key_ok) | KEY(eadk_key_exe)), back = hit & KEY(eadk_key_back);
     int n = state == PAUSE ? 3 : 2;
     if (state != PLAY && hit & KEY(eadk_key_up)) sel = (sel + n - 1) % n;

@@ -20,7 +20,7 @@ uint32_t plat_keys(void) {
   if (k & (KEY(eadk_key_down) | KEY(eadk_key_two))) r |= K_DOWN;
   if (k & (KEY(eadk_key_ok) | KEY(eadk_key_exe) | KEY(eadk_key_five))) r |= K_OK;
   if (k & KEY(eadk_key_back)) r |= K_BACK;
-  if (k & (KEY(eadk_key_home) | KEY(eadk_key_on_off))) r |= K_HOME;
+  if (k & KEY(eadk_key_home)) r |= K_HOME;
   return r;
 }
 uint32_t plat_millis(void) { return (uint32_t)eadk_timing_millis(); }

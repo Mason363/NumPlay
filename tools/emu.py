@@ -262,6 +262,8 @@ class Calculator:
         self.keys = []          # (start_ms, end_ms, key index)
         self.now_ms = 0.0
         self.slept_ms = 0.0     # time the app spent in msleep/usleep (its idle time)
+        self.brightness = 128   # the backlight (SVC 1 and 2), and its changes: (time, brightness)
+        self.backlight = []
         self.samples = None     # --profile: pc samples, one per emulated millisecond
         self.rng = 0x2545F491
         self.events = []
@@ -502,10 +504,11 @@ class Calculator:
                     break
             if ret == 216:
                 self.now_ms += 10
-        elif n in (1,):
-            ret = 128
+        elif n == 1:
+            ret = self.brightness
         elif n == 2:
-            pass
+            self.brightness = r0 & 0xFF
+            self.backlight.append((self.now_ms, self.brightness))
         elif n == 3:
             ret = 0
         elif n == 4:

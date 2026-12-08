@@ -237,7 +237,7 @@ static int doom_key(int k) {
 
 void I_StartTic(void) {
     uint64_t keys = plat_keys();
-    if (keys & ((uint64_t)1 << NK_HOME | (uint64_t)1 << NK_ONOFF)) {
+    if (keys & ((uint64_t)1 << NK_HOME)) {
         nw_home = nw_quit = true; /* (the main loop ends after this frame) */
         return;
     }

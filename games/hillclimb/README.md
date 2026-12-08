@@ -95,7 +95,7 @@
 | **Right**, **OK** or **EXE** (or 6) | Gas; in the air, tilt back |
 | **Left** (or 4) | Brake, then reverse; in the air, tilt forward |
 | **Back** | Pause: Resume, Restart, Garage, Quit game (it asks first) |
-| **Home** or **On/Off** | Keep the run's coins and quit |
+| **Home** | Keep the run's coins and quit |
 | In the menus | **Left**, **Right** to choose a vehicle or a stage (the strip at the top shows them all, the chosen one framed), **Down** to the upgrades, **OK** to buy or go, **Back** to go back. The line at the bottom says what each key does |
 
 ## Good to know

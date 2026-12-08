@@ -121,7 +121,7 @@ $(B)/modules/%.o: FORCE | $(B)
 	$(ARM_LD) -r -d -z noexecstack --force-group-allocation -T tools/module.ld $(MOD_$*) -o $(B)/modules/$*.1.o
 	$(ARM_OBJCOPY) --keep-global-symbol=$(or $(ENTRY_$*),$(ENTRY)) \
 	  --redefine-sym eadk_keyboard_scan=np_keyboard_scan --redefine-sym eadk_event_get=np_event_get \
-	  --redefine-sym eadk_display_draw_string=np_display_draw_string \
+	  --redefine-sym eadk_timing_millis=np_onoff_millis --redefine-sym eadk_display_draw_string=np_display_draw_string \
 	  --redefine-sym _heap_start=np_$*_heap --redefine-sym _sbrk=np_sbrk \
 	  $(B)/modules/$*.1.o $(B)/modules/$*.2.o
 	$(PY) tools/npmodule.py $(B)/modules/$*.2.o $@ --game $* --index $(INDEX_$*) \
@@ -187,13 +187,15 @@ $(KIT)/games/%.o: $(B)/modules/%.o $(B)/arm/entry_%.o $(B)/arm/shots_%.o $(B)/ar
 # section of its own (tools/kit_base.ld), so the final link keeps only those its games call.
 # The big games bring their libraries along: they only call the launcher (KIT_API, which tools/kit.py
 # checks), so base.o is the same without them.
-KIT_API = numplay_launcher np_keyboard_scan np_event_get np_display_draw_string np_sbrk
+KIT_API = numplay_launcher np_keyboard_scan np_event_get np_onoff_millis np_display_draw_string np_sbrk
 KIT_SMALL = $(foreach g,$(GAMES) $(OPTIONAL_GAMES),$(KIT)/games/$(g).o)
-$(KIT)/base.o: $(LAUNCHER_OBJS) $(KIT_SMALL) tools/kit_base.ld
+# On/Off turns the screen off (tools/onoff.py), in NumPlay and in each app on its own
+$(KIT)/base.o: $(LAUNCHER_OBJS) $(KIT_SMALL) tools/kit_base.ld tools/onoff.c tools/onoff.py
 	$(ARM_CC) $(ARM_CFLAGS) -nostartfiles --specs=nano.specs -Wl,--relocatable -Wl,--unique -Wl,--gc-sections \
 	  -Wl,-e,main -Wl,-u,eadk_api_level -Wl,-T,tools/kit_base.ld -flinker-output=nolto-rel $(LAUNCHER_OBJS) \
 	  $(foreach s,$(KIT_API),-Wl,-u,$(s)) \
 	  $$(arm-none-eabi-nm -u $(KIT_SMALL) | awk '$$1 == "U" || $$1 == "w" {print "-Wl,-u," $$2}' | sort -u) -lm -lgcc -o $@
+	$(PY) tools/onoff.py --kit $@
 
 .SECONDARY: $(foreach v,$(VARIANTS),$(B)/variant/$(v)-name.o $(B)/variant/$(v)-icon.o) \
   $(foreach g,$(KIT_ALL),$(B)/arm/shots_$(g).o $(B)/arm/entry_$(g).o $(B)/arm/marks_$(g).o)
@@ -223,8 +225,8 @@ kit: $(KIT)/base.o $(B)/arm/arena.o $(KIT_GAMES) $(B)/NumPlay.nwa \
 	  --spaces "$(SPACES)" --ram $(CUSTOM_RAM) --ram-limit $(RAM_LIMIT) --upsilon-ram $(UPSILON_RAM) --nwlink "$(NWLINK)" \
 	  --langs "$(LANGS)" --alone "$(foreach g,$(XL_GAMES),$(g)=$(if $(XL_FROM),$(XL_FROM)/)$(APP_$(g)))" \
 	  $(if $(XL_FROM),--english "$(XL_FROM)/$(B)/site-kit")
-	[ -n "$(XL_FROM)" ] || gzip -9n < games/retrogo/output/retrogo-app.o > $(B)/site-kit/apps/RetroGo-app.o.gz  # (Retro-Go on its own, Studio; not in a language's tree, which builds no app of it)
-	[ -n "$(XL_FROM)" ] || for k in pictures video book; do gzip -9n < games/numview/output/numview-$$k-app.o > $(B)/site-kit/apps/NumView-$$k-app.o.gz || exit 1; done  # (NumView's viewers, Studio: a file of yours linked with the one for its kind)
+	[ -n "$(XL_FROM)" ] || { cp games/retrogo/output/retrogo-app.o $(B)/retrogo-app.o && $(PY) tools/onoff.py $(B)/retrogo-app.o && gzip -9n < $(B)/retrogo-app.o > $(B)/site-kit/apps/RetroGo-app.o.gz; }  # (Retro-Go on its own, Studio; not in a language's tree, which builds no app of it)
+	[ -n "$(XL_FROM)" ] || for k in pictures video book; do cp games/numview/output/numview-$$k-app.o $(B)/numview-$$k-app.o && $(PY) tools/onoff.py $(B)/numview-$$k-app.o && gzip -9n < $(B)/numview-$$k-app.o > $(B)/site-kit/apps/NumView-$$k-app.o.gz || exit 1; done  # (NumView's viewers, Studio: a file of yours linked with the one for its kind)
 
 # ...and in French and Chinese, from each language's tree (make lang), in site-kit/<code>. The big games stay in
 # English: their modules come from this build (XL_FROM), their names, taglines and screenshots from the tree
@@ -303,6 +305,7 @@ tetris-app: | $(B)
 	cd games/tetris/tetris && NWLINK="$(NWLINK)" $(CARGO) build --release --quiet
 	cp $(word 1,$(subst :, ,$(APP_tetris))) $(B)/apps/Tetris.nwa
 	arm-none-eabi-strip --strip-unneeded $(B)/apps/Tetris.nwa
+	$(PY) tools/onoff.py $(B)/apps/Tetris.nwa
 APP_numvisuals = $(B)/games/numvisuals/numvisuals.nwa:NumVisuals.nwa
 # too big to share the calculator's app space with NumPlay: only on their own
 APP_celeste = $(B)/games/celeste/celeste.nwa:Celeste.nwa
@@ -488,6 +491,8 @@ apps: | $(B)
 	cp $(word 1,$(subst :, ,$(APP_gswitch2))) $(B)/apps/$(word 2,$(subst :, ,$(APP_gswitch2)))
 	cp $(word 1,$(subst :, ,$(APP_worldshardestgame))) $(B)/apps/$(word 2,$(subst :, ,$(APP_worldshardestgame)))
 	arm-none-eabi-strip --strip-unneeded $(B)/apps/Tetris.nwa
+	$(PY) tools/onoff.py $(B)/apps/Tetris.nwa
+	$(PY) tools/onoff.py $(B)/apps/*.nwa
 	$(PY) tools/nwa_data.py $(B)/apps/*.nwa
 
 STD_APPS = $(foreach g,$(STD_GAMES),$(B)/apps/$(NWA_$(g)))
@@ -495,6 +500,7 @@ apps: $(STD_APPS)
 $(STD_APPS): $(B)/apps/%.nwa: FORCE | $(B)
 	$(MAKE) --no-print-directory -C games/$(APPID_$*) build NWLINK="$(NWLINK)" $(if $(filter $(APPID_$*),$(GAMES_REDIRECT)),$(call GAME_REDIRECT_ARG,$(APPID_$*)),)
 	cp $(if $(filter $(APPID_$*),$(GAMES_REDIRECT)),$(B)/games/$(APPID_$*)/$(APPID_$*).nwa,games/$(APPID_$*)/output/$(APPID_$*).nwa) $@
+	$(PY) tools/onoff.py $@
 	$(PY) tools/nwa_data.py $@
 
 # ------------------------------------------------------------------ simulator

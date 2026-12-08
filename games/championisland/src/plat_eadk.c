@@ -15,7 +15,7 @@ uint32_t plat_keys(void) {
   if (k & (KEY(eadk_key_down) | KEY(eadk_key_two))) r |= K_DOWN;
   if (k & (KEY(eadk_key_ok) | KEY(eadk_key_exe) | KEY(eadk_key_five))) r |= K_ACTION;
   if (k & (KEY(eadk_key_back) | KEY(eadk_key_backspace))) r |= K_BACK;
-  if (k & (KEY(eadk_key_home) | KEY(eadk_key_on_off))) r |= K_HOME;
+  if (k & KEY(eadk_key_home)) r |= K_HOME;
   if (k & (KEY(eadk_key_shift) | KEY(eadk_key_toolbox))) r |= K_PAUSE;
   if (k) r |= K_ANY;
   return r;

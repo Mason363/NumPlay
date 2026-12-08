@@ -349,7 +349,7 @@ static void fuzz(void) {
       r ^= r << 13, r ^= r >> 17, r ^= r << 5;
       press(keys[r % 16], 20 + (int)(r >> 8) % 120);
     }
-    press(r & 1 ? eadk_key_home : eadk_key_on_off, 100);
+    press(eadk_key_home, 100);
     run();
     if (s % 7 == 3 && find(SAVE_NAME) >= 0) files[find(SAVE_NAME)].data[r % sizeof sv] ^= (uint8_t)(1 + r % 255);
     if (s % 11 == 5 && find(COPY_NAME) >= 0) files[find(COPY_NAME)].data[r % 300] = (uint8_t)r;

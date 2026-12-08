@@ -40,7 +40,6 @@ static const uint8_t keymap[][2] = {
   {eadk_key_left, K_LEFT}, {eadk_key_four, K_LEFT}, {eadk_key_right, K_RIGHT}, {eadk_key_six, K_RIGHT},
   {eadk_key_ok, K_OK}, {eadk_key_exe, K_OK}, {eadk_key_five, K_OK}, {eadk_key_backspace, K_FLAG},
   {eadk_key_shift, K_FLAG}, {eadk_key_zero, K_FLAG}, {eadk_key_back, K_BACK}, {eadk_key_home, K_HOME},
-  {eadk_key_on_off, K_HOME},
 };
 static int keys(void) {
   uint64_t k = eadk_keyboard_scan();

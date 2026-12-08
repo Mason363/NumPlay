@@ -10,16 +10,16 @@ const uint32_t eadk_api_level __attribute__((section(".rodata.eadk_api_level")))
 const uint8_t numplay_launcher[1] = {1};
 
 /* The games read the keyboard through these (the build renames their calls),
- * so NumPlay knows when a game ended because of Home or On/Off. */
+ * so NumPlay knows when a game ended because of Home. */
 static bool home_pressed;
 eadk_keyboard_state_t np_keyboard_scan(void) {
   eadk_keyboard_state_t s = eadk_keyboard_scan();
-  if (s & ((1ull << eadk_key_home) | (1ull << eadk_key_on_off))) home_pressed = true;
+  if (s & (1ull << eadk_key_home)) home_pressed = true;
   return s;
 }
 eadk_event_t np_event_get(int32_t *timeout) {
   eadk_event_t e = eadk_event_get(timeout);
-  if (e == 6 || e == 8) home_pressed = true; /* Home, On/Off */
+  if (e == 6) home_pressed = true; /* Home */
   return e;
 }
 #else

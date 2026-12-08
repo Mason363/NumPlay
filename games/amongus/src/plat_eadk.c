@@ -21,7 +21,7 @@ uint32_t plat_keys(void) {
   if (k & KEY(eadk_key_ok)) r |= K_OK;
   if (k & KEY(eadk_key_exe)) r |= K_EXE;
   if (k & KEY(eadk_key_back)) r |= K_BACK;
-  if (k & (KEY(eadk_key_home) | KEY(eadk_key_on_off))) r |= K_HOME;
+  if (k & KEY(eadk_key_home)) r |= K_HOME;
   if (k & KEY(eadk_key_toolbox)) r |= K_TOOL;
   static const uint8_t digits[10] = {eadk_key_zero, eadk_key_one, eadk_key_two, eadk_key_three, eadk_key_four,
                                      eadk_key_five, eadk_key_six, eadk_key_seven, eadk_key_eight, eadk_key_nine};

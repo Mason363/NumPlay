@@ -1690,7 +1690,7 @@ int main(void) {
     stale &= k, k &= ~stale;
     uint64_t hit = k & ~held;
     held = k;
-    if (down(k, eadk_key_home) || down(k, eadk_key_on_off)) break;
+    if (down(k, eadk_key_home)) break;
     bool ok = down(hit, eadk_key_ok) || down(hit, eadk_key_exe), back = down(hit, eadk_key_back);
     pad[0] = pad[1] = tap[0] = tap[1] = 0;
     for (int i = 0; i < 10; i++)

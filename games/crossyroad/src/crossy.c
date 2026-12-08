@@ -2319,7 +2319,7 @@ int main(int argc, char *argv[]) {
     uint64_t k = eadk_keyboard_scan(), pr = k & ~prevk;
     prevk = k;
 #define PRESSED(key) ((pr >> (key)) & 1)
-    if (PRESSED(eadk_key_home) || PRESSED(eadk_key_on_off)) break;
+    if (PRESSED(eadk_key_home)) break;
     int dir = -1;
     if (PRESSED(eadk_key_up) || PRESSED(eadk_key_ok) || PRESSED(eadk_key_exe)) dir = 0;
     else if (PRESSED(eadk_key_right)) dir = 1;

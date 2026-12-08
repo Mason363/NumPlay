@@ -11,7 +11,7 @@ uint32_t np_keys(void) {
   if (DOWN(eadk_key_down) || DOWN(eadk_key_two)) out |= K_DOWN;
   if (DOWN(eadk_key_ok) || DOWN(eadk_key_exe) || DOWN(eadk_key_five)) out |= K_OK;
   if (DOWN(eadk_key_back)) out |= K_BACK;
-  if (DOWN(eadk_key_home) || DOWN(eadk_key_on_off)) out |= K_HOME;
+  if (DOWN(eadk_key_home)) out |= K_HOME;
   if (DOWN(eadk_key_backspace)) out |= K_BACKSPACE;
 #undef DOWN
   return out;

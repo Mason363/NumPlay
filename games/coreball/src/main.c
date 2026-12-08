@@ -398,7 +398,7 @@ int main(void) {
     uint32_t now = (uint32_t)eadk_timing_millis();
     uint64_t raw = eadk_keyboard_scan(), k = raw & ~(stale &= raw), hit = k & ~held;
     held = k;
-    if (raw & (KEY(eadk_key_home) | KEY(eadk_key_on_off)) || press(hit)) break;
+    if (raw & KEY(eadk_key_home) || press(hit)) break;
     /* sixty frames a second, as the original, catching up after a slow one; still under a menu */
     uint32_t el = now - last;
     last = now;

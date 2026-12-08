@@ -33,7 +33,7 @@
 * **Wings, head starts:** wings save one run (OK during a run), a head start runs you to 950 m and a mega head start to 2,350 m (1 or 3 at the start).
 * **Objectives:** 40 of the game's objectives. Each one done adds 1 to your score multiplier.
 * **Smooth:** about 60 frames a second on the N0120, about 30 on the N0110 and N0115.
-* **Saved:** your coins, best score, upgrades, wings, head starts and objectives. Home or On/Off saves and quits from anywhere, and keeps the coins of a run. The save is also copied into `templerun_saves.py`, so installing the app again doesn't erase it.
+* **Saved:** your coins, best score, upgrades, wings, head starts and objectives. Home saves and quits from anywhere, and keeps the coins of a run. The save is also copied into `templerun_saves.py`, so installing the app again doesn't erase it.
 
 <table>
   <tr>
@@ -61,7 +61,7 @@
 | OK, EXE or 5 | Wings (in a run); choose, buy |
 | 1, 3 | A head start, a mega head start (at the start of a run) |
 | Back or ⌫ | Pause (Resume, How to play, Quit game, which asks first); back in the menus |
-| Home or On/Off | Save and quit |
+| Home | Save and quit |
 
 ## Good to know
 

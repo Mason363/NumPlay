@@ -1079,7 +1079,7 @@ int main(void) {
     now = (uint32_t)eadk_timing_millis();
     uint64_t k = eadk_keyboard_scan(), hitk = k & ~held;
     stale &= k, held = k, k &= ~stale, hitk &= ~stale;
-    if (k & (KEY(eadk_key_home) | KEY(eadk_key_on_off))) break;
+    if (k & KEY(eadk_key_home)) break;
     int dx = !!(hitk & right) - !!(hitk & left), dy = !!(hitk & down) - !!(hitk & up), quit = 0;
     int moving = jaw == J_CLOSING || (jaw == J_SHUT && !ov); /* (between two screens: keys wait) */
     if (ov == OV_PAUSE) {

@@ -960,7 +960,7 @@ static const uint64_t K_OK = KEY(eadk_key_ok) | KEY(eadk_key_exe), K_BACK = KEY(
 static void keys(void) {
   uint64_t k = eadk_keyboard_scan(), arrows = K_UP | K_DOWN | K_LEFT | K_RIGHT;
   uint32_t now = eadk_timing_millis();
-  if (k & (KEY(eadk_key_home) | KEY(eadk_key_on_off))) quit = true;
+  if (k & KEY(eadk_key_home)) quit = true;
   k &= ~(stale &= k);
   hit = fresh = k & ~held;
   if (hit & arrows) repeat_at = now + 350;

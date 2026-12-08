@@ -908,7 +908,7 @@
   // ------------------------------------------------------------------ your own apps
   // An app's .nwa becomes a game of NumPlay the way a big game's does (apps.js). It may only leave undefined what
   // the calculator's installer gives an app (tools/kit.py's check) and what the launcher gives a big game (KIT_API)
-  const LOOSE = /^(eadk_|_heap_end$|_data_section_|_bss_section_|np_keyboard_scan$|np_event_get$|np_display_draw_string$|np_sbrk$|numplay_launcher$|__sf$|_printf_float$)/;
+  const LOOSE = /^(eadk_|_heap_end$|_data_section_|_bss_section_|np_keyboard_scan$|np_event_get$|np_onoff_millis$|np_display_draw_string$|np_sbrk$|numplay_launcher$|__sf$|_printf_float$)/;
   const MAX_GAMES = 96;  // (launcher/src/np.h's NP_MAX_GAMES: games, Retro-Go and apps)
   const entries = () => ordered().length + (rg && st.roms.length ? 1 : 0) + (pk && st.carts.length ? 1 : 0) + st.apps.length;
   const ascii = (t) => (t || '').replace(/[^\x20-\x7e]/g, '').trim().slice(0, 24);
@@ -930,7 +930,8 @@
       { 'module.ld': kit.script.module, 'app.nwa': bytes });
     if (l.code) throw new Error("isn't an app NumPlay can take");
     const o = await run(t.oc, ['--keep-global-symbol=main', '--redefine-sym', 'eadk_keyboard_scan=np_keyboard_scan',
-      '--redefine-sym', 'eadk_event_get=np_event_get', '--redefine-sym', 'eadk_display_draw_string=np_display_draw_string',
+      '--redefine-sym', 'eadk_event_get=np_event_get', '--redefine-sym', 'eadk_timing_millis=np_onoff_millis',
+      '--redefine-sym', 'eadk_display_draw_string=np_display_draw_string',
       '--redefine-sym', '_heap_start=np_' + id + '_heap', '--redefine-sym', '_sbrk=np_sbrk', '1.o', '2.o'], { '1.o': l.m.FS.readFile('1.o') });
     if (o.code) throw new Error("isn't an app NumPlay can take");
     const m = A.npmodule(o.m.FS.readFile('2.o'), id, index);

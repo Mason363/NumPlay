@@ -658,10 +658,10 @@ static uint64_t key_hits(void) {
   if (hit & arrows) repeat_at = now + 300;
   else if ((k & arrows) && (int32_t)(now - repeat_at) >= 0) hit |= k & arrows, repeat_at = now + 90;
   held_keys = k;
-  return hit | (k & (KEY(eadk_key_home) | KEY(eadk_key_on_off)));
+  return hit | (k & KEY(eadk_key_home));
 }
 static void wait_release(void) {
-  while (eadk_keyboard_scan() & ~(KEY(eadk_key_home) | KEY(eadk_key_on_off))) eadk_timing_msleep(10);
+  while (eadk_keyboard_scan() & ~KEY(eadk_key_home)) eadk_timing_msleep(10);
   held_keys = eadk_keyboard_scan();
 }
 
@@ -678,7 +678,7 @@ static int dialog_run(const char *title, item_t *items, int n, int sel) {
   for (;;) {
     eadk_timing_msleep(16);
     uint64_t hit = key_hits();
-    if (hit & (KEY(eadk_key_home) | KEY(eadk_key_on_off))) { result = DLG_HOME; break; }
+    if (hit & KEY(eadk_key_home)) { result = DLG_HOME; break; }
     if (hit & KEY(eadk_key_back)) break;
     int dy = !!(hit & KEY(eadk_key_down)) - !!(hit & KEY(eadk_key_up));
     if (dy) {
@@ -1417,7 +1417,7 @@ static int play(const rg_rom_t *r, int slot) {
   frameskip = NP_MAX(1, cfg.speed * 3 / 2), skip = 0, autosave_at = 0;
   while (result == GAME_ON) {
     uint64_t k = eadk_keyboard_scan();
-    if (k & (KEY(eadk_key_home) | KEY(eadk_key_on_off))) {
+    if (k & KEY(eadk_key_home)) {
       saving();
       save_and_exit();
       result = GAME_EXIT;
@@ -1651,7 +1651,7 @@ int main(void) {
   while (!quit) {
     eadk_timing_msleep(16);
     uint64_t hit = key_hits();
-    if (hit & (KEY(eadk_key_home) | KEY(eadk_key_on_off))) break;
+    if (hit & KEY(eadk_key_home)) break;
     if (hit & KEY(eadk_key_backspace)) { /* Retro-Go's launcher menu */
       item_t items[] = {ITEM(1, T("Options")), ITEM(2, T("Controls")), ITEM(3, T("About")), ITEM(4, T("Quit"))};
       int k = dialog_run("Retro-Go", items, 4, 0);
