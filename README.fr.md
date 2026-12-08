@@ -1,4 +1,4 @@
-<!-- README.md translated: 1418d1ba480800a57eda7ebbca9e22e098dbcb73 -->
+<!-- README.md translated: 7c9ef25ce746e64397309c4c60c0414861ea26cd -->
 <p align="center">
   <img src="docs/media/icon.png" width="96" alt="Icône de NumPlay">
 </p>
@@ -432,6 +432,11 @@ Puis lis **[Make your own NumWorks game](docs/make-a-game.md)** (en anglais). Po
 - [ ] OvO
 - [ ] Ragdoll Archers
 - [ ] Les autres jeux aussi en français et en chinois
+- [ ] Undertale : les routes Pacifiste et Génocide
+- [ ] Among Us : Cache-cache
+- [ ] NumBlocks : redstone et pistons
+- [ ] NumDash : Press Start et Power Trip
+- [ ] Retro-Go : SNES
 
 ## Crédits
 

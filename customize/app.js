@@ -2607,6 +2607,7 @@
       return;
     }
     kit.langs = kit.langs || ['en'];
+    if (kit.version) { const v = $('#ver'); v.textContent = 'Version ' + kit.version; v.href = 'https://github.com/Mason363/NumPlay/releases/tag/v' + kit.version; v.hidden = false; }
     for (const g of kit.games) byId[g.id] = g;
     kit.byId = byId;
     kits.en = kit;

@@ -431,6 +431,11 @@ Then read **[Make your own NumWorks game](docs/make-a-game.md)**. To help with N
 - [ ] OvO
 - [ ] Ragdoll Archers
 - [ ] The other games in French and Chinese too
+- [ ] Undertale: the True Pacifist and Genocide routes
+- [ ] Among Us: Hide n Seek
+- [ ] NumBlocks: redstone and pistons
+- [ ] NumDash: Press Start and Power Trip
+- [ ] Retro-Go: SNES
 
 ## Credits
 
