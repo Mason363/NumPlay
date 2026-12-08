@@ -436,6 +436,7 @@ Then read **[Make your own NumWorks game](docs/make-a-game.md)**. To help with N
 - [ ] NumBlocks: redstone and pistons
 - [ ] NumDash: Press Start and Power Trip
 - [ ] Retro-Go: SNES
+- [ ] NumView: your files together in one app
 
 ## Credits
 

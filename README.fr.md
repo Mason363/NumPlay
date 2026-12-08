@@ -1,4 +1,4 @@
-<!-- README.md translated: 7c9ef25ce746e64397309c4c60c0414861ea26cd -->
+<!-- README.md translated: dc0588145f119737910a9e66e866419afde00454 -->
 <p align="center">
   <img src="docs/media/icon.png" width="96" alt="Icône de NumPlay">
 </p>
@@ -437,6 +437,7 @@ Puis lis **[Make your own NumWorks game](docs/make-a-game.md)** (en anglais). Po
 - [ ] NumBlocks : redstone et pistons
 - [ ] NumDash : Press Start et Power Trip
 - [ ] Retro-Go : SNES
+- [ ] NumView : tes fichiers réunis dans une seule app
 
 ## Crédits
 
