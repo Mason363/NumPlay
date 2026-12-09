@@ -319,7 +319,7 @@ Then read **[Make your own NumWorks game](docs/make-a-game.md)**. To help with N
 
 ## Roadmap
 
-[Vote](https://github.com/Mason363/NumPlay/issues?q=is%3Aissue+is%3Aopen+label%3A%22on+roadmap%22+sort%3Areactions-%2B1-desc) 👍 for the next game. The most voted come first.
+[Vote](https://github.com/Mason363/NumPlay/issues?q=is%3Aissue+is%3Aopen+label%3A%22on+roadmap%22+sort%3Areactions-%2B1-desc) 👍 for the next game. The most wanted come first.
 
 <details>
 <summary><b>Done earlier: 50 more</b></summary>
@@ -394,52 +394,52 @@ Then read **[Make your own NumWorks game](docs/make-a-game.md)**. To help with N
 - [x] Retro-Go: more ROMs fit
 - [x] Retro-Go: Game & Watch and Mega Drive
 - [x] Ragdoll Archers
-- [ ] Into the Breach
-- [ ] A racing game: F1 or GT3
-- [ ] Deltarune: the rest of Chapter 1, and each later chapter
 - [ ] Hollow Knight: more of Hallownest past Mantis Village
-- [ ] Hill Climb Racing: the stages and vehicles added after version 1.10.2
-- [ ] Tower Destiny Survive
-- [ ] My Little Universe
-- [ ] Hungry Shark Evolution and Hungry Shark World
-- [ ] Castle Crashers
-- [ ] Hotline Miami
-- [ ] Brawl Stars, against bots
-- [ ] Papers, Please
-- [ ] OMORI
-- [ ] florr.io
-- [ ] Rider Worlds
-- [ ] Hollow Knight: Godhome
-- [ ] Animal Well
-- [ ] Rider.io
-- [ ] Getting Over It
-- [ ] Hill Climb Racing 2
-- [ ] Hill Climb Racing in 3D
-- [ ] Dog Hotel
-- [ ] Kingdom Rush: Frontiers, Origins and Vengeance
-- [ ] Cult of the Lamb
 - [ ] Zombie Tsunami
-- [ ] Bread & Fred, for two players
-- [ ] Infinite Pizza
+- [ ] Deltarune: the rest of Chapter 1, and each later chapter
+- [ ] Papers, Please
+- [ ] Retro Bowl
+- [ ] Brawl Stars, against bots
+- [ ] Getting Over It
 - [ ] Fez
 - [ ] Grand Theft Auto, the first one
-- [ ] Basketball Stars
-- [ ] Stumble Guys, against bots
 - [ ] Run 3
-- [ ] Paper.io 2, against bots
-- [ ] Enter the Gungeon
-- [ ] Baldi's Basics
-- [ ] Retro Bowl
-- [ ] Castle Crush, against bots
-- [ ] Bowmasters, for two players or against a bot
-- [ ] OvO
-- [ ] The other games in French and Chinese too
+- [ ] Stumble Guys, against bots
 - [ ] Undertale: the True Pacifist and Genocide routes
+- [ ] NumDash: Press Start and Power Trip
+- [ ] Hill Climb Racing 2
+- [ ] Basketball Stars
+- [ ] Baldi's Basics
+- [ ] OvO
+- [ ] Paper.io 2, against bots
+- [ ] Animal Well
+- [ ] Into the Breach
+- [ ] Infinite Pizza
+- [ ] Kingdom Rush: Frontiers, Origins and Vengeance
 - [ ] Among Us: Hide n Seek
 - [ ] NumBlocks: redstone and pistons
-- [ ] NumDash: Press Start and Power Trip
+- [ ] The other games in French and Chinese too
+- [ ] Hungry Shark Evolution and Hungry Shark World
+- [ ] Enter the Gungeon
+- [ ] Cult of the Lamb
+- [ ] Castle Crashers
+- [ ] Hotline Miami
+- [ ] OMORI
+- [ ] Bowmasters, for two players or against a bot
+- [ ] Castle Crush, against bots
 - [ ] Retro-Go: SNES
 - [ ] NumView: your files together in one app
+- [ ] My Little Universe
+- [ ] Hollow Knight: Godhome
+- [ ] Hill Climb Racing: the stages and vehicles added after version 1.10.2
+- [ ] Rider Worlds
+- [ ] Rider.io
+- [ ] florr.io
+- [ ] Tower Destiny Survive
+- [ ] A racing game: F1 or GT3
+- [ ] Dog Hotel
+- [ ] Bread & Fred, for two players
+- [ ] Hill Climb Racing in 3D
 
 ## Credits
 
