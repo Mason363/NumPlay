@@ -2,6 +2,12 @@
 
 What's new in each version of NumPlay. Every file of every version is on the [downloads page](https://github.com/Mason363/NumPlay/releases).
 
+## 1.24.36: Balatro's decks, screen off
+
+- **Balatro:** all 15 decks. Pick one with left and right on New Run.
+- **Screen off:** On/Off turns the screen off in NumPlay and every game. Press it again to go on.
+- **NumPlay Studio:** shows its version.
+
 ## 1.24.35: The World's Hardest Game
 
 - **The World's Hardest Game:** dodge the dots and grab the coins. All 30 levels of the original. WorldsHardestGame.nwa, brought by Bobydeluxe.
