@@ -27,7 +27,7 @@ HOST = ["numblocks", "numdrive", "championisland", "undertale", "doom", "isaac",
         "tombofthemask", "invaders", "sudoku", "uttt", "sokoban", "twoplayer", "flappydunk", "towerblock", "suika",
         "doodlejump", "stickmanhook", "coreball", "uno", "fnf", "angrybirds", "polytrack", "paperclips", "badtime",
         "mahjong", "rider", "snowrider", "templerun", "fnaf2", "famidash", "catninja", "motox3m", "amongus", "imposter",
-        "fourplayer", "circloo", "kingdomrush", "crossyroad", "gswitch2", "worldshardestgame", "balatro"]
+        "fourplayer", "circloo", "kingdomrush", "crossyroad", "gswitch2", "worldshardestgame", "balatro", "ragdollarchers"]
 HOST_ARGS = {"fnf": " BUILD_DIR=../../build/data/games/fnf"}
 # seconds on CI (v1.24.3's run); the emulator's 71 apps took 2450 in all, the Python tests about 380
 WEIGHT = {"numblocks": 89, "numdrive": 20, "championisland": 69, "undertale": 445, "doom": 54, "isaac": 380,
@@ -38,7 +38,7 @@ WEIGHT = {"numblocks": 89, "numdrive": 20, "championisland": 69, "undertale": 44
           "polytrack": 116, "paperclips": 164, "badtime": 59, "mahjong": 25, "rider": 137, "snowrider": 30,
           "templerun": 384, "fnaf2": 654, "famidash": 7, "catninja": 60, "motox3m": 10, "amongus": 110, "imposter": 20,
           "fourplayer": 40, "circloo": 15, "kingdomrush": 30, "crossyroad": 2, "gswitch2": 10,
-          "worldshardestgame": 3, "balatro": 3}
+          "worldshardestgame": 3, "balatro": 3, "ragdollarchers": 20}
 EMULATOR = 2450
 PYTHON = 380
 

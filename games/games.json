@@ -2255,5 +2255,32 @@
       "nspire",
       "casio-cg"
     ]
+  },
+  {
+    "id": "ragdollarchers",
+    "rank": 52,
+    "title": "Ragdoll Archers",
+    "tagline": "Bows, arrows and ragdolls",
+    "credit": "Based on Ragdoll Archers by Ericetto",
+    "top": "0x4A4A4A",
+    "bottom": "0x262626",
+    "accent": "0xFFA826",
+    "colors": 16,
+    "records": [
+      "ragdollarchers.sav",
+      "ragdollarchers_saves.py"
+    ],
+    "shots": [
+      "docs/shot.png"
+    ],
+    "repo": "https://github.com/Mason363/NumPlay/tree/main/games/ragdollarchers",
+    "default": false,
+    "xl": true,
+    "ports": [
+      "sdl",
+      "web",
+      "nspire",
+      "casio-cg"
+    ]
   }
 ]

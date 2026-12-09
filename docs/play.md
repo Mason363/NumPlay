@@ -990,6 +990,23 @@ You're the red square. Dodge the blue dots, take every yellow coin, and reach th
 
 <br clear="right">
 
+## Ragdoll Archers
+
+<img src="../games/ragdollarchers/docs/shot.png" width="320" align="right" alt="Ragdoll Archers">
+
+| Key | What it does |
+| --- | --- |
+| **Up**, **Down** | Aim |
+| **OK** | Hold to draw, let go to shoot |
+| **shift**, **alpha** or **0** | Jump |
+| **1**, **2**, **3** or **toolbox** | Switch arrows |
+| **Back** | Settings and pause |
+| **Home** | Save and quit |
+
+Shoot the bots on the other side before they shoot you. Headshots hurt most. Drawing and jumping cost stamina. Hit apples for health and stamina. Kills earn skulls for upgrades, your best score opens new arrows, and a boss comes every 20 kills. In PvP you duel the computer or a friend on one keypad, and 2 Players plays versus or as a team.
+
+<br clear="right">
+
 ## NumPico
 
 <img src="../games/numpico/docs/shot.png" width="320" align="right" alt="NumPico playing Combo Pool">
