@@ -80,6 +80,7 @@ ALONE = {
     "gswitch2": ("G-Switch 2", "Vasco Freitas's gravity-flipping runner: all 3 Story levels (30 checkpoints), 63 Endless chunks and 2 to 8 player Multiplayer"),
     "worldshardestgame": ("The World's Hardest Game", "Snubby Land's red square past the blue dots: all 30 levels, read from the original"),
     "ragdollarchers": ("Ragdoll Archers", "Ericetto's ragdoll bow duels: solo with all 33 arrows, the upgrades and the bosses, PvP and 2 players"),
+    "brawlstars": ("Brawl Stars", "Supercell's brawls against bots: all 22 classic Brawlers, Gem Grab, Showdown, Brawl Ball, Bounty and Heist"),
     "numpico": ("NumPico", "PICO-8 carts on the calculator: add your own .p8 and .p8.png carts in NumPlay Studio"),
 }
 VARIANTS = [

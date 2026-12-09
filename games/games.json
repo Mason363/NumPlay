@@ -2282,5 +2282,32 @@
       "nspire",
       "casio-cg"
     ]
+  },
+  {
+    "id": "brawlstars",
+    "rank": 53,
+    "title": "Brawl Stars",
+    "tagline": "Brawl against bots",
+    "credit": "Based on Brawl Stars by Supercell",
+    "top": "0x006DD5",
+    "bottom": "0x183873",
+    "accent": "0xFFFF00",
+    "colors": 16,
+    "records": [
+      "brawlstars.sav",
+      "brawlstars_saves.py"
+    ],
+    "shots": [
+      "docs/shot.png"
+    ],
+    "repo": "https://github.com/Mason363/NumPlay/tree/main/games/brawlstars",
+    "default": false,
+    "xl": true,
+    "ports": [
+      "sdl",
+      "web",
+      "nspire",
+      "casio-cg"
+    ]
   }
 ]

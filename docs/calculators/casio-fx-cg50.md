@@ -2,7 +2,7 @@
 
 <img src="../media/calcs/casio_cg50.png" height="200" align="right" alt="Casio fx-CG50">
 
-75 games for the Casio fx-CG50, Graph 90+E, fx-CG10 and fx-CG20: NumBlocks, Hollow Knight, NumDrive, Balatro, Undertale, NumDash and more. The same games as on the NumWorks, made for this calculator's screen and keys.
+76 games for the Casio fx-CG50, Graph 90+E, fx-CG10 and fx-CG20: NumBlocks, Hollow Knight, NumDrive, Balatro, Undertale, NumDash and more. The same games as on the NumWorks, made for this calculator's screen and keys.
 
 <a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay-CasioCG.zip"><img src="https://img.shields.io/badge/Download-NumPlay--CasioCG.zip-1E7F74?style=for-the-badge" alt="Download NumPlay-CasioCG.zip"></a>
 
@@ -39,7 +39,7 @@ Or pick just the games you want in [NumPlay Studio](https://mason363.github.io/N
 
 Games save by themselves, and when you leave with Home.
 
-## The 75 games
+## The 76 games
 
 An add-in can be 2 MB at most, so Celeste, FNAF World and Champion Island aren't here.
 
@@ -120,6 +120,7 @@ An add-in can be 2 MB at most, so Celeste, FNAF World and Champion Island aren't
 | [Hollow Knight: Fungal Wastes](../../games/hkfungal/README.md) | Hallownest past Greenpath |
 | [The World's Hardest Game](../../games/worldshardestgame/README.md) | Dodge the dots, grab the coins |
 | [Ragdoll Archers](../../games/ragdollarchers/README.md) | Bows, arrows and ragdolls |
+| [Brawl Stars](../../games/brawlstars/README.md) | Brawl against bots |
 
 <br clear="right">
 

@@ -363,6 +363,11 @@ GAMES = {
     "ragdollarchers": ("RagdollArchers.nwa", "ragdollarchers.sav",
                        presses((1500, "ok"), (2500, "ok"), (3200, "ok", 1200)), 5500,
                        presses((1500, "right")), 3500),
+    # the guide, the credits, the lobby; Home saves. Next time, from the copy, the lobby's next button, then screen off and
+    # on, Home
+    "brawlstars": ("BrawlStars.nwa", "brawlstars.sav",
+                   presses((1500, "ok"), (2500, "ok")), 4500,
+                   presses((1500, "right")), 3500),
     # Play, the first level, the gas held a while; Home saves. Next time, from the copy, the map, then screen off and on, Home
     "motox3m": ("MotoX3M.nwa", "motox3m.sav",
                 presses((1500, "ok"), (2200, "ok"), (3000, "up", 4000)), 9000,
@@ -495,7 +500,8 @@ COPIES = {"championisland": "champion_saves.py", "numblocks": "numblocks_saves.p
           "mrbullet": "mrbullet_saves.py", "motox3m": "motox3m_saves.py", "amongus": "amongus_saves.py", "imposter": "imposter_saves.py",
           "fourplayer": "fourplayer_saves.py", "circloo": "circloo_saves.py", "doodlejump": "doodlejump_saves.py",
           "flappydunk": "flappydunk_saves.py", "gswitch2": "gswitch2_saves.py",
-          "worldshardestgame": "whg_saves.py", "ragdollarchers": "ragdollarchers_saves.py"}
+          "worldshardestgame": "whg_saves.py", "ragdollarchers": "ragdollarchers_saves.py",
+          "brawlstars": "brawlstars_saves.py"}
 
 
 def paperclips_ok(v):
@@ -572,6 +578,16 @@ def ragdollarchers_ok(v):
     for x in v[:-4]:
         h = (h ^ x) * 16777619 & 0xFFFFFFFF
     return struct.unpack_from("<I", v, 36)[0] == h
+
+
+def brawlstars_ok(v):
+    """Brawl Stars' save: "BSTS", version 2, its size, the guide seen (flags at 10), an FNV-1a sum of the rest at the end"""
+    if len(v) < 16 or v[:4] != b"BSTS" or struct.unpack_from("<HH", v, 4) != (2, len(v)) or not v[10] & 1:
+        return False
+    h = 2166136261
+    for x in v[:-4]:
+        h = (h ^ x) * 16777619 & 0xFFFFFFFF
+    return struct.unpack_from("<I", v, len(v) - 4)[0] == h
 
 
 def gswitch2_ok(v):
@@ -872,6 +888,8 @@ CHECKS = {
     "worldshardestgame": (whg_ok, whg_ok),
     # "RARC", version 2, 40 bytes with an FNV-1a sum; after the reinstall, restored from ragdollarchers_saves.py
     "ragdollarchers": (ragdollarchers_ok, ragdollarchers_ok),
+    # "BSTS", version 2, with an FNV-1a sum; after the reinstall, restored from brawlstars_saves.py
+    "brawlstars": (brawlstars_ok, brawlstars_ok),
     "breakout": (lambda v: len(v) == 12 and v[:2] == b"B\2" and v[4] == 1 and struct.unpack_from("<I", v, 8)[0] >= 10,
                  lambda v: v[4] == 0 and struct.unpack_from("<I", v, 8)[0] >= 1),  # best kept, shake off
     # Air Hockey and the easy computer chosen; then the normal computer and Tanks, the tallies of the six games kept

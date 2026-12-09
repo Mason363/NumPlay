@@ -1007,6 +1007,23 @@ Shoot the bots on the other side before they shoot you. Headshots hurt most. Dra
 
 <br clear="right">
 
+## Brawl Stars
+
+<img src="../games/brawlstars/docs/shot.png" width="320" align="right" alt="Brawl Stars">
+
+| Key | What it does |
+| --- | --- |
+| **Arrows** or **8 4 6 2** | Move |
+| **OK** | Attack the nearest enemy, kick the ball |
+| **Toolbox** | Attack straight ahead |
+| **Shift** | Super, when its bar is full |
+| **Back** | Pause |
+| **Home** | Save and quit |
+
+Pick a Brawler and a mode in the lobby, then brawl against bots. Hits fill your Super. Hide in bushes, and rest 3 seconds to heal. Wins bring trophies and tokens, and 100 tokens open a Brawl Box.
+
+<br clear="right">
+
 ## NumPico
 
 <img src="../games/numpico/docs/shot.png" width="320" align="right" alt="NumPico playing Combo Pool">
