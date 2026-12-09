@@ -78,7 +78,7 @@ Each level hides three coins. They only count when you finish the level in one g
 
 ## Credits
 
-Made by Mason Chen as part of NumPlay, a port of **[Famidash](https://github.com/tfdsoft/famidash)** by **TFDSoft**. Geometry Dash is by **RobTop Games**. Not affiliated with them.
+Made as part of NumPlay, a port of **[Famidash](https://github.com/tfdsoft/famidash)** by **TFDSoft**. Geometry Dash is by **RobTop Games**. Not affiliated with them.
 
 * From Famidash (MIT License, `LICENSES/MIT-Famidash.txt`): its game code, turned into C; the 173 levels of its HUGE version, metatiles and ground; its graphics (the CHR banks: tiles, parallax, sprites, icons, menus); its menu screens and palettes. Read by `tools/data.py`.
 * Famidash is made by its core team, Zephyrside (UserSniper), kandowontu, Ficus mcHousePlant, dajinkosa, ElAngel378, SeaGlowingPro and KawaiiDawn, with Aquamarine, vikrinox, adrluc096, Zee_Scott, StudsX, cloud54, RedGD, AnnoyedArt1256, sussysy and Crafty Jumper, and the winners of its icon contest.

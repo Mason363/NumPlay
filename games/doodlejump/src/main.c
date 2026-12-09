@@ -2,7 +2,7 @@
  * keypad. The arrows steer, OK shoots, Back pauses, Home saves and quits.
  *
  * The screens are the original's: the title with its buttons, the page (game.c, draw.c), the pause, game over,
- * and the scores and stats. Made by Mason Chen as part of NumPlay. */
+ * and the scores and stats. Made as part of NumPlay. */
 #include <stddef.h>
 #include "../../common/np_lz.h"
 #include "dj.h"

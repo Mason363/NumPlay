@@ -12,4 +12,4 @@ OK: play again   Back: quit	OK：再来一局   返回：退出
 OK: start   Back: quit	OK：开始   返回：退出
 OK or Up: jump   Down: duck   Back: pause	OK或上：跳   下：蹲下   返回：暂停
 Chrome's dinosaur game, not affiliated with Google	Chrome 的小恐龙游戏，与 Google 无关
-Made by LilyTheCatgirl and Mason Chen for NumPlay	由 LilyTheCatgirl 和 Mason Chen 为 NumPlay 制作
+Made by LilyTheCatgirl for NumPlay	由 LilyTheCatgirl 为 NumPlay 制作

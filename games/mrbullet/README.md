@@ -76,7 +76,7 @@ Inspired by Mr Bullet - Spy Puzzles by [Lion Studios](https://lionstudios.cc), m
 * The levels, the characters' pictures, the background and the title come from the game's Android release, read by [tools/pack.py](tools/pack.py) into `src/data.bin`. Its rules and numbers follow the game's own code.
 * The physics is [Box2D](https://box2d.org) 2.3.1 by Erin Catto (zlib license, see [src/box2d/License.txt](src/box2d/License.txt)), altered to fit the calculator's memory. The text uses NumPlay's **Nunito** font (SIL Open Font License).
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

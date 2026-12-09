@@ -1,7 +1,7 @@
 /* Imposter for the NumWorks calculator (and NumPlay's other targets): the party game played by passing one
  * calculator around.
  *
- * Inspired by the party game Imposter. Made by Mason Chen as part of NumPlay. */
+ * Inspired by the party game Imposter. Made as part of NumPlay. */
 #include "game.h"
 #include "plat.h"
 #include "ui.h"

@@ -6,7 +6,7 @@ speeds in dangerous	在危险地形上飞驰。
 terrain. Oh, and you	哦对了，你没法转向。
 can't steer. Good luck!	祝你好运！
 Inspired by Drive Mad	灵感来自 Drive Mad
-Made by Mason Chen	由 Mason Chen 制作
+Made for NumPlay	为 NumPlay 制作
 Good game	干得漂亮
 Terminated	失败了
 Retry	重试

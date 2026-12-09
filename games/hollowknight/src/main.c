@@ -1,7 +1,7 @@
 /* Hollow Knight for the NumWorks calculator.
  *
  * Inspired by Hollow Knight, not affiliated with Team Cherry.
- * Made by Mason Chen as part of NumPlay. */
+ * Made as part of NumPlay. */
 #include "game.h"
 
 #ifndef HOST

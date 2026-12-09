@@ -1,7 +1,7 @@
 /* Hollow Knight for the NumWorks calculator.
  *
  * Inspired by Hollow Knight, not affiliated with Team Cherry.
- * Made by Mason Chen as part of NumPlay. */
+ * Made as part of NumPlay. */
 #pragma once
 #include <stdbool.h>
 #include <stddef.h>

@@ -49,5 +49,5 @@ const char *const HELP[HELP_PAGES] = {
   "Undertale by Toby Fox: Sans, his attacks, the\n"
   "pictures and words, as in jcw87's Bad Time\n"
   "Simulator. Not affiliated. Pixel Operator font.\n"
-  "Made by Mason Chen as part of NumPlay.",
+  "Made as part of NumPlay.",
 };

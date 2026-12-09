@@ -239,7 +239,7 @@ static void draw_credits(void) {
   big_panel(12, 10, 296, 220);
   panel_title(T("Credits"), 12, 10, 296);
   g_rrect(20, 34, 280, 166, 4, HEXC(0x1F2B2D));
-  g_text(T("Inspired by \004Balatro\020 by LocalThunk.\nNot affiliated with LocalThunk or Playstack.\n\nCard, Joker and interface art adapted\nfrom Balatro by LocalThunk.\nRules and card texts follow the game.\nFont: \004m6x11\020 by Daniel Linssen.\n\nMade by \004Mason Chen\020 as part of NumPlay.\n\nPlease support the original game!"),
+  g_text(T("Inspired by \004Balatro\020 by LocalThunk.\nNot affiliated with LocalThunk or Playstack.\n\nCard, Joker and interface art adapted\nfrom Balatro by LocalThunk.\nRules and card texts follow the game.\nFont: \004m6x11\020 by Daniel Linssen.\n\nMade as part of NumPlay.\n\nPlease support the original game!"),
          160, 53, F_TEXT | T_CENTER, C_WHITE);
   button(120, 206, 80, 18, C_ORANGE, T("Back"), T_MED, 1, 1);
 }

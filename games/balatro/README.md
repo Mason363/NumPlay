@@ -99,7 +99,7 @@ Inspired by **Balatro** by LocalThunk. Not affiliated with LocalThunk or Playsta
 * Card, Joker and interface art adapted from Balatro by LocalThunk.
 * Font: m6x11 by Daniel Linssen.
 
-Made by Mason Chen as part of NumPlay. If you enjoy it, please support the original game.
+Made as part of NumPlay. If you enjoy it, please support the original game.
 
 ## Build
 

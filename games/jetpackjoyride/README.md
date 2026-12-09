@@ -82,7 +82,7 @@ Inspired by [Jetpack Joyride](https://www.halfbrick.com/games/jetpack-joyride) b
 * The pictures are Halfbrick's: from archive.org's [Jetpack Joyride Facebook assets](https://archive.org/details/jetpack-joyride-assets), and from the game's Android package for the machine gun jetpack and its bullets, flash and shells, the Lil' Stomper, the Bad As Hog, the spin token, the distance font (New Athletic M54) and the Final Spin's prizes, packed by [tools/art.py](tools/art.py) into [src/art.h](src/art.h).
 * Brought to NumPlay by **Bobydeluxe**, who chose the Facebook assets.
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

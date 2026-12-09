@@ -1,6 +1,6 @@
 /* Ragdoll Archers for the NumWorks calculator.
  *
- * Inspired by Ragdoll Archers by Ericetto, not affiliated with them. Made by Mason Chen as part of
+ * Inspired by Ragdoll Archers by Ericetto, not affiliated with them. Made as part of
  * NumPlay; the physics is Box2D by Erin Catto. */
 #include "draw.h"
 #include "plat.h"

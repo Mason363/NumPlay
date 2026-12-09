@@ -1,7 +1,7 @@
 /* The Final Earth 2 for the NumWorks calculator: the game's loop.
  *
  * Inspired by The Final Earth 2 by Florian van Strien, not affiliated with
- * him. Made by Mason Chen as part of NumPlay. */
+ * him. Made as part of NumPlay. */
 #include "bld.h"
 #include "bg.h"
 #include "data.h"

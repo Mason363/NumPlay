@@ -75,7 +75,7 @@ Between attacks, choose what to do with **Left**, **Right** and **OK**. FIGHT sw
 
 ## Credits
 
-Made by Mason Chen as part of NumPlay, inspired by [Undertale](https://undertale.com) by **Toby Fox** and [Bad Time Simulator](https://github.com/jcw87/c2-sans-fight) by **jcw87**. Not affiliated with them.
+Made as part of NumPlay, inspired by [Undertale](https://undertale.com) by **Toby Fox** and [Bad Time Simulator](https://github.com/jcw87/c2-sans-fight) by **jcw87**. Not affiliated with them.
 
 * From jcw87's Bad Time Simulator: Sans, the Gaster Blasters, the heart, the buttons, the HP and KR labels and the speech bubble (Undertale's own sprites, read from its project by `tools/art.py`), the box's words and the items, the 24 attack scripts (turned into the game's tables by `tools/attacks.py`) and the fight's rules and numbers, read from its event sheets.
 * The fight's text uses **Pixel Operator** by Jayvee Enaguas (CC0), as NumPlay's Undertale does. The key line and the menus use NumPlay's **Nunito** (SIL Open Font License).

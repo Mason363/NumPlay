@@ -82,7 +82,7 @@ Inspired by [The Powder Toy](https://powdertoy.co.uk), not affiliated with its d
 
 * The materials' behaviour, the font and the icons are ported from [The Powder Toy's source code](https://github.com/The-Powder-Toy/The-Powder-Toy) (GNU General Public License v3.0), by Stanislaw K Skowronek, Simon Robertshaw and its many contributors.
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

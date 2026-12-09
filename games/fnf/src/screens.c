@@ -309,7 +309,7 @@ static void credits_strip(app_t *a) {
   bold_c(160, 16, "CREDITS", 32, 240);
   static const char *const L[] = {"Friday Night Funkin' by the Funkin' Crew:", "ninjamuffin99, PhantomArcade,",
                                   "evilsk8r and Kawai Sprite.", "Its charts and pictures, not affiliated with them.",
-                                  "Calculator adaptation by Bobydeluxe.", "Made by Mason Chen as part of NumPlay."};
+                                  "Calculator adaptation by Bobydeluxe.", "Made as part of NumPlay."};
   for (int i = 0; i < 6; i++) text_c(160, 66 + i * 24 + (i >= 4 ? 10 : 0), L[i], i == 0 || i == 4 ? FOCUS : WHITE);
   keyline("Back|menu");
 }

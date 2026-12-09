@@ -311,7 +311,7 @@ void card_setup(int kind, int lvl) {
     /* (in other languages, lines a little further apart: room for accents and Chinese letters) */
     for (int i = 0; i < 4; i++) add_run(&font_s, -86, -58 + i * (NP_TEXT_EXTRA ? 12 : 10), desc[i], C_WHITE, false);
     add_run(&font_s, -86, 4, T("Inspired by Drive Mad"), C_WHITE, false);
-    add_run(&font_s, -86, NP_TEXT_EXTRA ? 22 : 24, T("Made by Mason Chen"), C_WHITE, false);
+    add_run(&font_s, -86, NP_TEXT_EXTRA ? 22 : 24, T("Made for NumPlay"), C_WHITE, false);
     char *t = cd.txt[0];
     int n = lvl + 1, i = 0;
     const char *pre = T("Level ");

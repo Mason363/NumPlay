@@ -912,7 +912,7 @@ static void draw_hints(void) {
   ctext(h, 160, HINT_Y, 1, soft);
   if (!g.activated && !g.playing) {
     ctext(T("Chrome's dinosaur game, not affiliated with Google"), 160, CREDIT_Y, 1, soft);
-    ctext(T("Made by LilyTheCatgirl and Mason Chen for NumPlay"), 160, CREDIT_Y + 12, 1, soft);
+    ctext(T("Made by LilyTheCatgirl for NumPlay"), 160, CREDIT_Y + 12, 1, soft);
   }
 }
 

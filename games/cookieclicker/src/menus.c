@@ -550,7 +550,7 @@ static const char info_text[] =
   "\x01What's different here:\x02 the game counts its time while it runs (the calculator has no clock), so it "
   "doesn't bake while closed, and sugar lumps grow 24 times faster to make up for it. There is no sound. The "
   "golden cookies come to the left column.\x05"
-  "Made by Mason Chen as part of NumPlay.";
+  "Made as part of NumPlay.";
 
 static const char keys_text[] =
   "\x01OK\x02  click the big cookie\n"

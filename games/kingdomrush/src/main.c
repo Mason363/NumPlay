@@ -1,7 +1,7 @@
 /* Kingdom Rush for the NumWorks calculator.
  *
  * Inspired by Kingdom Rush by Ironhide Game Studio, not affiliated with them.
- * Made by Mason Chen as part of NumPlay. */
+ * Made as part of NumPlay. */
 #include "game.h"
 #include "gfx.h"
 #include "plat.h"

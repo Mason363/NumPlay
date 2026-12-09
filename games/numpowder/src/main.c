@@ -1,8 +1,8 @@
 /* NumPowder: The Powder Toy on the NumWorks calculator, the game's loop.
  *
  * Inspired by The Powder Toy, not affiliated with its developers. Elements, font and icons ported from The
- * Powder Toy's source code (GPL-3.0) by Stanislaw K Skowronek, Simon Robertshaw and its contributors. Made by
- * Mason Chen as part of NumPlay. */
+ * Powder Toy's source code (GPL-3.0) by Stanislaw K Skowronek, Simon Robertshaw and its contributors. Made as
+ * part of NumPlay. */
 #include "ui.h"
 
 #ifndef HOST

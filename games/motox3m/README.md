@@ -75,7 +75,7 @@ Inspired by Moto X3M by Madpuffers, not affiliated with them. Go play the origin
 * The levels, the bikes, the rider, the worlds, the menus and the **Impact** and **CF Crack and Bold** fonts come from the game's web release, read by [tools/pack.py](tools/pack.py) into `src/data.bin`. Its rules and numbers follow the game's own code.
 * The physics is [Nape](https://github.com/deltaluca/nape) by Luca Deltodesco (BSD 2-clause license, see [LICENSES/BSD-2-Clause-Nape.txt](../../LICENSES/BSD-2-Clause-Nape.txt)), ported to C in [src/nape.c](src/nape.c).
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

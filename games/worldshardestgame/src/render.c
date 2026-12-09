@@ -193,7 +193,7 @@ static void credits(void) {
   center(160, 104, "Stephen Critoph / Snubby Land", BLACK);
   center(160, 130, "Published by Armor Games", BLACK);
   center(160, 164, "Calculator adaptation by Bobydeluxe", BLACK);
-  center(160, 188, "Made by Mason Chen as part of NumPlay", BLACK);
+  center(160, 188, "Made as part of NumPlay", BLACK);
   footer("Original version 1.0", "BACK: RETURN");
 }
 static void pause_menu(const WhgApp *a) {

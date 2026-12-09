@@ -1,7 +1,7 @@
 /* Hill Climb Racing for the NumWorks calculator.
  *
  * Inspired by Hill Climb Racing by Fingersoft, not affiliated with them.
- * Made by Mason Chen as part of NumPlay. */
+ * Made as part of NumPlay. */
 #include "game.h"
 #include "gfx.h"
 #include "plat.h"

@@ -1,7 +1,7 @@
 /* Five Nights at Freddy's for the TI-84 Plus CE.
  *
  * Inspired by Five Nights at Freddy's by Scott Cawthon, not affiliated with him.
- * Made by Mason Chen as part of NumPlay. */
+ * Made as part of NumPlay. */
 #include <string.h>
 #include "fnaf.h"
 

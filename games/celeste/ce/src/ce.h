@@ -1,7 +1,7 @@
 /* Celeste for the TI-84 Plus CE: shared declarations.
  *
  * Inspired by Celeste, not affiliated with Maddy Makes Games.
- * Made by Mason Chen as part of NumPlay.
+ * Made as part of NumPlay.
  *
  * The CE version of games/celeste: Celeste's rules (Player.cs, as src/player.c ports them for the NumWorks) in whole
  * numbers, drawn at 8 bits a pixel from the game's own pictures (tools/pack_ce.py), 60 updates a second.

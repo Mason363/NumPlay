@@ -414,7 +414,7 @@ static void draw_credits(void) {
   gfx_text(F_BIG, SCREEN_W / 2, 40, "circloO", 99, A, 256, AL_CENTER);
   gfx_wrap(F_SMALL, SCREEN_W / 2, 86,
            "A game by Florian van Strien#"
-           "#This version by Mason Chen#as part of NumPlay.#Not affiliated with#Florian van Strien.",
+           "#This version made#as part of NumPlay.#Not affiliated with#Florian van Strien.",
            170, A, 256, AL_CENTER, 1);
   gfx_wrap(F_SMALL, SCREEN_W / 2, SCREEN_H - 18, "OK or Back to go back", 300, mix(B, 0xFFFF, 64), 256, AL_CENTER, 1);
 }

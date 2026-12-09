@@ -610,7 +610,7 @@ static void draw_help(void) {
   gfx_paragraph(&np_font_body, 160, y + 7, 292, 15, "Caught, the imposter loses. Not caught, the imposter wins.",
                 WHITE, 256);
   gfx_text_center(&np_font_small, 160, 198, "Inspired by the party game Imposter.", SOFT, 256);
-  gfx_text_center(&np_font_small, 160, 211, "Made by Mason Chen as part of NumPlay.", SOFT, 256);
+  gfx_text_center(&np_font_small, 160, 211, "Made as part of NumPlay.", SOFT, 256);
   KEYS("OK", "done");
 }
 

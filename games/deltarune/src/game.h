@@ -1,7 +1,7 @@
 /* Deltarune: the game's state and its modes (title, overworld, battle, menus).
  *
  * Inspired by Deltarune by Toby Fox, not affiliated with him.
- * Made by Mason Chen as part of NumPlay. */
+ * Made as part of NumPlay. */
 #ifndef DR_GAME_H
 #define DR_GAME_H
 #include <stdbool.h>

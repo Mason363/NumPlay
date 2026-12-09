@@ -73,7 +73,7 @@ Building terrain	Construction du terrain
 You died!	Tu es mort !
 Score: 	Score : 
 Inspired by Minecraft, not affiliated with Mojang	Inspiré de Minecraft, sans lien avec Mojang
-Made by Mason Chen as part of NumPlay	Créé par Mason Chen pour NumPlay
+Made as part of NumPlay	Créé pour NumPlay
 # ---- containers
 Crafting	Artisanat
 Inventory	Inventaire

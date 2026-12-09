@@ -2105,7 +2105,7 @@ static void menu_screen(void) {
       text("NumBlocks 1.0", 2, h - 10, 0xFFFF, true);
       text(T("Inspired by Minecraft, not affiliated with Mojang"),
            w - text_width(T("Inspired by Minecraft, not affiliated with Mojang")) - 2, h - (TALL ? 24 : 20), 0xFFFF, true);
-      text(T("Made by Mason Chen as part of NumPlay"), w - text_width(T("Made by Mason Chen as part of NumPlay")) - 2, h - 10,
+      text(T("Made as part of NumPlay"), w - text_width(T("Made as part of NumPlay")) - 2, h - 10,
            0xFFFF, true);
       break;
     case GUI_WORLDS: {

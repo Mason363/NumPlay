@@ -85,7 +85,7 @@ Inspired by [Friday Night Funkin'](https://github.com/FunkinCrew/Funkin) by the 
 * The calculator adaptation is by **Bobydeluxe**, who brought it to NumPlay.
 * The text uses NumPlay's **Nunito** font (SIL Open Font License).
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

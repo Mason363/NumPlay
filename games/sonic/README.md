@@ -86,7 +86,7 @@ Inspired by Sonic the Hedgehog (1991) by Sonic Team, not affiliated with SEGA.
 * The game's art, levels, object placement, palettes and demos are read from the [Sonic Retro disassembly](https://github.com/sonicretro/s1disasm) (`tools/fetch.py` gets it, `tools/pack.py` packs it), whose labels and notes the code follows.
 * The physics follow the [Sonic Physics Guide](https://info.sonicretro.org/Sonic_Physics_Guide).
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

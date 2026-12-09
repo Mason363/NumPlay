@@ -84,7 +84,7 @@ Inspired by Hollow Knight, not affiliated with Team Cherry.
 
 * The pictures, animations, maps, texts and fonts come from the game's own files.
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

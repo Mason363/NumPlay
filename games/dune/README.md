@@ -83,7 +83,7 @@ Inspired by **Dune!** by Team Lava, not affiliated with them. Go play the origin
 * The ball moves as in [p2.js](https://github.com/schteppe/p2.js) 0.7.1 by Stefan Hedman (MIT license), the physics engine the web game runs on, written again in C. [tests/oracle.cjs](tests/oracle.cjs) checks every step against the engine itself, reading it from the web build.
 * Adapted for the calculator by **Bobydeluxe**.
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

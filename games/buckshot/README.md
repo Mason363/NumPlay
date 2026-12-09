@@ -76,4 +76,4 @@ Inspired by Buckshot Roulette by Mike Klubnika. Not affiliated with Mike Klubnik
 * Every picture is rendered from Buckshot Roulette's own scenes, models and textures, which are the work of Mike Klubnika, through the Open Buckshot Roulette project (1503Dev).
 * Fonts: Fake Receipt by Ray Larabie (Typodermic Fonts) and Dot Matrix by Dionaea.
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.

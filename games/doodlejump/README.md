@@ -72,7 +72,7 @@ Inspired by [Doodle Jump](https://limasky.com) by Lima Sky, not affiliated with 
 * The pictures, the font and the texts come from the game's Android release, read by [tools/pack.py](tools/pack.py) into `src/data.c`.
 * **Bobydeluxe** brought the first version of Doodle Jump to NumPlay, and its rules and numbers carry on here.
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

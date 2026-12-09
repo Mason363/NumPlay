@@ -46,6 +46,6 @@ The app is written to `output/device/numdrive.nwa`.
 
 ## Credits
 
-Made by Mason Chen. Inspired by Drive Mad.
+Inspired by Drive Mad.
 
 This is an unofficial fan game and is not affiliated with the makers of Drive Mad.

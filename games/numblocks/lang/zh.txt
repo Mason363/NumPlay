@@ -73,7 +73,7 @@ Building terrain	正在建立地形
 You died!	你死了！
 Score: 	分数：
 Inspired by Minecraft, not affiliated with Mojang	灵感来自Minecraft，与Mojang无关
-Made by Mason Chen as part of NumPlay	Mason Chen为NumPlay制作
+Made as part of NumPlay	为NumPlay制作
 # ---- containers
 Crafting	合成
 Inventory	物品栏

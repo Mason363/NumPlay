@@ -76,7 +76,7 @@ Inspired by [Stickman Hook](https://apps.apple.com/app/stickman-hook/id143580794
 * The pictures (the stickmen and their dances, the hooks, bumpers, walls, finish platform, backgrounds and logo) and the JUNEGULL font are Madbox's, from the game.
 * Adapted for the calculator by **Bobydeluxe**.
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

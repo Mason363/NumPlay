@@ -1,7 +1,7 @@
 /* The Binding of Isaac for the NumWorks calculator.
  *
  * Inspired by The Binding of Isaac by Edmund McMillen and Florian Himsl, not
- * affiliated with them. Made by Mason Chen as part of NumPlay. */
+ * affiliated with them. Made as part of NumPlay. */
 #include "game.h"
 #include "gfx.h"
 #include "plat.h"

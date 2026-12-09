@@ -1,7 +1,7 @@
 /* Plants vs. Zombies for the NumWorks calculator.
  *
  * Inspired by Plants vs. Zombies by PopCap Games, not affiliated with PopCap Games or Electronic Arts.
- * Made by Mason Chen as part of NumPlay. */
+ * Made as part of NumPlay. */
 #include "gfx.h"
 #include "plat.h"
 #include "res.h"

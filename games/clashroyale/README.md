@@ -68,7 +68,7 @@ Inspired by Clash Royale by Supercell, not affiliated with Supercell. Clash Roya
 
 * The numbers, pictures, card names and fonts (Supercell-Magic, CCBackBeat) come from the game's 2016 Android package: `tools/sc.py` reads its pictures, and `tools/pack.py` makes them and its card tables into `src/data.bin` and `src/tables.c`.
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

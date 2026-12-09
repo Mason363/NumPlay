@@ -5,7 +5,7 @@
  * the challenges, the pause), the goals that unlock the balls, wings, hoops and flames, and the saves.
  *
  * Keys: OK, EXE or Up flaps; the arrows move in the menus, OK picks; Back pauses or goes back; Home saves and
- * quits from anywhere. Made by Mason Chen as part of NumPlay. */
+ * quits from anywhere. Made as part of NumPlay. */
 #include <stddef.h>
 #include <string.h>
 #include "draw.h"

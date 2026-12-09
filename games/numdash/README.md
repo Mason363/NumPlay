@@ -98,7 +98,7 @@ Inspired by Geometry Dash, Geometry Dash Meltdown and Geometry Dash SubZero. Not
 - **[gmdkit](https://github.com/UHDanke/gmdkit)** by HDanke (MIT), where the level data of Clubstep, Deadlocked, Dash and the Meltdown and SubZero levels comes from.
 - The **Rammetto One** and **Nunito** fonts, both free under the SIL Open Font License (see the [LICENSES](LICENSES) folder).
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## For developers
 

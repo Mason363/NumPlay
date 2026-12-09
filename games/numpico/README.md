@@ -67,7 +67,7 @@ Open [NumPlay Studio](https://mason363.github.io/NumPlay/customize/), drop your 
 - The packed code of .p8.png carts is unpacked with **Lexaloffle's own algorithms** (pxa, MIT License; the first format, zlib License).
 - The pictures show **[Combo Pool](https://www.lexaloffle.com/bbs/?pid=combopool-0)** by NuSan (CC4-BY-NC-SA), which isn't in NumPico.
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 Build: `make CARTS="a.p8 b.p8.png"` makes `output/numpico.nwa` with those carts in it, and `make test` checks the carts on your computer (see `tests/`).
 

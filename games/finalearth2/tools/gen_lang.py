@@ -52,7 +52,7 @@ EXTRA = {
     "keypad_credits_1": "Inspired by The Final Earth 2 by Florian van Strien.",
     "keypad_credits_2": "Not affiliated with him.",
     "keypad_credits_3": "The sprites, fonts and texts are his, from the original game.",
-    "keypad_credits_4": "Made by Mason Chen as part of NumPlay.",
+    "keypad_credits_4": "Made as part of NumPlay.",
     "keypad_save_failed": "The city could not be saved: there is not enough room on the calculator.",
     "keypad_save_failed_title": "Not Saved",
     "keypad_saved": "The city was saved.",

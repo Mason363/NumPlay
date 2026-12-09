@@ -1,7 +1,7 @@
 /* 2 3 4 Players for the NumWorks calculator (and NumPlay's other targets): one-key minigames for 2, 3 or 4
  * players on one calculator, and teams, 2 v 2 and 3 v 3.
  *
- * Inspired by the party app 2 3 4 Player Games. Made by Mason Chen as part of NumPlay. */
+ * Inspired by the party app 2 3 4 Player Games. Made as part of NumPlay. */
 #include "app.h"
 #include "plat.h"
 

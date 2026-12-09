@@ -76,7 +76,7 @@ Inspired by [Monkey Mart](https://poki.com/en/g/monkey-mart) by TinyDobbins, not
 * The pictures (the marts' floors, shelves, plants, machines, decorations, the clouds and icons), the monkeys and animals (baked from the game's Spine skeleton) and the Riffic font (InkyType's) come from the game's own web build, read by [tools/data.py](tools/data.py) and [tools/art.py](tools/art.py) into [src/data.c](src/data.c) and [src/art.c](src/art.c). Its rules and numbers follow the game's own code.
 * The calculator adaptation is by **Bobydeluxe**, who brought it to NumPlay.
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

@@ -1002,7 +1002,7 @@ static void help(void) {
   y += 6;
   center(&art_f13, W / 2, y, "Inspired by Dune! by Team Lava, not affiliated.", MUTED, 256);
   center(&art_f13, W / 2, y + 14, "Brought to NumPlay by Bobydeluxe.", MUTED, 256);
-  center(&art_f13, W / 2, y + 28, "Made by Mason Chen as part of NumPlay.", MUTED, 256);
+  center(&art_f13, W / 2, y + 28, "Made as part of NumPlay.", MUTED, 256);
   keyline("OK or Back return");
 }
 

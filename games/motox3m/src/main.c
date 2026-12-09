@@ -1,7 +1,7 @@
 /* Moto X3M for the NumWorks calculator.
  *
  * Inspired by Moto X3M by Madpuffers, not affiliated with them.
- * Made by Mason Chen as part of NumPlay. */
+ * Made as part of NumPlay. */
 #include "game.h"
 #include "gfx.h"
 #include "plat.h"

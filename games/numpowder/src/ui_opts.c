@@ -380,7 +380,7 @@ static const char credits_text[] =
   "source code (GPL-3.0) by Stanislaw K Skowronek, Simon\n"
   "Robertshaw and its contributors.\n"
   "\n"
-  "Made by Mason Chen as part of NumPlay.\n"
+  "Made as part of NumPlay.\n"
   "\bghttps://powdertoy.co.uk";
 #define TEXT_LINES 11
 void text_open(int what) {

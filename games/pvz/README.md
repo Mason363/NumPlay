@@ -98,7 +98,7 @@ Inspired by Plants vs. Zombies by PopCap Games, not affiliated with PopCap Games
 * The pictures, the animations and the rules' numbers come from [pvz-web](https://github.com/xyxiao001/pvz-web), an open-source web version of the game that keeps the game's own pictures and follows its rules.
 * The **Rammetto One** font is by Sorkin Type and the **Nunito** font by Vernon Adams, Cyreal and Jacques Le Bailly, both under the SIL Open Font License, from [Google Fonts](https://fonts.google.com).
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

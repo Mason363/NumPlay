@@ -6,7 +6,7 @@ speeds in dangerous	toute allure en terrain
 terrain. Oh, and you	dangereux. Ah, et pas de
 can't steer. Good luck!	volant. Bonne chance !
 Inspired by Drive Mad	Inspiré de Drive Mad
-Made by Mason Chen	Créé par Mason Chen
+Made for NumPlay	Créé pour NumPlay
 Good game	Bien joué !
 Terminated	Éliminé
 Retry	Réessayer

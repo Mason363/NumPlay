@@ -86,7 +86,7 @@ Inspired by the Doodle Champion Island Games (2021). Not affiliated with Google 
 * The pictures, animations, maps and texts come from the doodle's own files, as kept in the [Google-Doodle-Champion-Island](https://github.com/potherca-blog/Google-Doodle-Champion-Island) archive by potherca-blog, and from the doodle as Google serves it now, for the two side quests it gained in an update.
 * Font: [PixelMplus](https://itouhiro.github.io/PixelMplus/) by Itou Hiroki, based on the M+ fonts ([license](../../LICENSES/PixelMplus.txt)).
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

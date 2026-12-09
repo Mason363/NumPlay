@@ -1,6 +1,6 @@
 /* Mr Bullet for the NumWorks calculator.
  *
- * Inspired by Mr Bullet - Spy Puzzles by Lion Studios, not affiliated with them. Made by Mason Chen as part of
+ * Inspired by Mr Bullet - Spy Puzzles by Lion Studios, not affiliated with them. Made as part of
  * NumPlay; the physics is Box2D by Erin Catto. */
 #include "data.h"
 #include "draw.h"

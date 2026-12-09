@@ -62,7 +62,7 @@ Inspired by The World's Hardest Game by Stephen Critoph (Snubby Land), published
 * The levels, the dots' paths and the title come from the game's Flash file ([how](docs/reference.md)).
 * **Bobydeluxe** brought The World's Hardest Game to NumPlay.
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

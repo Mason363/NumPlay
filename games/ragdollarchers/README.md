@@ -78,7 +78,7 @@ Inspired by Ragdoll Archers by Ericetto, not affiliated with them. Go play the o
 * The pictures and font come from the game's own files, and its numbers, bots and bosses follow the game's own data.
 * Physics by [Box2D](https://box2d.org) 2.3.1 by Erin Catto (zlib license).
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

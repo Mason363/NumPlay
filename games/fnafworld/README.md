@@ -71,7 +71,7 @@ Inspired by FNAF World by Scott Cawthon, not affiliated with him.
 * The pictures, the map and the rules come from the game's Windows release (its Clickteam application): `tools/ccn.py` reads its pictures and objects, `tools/world.py` its map and `tools/pack.py` makes them into `src/data.bin`. The battles follow the game's own events, read out of the same file.
 * The words are drawn in the DejaVu fonts ([license](../../LICENSES/DejaVu.txt)).
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

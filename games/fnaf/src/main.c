@@ -1,7 +1,7 @@
 /* Five Nights at Freddy's for the NumWorks calculator.
  *
  * Inspired by Five Nights at Freddy's by Scott Cawthon, not affiliated with him.
- * Made by Mason Chen as part of NumPlay. */
+ * Made as part of NumPlay. */
 #include "game.h"
 #include "gfx.h"
 #include "plat.h"

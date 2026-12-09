@@ -1,7 +1,7 @@
 /* Celeste for the TI-84 Plus CE.
  *
  * Inspired by Celeste, not affiliated with Maddy Makes Games.
- * Made by Mason Chen as part of NumPlay. */
+ * Made as part of NumPlay. */
 #include "ce.h"
 
 void game_init(void);

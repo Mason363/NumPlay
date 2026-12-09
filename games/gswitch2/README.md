@@ -64,7 +64,7 @@ Inspired by G-Switch 2 by Vasco Freitas (Serius Games), not affiliated with them
 * The lettering is Verdana, by Matthew Carter for Microsoft.
 * **thatbignguy** brought G-Switch 2 to NumPlay.
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

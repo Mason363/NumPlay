@@ -88,7 +88,7 @@ Inspired by Kingdom Rush by Ironhide Game Studio, published by Armor Games. Not 
 * The pictures, rules and numbers come from the game's 2011 Flash file: its scripts give the towers, enemies, waves and spells, its shapes are drawn into the pictures, and `tools/pack.py` makes them into `src/data.bin`. The heroes come from the later Flash version with the Hero Room.
 * The words are drawn in Lilita One ([license](../../LICENSES/OFL-1.1-LilitaOne.txt)) and the DejaVu fonts ([license](../../LICENSES/DejaVu.txt)).
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

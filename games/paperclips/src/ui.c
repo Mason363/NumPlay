@@ -983,7 +983,7 @@ static const char *const HELP_TEXT[PC_HELP_PAGES] = {
   "Then the whole Earth, and after that the universe.",
   "Universal Paperclips by Frank Lantz (Everybody House Games), its rules, numbers and words from the game's web "
   "build. Not affiliated with them.\n"
-  "Made by Mason Chen as part of NumPlay.",
+  "Made as part of NumPlay.",
 };
 
 static void overlay(pc_ui *u) {

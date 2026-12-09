@@ -74,7 +74,7 @@ Move to a tile with the arrows and press **OK** to pick it: it turns gold. Then 
 
 ## Credits
 
-Made by Mason Chen as part of NumPlay, inspired by Mahjong solitaire, first made by **Brodie Lockard** (Mah-Jongg, 1981) and made famous by Activision's **Shanghai** (1986). Not affiliated with them.
+Made as part of NumPlay, inspired by Mahjong solitaire, first made by **Brodie Lockard** (Mah-Jongg, 1981) and made famous by Activision's **Shanghai** (1986). Not affiliated with them.
 
 * The tiles are drawn from scratch from the traditional designs. Their Chinese characters (the numbers, 萬, the winds and the dragons) come from **Fusion Pixel** 12px by TakWolf (SIL Open Font License).
 * The four layouts come from **KMahjongg** by the KDE Games team (the Dragon, the Crab and the Spider by alchark).

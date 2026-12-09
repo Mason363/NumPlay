@@ -159,7 +159,7 @@ Doom is id Software's game (1993). Not affiliated with id Software, ZeniMax or B
 * **The shareware DOOM1.WAD** (version 1.9) by id Software: its levels, pictures and texts.
 * **[ADPCM-XQ](https://github.com/dbry/adpcm-xq)** by David Bryant and **[LodePNG](https://github.com/lvandeve/lodepng)** by Lode Vandevenne, used by the converter.
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

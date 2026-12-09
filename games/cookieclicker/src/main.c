@@ -2,7 +2,7 @@
  *
  * Cookie Clicker is by Orteil and Opti (DashNet): its pictures, texts, numbers and rules come from
  * the game itself (version 2.058, from its public mirror; see tools/fetch.py). Not affiliated with
- * DashNet. Made by Mason Chen as part of NumPlay. */
+ * DashNet. Made as part of NumPlay. */
 #include "game.h"
 #include "gfx.h"
 #include "plat.h"

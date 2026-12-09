@@ -4,7 +4,7 @@
 /* Temple Run for the NumWorks calculator.
  *
  * Inspired by Temple Run by Imangi Studios (its rules and numbers), not affiliated with them.
- * Made by Mason Chen as part of NumPlay. */
+ * Made as part of NumPlay. */
 #include "app.h"
 #include "game.h"
 #include "plat.h"

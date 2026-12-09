@@ -559,7 +559,7 @@ static void draw_menu(void) {
       text(2, h - 10, "NumBlocks CE", C_WHITE);
       text(w - text_width("Inspired by Minecraft, not affiliated with Mojang") - 2, h - 20,
            "Inspired by Minecraft, not affiliated with Mojang", C_WHITE);
-      text(w - text_width("Made by Mason Chen as part of NumPlay") - 2, h - 10, "Made by Mason Chen as part of NumPlay",
+      text(w - text_width("Made as part of NumPlay") - 2, h - 10, "Made as part of NumPlay",
            C_WHITE);
       break;
     case GUI_WORLDS: {

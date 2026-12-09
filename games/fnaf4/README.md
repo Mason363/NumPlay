@@ -63,7 +63,7 @@ Inspired by Five Nights at Freddy's 4 by Scott Cawthon, not affiliated with him.
 * The pictures and the rules come from the game's iOS package (its Clickteam application): `tools/ccn.py` reads its pictures and objects, and `tools/pack.py` makes them into `src/data.bin`. The nights follow the game's own events, read out of the same file.
 * The words are drawn in the DejaVu fonts ([license](../../LICENSES/DejaVu.txt)).
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

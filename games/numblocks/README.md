@@ -70,7 +70,7 @@ Inspired by Minecraft, but not affiliated with Mojang or Microsoft. Go play the 
 
 Also try [Numcraft](https://github.com/yannis300307/NumcraftRust) by yannis300307, the first Minecraft-like game for the NumWorks.
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

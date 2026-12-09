@@ -83,7 +83,7 @@ In the menus, Up and Down choose, **OK** picks and **Back** goes back. 8, 4, 6, 
 
 ## Credits
 
-Made by Mason Chen as part of NumPlay, inspired by [Universal Paperclips](https://www.decisionproblem.com/paperclips/) by **Frank Lantz** (Everybody House Games), with combat programming by Bennett Foddy. Not affiliated with them.
+Made as part of NumPlay, inspired by [Universal Paperclips](https://www.decisionproblem.com/paperclips/) by **Frank Lantz** (Everybody House Games), with combat programming by Bennett Foddy. Not affiliated with them.
 
 * The rules, numbers, projects, messages and battle names come from the game's web build (`main.js`, `projects.js`, `combat.js` and `globals.js`).
 * The icon was drawn for NumPlay. The text uses NumPlay's **Nunito** font (SIL Open Font License).

@@ -80,7 +80,7 @@ Inspired by [Portal Returns](https://www.cemetech.net/downloads/files/1313/x1313
 * Sprites and tiles: CKH4
 * Portal Prelude chambers: ported by Unicorn from BuilderBoy's Portal Prelude
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## Build
 

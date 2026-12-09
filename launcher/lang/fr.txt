@@ -27,7 +27,7 @@ Menu: Examples	Menu : Exemples
 Konami code	Code Konami
 INSTALLED GAMES	JEUX INSTALLÉS
 Made with 	Fait avec 
- by Mason Chen	 par Mason Chen
+ for NumPlay	 pour NumPlay
 Reset	Effacer
 Uninstall	Supprimer
 Reset all games	Tout effacer

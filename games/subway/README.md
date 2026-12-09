@@ -80,7 +80,7 @@ Subway Surfers is a game by SYBO (first with Kiloo). This port is not affiliated
 * The people, the Inspector and his dog, their animations, the trains, barriers, tracks and city, the coins, keys, power-ups and boards, the icons, buttons and logo, and the app icon are the game's own (SYBO's), taken from its Android package.
 * The lettering is the game's own font, **Lilita One** by Juan Montoreano, under the SIL Open Font License ([license](../../LICENSES/OFL-1.1-LilitaOne.txt)).
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 Build: `make` (needs `arm-none-eabi-gcc` and Node.js for nwlink); `make test` plays it on a computer. `make data APK=DIR` makes `src/data.c` and `src/icon.png` again from the game's Android package unzipped in `DIR` (`tools/apk.py` reads its bundles with UnityPy, `tools/decimate.py` takes triangles away, `tools/bake.py` makes the city's faces); the result is committed, so building needs neither the package nor the network.
 

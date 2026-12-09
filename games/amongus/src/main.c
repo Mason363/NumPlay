@@ -1,7 +1,7 @@
 /* Among Us for the NumWorks calculator.
  *
  * Inspired by Among Us by Innersloth, not affiliated with them.
- * Made by Mason Chen as part of NumPlay. */
+ * Made as part of NumPlay. */
 #include "game.h"
 #include "gfx.h"
 #include "plat.h"

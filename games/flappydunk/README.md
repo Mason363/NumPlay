@@ -74,7 +74,7 @@ Inspired by Flappy Dunk by Voodoo (2017), not affiliated with Voodoo. Go play th
 * The lettering is **Lilita One** by Juan Montoreano (SIL Open Font License, see [LICENSES/OFL-1.1-LilitaOne.txt](../../LICENSES/OFL-1.1-LilitaOne.txt)).
 * **Bobydeluxe** brought the first Flappy Dunk to NumPlay.
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

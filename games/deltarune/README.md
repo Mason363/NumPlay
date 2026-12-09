@@ -68,7 +68,7 @@ Inspired by [Deltarune](https://deltarune.com) by Toby Fox, not affiliated with 
 
 * The pictures, fonts, rooms and texts come from the game's own files (Chapter 1, 2018), and its rules and numbers follow the game's own code.
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

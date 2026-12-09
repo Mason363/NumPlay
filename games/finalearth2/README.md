@@ -86,7 +86,7 @@ Inspired by [The Final Earth 2](https://store.steampowered.com/app/1180130/The_F
 * The pictures, fonts, texts and citizens' names come from the game's own files, and its rules, numbers and the way citizens find their way follow the game's own code.
 * Additional sprites by LukXD99, as in the original's credits.
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

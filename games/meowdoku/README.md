@@ -31,7 +31,7 @@ Put one cat in every row, every column and every color, and never two cats side 
 
 Meowdoku is **[Oakever Games](https://play.google.com/store/apps/details?id=com.oakever.meowdoku)**' game. Its puzzles, cats, fish, lamp, colors and rules come from its Android package (version 1.23.0). Not affiliated with Oakever Games.
 
-Made by Mason Chen as part of NumPlay. Lettered in the **Nunito** font, and **Fusion Pixel** for Chinese (SIL Open Font License).
+Made as part of NumPlay. Lettered in the **Nunito** font, and **Fusion Pixel** for Chinese (SIL Open Font License).
 
 It isn't in the default NumPlay.nwa: add it in [NumPlay Studio](https://mason363.github.io/NumPlay/customize/), or get it on its own as `Meowdoku.nwa` from the [latest release](https://github.com/Mason363/NumPlay/releases/latest).
 

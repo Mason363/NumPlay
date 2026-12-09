@@ -111,7 +111,7 @@ With two or three players, EXE works as OK too.
 
 ## Credits
 
-Inspired by the party app 2 3 4 Player Games by JindoBlu. Made by Mason Chen as part of NumPlay. Not affiliated with JindoBlu.
+Inspired by the party app 2 3 4 Player Games by JindoBlu. Made as part of NumPlay. Not affiliated with JindoBlu.
 
 * The text uses NumPlay's **Nunito** font (SIL Open Font License). The minigames, the players and the pictures are the game's own, drawn from shapes as it goes.
 

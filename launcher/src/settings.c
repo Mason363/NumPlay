@@ -108,11 +108,11 @@ static void list_scene(void *ctx) {
     if (i >= l->n) {
       /* credits, under the last row */
       if (i != l->n) continue;
-      int w = gfx_text_width(&np_font_body, T("Made with ")) + 12 + gfx_text_width(&np_font_body, T(" by Mason Chen"));
+      int w = gfx_text_width(&np_font_body, T("Made with ")) + 12 + gfx_text_width(&np_font_body, T(" for NumPlay"));
       int x = 160 - w / 2;
       x = gfx_text(&np_font_body, x, y + 20, T("Made with "), 0xFFFF, 230);
       gfx_icon(&np_icon_heart, x + 1, y + 12, gfx_rgb(DANGER), 256);
-      gfx_text(&np_font_body, x + 12, y + 20, T(" by Mason Chen"), 0xFFFF, 230);
+      gfx_text(&np_font_body, x + 12, y + 20, T(" for NumPlay"), 0xFFFF, 230);
       gfx_text_center(&np_font_small, 160, y + 36, "github.com/Mason363/NumPlay", 0xFFFF, 170);
       gfx_text_center(&np_font_small, 160, y + 50, "NumPlay " NP_VERSION, 0xFFFF, 120);
       continue;

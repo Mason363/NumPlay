@@ -598,7 +598,7 @@ static void credits_draw(void) {
   backdrop();
   if (!pass) gfx_tex_part(T__logo, 65, 380 / 6 - 19, 65, 13 + LOGO_LETTERS, 187, 151 - LOGO_LETTERS, 0, WHITE, 255);   /* the logo's letters */
   say("Inspired by Celeste, not affiliated with Maddy Makes Games", 960, 620, 0.5f, 0.5f, 0.7f, WHITE, 255);
-  say("Made by Mason Chen as part of NumPlay", 960, 720, 0.5f, 0.5f, 0.7f, WHITE, 255);
+  say("Made as part of NumPlay", 960, 720, 0.5f, 0.5f, 0.7f, WHITE, 255);
 }
 static void credits_update(void) {
   if (confirm() || cancel()) go(S_MAIN, 2);

@@ -15,6 +15,6 @@ It comes on its own as `NumVisuals.nwa` from the [latest release](https://github
 
 ## Credits
 
-The **Nunito** font (SIL Open Font License, see [LICENSES](../../LICENSES)). Made by Mason Chen as part of NumPlay.
+The **Nunito** font (SIL Open Font License, see [LICENSES](../../LICENSES)). Made as part of NumPlay.
 
 Build: `make` (needs `arm-none-eabi-gcc` and Node.js for nwlink).

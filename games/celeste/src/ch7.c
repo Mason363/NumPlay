@@ -951,7 +951,7 @@ static void new_granny7(const EData *d) {
 /* After the summit, scenes of the climb play with Madeline walking left and Badeline along, while the credits
  * roll. The game's own staff credits are not shown: in their place, what this is and who made it. */
 static const char *const CREDITS_TEXT[6] = {"Inspired by Celeste,", "not affiliated with", "Maddy Makes Games", "",
-                                            "Made by Mason Chen", "as part of NumPlay"};
+                                            "Made as part", "of NumPlay"};
 static float linear(float t) { return t; }
 /* the player's animations Badeline's sprite has too (ChaserState.Animation, Sprite.Has) */
 static const uint8_t BL_ANIMS[][2] = {

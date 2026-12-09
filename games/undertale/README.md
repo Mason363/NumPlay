@@ -206,7 +206,7 @@ Inspired by Undertale by Toby Fox, not affiliated with him.
 * The **Pixel Operator** fonts are by Jayvee Enaguas, released into the public domain (CC0).
 * The LZMA decoder in `src/lzma` is by Igor Pavlov, in the public domain.
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

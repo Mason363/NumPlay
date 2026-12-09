@@ -78,7 +78,7 @@ Temple Run is a game by Imangi Studios. This port is not affiliated with or endo
 * Guy Dangerous, the demon monkeys, the path's pieces, the coins and the scenery are Imangi's own models, with its own pictures and light maps, read from the game's Android package by `tools/apk.py`; the camera, the fog and the jungle below are its own numbers from the same package. The interface (the totem, vines, plates, idol, logo, scrolls, store pictures and the golden Cheboygan lettering) is its own art, cut and made smaller by `tools/hud.py`. The power-ups and the fire are drawn by the port (`tools/models.py`).
 * The lettering is **Lilita One** by Juan Montoreano (SIL Open Font License 1.1, [license](../../LICENSES/OFL-1.1-LilitaOne.txt)).
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 Build: `make` (needs `arm-none-eabi-gcc` and Node.js for nwlink); `make test` plays it on a computer. `make data DATA=DIR` makes `src/data.c` again from the game's package unzipped (`DIR` is its `assets/bin/Data`; `tools/apk.py` reads it with UnityPy, nothing in it is run): every model is a mesh in one table there, by number, the path's pieces and the scenery named after the game's prefabs. `make models` makes the port's stand-ins instead (`tools/models.py`). `make floor DATA=DIR` makes `src/floor.c` again, the ground and obstacles of each piece, from the game's package unzipped (`DIR` is its `assets/bin/Data`). `make hud DATA=DIR` makes `src/hud.c` again, the interface pictures and lettering (`tools/hud.py`).
 

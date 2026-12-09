@@ -411,8 +411,7 @@ static void credits(void) {
     T(" ORIGINAL TESTERS: UNICORN,"),
     " JAMESV, RALPHW74, 123OUTERME",
     "",
-    T(" MADE BY MASON CHEN"),
-    T(" AS PART OF NUMPLAY."),
+    T(" MADE AS PART OF NUMPLAY."),
   };
   cls();
   for (unsigned i = 0; i < sizeof lines / sizeof *lines; i++) text(lines[i], 5, 8 + 16 * i);

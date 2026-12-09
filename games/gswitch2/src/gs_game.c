@@ -2126,7 +2126,7 @@ static void render_menu_band(const GsBand *b, const GsGame *g) {
         gs_gfx_draw_text(b, &gs_font_medium, "Credits", 4, 192, 68, GS_ALIGN_RIGHT, COL_WHITE, false, 0);
 
         /* Small port credit at bottom of main menu (no controls tooltip bar) */
-        gs_gfx_draw_text(b, &gs_font_tiny, "Made by Mason Chen as part of NumPlay",
+        gs_gfx_draw_text(b, &gs_font_tiny, "Made as part of NumPlay",
                          0, 228, GS_SCREEN_W, GS_ALIGN_CENTER, COL_WHITE, true, COL_DARK);
 
         /* Continue Previous Game Modal (authentic generic_plate + lone_button) */
@@ -2308,7 +2308,7 @@ static void render_menu_band(const GsBand *b, const GsGame *g) {
                          10, 118, 216, GS_ALIGN_CENTER, COL_WHITE, false, 0);
 
         gs_gfx_fill_rect_alpha(b, 20, 134, 196, 1, COL_WHITE, 18);
-        gs_gfx_draw_text(b, &gs_font_small, "Made by Mason Chen as part of NumPlay",
+        gs_gfx_draw_text(b, &gs_font_small, "Made as part of NumPlay",
                          8, 141, 216, GS_ALIGN_CENTER, COL_WHITE, true, COL_BLUE_DARK);
 
         gs_gfx_draw_alpha_rle(b, &gs_ui_serius_logo, 224, 128, 32u);

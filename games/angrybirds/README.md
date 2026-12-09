@@ -82,7 +82,7 @@ Inspired by Angry Birds by [Rovio Entertainment](https://www.rovio.com), not aff
 * The physics is [Box2D](https://box2d.org) 2.2.1 by Erin Catto (zlib license, see [src/box2d/License.txt](src/box2d/License.txt)), altered to fit the calculator's memory. The text uses NumPlay's **Nunito** font (SIL Open Font License).
 * The calculator adaptation is by **Bobydeluxe**, who brought it to NumPlay.
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

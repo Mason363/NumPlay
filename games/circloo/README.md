@@ -75,7 +75,7 @@ Inspired by circloO by Florian van Strien, not affiliated with him. Go play the 
 * The physics follows [Box2D](https://box2d.org) by Erin Catto (zlib license, see [LICENSES/Zlib-Box2D.txt](../../LICENSES/Zlib-Box2D.txt)), the engine the original runs on, in [src/phys.c](src/phys.c).
 * The font is **Open Sans** by Steve Matteson for Google (Apache License 2.0, see [LICENSES/Apache-2.0-OpenSans.txt](../../LICENSES/Apache-2.0-OpenSans.txt)), the original's font.
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

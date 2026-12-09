@@ -9,7 +9,7 @@
  * Inside NumPlay it draws with the launcher's strips, shapes and fonts (launcher/src/gfx.c) and saves
  * through its file functions; on its own (TowerBlocks.nwa) it brings them along.
  *
- * Made by Bobydeluxe and Mason Chen as part of NumPlay. */
+ * Made by Bobydeluxe as part of NumPlay. */
 #include <eadk.h>
 #include "../../../launcher/src/gfx.h"
 #include "../../common/np_text.h"

@@ -1,7 +1,7 @@
 /* Champion Island for the NumWorks calculator.
  *
  * Inspired by the Doodle Champion Island Games (Google, 2021), not
- * affiliated with Google or STUDIO4°C. Made by Mason Chen as part of NumPlay. */
+ * affiliated with Google or STUDIO4°C. Made as part of NumPlay. */
 #include "ci.h"
 #include "ent.h"
 #include "spr.h"

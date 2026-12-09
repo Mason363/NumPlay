@@ -110,7 +110,7 @@ Inspired by Five Nights at Freddy's by Scott Cawthon, not affiliated with him.
 * How the animatronics move, the power and the hours follow what the game's players found in it, and the recreations that read them out of its files: RosieSapphire's [FNaF64](https://github.com/RosieSapphire/FNaF64) and LOUDO2's [fnaf-1-godot](https://github.com/LOUDO2/fnaf-1-godot).
 * The words are drawn in the DejaVu fonts ([license](../../LICENSES/DejaVu.txt)), and the paychecks with them.
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

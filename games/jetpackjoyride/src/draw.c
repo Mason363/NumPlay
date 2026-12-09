@@ -469,7 +469,7 @@ static void guide(void) {
                                       "Back pauses. Home saves and quits."};
   for (int i = 0; i < 7; i++) center(&np_font_small, 54 + i * 15, lines[i], HEX(0xE6EBF2));
   static const char *const credits[] = {"Inspired by Jetpack Joyride by Halfbrick, not affiliated.",
-                                        "Brought to NumPlay by Bobydeluxe.", "Made by Mason Chen as part of NumPlay."};
+                                        "Brought to NumPlay by Bobydeluxe.", "Made as part of NumPlay."};
   for (int i = 0; i < 3; i++) center(&np_font_small, 168 + i * 14, credits[i], MUTED);
   keyline("OK continue");
 }

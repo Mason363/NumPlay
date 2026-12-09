@@ -1,5 +1,5 @@
 /* Buckshot for the NumWorks calculator, part of NumPlay.
- * Inspired by Buckshot Roulette by Mike Klubnika. Made by Mason Chen. */
+ * Inspired by Buckshot Roulette by Mike Klubnika. Made as part of NumPlay. */
 #include <eadk.h>
 #include <stddef.h>
 #include "../../common/epsilon_app.h"
@@ -214,7 +214,7 @@ static int draw_title(void) {
 
 static void credits(void) {
   static const char *const lines =
-      T("INSPIRED BY BUCKSHOT ROULETTE\nBY MIKE KLUBNIKA.\nNOT AFFILIATED WITH MIKE KLUBNIKA\nOR CRITICAL REFLEX.\n\nEVERY PICTURE IS RENDERED FROM THE\nGAME'S OWN SCENES, MODELS AND TEXTURES\nBY MIKE KLUBNIKA, THROUGH THE OPEN\nBUCKSHOT ROULETTE PROJECT (1503DEV).\nFONTS: FAKE RECEIPT BY RAY LARABIE,\nDOT MATRIX BY DIONAEA.\n\nMADE BY MASON CHEN AS PART OF NUMPLAY.");
+      T("INSPIRED BY BUCKSHOT ROULETTE\nBY MIKE KLUBNIKA.\nNOT AFFILIATED WITH MIKE KLUBNIKA\nOR CRITICAL REFLEX.\n\nEVERY PICTURE IS RENDERED FROM THE\nGAME'S OWN SCENES, MODELS AND TEXTURES\nBY MIKE KLUBNIKA, THROUGH THE OPEN\nBUCKSHOT ROULETTE PROJECT (1503DEV).\nFONTS: FAKE RECEIPT BY RAY LARABIE,\nDOT MATRIX BY DIONAEA.\n\nMADE AS PART OF NUMPLAY.");
   gfx_clear(C_BLACK);
   gfx_text_c(&font_big, T("CREDITS"), 160, 14, C_WHITE);
   gfx_text_c(&font_small, lines, 160, 38, C_WHITE);

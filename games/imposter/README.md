@@ -71,7 +71,7 @@ Then the calculator says who starts. In turn, everyone says one word about the s
 
 ## Credits
 
-Inspired by the party game Imposter. Made by Mason Chen as part of NumPlay.
+Inspired by the party game Imposter. Made as part of NumPlay.
 
 * The text uses NumPlay's **Nunito** font (SIL Open Font License). The words and the pictures are the game's own.
 

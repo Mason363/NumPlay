@@ -1,7 +1,7 @@
 /* Celeste for the NumWorks calculator: shared declarations.
  *
  * Inspired by Celeste, not affiliated with Maddy Makes Games.
- * Made by Mason Chen as part of NumPlay.
+ * Made as part of NumPlay.
  *
  * The game runs Celeste's own levels, art and text (converted by
  * tools/pack.py into data.bin) on a small engine shaped like Monocle, the

@@ -81,7 +81,7 @@ Inspired by [UNO](https://www.mattel.com/brands/uno), the card game by Mattel, n
 * The rules and scoring follow Mattel's instruction sheet. The cards are drawn by the game itself, after the classic deck's look, and the text uses NumPlay's **Nunito** font (SIL Open Font License).
 * The calculator adaptation is by **Bobydeluxe**, who brought it to NumPlay.
 
-Made by Mason Chen as part of NumPlay.
+Made as part of NumPlay.
 
 ## License
 

@@ -4,7 +4,7 @@
 /* Subway Surfers for the NumWorks calculator.
  *
  * Inspired by Subway Surfers by SYBO and Kiloo, not affiliated with them.
- * Made by Mason Chen as part of NumPlay. */
+ * Made as part of NumPlay. */
 #include "app.h"
 #include "game.h"
 #include "plat.h"

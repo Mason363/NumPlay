@@ -1,7 +1,7 @@
 /* Clash Royale for the NumWorks calculator.
  *
  * Inspired by Clash Royale by Supercell, not affiliated with Supercell.
- * Made by Mason Chen as part of NumPlay. */
+ * Made as part of NumPlay. */
 #include "game.h"
 #include "gfx.h"
 #include "plat.h"

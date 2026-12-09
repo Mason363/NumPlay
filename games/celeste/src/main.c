@@ -4,7 +4,7 @@
 /* Celeste for the NumWorks calculator.
  *
  * Inspired by Celeste, not affiliated with Maddy Makes Games.
- * Made by Mason Chen as part of NumPlay. */
+ * Made as part of NumPlay. */
 #include "celeste.h"
 
 #ifndef HOST

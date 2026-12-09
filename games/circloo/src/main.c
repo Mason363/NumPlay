@@ -1,7 +1,7 @@
 /* circloO for the NumWorks calculator.
  *
  * Inspired by circloO by Florian van Strien, not affiliated with him.
- * Made by Mason Chen as part of NumPlay. */
+ * Made as part of NumPlay. */
 #include "game.h"
 #include "gfx.h"
 #include "plat.h"

@@ -1,6 +1,6 @@
 /* Angry Birds for the NumWorks calculator.
  *
- * Inspired by Angry Birds by Rovio Entertainment, not affiliated with them. Made by Mason Chen as part of NumPlay,
+ * Inspired by Angry Birds by Rovio Entertainment, not affiliated with them. Made as part of NumPlay,
  * from Bobydeluxe's adaptation; the physics is Box2D by Erin Catto. */
 #include "draw.h"
 #include "plat.h"

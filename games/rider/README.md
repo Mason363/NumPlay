@@ -72,7 +72,7 @@ In the endless run every landed flip is a point, two when both wheels touch down
 
 ## Credits
 
-Made by Mason Chen as part of NumPlay, inspired by **Rider** by **Ketchapp**. Not affiliated with Ketchapp.
+Made as part of NumPlay, inspired by **Rider** by **Ketchapp**. Not affiliated with Ketchapp.
 
 * From the game's files: the levels, the endless run's pieces, the collision shapes, the physics numbers, the bikes' unlock rules, the challenges, the colour themes and the texts, read by `tools/data.py`. The bikes and the icon are drawn again as outlines; none of the game's pictures are kept.
 * The physics is **LiquidFun 1.1.0** (Box2D 2.3.0) by Erin Catto and Google, as Corona SDK builds it, altered to fit the calculator's memory (zlib license, see `src/Box2D/License.txt`).
