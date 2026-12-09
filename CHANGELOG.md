@@ -2,6 +2,10 @@
 
 What's new in each version of NumPlay. Every file of every version is on the [downloads page](https://github.com/Mason363/NumPlay/releases).
 
+## 1.24.38: Credits
+
+- **Every game:** its credits say "Made as part of NumPlay".
+
 ## 1.24.37: Ragdoll Archers
 
 - **Ragdoll Archers:** shoot the bots, dodge their arrows, beat the bosses. All 33 arrows, the upgrades, PvP and 2 players. RagdollArchers.nwa.
