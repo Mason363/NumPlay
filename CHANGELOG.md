@@ -2,6 +2,10 @@
 
 What's new in each version of NumPlay. Every file of every version is on the [downloads page](https://github.com/Mason363/NumPlay/releases).
 
+## 1.24.39: Brawl Stars
+
+- **Brawl Stars:** brawl against bots with the 22 classic Brawlers, in Gem Grab, Showdown, Brawl Ball, Bounty and Heist. BrawlStars.nwa.
+
 ## 1.24.38: Credits
 
 - **Every game:** its credits say "Made as part of NumPlay".
