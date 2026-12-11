@@ -538,7 +538,7 @@ static int ev_car(Ev *c) {
   }
   pan.t = 0;
   pl.frozen = false, pl.spr = 0;
-  world_enter_marker(room_schoollobby, 1);
+  world_enter_marker(room_schoollobby, 0);
   world_fade_in();
   EV_END;
 }

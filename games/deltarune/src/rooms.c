@@ -363,6 +363,7 @@ void gm_litemremove(int id) { drop(sv.litem, 8, id); }
 
 static void tc_begin(const Obj *o) {
   memset(&tc, 0, sizeof tc);
+  tc.x = o->x / FX, tc.y = o->y / FX;   /* (made by a cutscene: where it stands) */
   const RoomInfo *r = world_room_info();
   for (int i = 0; i < r->ninst; i++) {
     Inst in;
