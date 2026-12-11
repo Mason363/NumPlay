@@ -193,7 +193,7 @@ GAMES = {
                   presses((1500, "left", 1000)), 4000),
     # how to play, the title, a run up the middle track through the first coins; Home banks them. Next time
     # straight from the title into another run, screen off and on, Home
-    "subway": ("SubwaySurfers.nwa", "subway.sav", presses((1500, "ok"), (2500, "ok")), 8000,
+    "subway": ("SubwaySurfers.nwa", "subway.sav", presses((1500, "ok"), (2500, "ok")), 8800,
                presses((1500, "ok")), 6000),
     # Continue: the first night's card, then the office; Home keeps the night, and the next start is back in it,
     # paused: Back, and the night goes on
