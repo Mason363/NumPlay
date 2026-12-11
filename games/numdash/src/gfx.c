@@ -347,6 +347,12 @@ typedef struct {
 } Sampler;
 
 static void sampler_init(Sampler *sm, int spr, color_t tint, unsigned alpha) {
+  /* the last one made is kept: the same sprite often comes again in the same colour (a level's blocks) */
+  static Sampler last;
+  static int last_spr = -1;
+  static color_t last_tint;
+  static unsigned last_alpha;
+  if (spr == last_spr && tint == last_tint && alpha == last_alpha) { *sm = last; return; }
   const Sprite *s = sprite_def(spr);
   bool lv = spr >= SPR_COUNT;
   sm->s = s;
@@ -363,20 +369,31 @@ static void sampler_init(Sampler *sm, int spr, color_t tint, unsigned alpha) {
       sm->a32[k] = (uint8_t)((k * al * 32 + 15 * 128) / (15 * 256));
     }
   }
+  last = *sm;
+  last_spr = spr, last_tint = tint, last_alpha = alpha;
 }
-/* Returns colour and alpha (0..32) of source texel (u, v). */
-static inline unsigned sample(const Sampler *sm, int u, int v, uint16_t *c) {
-  const uint8_t *row = sm->data + v * sm->stride;
-  unsigned idx;
-  if (sm->s->fmt == 1) {
-    uint8_t b = row[u];
-    *c = sm->col[b >> 4];
-    return sm->a32[b & 15];
+/* n pixels of gfx_sprite from p: texels (u, v) stepped by (du, dv), each put() with its colour and alpha (0..32).
+   Inlined for each format (1: a byte a texel, or one of the 4-bit ones) and blending mode. */
+static inline __attribute__((always_inline)) void sprite_span(uint16_t *p, int n, int u, int v, const int du, const int dv,
+                                                              const Sampler *sm, const int fmt, const int mode) {
+  for (int i = 0; i < n; i++, u += du, v += dv) {
+    const uint8_t *row = sm->data + v * sm->stride;
+    unsigned a;
+    uint16_t c;
+    if (fmt == 1) {
+      uint8_t b = row[u];
+      a = sm->a32[b & 15];
+      c = sm->col[b >> 4];
+    } else {
+      uint8_t b = row[u >> 1];
+      unsigned idx = (u & 1) ? b >> 4 : b & 15;
+      a = sm->a32[idx];
+      c = sm->col[idx];
+    }
+    if (!a) continue;
+    if (mode == BLEND_ADD) p[i] = px_add(p[i], c, a);
+    else p[i] = a >= 32 ? c : px_mix(p[i], c, a);
   }
-  uint8_t b = row[u >> 1];
-  idx = (u & 1) ? b >> 4 : b & 15;
-  *c = sm->col[idx];
-  return sm->a32[idx];
 }
 
 int gfx_sprite_w(int spr, int xf) { return (xf & 1) ? sprite_def(spr)->h : sprite_def(spr)->w; }
@@ -415,20 +432,23 @@ void gfx_sprite(int spr, int x, int y, int xf, color_t tint, unsigned alpha, int
   sampler_init(&sm, spr, tint, alpha);
   for (int j = cy; j < cy + ch; j++) {
     uint16_t *p = pix(cx, j);
-    int dy = j - dy0;
-    for (int i = 0; i < cw; i++) {
-      int dx = cx + i - dx0, u, v;
-      switch (rot) {
-        case 1: u = dy; v = h - 1 - dx; break;
-        case 2: u = w - 1 - dx; v = h - 1 - dy; break;
-        case 3: u = w - 1 - dy; v = dx; break;
-        default: u = dx; v = dy; break;
-      }
-      if (xf & XF_FLIPX) u = w - 1 - u;
-      if (xf & XF_FLIPY) v = h - 1 - v;
-      uint16_t c;
-      unsigned a = sample(&sm, u, v, &c);
-      put(p + i, c, a, mode);
+    /* the texel of the row's first pixel, and the step to the next one */
+    int dx = cx - dx0, dy = j - dy0, u, v, du, dv;
+    switch (rot) {
+      case 1: u = dy; v = h - 1 - dx; du = 0; dv = -1; break;
+      case 2: u = w - 1 - dx; v = h - 1 - dy; du = -1; dv = 0; break;
+      case 3: u = w - 1 - dy; v = dx; du = 0; dv = 1; break;
+      default: u = dx; v = dy; du = 1; dv = 0; break;
+    }
+    if (xf & XF_FLIPX) u = w - 1 - u, du = -du;
+    if (xf & XF_FLIPY) v = h - 1 - v, dv = -dv;
+    bool add = mode == BLEND_ADD;
+    if (sm.s->fmt == 1) {
+      if (add) sprite_span(p, cw, u, v, du, dv, &sm, 1, BLEND_ADD);
+      else sprite_span(p, cw, u, v, du, dv, &sm, 1, BLEND_NORMAL);
+    } else {
+      if (add) sprite_span(p, cw, u, v, du, dv, &sm, 0, BLEND_ADD);
+      else sprite_span(p, cw, u, v, du, dv, &sm, 0, BLEND_NORMAL);
     }
   }
 }
@@ -1189,14 +1209,28 @@ void gfx_poly(const float *xy, int n, color_t c, unsigned alpha, int mode) {
     if (f0 < i0) f0 = i0;
     if (f1 > i1) f1 = i1;
     if (f1 < f0) f1 = f0;
+    /* the edges along this row: a level one's distance (nx exactly 0) is the same at every pixel, the others'
+       are nx * px + (ny * py) + nc, worked out as below */
+    float rm = 1e9f, rnx[8], re[8], rnc[8];
+    int rn = 0;
+    for (int k = 0; k < n; k++) {
+      float e = ny[k] * py_;
+      if (nx[k] == 0) {
+        float d = e + nc[k];
+        if (d < rm) rm = d;
+      } else {
+        rnx[rn] = nx[k], re[rn] = e, rnc[rn] = nc[k];
+        rn++;
+      }
+    }
     for (int i = i0; i < i1; i++) {
       if (i == f0 && f1 > f0) {
         if (mode == BLEND_ADD) for (; i < f1; i++) p[i] = px_add(p[i], c, full);
         else { mix_span(p + i, f1 - i, c, full); i = f1; }   /* (as put(), a run at a time) */
         if (i >= i1) break;
       }
-      float px_ = x + i + .5f, m = 1e9f;
-      for (int k = 0; k < n; k++) { float d = nx[k] * px_ + ny[k] * py_ + nc[k]; if (d < m) m = d; }
+      float px_ = x + i + .5f, m = rm;
+      for (int k = 0; k < rn; k++) { float d = rnx[k] * px_ + re[k] + rnc[k]; if (d < m) m = d; }
       float cov = m + .5f;
       if (cov <= 0) continue;
       if (cov > 1) cov = 1;
