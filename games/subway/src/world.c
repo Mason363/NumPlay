@@ -138,17 +138,24 @@ static void make_way(void) {
   }
   for (int k = 0; k < n; k++) {   /* (the farthest meeting first) */
     Obstacle *m = &obs[order[k]];
-    float len = m->z1 - m->z0, front = m->z0;
-    for (int j = 0; j < nobs; j++) {
-      const Obstacle *o = &obs[j];
-      if (o == m || o->lane != m->lane || (o->type == O_MOVING ? o->meet <= m->meet : o->z0 <= m->meet)) continue;
-      for (float r = runner_z; r < m->meet; r += 1) {
-        float wait = front_at(o, r) - len - 0.5f;
-        if (m->meet + m->v * (m->meet - r) > wait && wait < front) front = wait;
-        if (o->type != O_MOVING) break;
+    float len = m->z1 - m->z0, front;
+    for (;;) {
+      Obstacle *in_way = NULL;
+      front = m->z0;
+      for (int j = 0; j < nobs; j++) {
+        Obstacle *o = &obs[j];
+        if (o == m || o->lane != m->lane || o->z1 < -1e8f || (o->type == O_MOVING ? o->meet <= m->meet : o->z0 <= m->meet))
+          continue;
+        for (float r = runner_z; r < m->meet; r += 1) {
+          float wait = front_at(o, r) - len - 0.5f;
+          if (m->meet + m->v * (m->meet - r) > wait && wait < front) front = wait, in_way = o;
+          if (o->type != O_MOVING) break;
+        }
       }
+      if (front >= m->meet || !in_way) break;
+      /* (no room for both before it meets the runner: the other goes, far off and unseen) */
+      in_way->z0 = in_way->z1 = -1e9f;
     }
-    if (front < m->meet) front = m->meet;
     m->z0 = front, m->z1 = front + len;
   }
 }
