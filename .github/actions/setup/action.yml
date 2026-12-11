@@ -21,7 +21,10 @@ runs:
     - name: Packages
       shell: bash
       run: |
-        sudo apt-get update -q && sudo apt-get install -yq pngquant
+        # (a broken third-party list fails the update, not the install: pngquant must be there)
+        sudo apt-get update -q || true
+        sudo apt-get install -yq pngquant
+        command -v pngquant
         pip install pillow numpy zopfli pyelftools unicorn==2.1.4
         npm install -g nwlink@1.0.0
         rustup target add thumbv7em-none-eabihf

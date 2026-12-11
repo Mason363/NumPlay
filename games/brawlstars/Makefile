@@ -20,7 +20,7 @@ LDFLAGS = -Wl,--relocatable -nostartfiles --specs=nano.specs
 LDFLAGS += -Wl,-e,main -Wl,-u,eadk_app_name -Wl,-u,eadk_app_icon -Wl,-u,eadk_api_level
 LDFLAGS += -Wl,--gc-sections -flinker-output=nolto-rel
 
-.PHONY: all build check clean test data
+.PHONY: all build check clean host test data
 all: build
 build: $(BUILD_DIR)/brawlstars.nwa
 
@@ -50,6 +50,8 @@ data:
 
 $(BUILD_DIR):
 	@mkdir -p $@
+
+host: build/test-game
 
 test: build/test-game
 	@./build/test-game
