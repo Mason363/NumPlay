@@ -211,6 +211,35 @@ static void test_physics_and_all_33_arrows(void) {
   printf("  [ok] Box2D ragdoll balance, jump, all 33 arrows, 5 PvP arenas & Co-op\n");
 }
 
+/* A tap of OK shoots at any frame rate, and the OK that starts a game doesn't */
+static int arrows_out(void) {
+  int n = 0;
+  for (int i = 0; i < MAX_ARROWS; i++) n += g.arrows[i].active;
+  return n;
+}
+
+static void test_tap_shoots(void) {
+  for (int fast = 0; fast < 2; fast++) {
+    uint16_t strip[SCREEN_W * STRIP_H];
+    uint8_t scratch[SAVE_SCRATCH];
+    store_sav_len = store_py_len = 0;
+    mock_ms = 0;
+    ui_init(strip, scratch);
+    uint32_t frame = fast ? 5 : 20;
+    for (int t = 0; t < 20; t++) ui_frame(0, mock_ms += frame);
+    ui_frame(KB_OK, mock_ms += frame);   /* Play: the guide */
+    for (int t = 0; t < 3; t++) ui_frame(0, mock_ms += frame);
+    for (int t = 0; t < 4; t++) ui_frame(KB_OK, mock_ms += frame);   /* past the guide, OK held */
+    for (int t = 0; t < 30; t++) ui_frame(0, mock_ms += frame);
+    assert(arrows_out() == 0);
+    ui_frame(KB_OK, mock_ms += frame);
+    ui_frame(KB_OK, mock_ms += frame);
+    for (int t = 0; t < 4; t++) ui_frame(0, mock_ms += frame);
+    assert(arrows_out() > 0);
+  }
+  printf("  [ok] a tap of OK shoots at 50 and 200 frames a second\n");
+}
+
 static void test_fuzz_ui(void) {
   uint16_t strip[SCREEN_W * STRIP_H];
   uint8_t scratch[SAVE_SCRATCH];
@@ -247,6 +276,7 @@ int main(void) {
   test_spec_and_assets();
   test_saves();
   test_physics_and_all_33_arrows();
+  test_tap_shoots();
   test_fuzz_ui();
   printf("ALL TESTS PASSED!\n");
   return 0;

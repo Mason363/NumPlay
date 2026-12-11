@@ -54,6 +54,9 @@ static int set_sel;      /* Settings item, below */
 static int reset_sel;    /* 0 cancel, 1 reset */
 static bool new_arrows;  /* the last run unlocked some */
 static uint32_t prev_keys, last_ms, acc_ms;
+/* the world's own edges, kept between its steps; keys held on entering play wait for their release */
+static uint32_t world_prev, world_mask;
+static int last_screen;
 static bool dirty;
 
 enum { S_SHAKING = 0, S_CRUELTY, S_SQUARE, S_BLOOD, S_DOTS, S_MENU, S_CONTINUE, S_RESET, S_COUNT };
@@ -503,7 +506,8 @@ void ui_init(uint16_t *strip, void *scratch) {
   mid_sel = arrow_sel = arrow_top = edit_slot = 0;
   set_sel = S_SHAKING;
   new_arrows = false;
-  prev_keys = 0;
+  prev_keys = world_prev = world_mask = 0;
+  last_screen = screen;
   last_ms = plat_millis();
   acc_ms = 0;
   dirty = true;
@@ -518,11 +522,13 @@ void ui_draw(void) {
 
 /* Steps the world at 60 Hz, at most 4 steps a frame */
 static void run_world(uint32_t keys, uint32_t dt_ms) {
+  world_mask &= keys;
+  keys &= ~world_mask;
   acc_ms += dt_ms;
   int steps = 0;
   while (acc_ms >= 16 && steps < 4) {
-    game_step(keys, prev_keys);
-    prev_keys = keys; /* edges only count on the first step */
+    game_step(keys, world_prev);
+    world_prev = keys; /* edges only count on the first step */
     acc_ms -= 16;
     steps++;
     dirty = true;
@@ -582,6 +588,8 @@ bool ui_frame(uint32_t keys, uint32_t now_ms) {
       break;
   }
   if (any) dirty = true;
+  if (screen == SCR_PLAY && last_screen != SCR_PLAY) world_mask = keys;
+  last_screen = screen;
   prev_keys = keys;
   return true;
 }
