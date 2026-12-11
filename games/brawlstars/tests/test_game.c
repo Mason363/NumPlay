@@ -15,7 +15,11 @@
 /* Load packed data.bin from disk for host testing */
 uint8_t bs_data_bin_buf[262144];
 extern const uint8_t bs_data_bin[];
+#ifdef __APPLE__
 __asm__(".globl _bs_data_bin\n_bs_data_bin = _bs_data_bin_buf\n");
+#else
+__asm__(".globl bs_data_bin\nbs_data_bin = bs_data_bin_buf\n");
+#endif
 
 static void draw_battle_cb(void *ctx) { (void)ctx; draw_battle(); }
 
