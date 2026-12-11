@@ -6526,6 +6526,12 @@ void enemies_enter(void) {
     e->rc_base = rc ? rc->x0 : 15, e->rc_dur = rc ? rc->y0 : 0.5f, e->rc_flags = rc ? (uint8_t)rc->a : RF_NONE;
     const Ent *wk = enemy_rec(e, ET_WALKER);
     e->wk_rec = wk ? (uint16_t)(wk - room_ents(&n)) : 0;
+    /* (its attacks on at first, before its FSM starts: Hornet's are her own code's, her start turns them off) */
+    for (int h = 0; h < 8; h++) {
+      const Ent *r = hitbox_rec(e, h);
+      if (!r) break;
+      if (r->a) e->hb_on |= (uint8_t)(1 << h);
+    }
     if (d->s1 & EF_CONTACT) {
       /* (its object off: nothing of it there) */
       e->flags |= 128 | 32 | 1;
@@ -6536,11 +6542,6 @@ void enemies_enter(void) {
       e->flags |= 64;
     } else
       enemy_fsm_start(e, d);
-    for (int h = 0; h < 8; h++) {
-      const Ent *r = hitbox_rec(e, h);
-      if (!r) break;
-      if (r->a) e->hb_on |= (uint8_t)(1 << h);
-    }
   }
 #ifdef HOST
   if (getenv("ENEMYCOUNT")) {
