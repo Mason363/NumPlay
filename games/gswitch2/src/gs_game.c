@@ -1920,8 +1920,9 @@ static void render_play_band(const GsBand *b, const GsGame *g) {
             gs_gfx_draw_rle(b, port, px, port_y);
         }
         if (g->dialog.text_visible && g->dialog.text_alpha > 0.1f) {
-            int tx = g->dialog.is_left ? 78 : 14;
-            int tw = 212;
+            /* Past the portrait on the left, inside the right plate's slant */
+            int tx = g->dialog.is_left ? 92 : 82;
+            int tw = g->dialog.is_left ? 150 : 166;
             gs_gfx_draw_text(b, &gs_font_small, g->dialog.text, tx, py + 14, tw, GS_ALIGN_LEFT,
                              COL_WHITE, false, 0);
         }
