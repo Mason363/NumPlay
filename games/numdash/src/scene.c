@@ -115,28 +115,29 @@ typedef struct {
   uint8_t xf;
   uint8_t ct, detail;    /* palette entries: the colour (a program's base colour) and a program's detail colour */
   uint8_t alpha, kind;
-  union {
-    uint8_t layer;       /* the drawing order, until sorted */
-    uint8_t strips;      /* then the strips it can touch: first | last << 4 */
-  };
+  uint8_t strips;        /* the strips it can touch: first | last << 4 */
 } Item;
+#define STRIPS_NONE 0x0f   /* (first 15, last 0) */
 /* sprite at a whole pixel; rotated / scaled sprite; four mirrored quarters
    of a round object; a block drawn from rectangles; the player. K_ADD:
    blend additively whatever the colour's own blending. */
 enum { K_SPRITE, K_SCALED, K_QUAD, K_PROG, K_PLAYER, K_TEXT /* (ND_EXTRA_LEVELS) a text object: spr is its string */, K_ADD = 0x80 };
 
 /* Colours of the frame: one entry per colour channel of the level (copies,
-   HSV, player colours and pulses resolved), then a few made per object
-   (lighter shades, group pulses) and the fixed portal glows. */
+   HSV, player colours and pulses resolved), then those made per object
+   (lighter shades, group pulses) and the fixed portal glows. The channels
+   take entries from CH_SPECIAL up and the per-object ones from PAL_RAIN down,
+   so they share what is free (Dash shows some 80 channels and 90 shades). */
 typedef struct { color_t c; uint8_t a, add; } Pal;
-enum { PAL_DYN = 224, PAL_DYN_END = 247, PAL_RAIN = 247, PAL_GLOW_Y = 253, PAL_GLOW_B = 254, PAL_GLOW_P = 255 };
+enum { PAL_RAIN = 247, PAL_GLOW_Y = 253, PAL_GLOW_B = 254, PAL_GLOW_P = 255 };
 enum { DYN_LIGHT, DYN_DARK, DYN_PULSE };
 static Pal pal[256];
-static uint16_t dyn_key[PAL_DYN_END - PAL_DYN];
+static uint16_t dyn_key[PAL_RAIN - CH_SPECIAL];   /* by slot, from PAL_RAIN - 1 down */
 static int ndyn;
-static uint8_t dyn_shade[2][256];   /* the light and dark shades' slots by base entry, + 1 (0: none yet) */
-#define MAX_ITEMS 900   /* Dash peaks near 800 */
+static uint8_t dyn_shade[2][256];   /* the light and dark shades by base entry: PAL_RAIN - their slot (0: none yet) */
+#define MAX_ITEMS 900   /* on screen at once: Dash peaks near 650 */
 static Item items[MAX_ITEMS];
+static uint8_t item_layer[MAX_ITEMS];   /* (its drawing order, for the sort) */
 static uint16_t order[MAX_ITEMS];
 static int nitems;
 static const Game *G;
@@ -158,11 +159,18 @@ static int fade_at(const Level *L, float x) {
   return eff;
 }
 
+static uint8_t item_strips(const Item *it);
+/* An item, unless no strip of the screen can show it (Dash's columns run far above and below). The last one is kept
+   for the player. */
 static void push(float sx, float sy, int spr, int xf, int ct, int detail, int alpha, int layer, int kind, int scale, int angle16) {
-  if (nitems >= MAX_ITEMS || spr < 0 || sx < -2000 || sx > 2000 || sy < -2000 || sy > 2000) return;
-  items[nitems++] = (Item){.x = (int16_t)floorf(sx * 4 + .5f), .y = (int16_t)floorf(sy * 4 + .5f), .spr = (uint16_t)spr, .scale = (uint16_t)scale,
-                           .angle = (int16_t)angle16, .xf = (uint8_t)xf, .ct = (uint8_t)ct, .detail = (uint8_t)detail,
-                           .alpha = (uint8_t)(alpha > 255 ? 255 : alpha), .kind = (uint8_t)kind, .layer = (uint8_t)layer};
+  if (nitems >= MAX_ITEMS - (kind != K_PLAYER) || spr < 0 || sx < -2000 || sx > 2000 || sy < -2000 || sy > 2000) return;
+  Item *it = &items[nitems];
+  *it = (Item){.x = (int16_t)floorf(sx * 4 + .5f), .y = (int16_t)floorf(sy * 4 + .5f), .spr = (uint16_t)spr, .scale = (uint16_t)scale,
+               .angle = (int16_t)angle16, .xf = (uint8_t)xf, .ct = (uint8_t)ct, .detail = (uint8_t)detail,
+               .alpha = (uint8_t)(alpha > 255 ? 255 : alpha), .kind = (uint8_t)kind};
+  it->strips = item_strips(it);
+  if (it->strips == STRIPS_NONE) return;
+  item_layer[nitems++] = (uint8_t)layer;
 }
 
 /* ------------------------------------------------------------ palette */
@@ -172,7 +180,7 @@ static color_t c3(const uint8_t v[3]) { return rgb(v[0], v[1], v[2]); }
    the level's other channels get one the first time an object shows them. */
 #define MAX_LEVEL_CHANS 1024
 static uint8_t pal_of[MAX_LEVEL_CHANS];   /* dense channel -> slot, 0xff: none yet */
-static uint8_t slot_rgb[PAL_DYN][3];
+static uint8_t slot_rgb[PAL_RAIN][3];
 static int next_slot;
 static const Game *pal_game;
 
@@ -222,7 +230,7 @@ static int pal_slot(const Game *g, unsigned c) {
   const LevelExt *x = g->L->ext;
   if (!x || c >= x->nchans || c >= MAX_LEVEL_CHANS) return CH_WHITE;
   if (pal_of[c] != 0xff) return pal_of[c];
-  if (next_slot >= PAL_DYN) return CH_WHITE;   /* more colours on screen than slots */
+  if (next_slot >= PAL_RAIN - ndyn) return CH_WHITE;   /* more colours on screen than slots */
   int s = next_slot++;
   pal_of[c] = (uint8_t)s;                      /* before filling: copies can loop */
   chan_fill(g, c, s);
@@ -269,11 +277,11 @@ static int pal_dyn(const Game *g, int base, int kind) {
   uint16_t key = (uint16_t)(base | kind << 8);
   if (kind < DYN_PULSE) {
     /* (the shades: looked up at once, every tile program's op asks) */
-    if (dyn_shade[kind][base]) return PAL_DYN + dyn_shade[kind][base] - 1;
+    if (dyn_shade[kind][base]) return PAL_RAIN - dyn_shade[kind][base];
   } else {
-    for (int k = 0; k < ndyn; k++) if (dyn_key[k] == key) return PAL_DYN + k;
+    for (int k = 0; k < ndyn; k++) if (dyn_key[k] == key) return PAL_RAIN - 1 - k;
   }
-  if (ndyn >= PAL_DYN_END - PAL_DYN) return base;
+  if (PAL_RAIN - 1 - ndyn < next_slot) return base;
   Pal e = pal[base];
   if (kind == DYN_LIGHT) {
     e.c = c_mix(e.c, 0xffff, 110);
@@ -287,8 +295,8 @@ static int pal_dyn(const Game *g, int base, int kind) {
   }
   dyn_key[ndyn] = key;
   if (kind < DYN_PULSE) dyn_shade[kind][base] = (uint8_t)(ndyn + 1);
-  pal[PAL_DYN + ndyn] = e;
-  return PAL_DYN + ndyn++;
+  pal[PAL_RAIN - 1 - ndyn] = e;
+  return PAL_RAIN - 1 - ndyn++;
 }
 
 /* The palette entry of a part's colour type for an object whose base and
@@ -421,94 +429,98 @@ static int prog_pal(const Item *it, int ct) {
 static uint8_t strip_range(int r0, int r1) {
   if (r0 < 0) r0 = 0;
   if (r1 > GFX_H) r1 = GFX_H;
-  if (r0 >= r1) return 0x0f;   /* none */
+  if (r0 >= r1) return STRIPS_NONE;
   return (uint8_t)(r0 / STRIP_H | (r1 - 1) / STRIP_H << 4);
 }
-_Static_assert(STRIPS <= 15, "strip numbers are kept in 4 bits");
+_Static_assert(STRIPS < 15, "strip numbers are kept in 4 bits");
 
-/* Once per frame, after sorting: the strips each item can touch (drawing
-   clips to the strip anyway, so this only skips calls that would draw
-   nothing), and the shades the tile programs take. Drawing takes a shade
-   (pal_dyn) the first time a strip reaches its program and the slots can
-   run out, so they are taken here in that order: strip by strip, in
-   drawing order. */
+/* The strips an item can touch (drawing clips to the strip anyway, so this
+   only leaves out calls that would draw nothing). */
+static uint8_t item_strips(const Item *it) {
+  int kind = it->kind & 0x7f, r0 = 0, r1 = GFX_H;
+  if (kind == K_PROG) {
+    ProgXf m;
+    prog_xform(it, &m);
+#if NP_SOFT_FLOAT
+    /* (no FPU: as draw_prog, the corners' rows in 256ths of a pixel) */
+    const int32_t cy = it->y * 64, m10 = (int32_t)(m.m10 * 65536), m11 = (int32_t)(m.m11 * 65536);
+    int32_t lo8 = INT32_MAX, hi8 = INT32_MIN;
+    for (const uint8_t *p = tile_prog_data + tile_prog_off[it->spr]; *p;) {
+      int op = p[0] & 0x7f, k4 = (p[0] & TOP_BIG) ? 4 : 1, n = 4;
+      int32_t q[16];
+      if (op == TOP_POLY) {
+        n = p[1];
+        for (int k = 0; k < n * 2; k++) q[k] = (int8_t)p[2 + k] * k4;
+        p += 4 + n * 2;
+      } else {
+        for (int k = 0; k < 4; k++) q[k] = (int8_t)p[1 + k] * k4;
+        p += op == TOP_VGRAD ? 8 : 7;
+      }
+      for (int k = 0; k < n; k++) {
+        int32_t lx = op == TOP_POLY ? q[2 * k] : q[(k & 1) ? 2 : 0], ly = op == TOP_POLY ? q[2 * k + 1] : q[(k & 2) ? 3 : 1];
+        int32_t y = cy + (int32_t)(((int64_t)m10 * lx + (int64_t)m11 * ly) >> 8);
+        lo8 = y < lo8 ? y : lo8, hi8 = y > hi8 ? y : hi8;
+      }
+    }
+    lo8 -= 3 * 256, hi8 += 3 * 256;
+    if (lo8 < -1000 * 256) lo8 = -1000 * 256;
+    if (hi8 > 1000 * 256) hi8 = 1000 * 256;
+    r0 = lo8 >> 8;
+    r1 = ((hi8 + 255) >> 8) + 1;
+#else
+    float lo = 1e9f, hi = -1e9f;
+    for (const uint8_t *p = tile_prog_data + tile_prog_off[it->spr]; *p;) {
+      ProgOp o;
+      float a, b;
+      if (m.aligned && (p[0] & 0x7f) == TOP_RECT) {
+        /* (as in draw_prog: a rectangle turned by quarter turns has two rows to work out) */
+        float k4 = (p[0] & TOP_BIG) ? 4 : 1;
+        if (m.m10 == 0) a = m.cy + m.m11 * ((int8_t)p[4] * k4), b = m.cy + m.m11 * ((int8_t)p[2] * k4);
+        else a = m.cy + m.m10 * ((int8_t)p[1] * k4), b = m.cy + m.m10 * ((int8_t)p[3] * k4);
+        if (a > b) { float t = a; a = b; b = t; }
+        a -= 3;
+        b += 3;
+        p += 7;
+      } else {
+        p = prog_op(p, &o);
+        prog_op_rows(&m, &o, &a, &b);
+      }
+      if (a < lo) lo = a;
+      if (b > hi) hi = b;
+    }
+    if (!(lo >= -1000)) lo = -1000;   /* (NaN too) */
+    if (!(hi <= 1000)) hi = 1000;
+    r0 = (int)floorf(lo);
+    r1 = (int)ceilf(hi) + 1;
+#endif
+#if ND_EXTRA_LEVELS
+  } else if (kind == K_TEXT) {
+    int ext = (int)(strlen(G->L->ext->texts[it->spr]) * 6 + 8) * it->scale / 256;
+    r0 = (it->y >> 2) - ext;
+    r1 = (it->y >> 2) + ext;
+#endif
+  } else if (kind == K_SPRITE) {
+    gfx_sprite_rows(it->spr, (it->y + 2) >> 2, it->xf, &r0, &r1);
+  } else if (kind != K_PLAYER) {
+    gfx_sprite_ex_rows(it->spr, it->x * 4, it->y * 4, (it->xf & 3) * 90 * 16 + it->angle, it->scale, &r0, &r1);
+  }
+  return strip_range(r0, r1);
+}
+
+/* Once per frame, after sorting: the shades the tile programs take. Drawing
+   takes a shade (pal_dyn) the first time a strip reaches its program and the
+   slots can run out, so they are taken here in that order: strip by strip,
+   in drawing order. */
 static void prepare_items(void) {
   uint8_t first[MAX_ITEMS];   /* the first strip that reaches a program */
   uint16_t count[STRIPS + 1] = {0};
   for (int k = 0; k < nitems; k++) {
-    Item *it = &items[order[k]];
-    int kind = it->kind & 0x7f, r0 = 0, r1 = GFX_H;
+    const Item *it = &items[order[k]];
     first[k] = STRIPS;
-    if (kind == K_PROG) {
+    if ((it->kind & 0x7f) == K_PROG)
       for (int s = 0; s < STRIPS; s++)
         if (!prog_culled(it, s * STRIP_H, s * STRIP_H + STRIP_H)) { first[k] = (uint8_t)s; break; }
-      ProgXf m;
-      prog_xform(it, &m);
-#if NP_SOFT_FLOAT
-      /* (no FPU: as draw_prog, the corners' rows in 256ths of a pixel) */
-      const int32_t cy = it->y * 64, m10 = (int32_t)(m.m10 * 65536), m11 = (int32_t)(m.m11 * 65536);
-      int32_t lo8 = INT32_MAX, hi8 = INT32_MIN;
-      for (const uint8_t *p = tile_prog_data + tile_prog_off[it->spr]; *p;) {
-        int op = p[0] & 0x7f, k4 = (p[0] & TOP_BIG) ? 4 : 1, n = 4;
-        int32_t q[16];
-        if (op == TOP_POLY) {
-          n = p[1];
-          for (int k = 0; k < n * 2; k++) q[k] = (int8_t)p[2 + k] * k4;
-          p += 4 + n * 2;
-        } else {
-          for (int k = 0; k < 4; k++) q[k] = (int8_t)p[1 + k] * k4;
-          p += op == TOP_VGRAD ? 8 : 7;
-        }
-        for (int k = 0; k < n; k++) {
-          int32_t lx = op == TOP_POLY ? q[2 * k] : q[(k & 1) ? 2 : 0], ly = op == TOP_POLY ? q[2 * k + 1] : q[(k & 2) ? 3 : 1];
-          int32_t y = cy + (int32_t)(((int64_t)m10 * lx + (int64_t)m11 * ly) >> 8);
-          lo8 = y < lo8 ? y : lo8, hi8 = y > hi8 ? y : hi8;
-        }
-      }
-      lo8 -= 3 * 256, hi8 += 3 * 256;
-      if (lo8 < -1000 * 256) lo8 = -1000 * 256;
-      if (hi8 > 1000 * 256) hi8 = 1000 * 256;
-      r0 = lo8 >> 8;
-      r1 = ((hi8 + 255) >> 8) + 1;
-#else
-      float lo = 1e9f, hi = -1e9f;
-      for (const uint8_t *p = tile_prog_data + tile_prog_off[it->spr]; *p;) {
-        ProgOp o;
-        float a, b;
-        if (m.aligned && (p[0] & 0x7f) == TOP_RECT) {
-          /* (as in draw_prog: a rectangle turned by quarter turns has two rows to work out) */
-          float k4 = (p[0] & TOP_BIG) ? 4 : 1;
-          if (m.m10 == 0) a = m.cy + m.m11 * ((int8_t)p[4] * k4), b = m.cy + m.m11 * ((int8_t)p[2] * k4);
-          else a = m.cy + m.m10 * ((int8_t)p[1] * k4), b = m.cy + m.m10 * ((int8_t)p[3] * k4);
-          if (a > b) { float t = a; a = b; b = t; }
-          a -= 3;
-          b += 3;
-          p += 7;
-        } else {
-          p = prog_op(p, &o);
-          prog_op_rows(&m, &o, &a, &b);
-        }
-        if (a < lo) lo = a;
-        if (b > hi) hi = b;
-      }
-      if (!(lo >= -1000)) lo = -1000;   /* (NaN too) */
-      if (!(hi <= 1000)) hi = 1000;
-      r0 = (int)floorf(lo);
-      r1 = (int)ceilf(hi) + 1;
-#endif
-#if ND_EXTRA_LEVELS
-    } else if (kind == K_TEXT) {
-      int ext = (int)(strlen(G->L->ext->texts[it->spr]) * 6 + 8) * it->scale / 256;
-      r0 = (it->y >> 2) - ext;
-      r1 = (it->y >> 2) + ext;
-#endif
-    } else if (kind == K_SPRITE) {
-      gfx_sprite_rows(it->spr, (it->y + 2) >> 2, it->xf, &r0, &r1);
-    } else if (kind != K_PLAYER) {
-      gfx_sprite_ex_rows(it->spr, it->x * 4, it->y * 4, (it->xf & 3) * 90 * 16 + it->angle, it->scale, &r0, &r1);
-    }
     count[first[k]]++;
-    it->strips = strip_range(r0, r1);
   }
   for (int s = 0; s < STRIPS; s++)
     for (int k = 0, left = count[s]; k < nitems && left; k++) {
@@ -692,9 +704,9 @@ void scene_prepare(const Game *g, const SceneOpts *o) {
   if (!g->dead && !o->hide_player) push(0, 0, 0, 0, 0, 0, 255, LAYER_PLAYER, K_PLAYER, 256, 0);
   /* sort by layer, stable */
   uint16_t count[LAYER_COUNT + 1] = {0};
-  for (int k = 0; k < nitems; k++) count[items[k].layer + 1]++;
+  for (int k = 0; k < nitems; k++) count[item_layer[k] + 1]++;
   for (int k = 1; k <= LAYER_COUNT; k++) count[k] += count[k - 1];
-  for (int k = 0; k < nitems; k++) order[count[items[k].layer]++] = (uint16_t)k;
+  for (int k = 0; k < nitems; k++) order[count[item_layer[k]]++] = (uint16_t)k;
   /* ground positions */
   ground_top = (int)floorf(wy_to_sy(g, 0) + .5f);
   draw_gfx_grounds = g->ground_gfx > 2;
