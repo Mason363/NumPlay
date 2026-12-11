@@ -171,6 +171,16 @@ static void clouds(uint16_t *row, int y) {
 #else
 #define PX_PAIR(a, b) ((a) | (b) << 16)
 #endif
+/* n pixels from p in colour c (two a word, from a pixel on a word) */
+static void fill(uint16_t *p, int n, uint16_t c) {
+  if (n <= 0) return;
+  if ((uintptr_t)p & 2) *p++ = c, n--;
+  uint32_t cc = PX_PAIR((uint32_t)c, (uint32_t)c), *w = (uint32_t *)(void *)p, *e = w + (n >> 1);
+  for (; w + 4 <= e; w += 4) w[0] = cc, w[1] = cc, w[2] = cc, w[3] = cc;
+  while (w < e) *w++ = cc;
+  if (n & 1) *(uint16_t *)(void *)w = c;
+}
+
 void scene_background(void) {
   /* (rows with the same table and haze share the hazed copy) */
   static uint16_t hazed[GROUND_W];
@@ -180,8 +190,7 @@ void scene_background(void) {
   for (int y = r_y0; y < r_y1; y++) {
     uint16_t *p = r_col + (y - r_y0) * SCREEN_W;
     if (y < horizon || !rows[y].lut) {
-      uint16_t c = y < horizon ? sky[y] : haze;
-      for (int x = 0; x < SCREEN_W; x++) p[x] = c;
+      fill(p, SCREEN_W, y < horizon ? sky[y] : haze);
       if (y < horizon) clouds(p, y);
       continue;
     }
@@ -206,14 +215,20 @@ void scene_background(void) {
     else if ((int64_t)du * SCREEN_W > end) xb = (int)((end + du - 1) / du);
     if (xa > SCREEN_W) xa = SCREEN_W;
     if (xb < xa) xb = xa;
-    for (; x < xa; x++) p[x] = left;
-    u += du * xa;
-    /* (two pixels a word, from a pixel on a word) */
-    if (x < xb && (uintptr_t)(p + x) & 2) p[x++] = lut[(uint32_t)u >> 16], u += du;
-    for (; x + 1 < xb; x += 2, u += 2 * du)
-      *(uint32_t *)(void *)(p + x) = PX_PAIR(lut[(uint32_t)u >> 16], (uint32_t)lut[(uint32_t)(u + du) >> 16]);
-    if (x < xb) p[x++] = lut[(uint32_t)u >> 16];
-    for (; x < SCREEN_W; x++) p[x] = right;
+    fill(p, xa, left);
+    x = xa;
+    uint32_t uu = (uint32_t)(u + du * xa), du1 = (uint32_t)du;
+    /* (two pixels a word, from a pixel on a word; two words a step) */
+    if (x < xb && (uintptr_t)(p + x) & 2) p[x++] = lut[uu >> 16], uu += du1;
+    uint32_t *w = (uint32_t *)(void *)(p + x), *we = w + ((xb - x) >> 1);
+    for (; w + 2 <= we; w += 2, uu += 4 * du1) {
+      uint32_t u1 = uu + du1, u2 = u1 + du1, u3 = u2 + du1;
+      w[0] = PX_PAIR((uint32_t)lut[uu >> 16], (uint32_t)lut[u1 >> 16]), w[1] = PX_PAIR((uint32_t)lut[u2 >> 16], (uint32_t)lut[u3 >> 16]);
+    }
+    if (w < we) *w++ = PX_PAIR((uint32_t)lut[uu >> 16], (uint32_t)lut[(uu + du1) >> 16]), uu += 2 * du1;
+    x = (int)((uint16_t *)(void *)w - p);
+    if (x < xb) p[x++] = lut[uu >> 16];
+    fill(p + x, SCREEN_W - x, right);
     if (g->x0 < g->x1) r_band_depth(y, g->x0, g->x1, g->depth);
   }
 }
