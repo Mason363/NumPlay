@@ -279,17 +279,28 @@ void gfx_rectf(float x0, float y0, float x1, float y1, color_t c, unsigned alpha
   int x = ix0, y = iy0, w = ix1 - ix0, h = iy1 - iy0;
   if (!clip_rect(&x, &y, &w, &h)) return;
   /* columns: a partial pixel on each side, full coverage in between */
-  int fx0 = (int)ceilf(x0), fx1 = (int)floorf(x1);
+  int cx0 = (int)ceilf(x0), fx0 = cx0, fx1 = (int)floorf(x1);
   float lcov = fx0 > x1 ? x1 - x0 : fx0 - x0, rcov = x1 - fx1;
   if (fx0 < x) fx0 = x;
   if (fx1 > x + w) fx1 = x + w;
+  /* the partial columns on each side, and the alphas of a whole row (a row's alphas only change where it is
+     partly covered: the top and bottom rows) */
+  bool left = ix0 >= x && ix0 < x + w && lcov > 0 && ix0 < cx0, right = fx1 >= x && fx1 < x + w && rcov > 0 && fx1 >= fx0;
+  const unsigned full_a = a32_of(alpha), full_l = left ? a32_of((unsigned)(lcov * alpha)) : 0,
+                 full_r = right ? a32_of((unsigned)(rcov * alpha)) : 0;
   for (int j = y; j < y + h; j++) {
     float cy = fminf(y1, j + 1.f) - fmaxf(y0, (float)j);
     if (cy <= 0) continue;
-    unsigned ra = cy >= 1 ? alpha : (unsigned)(cy * alpha), a = a32_of(ra);
+    unsigned a = full_a, al = full_l, ar = full_r;
+    if (cy < 1) {
+      unsigned ra = (unsigned)(cy * alpha);
+      a = a32_of(ra);
+      if (left) al = a32_of((unsigned)(lcov * ra));
+      if (right) ar = a32_of((unsigned)(rcov * ra));
+    }
     uint16_t *p = pix(0, j);
-    if (ix0 >= x && ix0 < x + w && lcov > 0 && ix0 < (int)ceilf(x0)) put(p + ix0, c, a32_of((unsigned)(lcov * ra)), mode);
-    if (fx1 >= x && fx1 < x + w && rcov > 0 && fx1 >= fx0) put(p + fx1, c, a32_of((unsigned)(rcov * ra)), mode);
+    if (left) put(p + ix0, c, al, mode);
+    if (right) put(p + fx1, c, ar, mode);
     if (!a) continue;
     if (mode == BLEND_NORMAL && a >= 32) fill_span(p + fx0, fx1 - fx0, c);
     else if (mode == BLEND_ADD) for (int i = fx0; i < fx1; i++) p[i] = px_add(p[i], c, a);
@@ -1089,7 +1100,8 @@ void gfx_poly_q8(const int32_t *X, const int32_t *Y, int n, color_t c, unsigned 
     for (int k = 0; k < n; k++) d0[k] = (((int64_t)nx[k] * ((x + i0) * 256 + 128)) >> 8) + dd[k] - ny[k];
     for (int i = i0; i < i1; i++) {
       if (i == f0 && f1 > f0) {
-        for (; i < f1; i++) put(p + i, c, full, mode);
+        if (mode == BLEND_ADD) for (; i < f1; i++) p[i] = px_add(p[i], c, full);
+        else { mix_span(p + i, f1 - i, c, full); i = f1; }   /* (as put(), a run at a time) */
         if (i >= i1) break;
       }
       int64_t m = INT64_MAX;
@@ -1179,7 +1191,8 @@ void gfx_poly(const float *xy, int n, color_t c, unsigned alpha, int mode) {
     if (f1 < f0) f1 = f0;
     for (int i = i0; i < i1; i++) {
       if (i == f0 && f1 > f0) {
-        for (; i < f1; i++) put(p + i, c, full, mode);
+        if (mode == BLEND_ADD) for (; i < f1; i++) p[i] = px_add(p[i], c, full);
+        else { mix_span(p + i, f1 - i, c, full); i = f1; }   /* (as put(), a run at a time) */
         if (i >= i1) break;
       }
       float px_ = x + i + .5f, m = 1e9f;

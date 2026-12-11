@@ -134,6 +134,7 @@ enum { DYN_LIGHT, DYN_DARK, DYN_PULSE };
 static Pal pal[256];
 static uint16_t dyn_key[PAL_DYN_END - PAL_DYN];
 static int ndyn;
+static uint8_t dyn_shade[2][256];   /* the light and dark shades' slots by base entry, + 1 (0: none yet) */
 #define MAX_ITEMS 900   /* Dash peaks near 800 */
 static Item items[MAX_ITEMS];
 static uint16_t order[MAX_ITEMS];
@@ -258,6 +259,7 @@ static void build_palette(const Game *g) {
   static const uint8_t rain[6][3] = {{255, 30, 30}, {255, 150, 0}, {255, 240, 0}, {40, 230, 40}, {30, 120, 255}, {170, 40, 255}};
   for (int k = 0; k < 6; k++) pal[PAL_RAIN + k] = (Pal){c3(rain[k]), 255, 0};
   ndyn = 0;
+  memset(dyn_shade, 0, sizeof(dyn_shade));
 }
 
 /* A per-frame colour made from entry `base`: a lighter or darker shade, or
@@ -265,7 +267,12 @@ static void build_palette(const Game *g) {
    run out. */
 static int pal_dyn(const Game *g, int base, int kind) {
   uint16_t key = (uint16_t)(base | kind << 8);
-  for (int k = 0; k < ndyn; k++) if (dyn_key[k] == key) return PAL_DYN + k;
+  if (kind < DYN_PULSE) {
+    /* (the shades: looked up at once, every tile program's op asks) */
+    if (dyn_shade[kind][base]) return PAL_DYN + dyn_shade[kind][base] - 1;
+  } else {
+    for (int k = 0; k < ndyn; k++) if (dyn_key[k] == key) return PAL_DYN + k;
+  }
   if (ndyn >= PAL_DYN_END - PAL_DYN) return base;
   Pal e = pal[base];
   if (kind == DYN_LIGHT) {
@@ -279,6 +286,7 @@ static int pal_dyn(const Game *g, int base, int kind) {
     e.c = c_mix(e.c, c3(prgb), (unsigned)(pulse_level(pu) * 256));
   }
   dyn_key[ndyn] = key;
+  if (kind < DYN_PULSE) dyn_shade[kind][base] = (uint8_t)(ndyn + 1);
   pal[PAL_DYN + ndyn] = e;
   return PAL_DYN + ndyn++;
 }
@@ -459,8 +467,19 @@ static void prepare_items(void) {
       for (const uint8_t *p = tile_prog_data + tile_prog_off[it->spr]; *p;) {
         ProgOp o;
         float a, b;
-        p = prog_op(p, &o);
-        prog_op_rows(&m, &o, &a, &b);
+        if (m.aligned && (p[0] & 0x7f) == TOP_RECT) {
+          /* (as in draw_prog: a rectangle turned by quarter turns has two rows to work out) */
+          float k4 = (p[0] & TOP_BIG) ? 4 : 1;
+          if (m.m10 == 0) a = m.cy + m.m11 * ((int8_t)p[4] * k4), b = m.cy + m.m11 * ((int8_t)p[2] * k4);
+          else a = m.cy + m.m10 * ((int8_t)p[1] * k4), b = m.cy + m.m10 * ((int8_t)p[3] * k4);
+          if (a > b) { float t = a; a = b; b = t; }
+          a -= 3;
+          b += 3;
+          p += 7;
+        } else {
+          p = prog_op(p, &o);
+          prog_op_rows(&m, &o, &a, &b);
+        }
         if (a < lo) lo = a;
         if (b > hi) hi = b;
       }
@@ -489,9 +508,12 @@ static void prepare_items(void) {
       left--;
       const Item *it = &items[order[k]];
       for (const uint8_t *p = tile_prog_data + tile_prog_off[it->spr]; *p;) {
-        ProgOp o;
-        p = prog_op(p, &o);
-        prog_pal(it, o.ct);
+        /* (each op's colour type, as prog_op finds it) */
+        int op = p[0] & 0x7f;
+        if (op == TOP_POLY) p += 2 + p[1] * 2;
+        else p += 5;
+        prog_pal(it, p[0]);
+        p += op == TOP_VGRAD ? 3 : 2;
       }
     }
 }
@@ -840,6 +862,30 @@ static void draw_prog(const Item *it) {
   const float cx = m.cx, cy = m.cy, m00 = m.m00, m01 = m.m01, m10 = m.m10, m11 = m.m11;
   bool add = (it->kind & K_ADD) != 0;
   for (const uint8_t *p = tile_prog_data + tile_prog_off[it->spr]; *p;) {
+    if (m.aligned && (p[0] & 0x7f) == TOP_RECT) {
+      /* a rectangle turned by quarter turns (most ops: the pixel art): the same corners as below, each worked
+         out once (in the turn's matrix one of m00 and m01 is 0, and one of m10 and m11) */
+      float k4 = (p[0] & TOP_BIG) ? 4 : 1, q0 = (int8_t)p[1] * k4, q1 = (int8_t)p[2] * k4, q2 = (int8_t)p[3] * k4,
+            q3 = (int8_t)p[4] * k4;
+      int ct = p[5];
+      unsigned a0 = p[6];
+      p += 7;
+      float xa, xb, ya, yb;
+      if (m10 == 0) ya = cy + m11 * q3, yb = cy + m11 * q1;
+      else ya = cy + m10 * q0, yb = cy + m10 * q2;
+      if (fmaxf(ya, yb) + 3 < gfx_y0 || fminf(ya, yb) - 3 > gfx_y1) continue;
+      int e = prog_pal(it, ct);
+      color_t c;
+      int mode;
+      unsigned pa;
+      pal_for(e, add || ct == CT_GLOW, &c, &mode, &pa);
+      unsigned al = (it->alpha + 1) * pa / 255;
+      if (!al) continue;
+      if (m01 == 0) xa = cx + m00 * q0, xb = cx + m00 * q2;
+      else xa = cx + m01 * q3, xb = cx + m01 * q1;
+      gfx_rectf(fminf(xa, xb), fminf(ya, yb), fmaxf(xa, xb), fmaxf(ya, yb), c, a0 * al >> 8, mode);
+      continue;
+    }
     ProgOp o;
     p = prog_op(p, &o);
     float lo, hi;
