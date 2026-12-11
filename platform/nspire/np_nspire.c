@@ -517,6 +517,7 @@ static uint32_t log_end; /* where the log's whole entries end */
 /* the log is there; an entry cut short at log_end; more games than games[] holds (the log only grows); the log
    can't be written this time (renaming failed: the next start finds the new file); the game's own file is there */
 static bool log_there, log_cut, log_full, log_off, own_file;
+static bool new_names; /* (a file made or taken away: the file browser lists its folder again at the end, which is slow) */
 
 static uint32_t storage_end(void) {
   uint32_t at = 0;
@@ -571,6 +572,7 @@ static void log_scan(void) {
   if (!(rf = nuc_fopen(LOG_PATH, "rb"))) {
     if (!(rf = nuc_fopen(NEW_PATH, "rb"))) return;
     nuc_fclose(rf); /* (written again, and the calculator reset before it was renamed) */
+    new_names = true;
     if (rename(NEW_PATH, LOG_PATH) || !(rf = nuc_fopen(LOG_PATH, "rb"))) return (void)(log_off = true);
   }
   log_there = true, blk_at = blk_n = 0;
@@ -649,6 +651,7 @@ static bool log_write_all(uint32_t size) {
     unlink(NEW_PATH);
     return false;
   }
+  if (!log_there) new_names = true;
   if (rename(NEW_PATH, LOG_PATH)) return log_off = true, false;
   uint32_t at = 4;
   for (unsigned i = 0; i < n_games; i++)
@@ -687,11 +690,12 @@ void np_storage_changed(void) {
       ok = log_write_all(size);
   }
   if (ok) {
-    if (own_file && !unlink(OWN_PATH)) own_file = false;
+    if (own_file && !unlink(OWN_PATH)) own_file = false, new_names = true;
     return;
   }
   NUC_FILE *f = nuc_fopen(OWN_PATH, "wb"); /* (the log can't be written: the game's own file, as before) */
   if (!f) return;
+  if (!own_file) new_names = true;
   nuc_fwrite(storage, 1, size, f);
   nuc_fclose(f);
   own_file = true;
@@ -702,7 +706,7 @@ const char *np_target(void) { return "nspire"; }
 void np_begin(void) { start(); }
 static void stop(void) {
   if (started) timer_stop(), lcd_init(SCR_TYPE_INVALID), started = false;
-  refresh_osscr();
+  if (new_names) refresh_osscr(), new_names = false;
 }
 #if NP_BUNDLE
 /* a game ends: NumPlay's home screen goes on drawing */
