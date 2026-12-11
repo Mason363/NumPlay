@@ -511,7 +511,8 @@ void game_step(uint32_t keys, uint32_t hit) {
         save();
         return;
       }
-      screen = S_PAUSE, sel = 2;
+      if (mode == M_PLAY) screen = S_PAUSE, sel = 2;
+      else screen = S_NONE;   /* (asked from the title) */
     }
     return;   /* (the game waits) */
   }
@@ -529,7 +530,11 @@ void game_step(uint32_t keys, uint32_t hit) {
     }
     if (back) screen = S_NONE;
   } else if (mode == M_INTRO) {
-    if (ok || back) go_main();
+    if (ok) go_main();
+    else if (back) {
+      screen = S_ASK, sel = 0;
+      return;
+    }
   } else if (mode == M_MAIN) {
     /* the game's menu: tap to play, the sign at the bottom left for the sleds */
     if (ok) {
@@ -538,7 +543,10 @@ void game_step(uint32_t keys, uint32_t hit) {
     } else if (left) {
       screen = S_SLEDS, shop_skin = skin;
     }
-    if (back) go_intro();
+    if (back) {
+      screen = S_ASK, sel = 0;
+      return;
+    }
   } else if (mode == M_PLAY) {
     if (back) {
       screen = S_PAUSE, sel = 0;

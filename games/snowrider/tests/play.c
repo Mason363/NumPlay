@@ -170,6 +170,16 @@ static void test_quit(const char *dir) {
   FILE *f = fopen(p, "rb");
   CHECK(f != NULL, "saved on the way out");
   if (f) fclose(f);
+  /* Back on the title asks too */
+  restart(dir);
+  press(SK_BACK);
+  CHECK(screen == S_ASK && sel == 0 && game_running, "Back on the title asks: screen %d", screen);
+  press(SK_BACK);
+  CHECK(screen == S_NONE && mode == M_INTRO && game_running, "Back again: the title: screen %d mode %d", screen, mode);
+  press(SK_OK);
+  CHECK(mode == M_MAIN, "OK: the menu: mode %d", mode);
+  press(SK_BACK), press(SK_DOWN), press(SK_OK);
+  CHECK(!game_running, "Back, Yes on the menu: out of the game");
 }
 
 static void test_saves(const char *dir) {

@@ -455,7 +455,7 @@ static void overlay(void) {
     gfx_fill(fx[i], fy[i], fs[i], fs[i], 0xFFFF);
   }
   char s[24];
-  if (mode == M_INTRO) {
+  if (mode == M_INTRO && screen == S_NONE) {
     logo(60, 18, 1);
     ui_text(&sr_font_mid, SCREEN_W / 2, 220, T("PRESS OK TO START"), 0, false, 0);
   } else if (mode == M_MAIN && screen == S_NONE) {
