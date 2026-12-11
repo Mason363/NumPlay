@@ -47,7 +47,7 @@ int main(void) {
   app.dirty = whg_storage_load(&app.profile) == 2;
   uint64_t stale = eadk_keyboard_scan(), previous = 0, repeating = 0;
   uint32_t now = eadk_timing_millis(), last = now, draw_at = now, accum = 0, repeat_at = 0;
-  bool redraw = true;
+  bool redraw = true, stepped = false;
   while (!app.quit) {
     now = eadk_timing_millis();
     unsigned elapsed = WHG_MIN(now - last, 200u);
@@ -122,6 +122,7 @@ int main(void) {
         while (accum >= 1000 && app.screen == UI_GAME) {
           unsigned event = whg_step(&app.profile.run, in);
           accum -= 1000;
+          stepped = true;
           app.dirty = true;
           if (app.profile.run.level > app.profile.furthest) app.profile.furthest = app.profile.run.level;
           if (event & WHG_COMPLETED) {
@@ -199,12 +200,13 @@ int main(void) {
     }
     if (hit || phase_before != app.profile.run.phase) redraw = true;
     bool animated = app.screen == UI_GAME && (app.profile.run.phase == WHG_PLAY || app.profile.run.phase == WHG_DYING);
-    if ((animated || redraw) && (int32_t)(now - draw_at) >= 0) {
+    /* a frame for each step of the game, so the square moves evenly */
+    if ((animated && stepped) || (redraw && (int32_t)(now - draw_at) >= 0)) {
       whg_prepare_draw(&app);
       eadk_display_wait_for_vblank();
       gfx_render(whg_draw, &app, 0, 240);
       draw_at = now + 33;
-      redraw = false;
+      redraw = stepped = false;
     }
     eadk_timing_msleep(2);
   }
