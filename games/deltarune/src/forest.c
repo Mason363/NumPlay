@@ -39,6 +39,9 @@ typedef struct {
   uint8_t alpha;
   int8_t bl, bt, br, bb;      /* its box from (x, y), units */
   int dmg;
+  bool moving;                /* (a bullet flying: obj_overworld_spade's) */
+  uint8_t timer;
+  float hs, vs, grav;
 } Hazard;
 static Hazard hz[MAX_HZ];
 static int ow_inv;
@@ -73,13 +76,39 @@ void ow_damage(int dmg) {
   if (!any) menu_gameover_start();
 }
 
+/* a bullet that flies (obj_overworld_spade): fading in, then it hurts; gone off the view (around it, in
+ * the chase's room) */
+void ow_bullet(uint16_t spr, int x, int y, float hs, float vs, float grav, int angle256, int dmg) {
+  Hazard *h = hz_new(spr, dmg, -10, -10, 10, 10);
+  h->x = (float)x, h->y = (float)y, h->hs = hs, h->vs = vs, h->grav = grav, h->angle = (int16_t)angle256;
+  h->alpha = 0, h->moving = true;
+}
+
 static void hz_step(void) {
   if (ow_inv > 0) ow_inv--;
+  for (int i = 0; i < MAX_HZ; i++) {
+    Hazard *h = &hz[i];
+    if (!h->on || !h->moving) continue;
+    if (h->timer < 255) h->timer++;
+    if (h->timer >= 2 && h->alpha < 255) h->alpha = h->alpha > 229 ? 255 : (uint8_t)(h->alpha + 26);
+    h->vs += h->grav, h->x += h->hs, h->y += h->vs;
+    if (g_room == room_dark_chase1) {
+      if (h->x >= cam_x + 800) h->x -= 900;
+      if (h->x <= cam_x - 200) h->x += 900;
+    }
+    if (h->y > cam_y + 600 || h->y < cam_y - 800) h->on = false;
+  }
   if (event_running() || pl.frozen) return;
   for (int i = 0; i < MAX_HZ; i++) {
     Hazard *h = &hz[i];
     if (!h->on || h->alpha < 128) continue;
-    if (party_on((int)h->x + h->bl, (int)h->y + h->bt, (int)h->x + h->br, (int)h->y + h->bb, false)) ow_damage(h->dmg);
+    if (h->moving) {
+      /* (Kris's heart: obj_mainchara's battlemode rectangle) */
+      if (h->alpha == 255 && h->x + h->br > pl.x + 12 && h->x + h->bl < pl.x + 28 && h->y + h->bb > pl.y + 40 &&
+          h->y + h->bt < pl.y + 58)
+        ow_damage(h->dmg);
+    } else if (party_on((int)h->x + h->bl, (int)h->y + h->bt, (int)h->x + h->br, (int)h->y + h->bb, false))
+      ow_damage(h->dmg);
   }
 }
 

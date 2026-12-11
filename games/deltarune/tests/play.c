@@ -19,6 +19,7 @@
 #include "../src/game.h"
 #include "../src/gfx.h"
 #include "../src/res.h"
+#include "../src/rooms.h"
 #include "../src/text.h"
 #include "../src/world.h"
 
@@ -143,7 +144,9 @@ static uint32_t path_keys(void) {
   static int lx, ly;
   if (go_n && (abs(pl.x - lx) > 24 || abs(pl.y - ly) > 24)) go_plan(go_wp[go_n - 1][0], go_wp[go_n - 1][1]);
   lx = pl.x, ly = pl.y;
-  while (go_i < go_n && abs(pl.x - go_wp[go_i][0]) < 3 && abs(pl.y - go_wp[go_i][1]) < 3) go_i++;
+  /* (running by itself, Kris goes 9 units a step: as near as that) */
+  int tol = pl.autorun ? 10 : 3;
+  while (go_i < go_n && abs(pl.x - go_wp[go_i][0]) < tol && abs(pl.y - go_wp[go_i][1]) < tol) go_i++;
   static int replans;
   if (go_i >= go_n && replans < 20 && (abs(pl.x - go_wp[go_n - 1][0]) > 8 || abs(pl.y - go_wp[go_n - 1][1]) > 8)) {
     /* (the point lay past the search's reach: on from here) */
@@ -159,10 +162,10 @@ static uint32_t path_keys(void) {
   }
   int dx = go_wp[go_i][0] - pl.x, dy = go_wp[go_i][1] - pl.y;
   uint32_t k = 0;
-  if (dx > 2) k |= K_RIGHT;
-  if (dx < -2) k |= K_LEFT;
-  if (dy > 2) k |= K_DOWN;
-  if (dy < -2) k |= K_UP;
+  if (dx > tol - 1) k |= K_RIGHT;
+  if (dx < 1 - tol) k |= K_LEFT;
+  if (dy > tol - 1) k |= K_DOWN;
+  if (dy < 1 - tol) k |= K_UP;
   return k;
 }
 
@@ -188,16 +191,29 @@ static void walkmap(const char *path) {
   FILE *f = fopen(path, "wb");
   if (!f) return;
   fprintf(f, "P6\n%d %d\n255\n", W, H);
+  /* (and PATH.mask: a byte a pixel, 1 where Kris can stand, 2 more where the room is black there) */
+  char mpath[512];
+  snprintf(mpath, sizeof mpath, "%s.mask", path);
+  FILE *m = fopen(mpath, "wb");
   for (int y = 0; y < H; y++)
     for (int x = 0; x < W; x++) {
       uint16_t c = img[y * W + x];
       int rr = (c >> 11) * 255 / 31, gg = ((c >> 5) & 63) * 255 / 63, bb = (c & 31) * 255 / 31;
       bool free = world_place_free(x * s - 9 * s, y * s - 32 * s, -1);
+      bool door = false;
+      for (int i = 0; i < MAX_OBJS && free; i++) {
+        const Obj *o = &objs[i];
+        if (o->flags & OF_GONE || !(o->flags & OF_TOUCH) || o->event != EV_DOOR) continue;
+        int kx = x * s - 9 * s, ky = y * s - 32 * s, ox = o->x / FX + o->bx, oy = o->y / FX + o->by;
+        if (kx + 19 * s > ox && kx < ox + o->bw && ky + 39 * s > oy && ky + 25 * s < oy + o->bh) door = true;
+      }
+      if (m) fputc((free ? 1 : 0) | (c == 0 ? 2 : 0) | (door ? 4 : 0), m);
       if (free) gg = (gg + 255) / 2;
       else rr = (rr + 255) / 2;
       uint8_t px[3] = {(uint8_t)rr, (uint8_t)gg, (uint8_t)bb};
       fwrite(px, 1, 3, f);
     }
+  if (m) fclose(m);
   fclose(f);
   free(img);
 }

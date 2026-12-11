@@ -29,6 +29,7 @@ const char *room_title(int room);
 Obj *room_add_npc(int obj, int x, int y);   /* (an npc a cutscene makes) */
 bool room_open(int room);          /* the chapter goes there so far */
 bool talk_msc(int msc, int side);  /* an npc's scr_text(msc) in the box, its choices going on (side 0 top, -1 by Kris) */
+bool talk_msc_fc(int msc, int side, int fc, int fe);   /* (with global.fc and fe set first) */
 void room_queue_event(int id);     /* the room's cutscene, started once nothing else runs */  /* the name the SAVE menu shows */
 
 /* each part's own (lw.c the Light World, dw.c the Dark World...) */
@@ -50,6 +51,7 @@ void chaser_add(int x, int y, int radius);
 bool chasers_any(void);
 void chaser_kick(int vs);
 void ow_damage(int dmg);           /* (forest.c) an overworld bullet's hit on the party */
+void ow_bullet(uint16_t spr, int x, int y, float hs, float vs, float grav, int angle256, int dmg);   /* (one flying) */
 int chase_battle_event(Ev *c);
 /* the areas past Castle Town: the Field (field.c), the Forest (forest.c), Card Castle (castle.c) */
 void field_setup(int room);

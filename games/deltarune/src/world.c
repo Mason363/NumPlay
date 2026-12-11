@@ -252,7 +252,7 @@ void world_enter(int room, int x, int y, int dir) {
   pl.x = x, pl.y = y, pl.dir = (uint8_t)dir;
   pl.frozen = false, pl.hidden = false, pl.spr = 0, pl.img = 0;
   pl.walktimer = 0, pl.walkbuffer = 0, pl.runtimer = 0;
-  pl.hs = pl.vs = pl.fx = pl.fy = pl.ispd = pl.imgf = 0;
+  pl.hs = pl.vs = pl.fx = pl.fy = pl.ispd = pl.imgf = 0, pl.autorun = 0;
   cam_locked = false, cam_x = cam_y = 0;
   g_tiles_hidden = false;
   follow_on = true;
@@ -393,6 +393,7 @@ static void kris_move(void) {
   int bw = dark ? 4 : 3;
   bool run = (k & K_X) != 0;
   if (flag(11) == 1) run = !run;
+  if (pl.autorun) run = true, pl.runtimer = pl.autorun == 1 ? 200 : 50;
   int ws = bw;
   if (run) {
     if (!dark) ws = bw + (pl.runtimer > 60 ? 3 : pl.runtimer > 10 ? 2 : 1);

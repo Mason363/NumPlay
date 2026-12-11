@@ -409,8 +409,10 @@ static void tc_choice(int choice) {
 }
 
 /* an npc's own talk: scr_text(msc), its choices going on as they do (side: 0 the box on top, -1 by Kris) */
-bool talk_msc(int msc, int side) {
+bool talk_msc(int msc, int side) { return talk_msc_fc(msc, side, 0, 0); }
+bool talk_msc_fc(int msc, int side, int fc, int fe) {
   memset(&tc, 0, sizeof tc);
+  tc.fc = fc, tc.fe = fe;
   tc.msc = tc.arg = msc;
   tc.facing = pl.dir;
   gm_scr_text(&tc);

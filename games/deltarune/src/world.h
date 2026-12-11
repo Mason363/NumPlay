@@ -62,6 +62,7 @@ typedef struct {
   int32_t hs, vs;            /* a cutscene's hspeed and vspeed (1/16 unit a frame), while frozen */
   int32_t fx, fy;            /* (their fractions) */
   int32_t ispd, imgf;        /* a cutscene's sprite's image_speed and image_index (1/16) */
+  uint8_t autorun;           /* (obj_mainchara's: 1 running at full speed, 2 at its middle; for the room) */
 } Player;
 extern Player pl;
 
