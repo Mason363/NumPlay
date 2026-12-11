@@ -443,6 +443,11 @@ Then read **[Make your own NumWorks game](docs/make-a-game.md)**. To help with N
 - [ ] Hill Climb Racing in 3D
 - [ ] NumPlay Studio: install straight to the calculator
 - [ ] TI-84 Plus CE: NumPlay as a Flash app
+- [ ] TI-84 Plus CE: faster games
+- [ ] NumDash: xStep to Fingerdash
+- [ ] NumPico on the TI-Nspire
+- [ ] NumPlay Studio: Game Boy games ready for the TI calculators
+- [ ] Saves: one file a game instead of two
 
 ## Credits
 

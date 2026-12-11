@@ -1,4 +1,4 @@
-<!-- README.md translated: 58e9b865ef78aa63d5df4bb52d65765571d8955f -->
+<!-- README.md translated: c7538e474c89f23d7bab8e2f4a7d58b6451461d1 -->
 <p align="center">
   <img src="docs/media/icon.png" width="96" alt="Icône de NumPlay">
 </p>
@@ -444,6 +444,11 @@ Puis lis **[Make your own NumWorks game](docs/make-a-game.md)** (en anglais). Po
 - [ ] Hill Climb Racing en 3D
 - [ ] NumPlay Studio : installer directement sur la calculatrice
 - [ ] TI-84 Plus CE : NumPlay en Flash app
+- [ ] TI-84 Plus CE : des jeux plus rapides
+- [ ] NumDash : de xStep à Fingerdash
+- [ ] NumPico sur la TI-Nspire
+- [ ] NumPlay Studio : les jeux Game Boy prêts pour les calculatrices TI
+- [ ] Sauvegardes : un fichier par jeu au lieu de deux
 
 ## Crédits
 
