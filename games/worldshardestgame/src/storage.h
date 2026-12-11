@@ -5,7 +5,7 @@
 #define WHG_SAVE_NAME "whg.sav"
 #define WHG_COPY_NAME "whg_saves.py"
 
-static const char whg_copy_head[] = "# The World's Hardest Game's saves: keep this file\n#>" WHG_SAVE_NAME ":";
+static const char whg_copy_head[] = "#>" WHG_SAVE_NAME ":";
 static const char whg_b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 static int whg_b64_value(uint8_t c) {

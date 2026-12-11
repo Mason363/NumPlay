@@ -152,7 +152,7 @@ bool save_write(const BSProfile *in) {
   bool ok = plat_storage_write("brawlstars.sav", &p, sizeof p);
   /* the copy NumPlay Studio's Saves reads: a script whose comment holds the save, between the zeros Epsilon wants */
   static char py[512];
-  static const char hdr[] = "# Brawl Stars saves: keep this file\n#>brawlstars.sav:";
+  static const char hdr[] = "#>brawlstars.sav:";
   py[0] = 0;
   memcpy(py + 1, hdr, sizeof hdr - 1);
   size_t hlen = 1 + sizeof hdr - 1;

@@ -208,7 +208,7 @@ static uint32_t fnv(const void *p, uint32_t n) {
 /* the copy: the save in base 64, in a comment of a script (installing apps keeps only scripts) */
 static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 #define TAG "#>" SAVE_NAME ":" /* the copy's line (found anywhere: an older copy has a longer head) */
-static const char head[] = "# Mahjong's saves: keep this file\n" TAG;
+static const char head[] = TAG;
 static uint8_t copy[1 + sizeof head + (sizeof sv + 2) / 3 * 4 + 1];
 static void save(void) {
   sv.magic = 'M', sv.version = 1, sv.sum = fnv(&sv, SUMMED);

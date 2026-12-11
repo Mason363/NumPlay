@@ -16,7 +16,7 @@ static const char *const kept[] = {"numpowder.cfg", "numpowder.sav", "numpowder1
 #define NKEPT (int)(sizeof kept / sizeof kept[0])
 
 /* ---------------------------------------------------------------- the copy in a Python script */
-static const char copy_head[] = "# NumPowder's saves: keep this file\n";
+static const char copy_head[] = "";
 static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 static void save_copy(void) {

@@ -11,7 +11,7 @@
 
 /* (the line is about 4000 characters: the Python editor doesn't draw a line that long, so the head is all the
  * script shows there) */
-static const char copy_head[] = "# Cookie Clicker's saves: keep this file\n";
+static const char copy_head[] = "";
 static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 static void copy_write(void) {

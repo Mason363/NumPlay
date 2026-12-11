@@ -34,7 +34,7 @@ static void save_defaults(void) {
 /* a copy in a Python script, "#>circloo.sav:base64": installing apps from the NumWorks website keeps only Python
  * scripts, so the save comes back from it when the file itself is gone (as NumPlay's big games keep theirs) */
 #define COPY_NAME "circloo_saves.py"
-static const char copy_head[] = "# circloO's saves: keep this file\n";
+static const char copy_head[] = "";
 static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 #define COPY_BYTES (1 + sizeof copy_head - 1 + 2 + sizeof SAVE_NAME - 1 + 1 + (sizeof(SaveFile) + 2) / 3 * 4 + 2)
 

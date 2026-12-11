@@ -32,7 +32,7 @@ static uint32_t fnv(const void *d, uint32_t n) {
   return h;
 }
 
-static const char copy_head[] = "# Clash Royale's saves: keep this file\n";
+static const char copy_head[] = "";
 static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 static void copy_write(void) {

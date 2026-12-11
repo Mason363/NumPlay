@@ -17,7 +17,7 @@ static uint8_t sum(const uint8_t *p, uint32_t n) {
   return s;
 }
 
-static const char copy_head[] = "# Kingdom Rush's save: keep this file\n";
+static const char copy_head[] = "";
 static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 static void copy_write(void) {

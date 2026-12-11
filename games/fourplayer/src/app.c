@@ -49,7 +49,7 @@ typedef struct {
 #define V1_SIZE offsetof(save_t, cpus)
 static save_t sv;
 
-static const char copy_head[] = "# 2 3 4 Players' saves: keep this file\n#>" SAVE_NAME ":";
+static const char copy_head[] = "#>" SAVE_NAME ":";
 static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 #define COPY_SIZE (1 + sizeof copy_head - 1 + (sizeof(save_t) + 2) / 3 * 4 + 2)
 
@@ -81,16 +81,23 @@ static int b64_value(uint8_t c) {
 static bool usable(const uint8_t *d, uint32_t n) {
   return d && !memcmp(d, "FOUR", 4) && ((n == sizeof sv && d[4] == VERSION) || (n == V1_SIZE && d[4] == 1));
 }
+/* the save's line in the copy, past its tag; found anywhere (an older copy has a longer head) */
+static const uint8_t *copy_line(const uint8_t *c, uint32_t n) {
+  for (uint32_t i = 0; c && i + sizeof copy_head - 1 <= n; i++)
+    if (!memcmp(c + i, copy_head, sizeof copy_head - 1)) return c + i + sizeof copy_head - 1;
+  return 0;
+}
 /* the copy's save of `size` bytes (this version's, or version 1's) into out */
 static bool copy_read(const uint8_t *c, uint32_t n, uint32_t size, save_t *out) {
-  uint32_t head = 1 + sizeof copy_head - 1, len = (size + 2) / 3 * 4;
-  if (!c || n < head + len || memcmp(c + 1, copy_head, sizeof copy_head - 1)) return false;
+  uint32_t len = (size + 2) / 3 * 4;
+  const uint8_t *l = copy_line(c, n);
+  if (!l || (uint32_t)(c + n - l) < len) return false;
   uint8_t *o = (uint8_t *)out;
   uint32_t k = 0;
   for (uint32_t i = 0; i < len; i += 4) {
     int v[4];
     for (int j = 0; j < 4; j++) {
-      uint8_t q = c[head + i + j];
+      uint8_t q = l[i + j];
       v[j] = q == '=' ? 0 : b64_value(q);
       if (v[j] < 0) return false;
     }

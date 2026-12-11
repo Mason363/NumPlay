@@ -16,7 +16,7 @@ typedef struct {
   Progress p;
 } SaveFile;
 
-static const char copy_head[] = "# Subway Surfers' saves: keep this file\n";
+static const char copy_head[] = "";
 static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 static void copy_write(const uint8_t *d, uint32_t len) {

@@ -68,7 +68,7 @@ static bool from_v1(const uint8_t *d, uint32_t n, save_t *out) {
 
 static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 #define TAG "#>" SAVE_NAME ":" /* the copy's line (found anywhere: an older copy has a longer head) */
-static const char head[] = "# Famidash's saves: keep this file\n" TAG;
+static const char head[] = TAG;
 static uint8_t copy[1 + sizeof head + (sizeof(save_t) + 2) / 3 * 4 + 2];
 
 static void sync_out(void) { /* the game's settings into the save */

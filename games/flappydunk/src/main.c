@@ -124,7 +124,7 @@ static bool save_ok(const save_t *s) {
   return true;
 }
 static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-static const char copy_head[] = "# Flappy Dunk's saves: keep this file\n#>" SAVE_NAME ":";
+static const char copy_head[] = "#>" SAVE_NAME ":";
 static void save(void) {
   sv.magic = SAVE_MAGIC, sv.version = SAVE_VERSION, sv.size = sizeof sv;
   sv.sum = fnv(&sv, offsetof(save_t, sum));

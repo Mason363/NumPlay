@@ -19,7 +19,7 @@ typedef struct {
 
 static const char *const kept[3] = {"fnafw1.sav", "fnafw2.sav", "fnafw3.sav"};
 #define NKEPT 3
-static const char copy_head[] = "# FNAF World's saves: keep this file\n";
+static const char copy_head[] = "";
 static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 static uint32_t checksum(const File *f) {

@@ -26,7 +26,7 @@ static const char *const kept[NW_SLOTS + 1] = {
     "doomres.sav", CFG_NAME
 };
 #define NKEPT (int)(sizeof kept / sizeof kept[0])
-static const char copy_head[] = "# Doom's saves: keep this file\n";
+static const char copy_head[] = "";
 static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 static void copy_write(void) {

@@ -31,7 +31,7 @@ bool sr_file_ok(const SaveFile *f) {
   return true;
 }
 
-static const char head[] = "# Snow Rider 3D's saves: keep this file\n";
+static const char head[] = "";
 static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 static bool copy_write(const SaveFile *f) {

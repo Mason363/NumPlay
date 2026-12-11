@@ -480,7 +480,7 @@ typedef struct {
 #define COPY_NAME "amongus_saves.py"
 
 /* a copy of both files in a Python script: installing apps from the NumWorks website keeps only scripts */
-static const char copy_head[] = "# Among Us' saves: keep this file\n";
+static const char copy_head[] = "";
 static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 static uint8_t *b64_put(uint8_t *p, const uint8_t *d, uint32_t len) {

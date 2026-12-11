@@ -23,7 +23,7 @@ static SaveFile sv;
 static bool loaded;
 static uint32_t counted;   /* the frames already added to sv.frames */
 
-static const char copy_head[] = "# Sonic the Hedgehog's saves: keep this file\n";
+static const char copy_head[] = "";
 static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 static void copy_write(const uint8_t *d, uint32_t len) {

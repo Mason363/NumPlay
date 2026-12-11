@@ -109,7 +109,7 @@ void game_defaults(void) {
   sv.word = sv.last = NO_WORD;
 }
 
-static const char copy_head[] = "# Imposter's saves: keep this file\n#>" SAVE_NAME ":";
+static const char copy_head[] = "#>" SAVE_NAME ":";
 static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 #define COPY_SIZE (1 + sizeof copy_head - 1 + (sizeof(save_t) + 2) / 3 * 4 + 2)
 static uint8_t copy[COPY_SIZE];
@@ -137,16 +137,23 @@ static int b64_value(uint8_t c) {
   return -1;
 }
 
+/* the save's line in the copy, past its tag; found anywhere (an older copy has a longer head) */
+static const uint8_t *copy_line(const uint8_t *c, uint32_t n) {
+  for (uint32_t i = 0; c && i + sizeof copy_head - 1 <= n; i++)
+    if (!memcmp(c + i, copy_head, sizeof copy_head - 1)) return c + i + sizeof copy_head - 1;
+  return 0;
+}
 /* the save in the copy, into out; false if it isn't one */
 static bool read_copy(save_t *out) {
   uint32_t n;
   const uint8_t *c = plat_load(COPY_NAME, &n);
-  uint32_t head = 1 + sizeof copy_head - 1, len = (sizeof(save_t) + 2) / 3 * 4;
-  if (!c || n < head + len || memcmp(c + 1, copy_head, sizeof copy_head - 1)) return false;
+  uint32_t len = (sizeof(save_t) + 2) / 3 * 4;
+  const uint8_t *l = copy_line(c, n);
+  if (!l || (uint32_t)(c + n - l) < len) return false;
   uint8_t *o = (uint8_t *)out;
   uint32_t k = 0;
   for (uint32_t i = 0; i < len; i += 4) {
-    const uint8_t *q = c + head + i;
+    const uint8_t *q = l + i;
     int v[4];
     for (int j = 0; j < 4; j++) {
       v[j] = q[j] == '=' ? 0 : b64_value(q[j]);

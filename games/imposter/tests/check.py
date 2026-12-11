@@ -261,7 +261,7 @@ SAV, COPY = os.path.join(SAVES, "imposter.sav"), os.path.join(SAVES, "imposter_s
 fresh()
 run(["--players", ",".join(NAMES), "--imposters", 2, "--frames", 2])
 good_sav, good_copy = open(SAV, "rb").read(), open(COPY, "rb").read()
-check(good_copy.startswith(b"\0# Imposter's saves: keep this file\n#>imposter.sav:"), "the copy is a Python script")
+check(good_copy.startswith(b"\0#>imposter.sav:"), "the copy is a Python script")
 
 
 def with_files(sav, copy, what, want_names):

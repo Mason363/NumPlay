@@ -46,7 +46,7 @@ static bool save_ok(const save_t *s) {
 }
 static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 #define TAG "#>" SAVE_NAME ":" /* the copy's line */
-static const char head[] = "# Cat Ninja's saves: keep this file\n" TAG;
+static const char head[] = TAG;
 static uint8_t copy[1 + sizeof head + (sizeof(save_t) + 2) / 3 * 4 + 2];
 
 static void sync_out(void) {

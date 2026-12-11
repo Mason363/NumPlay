@@ -38,7 +38,7 @@ bool save_ok(const SaveFile *f) {
   return true;
 }
 
-static const char head[] = "# Ragdoll Archers saves: keep this file\n";
+static const char head[] = "";
 static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 #define COPY_BYTES (1 + sizeof head + 2 + sizeof RA_SAVE_NAME + 1 + (sizeof(SaveFile) + 2) / 3 * 4 + 2)
 

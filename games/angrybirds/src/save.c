@@ -7,7 +7,7 @@
 
 #define HEAD 8 /* magic, version, size */
 #define FILE_MAX (HEAD + NP_LZ_BOUND(sizeof(Progress)) + 4)
-static const char head[] = "# Angry Birds' saves: keep this file\n";
+static const char head[] = "";
 static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 #define COPY_MAX (1 + sizeof head + 2 + sizeof AB_SAVE_NAME + 1 + (FILE_MAX + 2) / 3 * 4 + 2)
 

@@ -170,7 +170,7 @@ static char *label(char *o, const char *s, uint32_t v) {
    comment line "#>leveldevil.sav:base64" (the way NumPlay and the big games keep theirs). */
 static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 #define TAG "#>" SAVE_NAME ":" /* the copy's line (found anywhere: an older copy has a longer head) */
-static const char copy_head[] = "# Level Devil's saves: keep this file\n" TAG;
+static const char copy_head[] = TAG;
 static void save(void) {
   static char copy[sizeof copy_head + 72];
   const uint8_t *d = (const uint8_t *)&sv;

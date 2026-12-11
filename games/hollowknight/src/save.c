@@ -120,7 +120,7 @@ void save_restore(void) {}
  * a comment line "#>hk1.sav:base64" a slot (the way NumPlay keeps its games' saves), and come back from it when a
  * save itself is gone. */
 #define COPY_NAME "hollowknight_saves.py"
-static const char copy_head[] = "# Hollow Knight's saves: keep this file\n";
+static const char copy_head[] = "";
 static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 static void save_copy(void) {

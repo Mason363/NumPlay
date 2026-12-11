@@ -25,7 +25,7 @@ typedef struct {
 
 static const char *const kept[] = {SAVE_NAME, RESUME_NAME, CONFIG_NAME};
 #define NKEPT (int)(sizeof kept / sizeof kept[0])
-static const char copy_head[] = "# Undertale's saves: keep this file\n";
+static const char copy_head[] = "";
 static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 static void copy_write(void) {

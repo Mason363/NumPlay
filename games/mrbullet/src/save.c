@@ -29,7 +29,7 @@ bool save_ok(const SaveFile *f) {
   return p->guide <= 1 && p->mode < MODE_COUNT;
 }
 
-static const char head[] = "# Mr Bullet's saves: keep this file\n";
+static const char head[] = "";
 static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 #define COPY_BYTES (1 + sizeof head + 2 + sizeof MB_SAVE_NAME + 1 + (sizeof(SaveFile) + 2) / 3 * 4 + 2)
 

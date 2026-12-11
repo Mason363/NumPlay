@@ -26,7 +26,7 @@ static GsGame g_game;
 /* Python script backup copy ("#>gswitch2.sav:<base64>"):
  * NumWorks' web installer keeps only .py scripts when updating apps,
  * so saves automatically restore from this copy if gswitch2.sav was wiped. */
-static const char s_copy_head[] = "# G-Switch 2's saves: keep this file\n";
+static const char s_copy_head[] = "";
 static const char s_b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 #define GS_SAVE_MAX_BYTES 128u

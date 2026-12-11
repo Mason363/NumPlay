@@ -127,7 +127,7 @@ static void load(void) {
 }
 
 static void save(void) {
-  static const char head[] = "# Doodle Jump's saves: keep this file\n#>" SAVE_NAME ":";
+  static const char head[] = "#>" SAVE_NAME ":";
   static uint8_t copy[1 + sizeof head + (sizeof(save_t) + 2) / 3 * 4 + 2];
   sv.magic = 'D', sv.version = VERSION, sv.w = W, sv.sum = save_sum(&sv);
   plat_save(SAVE_NAME, &sv, sizeof sv);
