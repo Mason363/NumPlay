@@ -359,7 +359,7 @@
       const b = el('button', 'app own ' + cls, { type: 'button', 'data-k': key, 'aria-label': what.title, 'data-tip': what.title });
       b.appendChild(art());
       what.remove = remove, what.k = key;
-      b.addEventListener('click', () => select(what, b));
+      b.addEventListener('click', () => { if (justDragged) justDragged = false; else select(what, b); });
       const was = key[0] === 'a' && box.querySelector('[data-k="m' + key.slice(1) + '"]');  // (a file made: in its place)
       box.insertBefore(b, was || null);
     };
@@ -1214,6 +1214,83 @@
     addEventListener('contextmenu', () => { if (dragging && !dragging.on) dragging = null; });
   }
 
+  // Your own apps and files go in the launcher after your games, in the order they have here: drag one among the
+  // others of its group to move it (on a phone, hold it, then tap where it goes)
+  function ownDraggable() {
+    let d = null, held = null;
+    const group = (b) => b.parentNode, apps = (b) => [...group(b).children].filter((k) => k.classList.contains('nwa'));
+    const movable = (t) => { const b = t.closest && t.closest('.app.own.nwa'); return b && b.parentNode.matches('#in-more, #in-files') ? b : null; };
+    const commit = () => {
+      const k = [...document.querySelectorAll('#in-more .nwa, #in-files .nwa')].map((b) => b.dataset.k);
+      st.apps = [...st.apps].sort((a, b) => k.indexOf('a' + a.key) - k.indexOf('a' + b.key));
+      render();
+    };
+    const put = (b, i) => {  // (b into the i-th place among its group's apps)
+      const kids = apps(b), now = kids.indexOf(b);
+      if (i !== now && kids[i]) slide(() => group(b).insertBefore(b, i > now ? kids[i].nextSibling : kids[i]));
+    };
+    $('#games').addEventListener('pointerdown', (e) => {
+      const b = movable(e.target);
+      if (!b || e.button || e.ctrlKey) return;
+      if (e.pointerType === 'touch') {
+        if (held === b) { b.classList.remove('held'); held = null; justDragged = true; return; }
+        if (held && group(held) === group(b)) {
+          put(held, apps(b).indexOf(b));
+          held.classList.remove('held'); held = null; justDragged = true;
+          commit();
+          return;
+        }
+        const t = setTimeout(() => { if (held) held.classList.remove('held'); held = b; b.classList.add('held'); justDragged = true; toast('Now tap where it goes'); }, 450);
+        const stop = () => { clearTimeout(t); removeEventListener('pointerup', stop); removeEventListener('pointercancel', stop); };
+        addEventListener('pointerup', stop); addEventListener('pointercancel', stop);
+        return;
+      }
+      d = { b, x: e.clientX, y: e.clientY, on: false };
+    });
+    const end = (keep) => {
+      const x = d;
+      d = null;
+      if (!x || !x.on) return;
+      justDragged = true;
+      setTimeout(() => { justDragged = false; }, 0);
+      document.body.classList.remove('dragging-icon');
+      if (!keep) slide(() => x.from[0].insertBefore(x.b, x.from[1] && x.from[1].parentNode === x.from[0] ? x.from[1] : null));
+      const [px, py] = pagePos(x.b);
+      x.ghost.style.transition = 'transform 180ms cubic-bezier(0.2, 0.9, 0.25, 1)';
+      x.ghost.style.transform = 'translate(' + (px - scrollX) + 'px,' + (py - scrollY) + 'px) scale(1) rotate(0deg)';
+      setTimeout(() => { x.ghost.remove(); x.b.classList.remove('placeholder'); }, 190);
+      if (keep) commit();
+    };
+    addEventListener('pointermove', (e) => {
+      if (!d) return;
+      if (!(e.buttons & 1)) return end(false);
+      if (!d.on) {
+        if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return;
+        d.on = true;
+        d.from = [group(d.b), d.b.nextSibling];
+        deselect();
+        $('#tip').classList.remove('show');
+        const r = d.b.getBoundingClientRect();
+        d.dx = d.x - r.left; d.dy = d.y - r.top;
+        d.ghost = document.body.appendChild(el('div', 'drag-ghost'));
+        d.ghost.appendChild(el('img', '', { src: d.b.querySelector('img').src, alt: '' }));
+        d.ghost.style.width = r.width + 'px';
+        d.b.classList.add('placeholder');
+        document.body.classList.add('dragging-icon');
+        // (its group's places as they are now: they stay put while the icons slide between them)
+        d.slots = apps(d.b).map((k) => { const [x, y] = pagePos(k); return [x + 27.5, y + 28]; });
+      }
+      d.ghost.style.transform = 'translate(' + (e.clientX - d.dx) + 'px,' + (e.clientY - d.dy) + 'px) scale(1.1) rotate(-4deg)';
+      const px = e.clientX + scrollX, py = e.clientY + scrollY;
+      let best = 0, bd = Infinity;
+      d.slots.forEach(([x, y], i) => { const dd = (x - px) ** 2 + (y - py) ** 2; if (dd < bd) { bd = dd; best = i; } });
+      put(d.b, best);
+    });
+    addEventListener('pointerup', () => end(true));
+    addEventListener('pointercancel', () => end(false));
+    addEventListener('blur', () => end(false));
+  }
+
   // ------------------------------------------------------------------ remembering a pick
   function save() {
     const a = st.app, p = new URLSearchParams();
@@ -1224,13 +1301,14 @@
     if (a.name !== (PRESETS[a.icon] || [0, 'NumPlay'])[1]) p.set('name', a.name);
     if (a.open === 'matrices') p.set('open', 'matrices' + (a.secret ? '-' + a.secret : '') + (a.hint ? '' : '-nohint'));
     const h = p.toString();
-    try { history.replaceState(null, '', '#' + h); } catch (e) { /* (a file:// page) */ }
+    if (h !== location.hash.slice(1)) try { history.replaceState(null, '', '#' + h); } catch (e) { /* (a file:// page) */ }
     store('numplay-studio2', h);  // (2: since the games are ranked)
     store('numplay-order2', st.order.join(','));  // (2: since the games are ranked)
   }
-  function restore() {
-    let h = location.hash.slice(1);
-    if (!h) h = store('numplay-studio2') || '';
+  // (the picks kept here win as the page opens: an old address from the browser's history or a bookmark would
+  // bring back old ones. A link's are taken when nothing is kept, or when it is followed with the page open)
+  function restore(link) {
+    const h = (!link && store('numplay-studio2')) || location.hash.slice(1);
     const p = new URLSearchParams(h);
     const known = kit.games.filter((g) => g !== rg && g !== pk).sort((a, b) => (a.xl - b.xl) || ((a.rank || 99) - (b.rank || 99))).map((g) => g.id);
     const saved = (store('numplay-order2') || '').split(',').filter((id) => known.includes(id));
@@ -2651,6 +2729,7 @@
       buttons.set(id, b);
     }
     draggable();
+    ownDraggable();
     search();
     for (const t of ['games', 'saves']) $('#tab-' + t).addEventListener('click', () => showTab(t));
 
@@ -2734,7 +2813,7 @@
     if (st.lang !== 'en') loadKit(st.lang).then(render).catch(() => { st.lang = 'en'; render(); });
     render();
     if (flag('saves')) showTab('saves');
-    addEventListener('hashchange', () => { restore(); render(); });
+    addEventListener('hashchange', () => { restore(true); render(); });
     stars();
     // The linker (ld and objcopy, 1.9 MB) is ready before Install is pressed: fetched at the first press or key
     // anywhere, not as the page comes up (someone who only looks never pays for it), and not at all ahead of
