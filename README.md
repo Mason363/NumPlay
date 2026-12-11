@@ -441,6 +441,8 @@ Then read **[Make your own NumWorks game](docs/make-a-game.md)**. To help with N
 - [ ] Dog Hotel
 - [ ] Bread & Fred, for two players
 - [ ] Hill Climb Racing in 3D
+- [ ] NumPlay Studio: install straight to the calculator
+- [ ] TI-84 Plus CE: NumPlay as a Flash app
 
 ## Credits
 

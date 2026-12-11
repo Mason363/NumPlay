@@ -1,4 +1,4 @@
-<!-- README.md translated: 399ce238bd7465148b7b6a64c259c3c02bf99712 -->
+<!-- README.md translated: 58e9b865ef78aa63d5df4bb52d65765571d8955f -->
 <p align="center">
   <img src="docs/media/icon.png" width="96" alt="Icône de NumPlay">
 </p>
@@ -442,6 +442,8 @@ Puis lis **[Make your own NumWorks game](docs/make-a-game.md)** (en anglais). Po
 - [ ] Dog Hotel
 - [ ] Bread & Fred, à deux
 - [ ] Hill Climb Racing en 3D
+- [ ] NumPlay Studio : installer directement sur la calculatrice
+- [ ] TI-84 Plus CE : NumPlay en Flash app
 
 ## Crédits
 
