@@ -2,9 +2,13 @@
 
 What's new in each version of NumPlay. Every file of every version is on the [downloads page](https://github.com/Mason363/NumPlay/releases).
 
-## 1.24.39: Brawl Stars
+## 1.24.40: Brawl Stars and fixes
 
 - **Brawl Stars:** brawl against bots with the 22 classic Brawlers, in Gem Grab, Showdown, Brawl Ball, Bounty and Heist. BrawlStars.nwa.
+- **Subway Surfers:** jumps clear the barriers under the elevated line, and a late jump trips instead of crashing.
+- **Ragdoll Archers:** the first bots are easier, and a tap of OK shoots.
+- **Balatro:** the round's end waits until the hand has scored.
+- **NumPlay Studio:** a NumPlay with apps you add installs again.
 
 ## 1.24.38: Credits
 
