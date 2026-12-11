@@ -124,7 +124,7 @@ def shop(d):
 
 
 def copy_restore(d):
-    play(d, "--frames", "500", "--keys", "30:ok,90:ok,450:home")
+    play(d, "--frames", "500", "--keys", "30:ok,90:ok,450:home", "--bot", "100")
     before = save(d)
     assert before["runs"] == 1 and before["coins"] > 0, before
     os.remove(os.path.join(d, "subway.sav"))
@@ -135,10 +135,10 @@ def copy_restore(d):
 
 def save_me(d):
     # no bot: the runner crashes into the first train or barrier; Save me, OK: one key, and on
-    st = play(d, "--seed", "1", "--keys-owned", "3", "--frames", "1400", "--keys", "30:ok,90:ok,780:ok,1300:home")
+    st = play(d, "--seed", "1", "--keys-owned", "3", "--frames", "1400", "--keys", "30:ok,90:ok,400:ok,1300:home")
     s = save(d)
     assert s["keys"] == 2, s
-    assert st["dist"] > 130, st
+    assert st["dist"] > 100, st
 
 
 def pause_quit(d):

@@ -2,12 +2,14 @@
 #   make            output/subway.nwa
 #   make check      link it like the calculator does (output/subway.bin)
 #   make host       build/play: the game on a computer, for tests and screenshots
-#   make test       the game played on a computer (tests/check.py, with the sanitizers)
+#   make test       the world's rules (tests/rules.c), then the game played on a computer (tests/check.py, with the
+#                   sanitizers)
 #   make bench      how fast it draws a run at an N0110's speed (tools/bench.py, on NumPlay's emulator tools/emu.py;
 #                   MODEL=n0120 for an N0120's memory)
 #   make assets     src/assets.c again: the fonts (tools/assets.py: Python + Pillow + NumPy)
-#   make data APK=DIR   src/data.c, src/data.h and src/icon.png again, from the game's own Android package unzipped
-#                   in DIR (tools/apk.py, tools/icon.py: Python + UnityPy + Pillow + NumPy; the package is only read)
+#   make data APK=DIR   src/data.c, src/data.h, src/route.c and src/icon.png again, from the game's own Android
+#                   package unzipped in DIR (tools/apk.py, tools/route.py, tools/icon.py: Python + UnityPy + Pillow +
+#                   NumPy; the package is only read)
 Q ?= @
 # the ARM toolchain on the PATH, or in TOOLCHAIN=<its bin folder>
 TOOLCHAIN ?=
@@ -57,12 +59,18 @@ HOST_FLAGS = -std=gnu11 -O1 -g -Wall -Wextra -Wno-unused-parameter -Isrc -DHOST
 HOST_SAN = -fsanitize=address,undefined -fno-sanitize-recover=undefined
 HOST_SRC = $(filter-out src/plat_eadk.c src/main.c,$(wildcard src/*.c))
 host: build/play
-build/play: $(HOST_SRC) tests/play.c $(HEADERS)
+build/play: $(HOST_SRC) tests/play.c tests/bot.h $(HEADERS)
 	$(Q) mkdir -p $(dir $@)
 	$(Q) cc $(HOST_FLAGS) $(HOST_SAN) $(HOST_SRC) tests/play.c -lm -o $@
 	@echo "HOST    $@"
 
-test: build/play
+build/rules: $(HOST_SRC) tests/rules.c $(HEADERS)
+	$(Q) mkdir -p $(dir $@) build/rules-saves
+	$(Q) cc $(HOST_FLAGS) -O2 $(HOST_SRC) tests/rules.c -lm -o $@
+	@echo "HOST    $@"
+
+test: build/play build/rules
+	build/rules
 	python3 tests/check.py build/play
 
 bench:
@@ -74,6 +82,7 @@ assets:
 
 data:
 	python3 -I tools/apk.py $(APK)
+	python3 -I tools/route.py $(APK)
 	python3 -I tools/icon.py $(APK) src/icon.png
 	python3 ../../tools/round_icons.py src/icon.png
 
@@ -83,6 +92,6 @@ clean:
 # the other targets (platform/port.mk): make port TARGET=sdl, web, nspire, ti84ce
 PORT_ID = subway
 PORT_NAME = Subway Surfers
-PORT_SRC = src/actors.c src/app.c src/assets.c src/data.c src/draw.c src/game.c src/icons.c src/main.c src/plat_eadk.c src/r3d.c src/save.c src/scene.c src/world.c
+PORT_SRC = src/actors.c src/app.c src/assets.c src/data.c src/draw.c src/game.c src/icons.c src/main.c src/plat_eadk.c src/r3d.c src/route.c src/save.c src/scene.c src/world.c
 PORT_FLAGS = -DEPSILON_XL=1
 include ../../platform/port.mk

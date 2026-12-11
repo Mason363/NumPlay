@@ -14,8 +14,6 @@
 #define LANE_T 0.27f       /* from one track to the next */
 #define STAND_H (9.2f * U) /* the runner's collider */
 #define ROLL_H (4.5f * U)
-#define FLY_Y 8.0f
-#define FLY_LOW 5.0f       /* (in a tunnel, under a roof) */
 #define PW 0.3f            /* the runner's half width */
 #define SPEED0 (110 * U)   /* from 110 units a second to 220, over 179 s */
 #define SPEED1 (220 * U)
@@ -320,9 +318,9 @@ static void collect(Item *it) {
       run.powerups++;
       if (pw == PW_JETPACK) {
         run.jetpacks++;
+        if (pl.fly <= 0) pl.sky = pl.z + 12;   /* (its coins: as it flies, up to where it comes down) */
         pl.fly = FLY_Y;
         pl.roll = 0;
-        world_sky_coins(pl.z + 12, pl.z + 12 + pl.speed * pl.power[pw]);
       }
       if (pw == PW_MAGNET) run.magnets++;
     }
@@ -330,19 +328,20 @@ static void collect(Item *it) {
 }
 
 /* what the runner runs into at its place */
-static void collide(float prev_x) {
+void runner_collide(float prev_x) {
   float h = pl.roll > 0 ? ROLL_H : STAND_H;
   for (int i = 0; i < nobs; i++) {
     Obstacle *o = &obs[i];
     if (o->z1 < pl.z - 0.25f || o->z0 > pl.z + 0.35f) continue;
-    float lx = LANE_X(o->lane), hw = o->type <= O_RAMP ? TRAIN_W : 1.05f;
+    float lx = LANE_X(o->lane), hw = o->type <= O_RAMP ? TRAIN_W : o->type == O_PLATFORM ? PLAT_W : 1.05f;
     if (pl.x < lx - hw - PW || pl.x > lx + hw + PW) continue;
     if (pl.stumble > 0 && o->lane != pl.lane) continue;   /* (bouncing back off it) */
     float bottom = 0, topy;
     switch (o->type) {
       case O_TRAIN:
       case O_MOVING: topy = TRAIN_H; break;
-      case O_RAMP: topy = TRAIN_H * (pl.z - o->z0) / RAMP_LEN; break;
+      case O_RAMP: topy = pl.z - o->z0 < RAMP_LEN ? TRAIN_H * (pl.z - o->z0) / RAMP_LEN : TRAIN_H; break;
+      case O_PLATFORM: topy = PLAT_H; break;
       /* (the barriers' shapes: the low one solid up to 12.5 units; the tall one open below 9 units, its board
        * and sign up to 29; the one on trestles open below 9.5, its board up to 15) */
       case O_HURDLE: topy = 12.5f * U; break;
@@ -350,7 +349,7 @@ static void collide(float prev_x) {
       default: bottom = 8.5f * U, topy = 15 * U; break;
     }
     if (pl.y >= topy - 0.08f || pl.y + h <= bottom) continue;
-    if ((o->type == O_TRAIN || o->type == O_MOVING) && pl.y >= topy - 0.6f) {
+    if ((o->type == O_TRAIN || o->type == O_MOVING || o->type == O_PLATFORM) && pl.y >= topy - 0.6f) {
       /* nearly up there: onto the roof (or over it, on the way up) */
       if (pl.vy <= 0) pl.y = pl.ground = topy, pl.vy = 0, pl.state = ST_RUN;
       continue;
@@ -377,55 +376,9 @@ static void collide(float prev_x) {
   }
 }
 
-void run_step(uint32_t keys, uint32_t pressed) {
-  if (run.toast_t > 0) run.toast_t -= DT;
-  for (int i = 0; i < NSPARKS; i++)
-    if (sparks[i].t < 1) sparks[i].t += DT;
-  if (pl.dead) {
-    pl.crash_t += DT;
-    if (pl.y > pl.ground) pl.y -= 4 * DT;
-    return;
-  }
-  run.start_t += DT;
-  pl.t += DT;
-#if defined(SS_GOD) || defined(SS_BENCH)
-  pl.safe = 0.1f;   /* (a build for measuring speed: nothing hurts) */
-#endif
-  /* faster and faster: the game's speed, from 110 units a second to 220 over 179 s */
-  pl.speed = SPEED0 + (SPEED1 - SPEED0) * (pl.t < SPEED_T ? pl.t / SPEED_T : 1);
-  float speed = pl.speed;
-  if (pl.hover > 0 && pg.board == 2) speed *= 1.12f;
-  if (pl.headstart > 0) speed = speed * 3 > 50 ? speed * 3 : 50;
-  pl.ev = 0;
-
-  /* the first seconds: a headstart (1) or a score booster (3) */
-  if (run.start_t < 5) {
-    if (pressed & K_ONE && pg.headstarts && pl.headstart <= 0) {
-      pg.headstarts--;
-      pl.headstart = 6;   /* (the game's headstart: 6 s)*/
-      pl.fly = FLY_Y;
-      world_clear(pl.z, pl.z + 260);
-      world_sky_coins(pl.z + 10, pl.z + 240);
-      run.powerups++;
-    }
-    if (pressed & K_THREE && pg.boosters && !run.boosted) {
-      pg.boosters--;
-      run.boosted = true;
-      run.multiplier = multiplier();
-      toast("Score booster: +5");
-    }
-  }
-  /* the hoverboard */
-  if (pl.board_wait > 0) pl.board_wait -= DT;
-  if (pressed & K_OK && pl.hover <= 0 && pg.boards && pl.fly <= 0 && pl.board_wait <= 0) {
-    pg.boards--;
-    pl.hover = 30;   /* (the game's hoverboard: 30 s, then 5 s before the next) */
-    pl.board_wait = 35;
-    run.boards_used++;
-  }
-
+/* the runner's moves this step: across, up and down, along */
+void runner_move(uint32_t pressed, float speed) {
   /* across */
-  float prev_x = pl.x;
   if (pressed & K_LEFT && pl.lane > 0) pl.from_lane = pl.lane, pl.lane--, run.lanes++, pl.ev |= EV_LEFT;
   if (pressed & K_RIGHT && pl.lane < 2) pl.from_lane = pl.lane, pl.lane++, run.lanes++, pl.ev |= EV_RIGHT;
   /* (the game's lane change: 0.27 s, straight across) */
@@ -436,8 +389,9 @@ void run_step(uint32_t keys, uint32_t pressed) {
   /* up and down */
   bool super = pl.power[PW_SNEAKERS] > 0 || (pl.hover > 0 && pg.board == 1);
   if (pl.fly > 0) {
+    /* (always under the roofs: the flight and the camera behind it keep their height) */
     float roof = world_roof(pl.z) < world_roof(pl.z + 12) ? world_roof(pl.z) : world_roof(pl.z + 12);
-    float target = roof < pl.fly + 1.5f ? roof - 1.6f : pl.fly;
+    float target = roof < pl.fly + 1.6f ? roof - 1.6f : pl.fly;
     if (target < 1.2f) target = 1.2f;
     pl.y += (target - pl.y) * 0.08f;
     pl.vy = 0;
@@ -482,12 +436,63 @@ void run_step(uint32_t keys, uint32_t pressed) {
 
   /* along */
   pl.z += speed * DT;
-  run.dist += speed * DT;
   /* (a low roof stops a jump begun before it, as the game's roof collider does: the head under it) */
   if (pl.fly <= 0 && pl.state == ST_AIR) {
     float top = world_roof(pl.z) - STAND_H;
     if (pl.y > top) pl.y = top > pl.ground ? top : pl.ground, pl.vy = pl.vy > 0 ? 0 : pl.vy;
   }
+}
+
+void run_step(uint32_t keys, uint32_t pressed) {
+  if (run.toast_t > 0) run.toast_t -= DT;
+  for (int i = 0; i < NSPARKS; i++)
+    if (sparks[i].t < 1) sparks[i].t += DT;
+  if (pl.dead) {
+    pl.crash_t += DT;
+    if (pl.y > pl.ground) pl.y -= 4 * DT;
+    return;
+  }
+  run.start_t += DT;
+  pl.t += DT;
+#if defined(SS_GOD) || defined(SS_BENCH)
+  pl.safe = 0.1f;   /* (a build for measuring speed: nothing hurts) */
+#endif
+  /* faster and faster: the game's speed, from 110 units a second to 220 over 179 s */
+  pl.speed = SPEED0 + (SPEED1 - SPEED0) * (pl.t < SPEED_T ? pl.t / SPEED_T : 1);
+  float speed = pl.speed;
+  if (pl.hover > 0 && pg.board == 2) speed *= 1.12f;
+  if (pl.headstart > 0) speed = speed * 3 > 50 ? speed * 3 : 50;
+  pl.ev = 0;
+
+  /* the first seconds: a headstart (1) or a score booster (3) */
+  if (run.start_t < 5) {
+    if (pressed & K_ONE && pg.headstarts && pl.headstart <= 0) {
+      pg.headstarts--;
+      pl.headstart = 6;   /* (the game's headstart: 6 s)*/
+      pl.fly = FLY_Y;
+      pl.sky = pl.z + 10;
+      world_clear(pl.z, pl.z + 260);
+      run.powerups++;
+    }
+    if (pressed & K_THREE && pg.boosters && !run.boosted) {
+      pg.boosters--;
+      run.boosted = true;
+      run.multiplier = multiplier();
+      toast("Score booster: +5");
+    }
+  }
+  /* the hoverboard */
+  if (pl.board_wait > 0) pl.board_wait -= DT;
+  if (pressed & K_OK && pl.hover <= 0 && pg.boards && pl.fly <= 0 && pl.board_wait <= 0) {
+    pg.boards--;
+    pl.hover = 30;   /* (the game's hoverboard: 30 s, then 5 s before the next) */
+    pl.board_wait = 35;
+    run.boards_used++;
+  }
+
+  float prev_x = pl.x;
+  runner_move(pressed, speed);
+  run.dist += speed * DT;
   pl.phase += DT * (8 + speed * 0.22f);
   pl.on_roof = pl.fly <= 0 && pl.ground > TRAIN_H - 0.1f && pl.y <= pl.ground + 0.05f;
   if (pl.on_roof) run.roof += speed * DT;
@@ -508,9 +513,15 @@ void run_step(uint32_t keys, uint32_t pressed) {
     pl.safe = 1.2f;
     world_clear(pl.z - 2, pl.z + 45);
   }
+  /* the flight's coins, up to where it comes down and no further */
+  if (pl.fly > 0) {
+    float end = pl.z + speed * (pl.headstart > 0 ? pl.headstart : pl.power[PW_JETPACK]) - 2;
+    float to = pl.z + 120 < end ? pl.z + 120 : end;
+    if (pl.sky < to) pl.sky = world_sky_coins(pl.sky, to, FLY_Y + 6 * U);
+  }
 
   world_update(pl.z, pl.speed);
-  if (pl.fly <= 0) collide(prev_x);
+  if (pl.fly <= 0) runner_collide(prev_x);
 
   /* coins and power-ups */
   float mid = pl.y + (pl.roll > 0 ? 0.45f : 0.9f);

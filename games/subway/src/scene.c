@@ -387,7 +387,7 @@ static void train(const Obstacle *o, float zfar) {
   for (int c = 0; c < o->cars; c++, z += CAR_LEN) {
     if (z > zfar) break;
     if (z + CAR_LEN < cam.z) continue;
-    bool head = c == 0 && o->v != 1;
+    bool head = c == 0;
     bmodel(car_model(o->look, c, head, moving), lx, 0, z);
     if (head && moving) {
       /* the headlights' glow */
@@ -412,7 +412,7 @@ void scene_draw(float t) {
     if (o->z0 > zfar || o->z1 < cam.z) continue;
     if (o->type == O_TRAIN || o->type == O_MOVING) train(o, zfar);
     else if (o->type == O_RAMP) bmodel(&bm_car_ramp, LANE_X(o->lane), 0, o->z0 + 6.3f * U);
-    else barrier(o);
+    else if (o->type != O_PLATFORM) barrier(o);   /* (a platform is the station's own) */
   }
   for (int i = 0; i < nitems; i++) {
     const Item *it = &items[i];

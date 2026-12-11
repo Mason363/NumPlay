@@ -18,6 +18,8 @@
 #define CAR_GAP (4.3f * U)
 #define RAMP_LEN (36 * U)    /* the ramp before the first car of a ramp train */
 #define SEG (180 * U)        /* a stretch of the city */
+#define PLAT_H 1.12f         /* a station platform's top (its model's) */
+#define PLAT_W (9 * U)       /* half its width */
 #define DT (1.0f / 60)
 #define SPEED_MIN (110 * U)   /* the game's run speed: 110 units a second at the start, 220 after 179 s */
 #define SPEED_MAX (220 * U)
@@ -30,13 +32,14 @@ enum {
   O_HURDLE,      /* the low barrier: jump it */
   O_HIGHBAR,     /* the tall one with its sign: roll under it */
   O_STANDARD,    /* the barrier on its trestles: jump it or roll under it */
+  O_PLATFORM,    /* a station's platform beside the middle track: run on it, it stops a change of tracks */
 };
 /* trains' looks: the silver subway train, the teal standard one, the red cargo wagons */
 enum { TR_SUB, TR_STANDARD, TR_CARGO, TR_KINDS };
 typedef struct {
   uint8_t type, lane, cars, look;
   float z0, z1;          /* from its near end to its far end */
-  float v;               /* towards the runner (a moving train) */
+  float v, meet;         /* a moving train: v times the runner's speed towards it, and where they meet */
 } Obstacle;
 
 /* coins, and the things to pick up */
@@ -46,8 +49,8 @@ typedef struct {
   uint8_t kind, flying;  /* flying: drawn towards the runner by the magnet */
 } Item;
 
-#define MAXOBS 72
-#define MAXITEMS 220
+#define MAXOBS 112
+#define MAXITEMS 360
 extern Obstacle obs[MAXOBS];
 extern int nobs;
 extern Item items[MAXITEMS];
@@ -58,7 +61,7 @@ void world_title(void);         /* the title screen's trains */
 void world_update(float pz, float speed);   /* makes the world ahead, forgets what is behind */
 float world_ground(float x, float z, float y);   /* the height to stand on at (x, z), at most a little above y */
 void world_clear(float z0, float z1);       /* no obstacles from z0 to z1 (a safe landing) */
-void world_sky_coins(float z0, float z1);   /* coins high up, for the jetpack */
+float world_sky_coins(float z0, float z1, float y);   /* the jetpack's coins from z0 to z1; the next one's place */
 uint32_t world_hash(uint32_t a);
 extern uint32_t world_seed;   /* the scenery of this run */
 /* the city along the tracks, a stretch (SEG) at a time: streets, the elevated line on its pillars, stations, tunnels */
@@ -70,7 +73,7 @@ typedef struct {
 Stretch world_stretch(int seg);
 /* the scenery at z: a tunnel? under a roof (the elevated line, a station)? */
 bool world_tunnel(float z);
-bool world_covered(float z);   /* a low roof: no trains under it */
+bool world_covered(float z);   /* under the elevated line or a station */
 float world_roof(float z);    /* how high the roof is (m), very high in the open */
 
 /* ---------------------------------------------------------------- the runner */
@@ -95,6 +98,7 @@ typedef struct {
   float lean;            /* sideways, while changing lanes */
   float fall;            /* this jump's gravity, of the game's (a low roof: a flatter jump, as long) */
   float board_wait;      /* before another hoverboard */
+  float sky;             /* where the flight's next coin goes */
   uint8_t ev;            /* what happened this step (EV_*: the animations follow) */
   bool on_roof, dead;
 } Runner;
@@ -125,6 +129,10 @@ extern Spark sparks[NSPARKS];
 
 void run_start(void);
 void run_step(uint32_t keys, uint32_t pressed);
+/* the runner's own moves this step at that speed, and what it runs into (the tests try them out) */
+void runner_move(uint32_t pressed, float speed);
+void runner_collide(float prev_x);
+#define FLY_Y 4.4f            /* the jetpack's height: the camera behind stays under every roof */
 bool run_over(void);           /* caught or crashed, and not saved */
 void run_revive(void);         /* saved with keys */
 int run_save_cost(void);       /* keys to be saved now */

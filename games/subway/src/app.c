@@ -23,7 +23,7 @@ static bool new_best;
 static int shop_tab, shop_sel, shop_top;
 static char note[40];           /* the shop's word on the last try */
 static float note_t;
-static float cam_x, cam_y;      /* the run's camera, smoothed */
+float cam_x, cam_y;             /* the run's camera, smoothed */
 static bool drawn;              /* a screen that does not move is drawn once, then again when something changes */
 static bool hit_train;          /* the crash was into a train's front */
 static void runner_anim(float dt);
@@ -167,18 +167,19 @@ static void shop_buy(void) {
 /* ---------------------------------------------------------------- a 60th of a second */
 static void camera_follow(void) {
   float tx = pl.x * 0.75f, ty = CAM_Y + pl.ground * 0.85f + (pl.y - pl.ground) * 0.35f;
-  if (pl.fly > 0) ty = CAM_Y + pl.y * 0.8f;
-  /* under a roof: from a little before it (the game lowers its camera there) */
+  if (pl.fly > 0) ty = CAM_Y + pl.y * 0.7f;
+  /* (never into a roof: the lowest one from the camera to just ahead of the runner; the jetpack flies low enough
+   * that it never has to come down for one) */
   float roof = 1000;
   for (float dz = -CAM_BACK; dz <= 16; dz += 2) {
     float r = world_roof(pl.z + dz);
     if (r < roof) roof = r;
   }
-  if (ty > roof - 0.5f) ty = roof - 0.5f;
+  if (ty > roof - 0.2f) ty = roof - 0.2f;
   /* (the game's follow speeds: 15 across, 7.5 up and down; at once down under a roof) */
   cam_x += (tx - cam_x) * (1 - 1 / (1 + 15 * DT));
   cam_y += (ty - cam_y) * (1 - 1 / (1 + 7.5f * DT));
-  if (cam_y > roof - 0.5f) cam_y = roof - 0.5f;
+  if (cam_y > roof - 0.2f) cam_y = roof - 0.2f;
 }
 
 void app_step(uint32_t keys, uint32_t pressed) {

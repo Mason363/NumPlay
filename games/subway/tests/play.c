@@ -171,7 +171,7 @@ int main(int argc, char **argv) {
     for (int i = 0; i < npower; i++)
       if (f == power_at[i]) {
         pl.power[power_kind[i]] = power_time(power_kind[i]);
-        if (power_kind[i] == PW_JETPACK) pl.fly = 8, world_sky_coins(pl.z + 12, pl.z + 12 + pl.speed * 9);
+        if (power_kind[i] == PW_JETPACK) pl.fly = FLY_Y, pl.sky = pl.z + 12;
       }
     if (god && pl.safe < 0.1f) pl.safe = 0.1f;
     bool was_dead = pl.dead;
