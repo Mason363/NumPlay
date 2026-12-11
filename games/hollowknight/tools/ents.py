@@ -326,6 +326,31 @@ def _fsm(o, names):
     return None
 
 
+def _marker_cond(o):
+    """A shade marker's own FSM turning it off by a PlayerData bool (a PlayerDataBoolTest, then ActivateGameObject off on
+    itself, as Greenpath's by Hornet has with hasDash) -> (its flag, off if true), or None."""
+    for c in o["c"]:
+        f = c.get("fsm")
+        if not f or f.get("name") == "Spawn Offset":
+            continue
+        for st in f["states"]:
+            for a in st["actions"]:
+                if a["name"] != "PlayerDataBoolTest":
+                    continue
+                name = _param(a, "boolName")
+                if isinstance(name, str) and name.startswith("$"):
+                    name = (f.get("vars", {}).get(name[1:]) or [0, None])[1]
+                for key, off_if in (("isFalse", False), ("isTrue", True)):
+                    ev = _param(a, key)
+                    ev = ev[1] if isinstance(ev, (list, tuple)) and len(ev) == 2 else None
+                    to = next((t[1] for t in st.get("transitions", []) if t[0] == ev), None) if ev else None
+                    dst = _state(f, to) if to else None
+                    if dst and any(b["name"] == "ActivateGameObject" and _param(b, "gameObject") == "Owner" and
+                                   _param(b, "activate") is False for b in dst["actions"]):
+                        return pd_flags()[name], off_if
+    return None
+
+
 def _state(f, name):
     for st in f["states"]:
         if st["name"] == name:
@@ -975,7 +1000,10 @@ def room(d, rooms, strings, persist, name, sprites=None, owners=None, rec_base=0
             # (where a shade goes when the Knight dies near: the marker and its offset; its special type)
             var = lambda k, dflt: (f.get("vars", {}).get(k) or [0, dflt])[1]
             x, y = o["pos"][0] + var("X", 0), o["pos"][1] + var("Y", 0)
-            recs.append(rec(ENT_SHADE_MARKER, box=(x, y, o["pos"][0], o["pos"][1]), a=var("Special Type", 0)))
+            # (p0, p1: the PlayerData bool its own FSM turns it off by, + 1, and off if true; 0: always on)
+            cond = _marker_cond(o) or (conds(o) or [(-1, False)])[0]
+            recs.append(rec(ENT_SHADE_MARKER, box=(x, y, o["pos"][0], o["pos"][1]), a=var("Special Type", 0),
+                            p=(cond[0] + 1, 1 if cond[1] else 0, 0, 0)))
     for o in objs:
         f = _fsm(o, ("unmasker", "remasker", "remasker_inverse"))
         if f:

@@ -74,6 +74,7 @@ static void set_shade(void) {
   const Ent *es = room_ents(&n);
   for (int i = 0; i < n; i++) {
     if (es[i].type != ENT_SHADE_MARKER) continue;
+    if (es[i].p0 > 0 && pd_flag((int)es[i].p0 - 1) == (es[i].p1 != 0)) continue;   /* (its FSM turned it off) */
     float ex = es[i].x1 - dd.x, ey = es[i].y1 - dd.y, d = ex * ex + ey * ey;
     if (d < best) best = d, sx = es[i].x0, sy = es[i].y0;
   }
