@@ -335,6 +335,8 @@ def solid_box(g, inst):
     # (bbox margins: left, right, bottom, top, the right and bottom ones included)
     l, rr, b, t = s["ml"], s["mr"] + 1, s["mb"] + 1, s["mt"]
     sx, sy = inst["sx"], inst["sy"]
+    if o["name"] == "obj_solidlong":   # (its create: image_xscale = 200)
+        sx = 200
     xa, xb = inst["x"] + (l - s["ox"]) * sx, inst["x"] + (rr - s["ox"]) * sx
     ya, yb = inst["y"] + (t - s["oy"]) * sy, inst["y"] + (b - s["oy"]) * sy
     return int(round(min(xa, xb))), int(round(min(ya, yb))), int(round(max(xa, xb))), int(round(max(ya, yb)))

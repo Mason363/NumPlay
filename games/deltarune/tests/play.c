@@ -166,13 +166,49 @@ static uint32_t path_keys(void) {
   return k;
 }
 
+/* --walkmap FILE: the room as the screen draws it, where Kris can stand tinted green and the rest red (his
+ * box's middle at the pixel), as a PPM image */
+static void walkmap(const char *path) {
+  extern uint16_t host_fb[];
+  const RoomInfo *r = world_room_info();
+  int s = world_scale(), W = (r->w + s - 1) / s, H = (r->h + s - 1) / s;
+  uint16_t *img = calloc((size_t)W * H, 2);
+  if (!img) return;
+  pl.hidden = true;
+  cam_locked = true;
+  for (int vy = 0; vy < H; vy += SCREEN_H)
+    for (int vx = 0; vx < W; vx += SCREEN_W) {
+      cam_x = vx * s, cam_y = vy * s;
+      gfx_begin();
+      world_draw_scene();
+      gfx_end();
+      for (int y = 0; y < SCREEN_H && vy + y < H; y++)
+        for (int x = 0; x < SCREEN_W && vx + x < W; x++) img[(vy + y) * W + vx + x] = host_fb[y * SCREEN_W + x];
+    }
+  FILE *f = fopen(path, "wb");
+  if (!f) return;
+  fprintf(f, "P6\n%d %d\n255\n", W, H);
+  for (int y = 0; y < H; y++)
+    for (int x = 0; x < W; x++) {
+      uint16_t c = img[y * W + x];
+      int rr = (c >> 11) * 255 / 31, gg = ((c >> 5) & 63) * 255 / 63, bb = (c & 31) * 255 / 31;
+      bool free = world_place_free(x * s - 9 * s, y * s - 32 * s, -1);
+      if (free) gg = (gg + 255) / 2;
+      else rr = (rr + 255) / 2;
+      uint8_t px[3] = {(uint8_t)rr, (uint8_t)gg, (uint8_t)bb};
+      fwrite(px, 1, 3, f);
+    }
+  fclose(f);
+  free(img);
+}
+
 int main(int argc, char **argv) {
   int frames = 300, room = -1, ax = 0, ay = 0, plotv = -1, battle = -1, every = 0;
   unsigned fuzz = 0;
   bool all = false, mash = false, trace = false, perfect = false;
   int choose = 0;
   int bars_t = -1, mk_wait = 0;
-  const char *menukeys = NULL;
+  const char *menukeys = NULL, *walkmap_out = NULL;
   const char *out = "build/shots", *shots = "";
   int party[3] = {0, 0, 0};
   static int flags[64][2];
@@ -204,6 +240,7 @@ int main(int argc, char **argv) {
     else if (!strcmp(a, "--menukeys")) menukeys = v, i++;
     else if (!strcmp(a, "--trace")) trace = true;
     else if (!strcmp(a, "--path")) path_at = argv[++i];
+    else if (!strcmp(a, "--walkmap")) walkmap_out = argv[++i];
   }
   mkdir(out, 0755);
   dr_bin = dr_data;
@@ -218,6 +255,10 @@ int main(int argc, char **argv) {
     if (room >= 0 && ax == -1 && ay == -1) world_enter_marker(room, 1);
     else if (room >= 0) world_enter(room, ax, ay, DIR_DOWN);
     if (battle >= 0) battle_start(battle);
+  }
+  if (walkmap_out) {
+    walkmap(walkmap_out);
+    return 0;
   }
   uint32_t seed = fuzz * 2654435761u + 1;
   for (int f = 0; f < frames && g_running; f++) {
