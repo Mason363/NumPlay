@@ -239,7 +239,8 @@ static const int8_t outlines[4][6][2] = {{{0, 0}, {7, 0}, {7, 12}, {5, 13}, {3, 
                                           {{0, 0}, {7, 0}, {6, 12}, {5, 13}, {3, 13}, {1, 12}},
                                           {{0, 0}, {8, 0}, {8, 13}, {8, 13}, {0, 13}, {0, 13}},
                                           {{0, 0}, {8, 0}, {8, 11}, {8, 11}, {0, 11}, {0, 11}}};
-static int base_w(void) { return modes & R_FLAPPY ? 8 : 7; }
+static int base_w(void) { return modes & R_SWAP ? 16 : modes & R_FLAPPY ? 8 : 7; }
+static int base_h(void) { return modes & R_SWAP ? 16 : 13; } /* (dressed as the door, a 16 x 16 block) */
 static int feet_skip; /* (16ths of a pixel at its feet left out of the outline: see step_axis) */
 /* does the runner's outline, its box's corner at (x, y), overlap the box [x0, x1) x [y0, y1)? (no
    straight line between them: the box's sides, or one of the outline's) */
@@ -339,7 +340,7 @@ static void fire(int e) {
 }
 
 static void size_hero(void) { /* its box from its scale, about its middle (6 of 13 pixels down, its feet's way) */
-  int w = imax(1, base_w() * hsx / 100), h = imax(1, 13 * hsy / 100);
+  int w = imax(1, base_w() * hsx / 100), h = imax(1, base_h() * hsy / 100);
   hx -= (w - hw) * 128, hy -= (h - hh) * (gy < 0 ? 7 : 6) * 256 / 13, hw = w, hh = h;
 }
 
@@ -348,8 +349,8 @@ static void reset(void) { /* the room as it starts */
   for (int i = 0; i < ri; i++) s0 += data[D_NSPAN + i], r0 += data[D_NSTEP + i];
   const uint8_t *h = data + ri * 5;
   modes = h[0];
-  hsx = hsy = tsx = tsy = 100, hgl = 0, hw = base_w(), hh = 13, shape = modes & R_FLAPPY ? S_FLY : S_STAND;
-  hx = (rd16(ri * 5 + 1) + 4) * 256, hy = (rd16(ri * 5 + 3) + 3) * 256, vx = vy = 0;
+  hsx = hsy = tsx = tsy = 100, hgl = 0, hw = base_w(), hh = base_h(), shape = modes & (R_FLAPPY | R_SWAP) ? S_FLY : S_STAND;
+  hx = (rd16(ri * 5 + 1) + (modes & R_SWAP ? 0 : 4)) * 256, hy = (rd16(ri * 5 + 3) + (modes & R_SWAP ? 0 : 3)) * 256, vx = vy = 0;
   for (int i = 0; i < 33; i++) gcol[i] = (uint16_t)rd16(D_GROUND + ri * 66 + 2 * i);
   no = nr = 0;
   for (int s = s0; s < s0 + data[D_NSPAN + ri]; s++) {
@@ -443,7 +444,7 @@ static void exec(const step_t *p) {
         bits[i].x = hx + hw * 128 + ((int)(rnd() % 5) - 2) * 256, bits[i].y = hy + hh * 128 + ((int)(rnd() % 11) - 5) * 256;
         bits[i].vx = (int16_t)(PS(250) * sine_of(d + 16) / 256), bits[i].vy = (int16_t)(-PS(250) * sine_of(d) / 256);
       }
-      hx = (a + 4) * 256, hy = (b + 3) * 256, vx = vy = 0, frozen = 45;
+      hx = (a + (modes & R_SWAP ? 0 : 4)) * 256, hy = (b + (modes & R_SWAP ? 0 : 3)) * 256, vx = vy = 0, frozen = 45;
       break;
     case O_HERO:
       if (a == H_RUN) run = PS(b);
@@ -604,7 +605,7 @@ static void hero(int in) {
   if (m) face = m;
   /* its outline: the picture it is in (standing only on the ground with no key held), out of what that
      puts it in, as the game's body is pushed (or as it was, when nothing near is free) */
-  shape = modes & R_FLAPPY ? (vx ? S_FLAP : S_FLY) : ground && !m && !jump ? S_STAND : S_RUN;
+  shape = modes & R_SWAP ? S_FLY : modes & R_FLAPPY ? (vx ? S_FLAP : S_FLY) : ground && !m && !jump ? S_STAND : S_RUN;
   if (shape != was && blocked(hx >> 8, hy >> 8, -1) && !unstick()) shape = was;
   if (modes & R_FLAPPY) {
     if (!started && in & ~held_in && frame > 30) started = 1;
@@ -860,7 +861,7 @@ static void draw_hero(void) {
   int flip = gy < 0, id, bw = base_w();
   int32_t px = hx - hw * 4 * 256 / bw, py = hy - hh * 3 * 256 / 13, pw = hw * 16 * 256 / bw, ph = hh * 16 * 256 / 13;
   if (flip) py = hy + hh * 256 - ph + hh * 3 * 256 / 13; /* (upside down: the box at the picture's top) */
-  if (modes & R_SWAP) id = P_DOOR_DUMMY;
+  if (modes & R_SWAP) id = P_DOOR_DUMMY, px = hx, py = hy, pw = hw * 256, ph = hh * 256; /* (all of it) */
   else if (modes & R_FLAPPY) id = vx > 0 ? P_FLAP_R : vx < 0 ? P_FLAP_L : P_FLAP_STAND;
   else if (!ground) id = face < 0 ? P_HERO_JUMP_L : P_HERO_JUMP_R;
   else if (vx) id = (face < 0 ? P_HERO_RUN_L0 : P_HERO_RUN_R0) + anim * 5 / 18 % 4;
