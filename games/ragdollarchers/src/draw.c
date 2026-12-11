@@ -738,6 +738,6 @@ void draw_world(unsigned hud) {
     else if (g.mode == MODE_COOP && g.prog && !g.prog->coop_ai)
       key_line("TOP XNT LN SQUARE  BOTTOM ARROWS OK  BACK PAUSE");
     else
-      key_line("UP DOWN AIM  OK SHOOT  SHIFT JUMP  1 2 3 ARROWS  BACK PAUSE");
+      key_line("UP DOWN AIM  HOLD OK SHOOT  SHIFT JUMP  1 2 3 ARROWS  BACK PAUSE");
   }
 }

@@ -541,7 +541,8 @@ static int spawn_archer(float x, float foot_y, int8_t facing, uint8_t team, bool
     } else {
       a->arrow_id = 0;
     }
-    a->ai_timer = rng_range(0.7f, 1.5f);
+    /* (the weak first bots give a new player time to aim) */
+    a->ai_timer = a->aim_factor >= 3.8f ? rng_range(2.5f, 3.5f) : rng_range(0.7f, 1.5f);
   }
   return slot;
 }
@@ -1531,7 +1532,7 @@ static void step_archer_ai(int idx) {
       const ArrowSpec *sp = &ARROW_SPECS[a->arrow_id < ARROW_COUNT ? a->arrow_id : 0];
       float ideal = solve_ballistic_angle(sx, sy, tx, ty, v, 9.81f * sp->grav_scale, a->facing);
       /* Spread scaled by AimFactor (weak early bots miss more so players can learn, scaling up!) */
-      float spread = a->aim_factor * (a->aim_factor >= 3.8f ? 0.068f : 0.042f);
+      float spread = a->aim_factor * (a->aim_factor >= 3.8f ? 0.1f : 0.042f);
       a->ai_target_angle = clampf(ideal + rng_range(-spread, spread), -0.65f, 1.25f);
       a->drawing = true;
       a->pull = 0.0f;
@@ -1546,8 +1547,8 @@ static void step_archer_ai(int idx) {
       if (g.mode != MODE_MENU) fire_archer_bow(idx, a->pull);
       a->drawing = false;
       a->pull = 0.0f;
-      float base_lo = (a->boss_kind != BOSS_NONE) ? 0.95f : (a->aim_factor >= 3.8f ? 1.75f : 1.25f);
-      float base_hi = (a->boss_kind != BOSS_NONE) ? 1.65f : (a->aim_factor >= 3.8f ? 2.65f : 2.25f);
+      float base_lo = (a->boss_kind != BOSS_NONE) ? 0.95f : (a->aim_factor >= 3.8f ? 2.5f : 1.25f);
+      float base_hi = (a->boss_kind != BOSS_NONE) ? 1.65f : (a->aim_factor >= 3.8f ? 3.5f : 2.25f);
       a->ai_timer = rng_range(base_lo, base_hi);
     }
   }
@@ -1637,9 +1638,7 @@ static void step_player_input(int idx, uint32_t keys, uint32_t prev_keys) {
       }
     }
   } else if (fire_rel && a->drawing) {
-    if (a->pull >= 0.18f) {
-      fire_archer_bow(idx, a->pull);
-    }
+    fire_archer_bow(idx, a->pull);   /* (a tap too: the weakest shot) */
     a->drawing = false;
     a->pull = 0.0f;
   } else {
