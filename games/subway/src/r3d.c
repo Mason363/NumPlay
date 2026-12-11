@@ -1,5 +1,8 @@
 /* The 3D renderer (r3d.h): polygons in a list, drawn band by band with a depth buffer. */
 #include "r3d.h"
+#ifdef __ARM_FEATURE_SIMD32
+#include <arm_acle.h>
+#endif
 
 #define NEAR 0.35f
 #define FAR 190.0f
@@ -525,12 +528,12 @@ void r_cube(float x0, float y0, float z0, float x1, float y1, float z1, uint32_t
 /* an edge crossing the band: where it starts, its slope, and its light and texture place likewise */
 typedef struct {
   float y0, y1, x, dx, s, ds, u, du, v, dv;
+  int iy0, iy1;   /* the first row whose middle is at y0, at y1 or below */
 } Edge;
 
 /* texels in 16.16 (kept within reach: they repeat anyway) */
 static inline int32_t fix16(float t) {
-  if (t > 16000) t = 16000;
-  if (t < -16000) t = -16000;
+  t = __builtin_fminf(__builtin_fmaxf(t, -16000), 16000);   /* (one instruction each where there are) */
   return (int32_t)(t * 65536.0f);
 }
 
@@ -548,6 +551,9 @@ __attribute__((always_inline)) static inline uint32_t tex_run(uint16_t *zp, cons
                                                               const Texture *tx, int light, int WL, int HL) {
   const uint8_t *px = tx->px;
   const uint16_t *pal = tx->pal;
+#ifdef __arm__
+  __asm__ volatile("" : "+r"(px), "+r"(pal));   /* (in registers through the run, not before it: the run has them) */
+#endif
   bool clear = tx->clear;
   /* u and v in one word, so that the loop has the registers it needs: v's place in the picture in the top 16 bits (its
    * hl bits and their fraction), u's in the low 16; a step carries from u into v only as u comes round the picture,
@@ -556,28 +562,43 @@ __attribute__((always_inline)) static inline uint32_t tex_run(uint16_t *zp, cons
   uint32_t wm = (1u << wl) - 1, vs = 32 - hl, us = 16 - wl;
   uint32_t uv = (vv >> hl) << 16 | ((uu >> wl) & 0xFFFF), duv = ((dv >> hl) << 16) + (uint32_t)((int32_t)du >> wl);
 #define TEXEL ((uv >> vs) << wl | (uv >> us & wm))
-  /* (three loops: the plain one kept as short as can be) */
+  /* (three loops: the plain one kept as short as can be; a colour found from its depth's place, a step from it) */
+  uintptr_t co = (uintptr_t)cp - (uintptr_t)zp;
+#define CP (*(uint16_t *)((uintptr_t)zp + co))
+#ifdef __arm__
+#define KEEP(z) __asm__("" : "+r"(z))   /* (the depth after the run: the loop's, not worked out again from the start) */
+#else
+#define KEEP(z)
+#endif
   if (light >= 32 && !clear) {
-    for (; zp < ze; zp++, cp++, z += da, uv += duv) {
+    for (; zp < ze; zp++, z += da, uv += duv) {
       uint16_t d = (uint16_t)(z >> 16);
-      if (d > *zp) *zp = d, *cp = pal[px[TEXEL]];
+      if (d > *zp) *zp = d, CP = pal[px[TEXEL]];
+      KEEP(z);
     }
+    return z;
   } else if (light >= 32) {
-    for (; zp < ze; zp++, cp++, z += da, uv += duv) {
+    for (; zp < ze; zp++, z += da, uv += duv) {
       uint16_t d = (uint16_t)(z >> 16);
-      if (d <= *zp) continue;
+      if (d <= *zp) goto next;
       uint8_t t = px[TEXEL];
-      if (t) *zp = d, *cp = pal[t];
+      if (t) *zp = d, CP = pal[t];
 #ifdef HOST
       if (t) r_stat_written++;
       else {
         r_stat_holes++;
         extern int r_show_holes;
-        if (r_show_holes) *cp = 0xF81F;
+        if (r_show_holes) CP = 0xF81F;
       }
 #endif
+    next:
+      KEEP(z);
     }
-  } else {
+    return z;
+  }
+#undef CP
+#undef KEEP
+  {
     for (; zp < ze; zp++, cp++, z += da, uv += duv) {
       uint16_t d = (uint16_t)(z >> 16);
       if (d <= *zp) continue;
@@ -590,6 +611,7 @@ __attribute__((always_inline)) static inline uint32_t tex_run(uint16_t *zp, cons
   return z;
 }
 
+#if NP_SOFT_FLOAT
 /* (each its own function: the run's loop has the registers to itself) */
 #define TEX_RUN(name, WL, HL)                                                                                          \
   __attribute__((noinline)) static uint32_t name(uint16_t *zp, const uint16_t *ze, uint16_t *cp, uint32_t z, uint32_t da, \
@@ -611,7 +633,100 @@ static uint32_t (*tex_run_of(const Texture *tx))(uint16_t *, const uint16_t *, u
   return s == 0x78 ? tex_run78 : s == 0x77 ? tex_run77 : s == 0x87 ? tex_run87 : s == 0x88 ? tex_run88 : s == 0x76 ? tex_run76
          : s == 0x66 ? tex_run66 : tex_run0;
 }
+#else
+/* 16 pixels from zp all behind what is drawn there, for sure: the nearest of them (at one end) behind every depth there */
+static inline bool behind16(const uint16_t *zp, uint32_t z, int32_t da) {
+  int64_t zl = (int64_t)z + (int64_t)da * 15;
+  if ((uint64_t)zl >> 32) return false;   /* (the depths would wrap round) */
+  uint32_t m = (da > 0 ? (uint32_t)zl : z) >> 16;
+#ifdef __ARM_FEATURE_SIMD32
+  /* (two at a time: what the nearest has over each, nothing when behind) */
+  typedef uint32_t Pair __attribute__((aligned(2), may_alias));   /* (on a word or not) */
+  const Pair *w = (const Pair *)(const void *)zp;
+  uint32_t mm = m | m << 16;
+  return !(__uqsub16(mm, w[0]) | __uqsub16(mm, w[1]) | __uqsub16(mm, w[2]) | __uqsub16(mm, w[3]) | __uqsub16(mm, w[4]) |
+           __uqsub16(mm, w[5]) | __uqsub16(mm, w[6]) | __uqsub16(mm, w[7]));
+#else
+  for (int i = 0; i < 16; i++)
+    if (m > zp[i]) return false;
+  return true;
+#endif
+}
 
+/* a row of a picture in perspective from x0 to x1: its depth z at x0 stepping by da, its planes qz qu qv at x0's middle
+ * stepping by pa ua va. u and v exactly every 16 pixels, straight lines between; a run of 16 all behind what is drawn
+ * is passed over without its texture places */
+__attribute__((always_inline)) static inline void persp_row(uint16_t *zb, uint16_t *cb, int x0, int x1, uint32_t z,
+                                                            uint32_t da, float qz, float qu, float qv, float pa, float ua,
+                                                            float va, const Texture *tx, int light, int WL, int HL) {
+  int32_t u = 0, v = 0;
+  bool known = false;   /* u and v are those at x */
+  for (int x = x0; x < x1;) {
+    int n = x1 - x < 16 ? x1 - x : 16;
+    uint16_t *zp = zb + x, *ze = zp + n;
+    float fn = (float)n;
+    float qz2 = qz + pa * fn, qu2 = qu + ua * fn, qv2 = qv + va * fn;
+    /* (any pixel in front? the run starts at the first one) */
+    uint32_t zt = z;
+    uint16_t *zq = zp;
+    if ((uint16_t)(zt >> 16) <= *zq) {
+      if (n == 16 && behind16(zp, z, (int32_t)da)) zq = ze, zt = z + 16 * da;
+      else
+        do zt += da;
+        while (++zq < ze && (uint16_t)(zt >> 16) <= *zq);
+    }
+#ifdef HOST
+    r_stat_chunks++;
+#endif
+    if (zq == ze) {
+#ifdef HOST
+      r_stat_skips++;
+#endif
+      z = zt, x += n;
+      qz = qz2, qu = qu2, qv = qv2;
+      known = false;
+      continue;
+    }
+    if (!known) {
+      float iz = 1 / __builtin_fmaxf(qz, 1);   /* (under 1 counts as 1) */
+      u = fix16(qu * iz), v = fix16(qv * iz);
+    }
+    float iz2 = 1 / __builtin_fmaxf(qz2, 1);
+    int32_t u2 = fix16(qu2 * iz2), v2 = fix16(qv2 * iz2);
+    uint32_t du, dv;
+    if (n == 16) du = (uint32_t)((u2 - u) >> 4), dv = (uint32_t)((v2 - v) >> 4);
+    else du = (uint32_t)((u2 - u) / n), dv = (uint32_t)((v2 - v) / n);
+    uint32_t k = (uint32_t)(zq - zp);
+    z = tex_run(zq, ze, cb + x + k, zt, da, (uint32_t)u + du * k, du, (uint32_t)v + dv * k, dv, tx, light, WL, HL);
+    x += n;
+    qz = qz2, qu = qu2, qv = qv2, u = u2, v = v2;
+    known = true;
+  }
+}
+typedef void PerspRow(uint16_t *, uint16_t *, int, int, uint32_t, uint32_t, float, float, float, float, float, float,
+                      const Texture *, int);
+/* (each its own function, for a picture's size) */
+#define PERSP_ROW(name, WL, HL)                                                                                        \
+  __attribute__((noinline)) static void name(uint16_t *zb, uint16_t *cb, int x0, int x1, uint32_t z, uint32_t da, float qz, \
+                                             float qu, float qv, float pa, float ua, float va, const Texture *tx,        \
+                                             int light) {                                                                 \
+    persp_row(zb, cb, x0, x1, z, da, qz, qu, qv, pa, ua, va, tx, light, WL, HL);                                       \
+  }
+PERSP_ROW(persp_row78, 7, 8)   /* (the streets) */
+PERSP_ROW(persp_row77, 7, 7)   /* (the wagons) */
+PERSP_ROW(persp_row87, 8, 7)   /* (the trains' heads) */
+PERSP_ROW(persp_row88, 8, 8)   /* (the elevated line, the stations, the tunnel) */
+PERSP_ROW(persp_row76, 7, 6)   /* (the barriers) */
+PERSP_ROW(persp_row66, 6, 6)   /* (the coins) */
+PERSP_ROW(persp_row0, 0, 0)
+static PerspRow *persp_row_of(const Texture *tx) {
+  int s = tx->wl << 4 | tx->hl;
+  return s == 0x78 ? persp_row78 : s == 0x77 ? persp_row77 : s == 0x87 ? persp_row87 : s == 0x88 ? persp_row88
+         : s == 0x76 ? persp_row76 : s == 0x66 ? persp_row66 : persp_row0;
+}
+#endif
+
+#if !NP_SOFT_FLOAT
 static void raster(const Poly *q) {
   int ya = q->y0 > r_y0 ? q->y0 : r_y0, yb = q->y1 < r_y1 ? q->y1 : r_y1;
   if (ya >= yb) return;
@@ -643,6 +758,7 @@ static void raster(const Poly *q) {
     E = &e[side][k];
     float h = 1 / (by - ay), xa = pp[ka].x * (1 / SUB), xb = pp[kb].x * (1 / SUB);
     E->y0 = ay, E->y1 = by;
+    E->iy0 = (pp[ka].y + 3) >> 3, E->iy1 = (pp[kb].y + 3) >> 3;   /* (y + 0.5 >= Y / 8) */
     E->dx = (xb - xa) * h, E->x = xa - ay * E->dx;
     if (at) {
       float sa = (float)(at[ka] & 255), sb = (float)(at[kb] & 255);
@@ -663,130 +779,102 @@ static void raster(const Poly *q) {
   int alpha = q->alpha >> 3;
   float qa = q->a > 30000 ? 30000 : q->a < -30000 ? -30000 : q->a;   /* (seen nearly edge-on) */
   int32_t da = (int32_t)(qa * 65536.0f);
-  int li = 0, ri = 0;
-  for (int y = ya; y < yb; y++) {
-    float yc = (float)y + 0.5f;
-    while (li < ne[0] - 1 && yc >= e[0][li].y1) li++;
-    while (ri < ne[1] - 1 && yc >= e[1][ri].y1) ri++;
-    const Edge *L = &e[0][li], *R = &e[1][ri];
-    if (yc < L->y0 || yc >= L->y1 || yc < R->y0 || yc >= R->y1) continue;
-    float xl = L->x + yc * L->dx, xr = R->x + yc * R->dx;
-    if (xl > xr) {
-      float t = xl;
-      xl = xr, xr = t;
-      const Edge *T = L;
-      L = R, R = T;
+  const UV *w = kind == K_PERSP ? &uvs[q->at] : NULL;
+  PerspRow *prow = kind == K_PERSP ? persp_row_of(tx) : NULL;
+  uint16_t *const cbuf = r_col;
+  const int row0 = -r_y0 * SCREEN_W;
+  /* rows in spans between the edges' ends: the same left and right edges through each */
+  for (int y = ya, li = 0, ri = 0; y < yb;) {
+    while (li < ne[0] - 1 && y >= e[0][li].iy1) li++;
+    while (ri < ne[1] - 1 && y >= e[1][ri].iy1) ri++;
+    const Edge *EL = &e[0][li], *ER = &e[1][ri];
+    int lo = EL->iy0 > ER->iy0 ? EL->iy0 : ER->iy0, hi = EL->iy1 < ER->iy1 ? EL->iy1 : ER->iy1;
+    if (hi > yb) hi = yb;
+    if (y < lo) {   /* (none until both have begun, or one ends first and the next takes over) */
+      int to = lo;
+      if (li < ne[0] - 1 && EL->iy1 < to) to = EL->iy1;
+      if (ri < ne[1] - 1 && ER->iy1 < to) to = ER->iy1;
+      y = to;
+      continue;
     }
-    int x0 = xl <= -1 ? 0 : (int)(xl + 0.5f), x1 = xr >= SCREEN_W ? SCREEN_W : (int)(xr + 0.5f);
-    if (x0 < 0) x0 = 0;
-    if (x0 >= x1) continue;
-    float zf = q->a * ((float)x0 + 0.5f) + q->b * yc + q->c;
-    if (zf < 0) zf = 0;
-    if (zf > 65535) zf = 65535;
-    uint32_t z = (uint32_t)(zf * 65536.0f);
-    uint16_t *zb = zbuf + (y - r_y0) * SCREEN_W, *cb = r_col + (y - r_y0) * SCREEN_W;
+    if (y >= hi) break;   /* (an edge that ended with none after it) */
+    for (; y < hi; y++) {
+      float yc = (float)y + 0.5f;
+      const Edge *L = EL, *R = ER;
+      float xl = L->x + yc * L->dx, xr = R->x + yc * R->dx;
+      if (xl > xr) {
+        float t = xl;
+        xl = xr, xr = t;
+        const Edge *T = L;
+        L = R, R = T;
+      }
+      int x0 = xl <= -1 ? 0 : (int)(xl + 0.5f), x1 = xr >= SCREEN_W ? SCREEN_W : (int)(xr + 0.5f);
+      if (x0 < 0) x0 = 0;
+      if (x0 >= x1) continue;
+      float zf = q->a * ((float)x0 + 0.5f) + q->b * yc + q->c;
+      if (zf < 0) zf = 0;
+      if (zf > 65535) zf = 65535;
+      uint32_t z = (uint32_t)(zf * 65536.0f);
+      uint16_t *zb = zbuf + (row0 + y * SCREEN_W), *cb = cbuf + (row0 + y * SCREEN_W);
 #ifdef HOST
-    r_stat_rows++;
-    r_stat[kind] += (uint32_t)(x1 - x0);
-    if (kind == K_PERSP) r_stat_tex[q->color] += (uint32_t)(x1 - x0);
-    for (int x = x0; x < x1; x++) r_heat[y * SCREEN_W + x]++;
+      r_stat_rows++;
+      r_stat[kind] += (uint32_t)(x1 - x0);
+      if (kind == K_PERSP) r_stat_tex[q->color] += (uint32_t)(x1 - x0);
+      for (int x = x0; x < x1; x++) r_heat[y * SCREEN_W + x]++;
 #endif
-    if (kind == K_FLAT) {
-      if (alpha >= 31) {
-        for (int x = x0; x < x1; x++, z += (uint32_t)da) {
+      if (kind == K_FLAT) {
+        if (alpha >= 31) {
+          for (int x = x0; x < x1; x++, z += (uint32_t)da) {
+            uint16_t zz = (uint16_t)(z >> 16);
+            if (zz > zb[x]) zb[x] = zz, cb[x] = col;
+          }
+        } else {
+          for (int x = x0; x < x1; x++, z += (uint32_t)da)
+            if ((uint16_t)(z >> 16) > zb[x]) cb[x] = r_mix565(cb[x], col, alpha);
+        }
+        continue;
+      }
+      if (kind == K_PERSP) {
+        float fx = (float)x0 + 0.5f;
+        float qz = q->a * fx + q->b * yc + q->c, qu = w->ua * fx + w->ub * yc + w->uc, qv = w->va * fx + w->vb * yc + w->vc;
+        prow(zb, cb, x0, x1, z, (uint32_t)da, qz, qu, qv, q->a, w->ua, w->va, tx, q->alpha);
+        continue;
+      }
+      /* shaded, and maybe textured: the light and the texture place from the edges, across */
+      float sl = L->s + yc * L->ds, sr = R->s + yc * R->ds, span = xr - xl > 0.01f ? 1 / (xr - xl) : 0;
+      float off = (float)x0 + 0.5f - xl;
+      float dsx = (sr - sl) * span;
+      int32_t s = (int32_t)((sl + dsx * off) * 65536.0f), ds = (int32_t)(dsx * 65536.0f);
+      if (kind == K_SHADE) {
+        for (int x = x0; x < x1; x++, z += (uint32_t)da, s += ds) {
           uint16_t zz = (uint16_t)(z >> 16);
-          if (zz > zb[x]) zb[x] = zz, cb[x] = col;
+          if (zz <= zb[x]) continue;
+          int k = s >> 19;   /* 0..255 to 0..32 */
+          zb[x] = zz, cb[x] = k >= 32 ? col : r_mix565(0, col, k < 0 ? 0 : k);
         }
       } else {
-        for (int x = x0; x < x1; x++, z += (uint32_t)da)
-          if ((uint16_t)(z >> 16) > zb[x]) cb[x] = r_mix565(cb[x], col, alpha);
-      }
-      continue;
-    }
-    if (kind == K_PERSP) {
-      const UV *w = &uvs[q->at];
-      int light = q->alpha;
-      uint32_t (*run)(uint16_t *, const uint16_t *, uint16_t *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t,
-                      const Texture *, int) = tex_run_of(tx);
-      /* u and v exactly every 16 pixels, straight lines between; a run of 16 all behind what is drawn is passed
-       * over without its texture places */
-      float fx = (float)x0 + 0.5f;
-      float qz = q->a * fx + q->b * yc + q->c, qu = w->ua * fx + w->ub * yc + w->uc, qv = w->va * fx + w->vb * yc + w->vc;
-      int32_t u = 0, v = 0;
-      bool known = false;   /* u and v are those at x */
-      for (int x = x0; x < x1;) {
-        int n = x1 - x < 16 ? x1 - x : 16;
-        uint16_t *zp = zb + x, *cp = cb + x, *ze = zp + n;
-        float fn = (float)n;
-        float qz2 = qz + q->a * fn, qu2 = qu + w->ua * fn, qv2 = qv + w->va * fn;
-        /* (any pixel in front? the run starts at the first one) */
-        uint32_t zt = z;
-        uint16_t *zq = zp;
-        do {
-          if ((uint16_t)(zt >> 16) > *zq) break;
-          zt += (uint32_t)da;
-        } while (++zq < ze);
-#ifdef HOST
-        r_stat_chunks++;
-#endif
-        if (zq == ze) {
-#ifdef HOST
-          r_stat_skips++;
-#endif
-          z = zt, x += n;
-          qz = qz2, qu = qu2, qv = qv2;
-          known = false;
-          continue;
+        float ul = L->u + yc * L->du, ur = R->u + yc * R->du, vl = L->v + yc * L->dv, vr = R->v + yc * R->dv;
+        float dux = (ur - ul) * span, dvx = (vr - vl) * span;
+        /* (texture places are in 1/4 texels) */
+        int32_t u = (int32_t)((ul + dux * off) * 16384.0f), du = (int32_t)(dux * 16384.0f);
+        int32_t v = (int32_t)((vl + dvx * off) * 16384.0f), dv = (int32_t)(dvx * 16384.0f);
+        uint32_t wm = (1u << tx->wl) - 1, hm = (1u << tx->hl) - 1;
+        int wl = tx->wl, clear = tx->clear;
+        for (int x = x0; x < x1; x++, z += (uint32_t)da, s += ds, u += du, v += dv) {
+          uint16_t zz = (uint16_t)(z >> 16);
+          if (zz <= zb[x]) continue;
+          uint8_t t = tx->px[(((uint32_t)v >> 16) & hm) << wl | (((uint32_t)u >> 16) & wm)];
+          if (clear && !t) continue;
+          int k = s >> 19;
+          uint16_t c = tx->pal[t];
+          zb[x] = zz, cb[x] = k >= 32 ? c : r_mix565(0, c, k < 0 ? 0 : k);
         }
-        if (!known) {
-          float iz = qz > 1 ? 1 / qz : 1;
-          u = fix16(qu * iz), v = fix16(qv * iz);
-        }
-        float iz2 = qz2 > 1 ? 1 / qz2 : 1;
-        int32_t u2 = fix16(qu2 * iz2), v2 = fix16(qv2 * iz2);
-        uint32_t du, dv;
-        if (n == 16) du = (uint32_t)((u2 - u) >> 4), dv = (uint32_t)((v2 - v) >> 4);
-        else du = (uint32_t)((u2 - u) / n), dv = (uint32_t)((v2 - v) / n);
-        uint32_t k = (uint32_t)(zq - zp);
-        z = run(zq, ze, cp + k, zt, (uint32_t)da, (uint32_t)u + du * k, du, (uint32_t)v + dv * k, dv, tx, light);
-        x += n;
-        qz = qz2, qu = qu2, qv = qv2, u = u2, v = v2;
-        known = true;
-      }
-      continue;
-    }
-    /* shaded, and maybe textured: the light and the texture place from the edges, across */
-    float sl = L->s + yc * L->ds, sr = R->s + yc * R->ds, span = xr - xl > 0.01f ? 1 / (xr - xl) : 0;
-    float off = (float)x0 + 0.5f - xl;
-    float dsx = (sr - sl) * span;
-    int32_t s = (int32_t)((sl + dsx * off) * 65536.0f), ds = (int32_t)(dsx * 65536.0f);
-    if (kind == K_SHADE) {
-      for (int x = x0; x < x1; x++, z += (uint32_t)da, s += ds) {
-        uint16_t zz = (uint16_t)(z >> 16);
-        if (zz <= zb[x]) continue;
-        int k = s >> 19;   /* 0..255 to 0..32 */
-        zb[x] = zz, cb[x] = k >= 32 ? col : r_mix565(0, col, k < 0 ? 0 : k);
-      }
-    } else {
-      float ul = L->u + yc * L->du, ur = R->u + yc * R->du, vl = L->v + yc * L->dv, vr = R->v + yc * R->dv;
-      float dux = (ur - ul) * span, dvx = (vr - vl) * span;
-      /* (texture places are in 1/4 texels) */
-      int32_t u = (int32_t)((ul + dux * off) * 16384.0f), du = (int32_t)(dux * 16384.0f);
-      int32_t v = (int32_t)((vl + dvx * off) * 16384.0f), dv = (int32_t)(dvx * 16384.0f);
-      uint32_t wm = (1u << tx->wl) - 1, hm = (1u << tx->hl) - 1;
-      int wl = tx->wl, clear = tx->clear;
-      for (int x = x0; x < x1; x++, z += (uint32_t)da, s += ds, u += du, v += dv) {
-        uint16_t zz = (uint16_t)(z >> 16);
-        if (zz <= zb[x]) continue;
-        uint8_t t = tx->px[(((uint32_t)v >> 16) & hm) << wl | (((uint32_t)u >> 16) & wm)];
-        if (clear && !t) continue;
-        int k = s >> 19;
-        uint16_t c = tx->pal[t];
-        zb[x] = zz, cb[x] = k >= 32 ? c : r_mix565(0, c, k < 0 ? 0 : k);
       }
     }
   }
 }
+
+#endif
 
 #if NP_SOFT_FLOAT
 /* ---------------------------------------------------------------- the same in integers
