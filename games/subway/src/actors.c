@@ -264,25 +264,33 @@ void actors_pickup(const Item *it, float t) {
   float lt = scene_light(it->z);
   float bob = 0.1f * fsin(t * 3 + it->z);
   const Model *m;
-  float turn = t * 2.4f + it->z, size = 1;
+  float turn = t * 2.4f + it->z, size = 1.3f;   /* (a power-up a size bigger: it shows from far off) */
+  bool key = it->kind == I_KEY;
   switch (it->kind) {
     case I_MAGNET: m = &model_p_magnet; break;
     case I_JETPACK: m = &model_p_jetpack; break;
     case I_SNEAKERS: m = &model_p_sneakers; break;
     case I_DOUBLE: m = &model_p_double; break;
-    case I_MYSTERY: m = &model_p_mystery, turn *= 0.5f, size = 0.85f; break;
-    default: m = &model_p_key; break;
+    case I_MYSTERY: m = &model_p_mystery, turn *= 0.5f, size = 1.1f; break;
+    default: m = &model_p_key, size = 1; break;
   }
-  M34 w = translate(it->x, it->y + bob, it->z), ry = rot_y(turn);
+  float y = it->y + bob;
+  M34 w = translate(it->x, y, it->z), ry = rot_y(turn);
   w = mul(&w, &ry);
-  if (size != 1) {
-    for (int i = 0; i < 3; i++) w.m[i] *= size, w.m[4 + i] *= size, w.m[8 + i] *= size;
+  for (int i = 0; i < 3; i++) w.m[i] *= size, w.m[4 + i] *= size, w.m[8 + i] *= size;
+  draw_rigid(m, &w, key ? lt : lt * 1.3f);
+  /* the game's glow behind it (white, a key's blue): a power-up stands out from the tracks' browns and reds */
+  static const float k[8][2] = {{0, 1}, {0.707f, 0.707f}, {1, 0}, {0.707f, -0.707f}, {0, -1}, {-0.707f, -0.707f}, {-1, 0}, {-0.707f, 0.707f}};
+  for (int ring = 0; ring < 2; ring++) {
+    float r = (ring ? 0.5f : 0.85f) * size;
+    V3 v[8];
+    for (int i = 0; i < 8; i++) v[i] = (V3){it->x + k[i][0] * r, y + 0.1f + k[i][1] * r, it->z + 0.4f};
+    r_poly(v, 8, key ? 0x8FDCFF : 0xFFF6D0, P_ALPHA | P_NOHAZE | P_TWOSIDED, ring ? 190 : 110);
   }
-  draw_rigid(m, &w, lt);
   /* a soft glow on the ground under it */
   float gy = world_ground(it->x, it->z, it->y) + 0.02f;
   V3 g[4] = {{it->x - 0.55f, gy, it->z + 0.55f}, {it->x + 0.55f, gy, it->z + 0.55f}, {it->x + 0.55f, gy, it->z - 0.55f}, {it->x - 0.55f, gy, it->z - 0.55f}};
-  r_poly(g, 4, it->kind == I_KEY ? 0x7FD0FF : 0xFFE680, P_ALPHA, 60);
+  r_poly(g, 4, key ? 0x7FD0FF : 0xFFE680, P_ALPHA, 60);
 }
 
 /* a coin: the game's gold coin, turning (as wide as the cosine of its turn); far away a gold disc */
