@@ -1189,22 +1189,35 @@ void gfx_poly(const float *xy, int n, color_t c, unsigned alpha, int mode) {
   for (int j = y; j < y + h; j++) {
     uint16_t *p = pix(x, j);
     float py_ = j + .5f;
-    /* [lo, hi): every edge distance > -0.5 (touched); [flo, fhi): > 0.5 (fully covered) */
-    float lo = (float)x, hi = (float)(x + w), flo = lo, fhi = hi;
+    /* [lo, hi): every edge distance > -0.5 (touched); [flo, fhi): > 0.5 (fully covered). And the edges along
+       the row: a level one's distance (nx exactly 0) is the same at every pixel, the others' are
+       nx * px + (ny * py) + nc, worked out as below; klo and khi, those that bound [lo, hi). */
+    float lo = (float)x, hi = (float)(x + w), flo = lo, fhi = hi, rm = 1e9f, rnx[8], re[8], rnc[8];
+    int rn = 0, klo = -1, khi = -1;
     bool empty = false;
     for (int k = 0; k < n && !empty; k++) {
-      float a = nx[k], d = ny[k] * py_ + nc[k];   /* distance at px is a*px + d */
+      float a = nx[k], e = ny[k] * py_, d = e + nc[k];   /* distance at px is a*px + d */
       if (a > 1e-6f) {
-        float t = (-.5f - d) / a, u = (.5f - d) / a;
-        if (t > lo) lo = t;
+        float t, u;
+        if (a == 1) t = -.5f - d, u = .5f - d;   /* (an upright edge: the same as dividing) */
+        else t = (-.5f - d) / a, u = (.5f - d) / a;
+        if (t > lo) lo = t, klo = rn;
         if (u > flo) flo = u;
       } else if (a < -1e-6f) {
-        float t = (-.5f - d) / a, u = (.5f - d) / a;
-        if (t < hi) hi = t;
+        float t, u;
+        if (a == -1) t = -(-.5f - d), u = -(.5f - d);
+        else t = (-.5f - d) / a, u = (.5f - d) / a;
+        if (t < hi) hi = t, khi = rn;
         if (u < fhi) fhi = u;
       } else {
         if (d <= -.5f) empty = true;
         if (d < .5f) fhi = flo - 1;
+      }
+      if (a == 0) {
+        if (d < rm) rm = d;
+      } else {
+        rnx[rn] = a, re[rn] = e, rnc[rn] = nc[k];
+        rn++;
       }
     }
     if (empty || hi <= lo) continue;
@@ -1215,20 +1228,6 @@ void gfx_poly(const float *xy, int n, color_t c, unsigned alpha, int mode) {
     if (f0 < i0) f0 = i0;
     if (f1 > i1) f1 = i1;
     if (f1 < f0) f1 = f0;
-    /* the edges along this row: a level one's distance (nx exactly 0) is the same at every pixel, the others'
-       are nx * px + (ny * py) + nc, worked out as below */
-    float rm = 1e9f, rnx[8], re[8], rnc[8];
-    int rn = 0;
-    for (int k = 0; k < n; k++) {
-      float e = ny[k] * py_;
-      if (nx[k] == 0) {
-        float d = e + nc[k];
-        if (d < rm) rm = d;
-      } else {
-        rnx[rn] = nx[k], re[rn] = e, rnc[rn] = nc[k];
-        rn++;
-      }
-    }
     for (int i = i0; i < i1; i++) {
       if (i == f0 && f1 > f0) {
         if (mode == BLEND_ADD) for (; i < f1; i++) p[i] = px_add(p[i], c, full);
@@ -1236,6 +1235,9 @@ void gfx_poly(const float *xy, int n, color_t c, unsigned alpha, int mode) {
         if (i >= i1) break;
       }
       float px_ = x + i + .5f, m = rm;
+      /* (the first and last pixels are mostly outside: the edge that bounds the row there shows it at once) */
+      int kq = i == i0 ? klo : i == i1 - 1 ? khi : -1;
+      if (kq >= 0 && rnx[kq] * px_ + re[kq] + rnc[kq] + .5f <= 0) continue;
       for (int k = 0; k < rn; k++) { float d = rnx[k] * px_ + re[k] + rnc[k]; if (d < m) m = d; }
       float cov = m + .5f;
       if (cov <= 0) continue;
