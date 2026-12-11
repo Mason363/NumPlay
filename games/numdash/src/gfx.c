@@ -532,8 +532,14 @@ typedef struct { float sc, cs, sn, cx, cy; int bx, by, bw, bh; } ExGeom;
 /* gfx_sprite_ex's transform and the box of the turned sprite (its flips do
    not change the box). */
 static void ex_geom(const Sprite *s, int x16, int y16, int ang16, int scale256, ExGeom *g) {
-  float sc = scale256 / 256.f, ang = ang16 / 16.f * 3.14159265f / 180.f;
-  float cs = cosf(ang), sn = sinf(ang), cx = x16 / 16.f, cy = y16 / 16.f;
+  /* (the last turn's cosine and sine are kept: sprites in a row often turn alike) */
+  static int last_ang16 = 0;
+  static float last_cs = 1, last_sn = 0;
+  if (ang16 != last_ang16) {
+    float ang = ang16 / 16.f * 3.14159265f / 180.f;
+    last_ang16 = ang16, last_cs = cosf(ang), last_sn = sinf(ang);
+  }
+  float sc = scale256 / 256.f, cs = last_cs, sn = last_sn, cx = x16 / 16.f, cy = y16 / 16.f;
   float w = s->w, h = s->h, ax = s->ax, ay = s->ay;
   float corners[4][2] = {{-ax, -ay}, {w - ax, -ay}, {-ax, h - ay}, {w - ax, h - ay}};
   float mnx = 1e9f, mny = 1e9f, mxx = -1e9f, mxy = -1e9f;

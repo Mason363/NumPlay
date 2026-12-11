@@ -353,9 +353,17 @@ static void prog_xform(const Item *it, ProgXf *m) {
   float s = PX * 0.5f * it->scale / 256;
   m->cx = it->x * 0.25f;
   m->cy = it->y * 0.25f;
-  float a = ((it->xf & 3) * 90 + it->angle / 16.f) * (3.14159265f / 180), ca = cosf(a), sa = sinf(a);
-  if (fabsf(ca) < 1e-4f) ca = 0;
-  if (fabsf(sa) < 1e-4f) sa = 0;
+  /* (the last turn's cosine and sine are kept: items in a row often turn alike) */
+  static int last_turn = 0;
+  static float last_ca = 1, last_sa = 0;
+  int turn = (it->xf & 3) << 16 | (uint16_t)it->angle;
+  if (turn != last_turn) {
+    float a = ((it->xf & 3) * 90 + it->angle / 16.f) * (3.14159265f / 180), ca = cosf(a), sa = sinf(a);
+    if (fabsf(ca) < 1e-4f) ca = 0;
+    if (fabsf(sa) < 1e-4f) sa = 0;
+    last_turn = turn, last_ca = ca, last_sa = sa;
+  }
+  float ca = last_ca, sa = last_sa;
   float fx = (it->xf & XF_FLIPX) ? -s : s, fy = (it->xf & XF_FLIPY) ? -s : s;
   m->m00 = ca * fx;
   m->m01 = sa * fy;
