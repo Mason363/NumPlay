@@ -1630,11 +1630,13 @@ int main(void) {
     if (zone != last_zone || zi != last_zi) focus_time = 0, last_zone = zone, last_zi = zi;
     else focus_time += dt;
     focus_shake = deny_t > 0 ? ((deny_t / 50) & 1 ? 2 : -2) : 0;
-    if (screen == SCR_GAME && R.phase == PH_WIN && last_phase != PH_WIN && last_phase >= 0) {
-      S.wins++;
-      save_write(1);
-    }
-    if (screen != last_screen || (screen == SCR_GAME && (R.phase != last_phase || R.blind != last_blind || R.won != last_won))) {
+    /* (a round's end shows once its last hand has scored) */
+    int ending = screen == SCR_GAME && (R.phase == PH_CASHOUT || R.phase == PH_GAMEOVER || R.phase == PH_WIN) && ui_busy();
+    if (screen != last_screen || (screen == SCR_GAME && !ending && (R.phase != last_phase || R.blind != last_blind || R.won != last_won))) {
+      if (screen == SCR_GAME && R.phase == PH_WIN && last_phase != PH_WIN && last_phase >= 0) {
+        S.wins++;
+        save_write(1);
+      }
       bg_for_phase();
       last_phase = R.phase, last_blind = R.blind, last_won = R.won;
       cash_t = 0;
@@ -1706,6 +1708,7 @@ int main(void) {
             case PH_WIN: end_input(1); break;
           }
       }
+      busy = ui_busy();  /* (a hand played just now) */
       switch (R.phase) {
         case PH_BLIND_SELECT:
           if (busy && V.nhand) draw_round(dt, 0);
