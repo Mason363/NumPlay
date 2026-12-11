@@ -44,9 +44,9 @@ $(BUILD_DIR)/brawlstars.nwa: $(SRC) $(HEADERS) $(BUILD_DIR)/data.o $(BUILD_DIR)/
 	$(Q) $(CC) $(CFLAGS) $(LDFLAGS) $(SRC) $(BUILD_DIR)/data.o $(BUILD_DIR)/icon.o -lm -o $@
 	$(Q) $(STRIP) $@
 
-data: src/data.bin
-src/data.bin src/data.h src/brawlers_data.c src/icon.png: tools/pack.py
-	python3 tools/pack.py
+# src/data.bin, data.h, brawlers_data.c and icon.png from the game's files (gamesrc, not in the repository)
+data:
+	python3 -I tools/pack.py
 
 $(BUILD_DIR):
 	@mkdir -p $@
