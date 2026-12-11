@@ -38,7 +38,7 @@ typedef struct Obj {
   uint8_t alpha;
   int8_t depth_bias;         /* drawn as if this many units lower */
   uint16_t sprs[4];          /* when walking: its sprite each way (DIR_*), 0 none */
-  uint8_t dir;
+  uint8_t dir, ddir;          /* (ddir: an npc's way when not talking) */
   int32_t tx, ty, wsp;       /* walking to (tx, ty) at wsp a frame, 1/16 unit */
   bool walking;
   uint8_t name;              /* an ACT_* (scripts find it by it) */
@@ -59,6 +59,9 @@ typedef struct {
   int runtimer;
   bool run;
   uint16_t steps;
+  int32_t hs, vs;            /* a cutscene's hspeed and vspeed (1/16 unit a frame), while frozen */
+  int32_t fx, fy;            /* (their fractions) */
+  int32_t ispd, imgf;        /* a cutscene's sprite's image_speed and image_index (1/16) */
 } Player;
 extern Player pl;
 
@@ -68,6 +71,7 @@ extern bool cam_locked;       /* a cutscene moves the camera */
 extern uint8_t g_fade;        /* 0 clear .. 255 g_fade_col, over the room */
 extern uint16_t g_fade_col;   /* (black, 0, unless a cutscene says) */
 extern int g_shake;
+extern bool g_tiles_hidden;   /* the room's tiles not drawn (tile_layer_hide) */
 
 const RoomInfo *world_room_info(void);
 bool world_dark(void);                  /* the room is the Dark World's (halved) */
@@ -83,6 +87,7 @@ bool world_box_free(int x0, int y0, int x1, int y1, bool enemy);   /* (enemy: th
 void world_camera(void);
 void world_fade_to(int room, int entrance);
 bool world_fading(void);
+bool world_fading_out(void);
 void world_fade_in(void);
 bool world_marker(int obj, int *x, int *y);        /* where the room's instance of obj is */
 bool world_inst(int obj, int k, Inst *out);        /* the room's k-th instance of obj */
@@ -112,4 +117,6 @@ void follow_place(int c, int x, int y, int dir);   /* (after a cutscene: a follo
 void pl_walk_to(int x, int y, int sp);
 bool pl_walking(void);
 void pl_face(int dir);
+void pl_speed(int hs16, int vs16, int ispd16);    /* hspeed, vspeed, image_speed (1/16), as obj_mainchara's */
+void pl_halt(void);                               /* scr_halt */
 #endif

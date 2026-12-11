@@ -156,6 +156,12 @@ void gfx_sprite_ex(uint16_t s, int i, int x, int y, int scale_x, int scale_y, in
   it->seed = (uint32_t)angle;
 }
 
+void gfx_sprite_ex_blend(uint16_t s, int i, int x, int y, int scale_x, int scale_y, int angle, uint16_t color, uint8_t alpha) {
+  int n = nitems;
+  gfx_sprite_ex(s, i, x, y, scale_x, scale_y, angle, color, alpha);
+  if (nitems > n && color != 0xFFFF) items[n].color = 2, items[n].extra = color;
+}
+
 void gfx_tiles(int wx, int wy, bool front) {
   Item *it = add(I_TILES, 0, 0, SCREEN_W, SCREEN_H);
   if (it) it->x = (int16_t)wx, it->y = (int16_t)wy, it->flags = front;

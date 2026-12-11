@@ -14,6 +14,7 @@ typedef struct TxtCtx {
   int img;                   /* its image_index */
   uint16_t spr;              /* its sprite (an npc's create sets it) */
   uint16_t tspr[4];          /* facing Kris while talking: down, right, up, left (DIR_*) */
+  int dfacing;               /* the way it faces when not talking (an index of tspr) */
   int fc, fe;                /* the face the box starts with */
   int choice, facing, msc, arg, arg1;
   int type;                  /* its own (an npc's create sets it: which one it is) */

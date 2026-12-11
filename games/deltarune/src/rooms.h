@@ -36,6 +36,7 @@ void lw_setup(int room);
 int lw_event(Ev *c);
 void lw_step(void);
 void lw_draw(void);
+void lw_draw_under(void);
 void room_draw_under(void);        /* what a room draws on its floor, under everyone (glowing tiles...) */
 void dw_setup(int room);
 int dw_event(Ev *c);

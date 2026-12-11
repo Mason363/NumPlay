@@ -489,6 +489,13 @@ static bool box_refill(void) {
   return true;
 }
 void text_on_choice(void (*hook)(int choice)) { choice_hook = hook; }
+/* the choice made for the player (obj_choicer_old's mychoice and event_user(0)) */
+void text_choose(int c) {
+  if (!box_open || !g_choice_n) return;
+  g_choice = g_choice_sel = c, g_choice_n = 0, chose = true;
+  if (!box_refill()) box.done = true;
+  if (box.done) box_open = false, choice_hook = NULL;
+}
 bool text_chose(void) { return chose; }
 
 void text_open(void) {

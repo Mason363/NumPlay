@@ -68,6 +68,7 @@ class Tr:
         e = re.sub(r"\broom (==|!=|<|>|<=|>=) (\d+)\b", lambda m: "g_room %s %s" % (m.group(1), self.rooms[int(m.group(2))]), e)
         e = re.sub(r'scr_84_get_lang_string\("([^"]+)"\)', r"\1", e)
         e = re.sub(r"\bsprite_index (==|!=) (\d+)\b", lambda m: "sprite_index %s %s" % (m.group(1), self.spr[int(m.group(2))]), e)
+        e = re.sub(r"\b([drlu])tsprite (==|!=) (\d+)\b", lambda m: "c->tspr[%d] %s %s" % ("drul".index(m.group(1)), m.group(2), self.spr[int(m.group(3))]), e)
         for pat, rep in VARS:
             e = re.sub(pat, rep, e)
         e = e.replace("\\", "\\\\")
@@ -129,6 +130,11 @@ class Tr:
         m = re.match(r"([drlu])tsprite = (\d+)$", ln)
         if m:
             return "c->tspr[%d] = %s;" % ("drul".index(m.group(1)), self.spr[int(m.group(2))])
+        m = re.match(r"(d?facing) = (\d)$", ln)
+        if m:
+            return "c->dfacing = %s;" % m.group(2) if m.group(1) == "dfacing" else "/* gml: %s */" % ln
+        if ln == "scr_npcdir()":
+            return "if (c->tspr[c->dfacing]) c->spr = c->tspr[c->dfacing];"
         m = re.match(r"scr_noface\((\d+)\)$", ln)
         if m:
             return "NOFACE(%s);" % m.group(1)

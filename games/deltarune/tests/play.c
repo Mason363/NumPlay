@@ -122,7 +122,7 @@ static bool go_plan(int tx, int ty) {
 }
 static uint32_t path_keys(void) {
   if (!path_at || !*path_at) return 0;
-  if (g_mode != MODE_WORLD || text_active() || event_blocking() || world_fading()) return 0;
+  if (g_mode != MODE_WORLD || text_active() || event_blocking() || world_fading() || pl.frozen) return 0;
   if (go_n && path_room != g_room) {
     /* a door took Kris on before the point: the next one */
     go_n = 0;

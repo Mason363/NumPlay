@@ -43,7 +43,8 @@ void text_close(void);
 /* after a \\C choice, hook(choice) may give the box more messages (text_add...): it goes on with them, as
  * the original's scr_text(global.msc + 1) does; once, then the hook is cleared */
 void text_on_choice(void (*hook)(int choice));
-bool text_chose(void);                        /* the box closed on a choice */
+bool text_chose(void);
+void text_choose(int c);                       /* the choice made for the player */                        /* the box closed on a choice */
 
 /* a writer anywhere (the battle's text, a bubble): the same marks */
 typedef struct {

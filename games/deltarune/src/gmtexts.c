@@ -2429,7 +2429,7 @@ void gm_npc_facing_create(TxtCtx *c) {
   c->tspr[2] = spr_toriel_ut;
   /* gml: myinteract = 0 */
   /* gml: facing = 0 */
-  /* gml: dfacing = 0 */
+  c->dfacing = 0;
   c->ispd = 0;
   c->talked = 0;
   /* gml: ourcase = 0 */
@@ -2443,7 +2443,7 @@ L164:;
   /* gml: depthcancel = 0 */
   if (!(g_room == room_alphysclass)) goto L768;
   /* gml: facing = 2 */
-  /* gml: dfacing = 2 */
+  c->dfacing = 2;
   /* gml: ourcase = 1 */
   if (!(c->y < 172)) goto L404;
   c->tspr[0] = spr_noelle_dt;
@@ -2480,7 +2480,7 @@ L540:;
 L676:;
   if (!(c->y < 100)) goto L768;
   /* gml: facing = 0 */
-  /* gml: dfacing = 0 */
+  c->dfacing = 0;
   c->tspr[0] = spr_alphysd;
   c->tspr[3] = spr_alphysl;
   c->tspr[1] = spr_alphysr;
@@ -2488,7 +2488,7 @@ L676:;
 L768:;
   if (!(g_room == room_field2)) goto L912;
   /* gml: facing = 0 */
-  /* gml: dfacing = 0 */
+  c->dfacing = 0;
   c->tspr[0] = spr_lancer_dt;
   c->tspr[2] = spr_lancer_dt;
   c->tspr[1] = spr_lancer_rt;
@@ -2499,7 +2499,7 @@ L768:;
 L912:;
   if (!(g_room == room_forest_maze_deadend)) goto L1104;
   /* gml: facing = 0 */
-  /* gml: dfacing = 0 */
+  c->dfacing = 0;
   if (!(sv.plot < 95)) goto L988;
   sv.plot = 95;
 L988:;
@@ -2513,7 +2513,7 @@ L988:;
 L1104:;
   if (!(g_room == room_forest_maze_deadend2)) goto L1264;
   /* gml: facing = 2 */
-  /* gml: dfacing = 2 */
+  c->dfacing = 2;
   sv.flag[294] = (sv.flag[294] + 1);
   c->tspr[0] = spr_susied_dark;
   c->tspr[2] = spr_susieu_dark;
@@ -2571,10 +2571,10 @@ L1816:;
   c->tspr[2] = spr_susieu_dark;
   c->tspr[3] = spr_susiel_dark;
   /* gml: facing = 1 */
-  /* gml: dfacing = 1 */
+  c->dfacing = 1;
   if (!(c->x >= 1160)) goto L2024;
   /* gml: facing = 3 */
-  /* gml: dfacing = 3 */
+  c->dfacing = 3;
   c->spr = spr_lancer_lt;
   c->tspr[0] = spr_lancer_dt;
   c->tspr[2] = spr_lancer_dt;
@@ -2587,7 +2587,7 @@ L2056:;
   if (!(g_room == room_forest_area3)) goto L2268;
   if (!(c->x >= 600)) goto L2184;
   /* gml: facing = 2 */
-  /* gml: dfacing = 2 */
+  c->dfacing = 2;
   c->spr = spr_lancer_ut;
   c->tspr[0] = spr_lancer_dt;
   c->tspr[2] = spr_lancer_ut;
@@ -2596,7 +2596,7 @@ L2056:;
   goto L2268;
 L2184:;
   /* gml: facing = 2 */
-  /* gml: dfacing = 2 */
+  c->dfacing = 2;
   c->spr = spr_susieut_dark;
   c->tspr[0] = spr_susiedt_dark;
   c->tspr[2] = spr_susieut_dark;
@@ -2606,7 +2606,7 @@ L2268:;
   if (!(g_room == room_library)) goto L2588;
   if (!(c->x < 120)) goto L2404;
   /* gml: facing = 1 */
-  /* gml: dfacing = 1 */
+  c->dfacing = 1;
   c->tspr[0] = spr_berdly_library_r;
   c->tspr[2] = spr_berdly_library_u;
   c->tspr[1] = spr_berdly_library_r;
@@ -2616,7 +2616,7 @@ L2268:;
 L2404:;
   if (!(c->x > 150)) goto L2496;
   /* gml: facing = 1 */
-  /* gml: dfacing = 1 */
+  c->dfacing = 1;
   c->tspr[0] = spr_jockington_ut;
   c->tspr[2] = spr_jockington_ut;
   c->tspr[1] = spr_jockington_rt;
@@ -2624,7 +2624,7 @@ L2404:;
 L2496:;
   if (!(c->x > 220)) goto L2588;
   /* gml: facing = 3 */
-  /* gml: dfacing = 3 */
+  c->dfacing = 3;
   c->tspr[0] = spr_tem_sit_l;
   c->tspr[1] = spr_tem_sit_r;
   c->tspr[2] = spr_tem_sit;
@@ -2632,7 +2632,7 @@ L2496:;
 L2588:;
   if (!(g_room == room_flowershop_1f)) goto L2680;
   /* gml: facing = 0 */
-  /* gml: dfacing = 0 */
+  c->dfacing = 0;
   c->tspr[0] = spr_asgored;
   c->tspr[2] = spr_asgoreu;
   c->tspr[1] = spr_asgorer;
@@ -2640,7 +2640,7 @@ L2588:;
 L2680:;
   if (!(g_room == room_flowershop_2f)) goto L2772;
   /* gml: facing = 2 */
-  /* gml: dfacing = 2 */
+  c->dfacing = 2;
   c->tspr[0] = spr_asgored;
   c->tspr[2] = spr_asgoreu;
   c->tspr[1] = spr_asgorer;
@@ -2648,7 +2648,7 @@ L2680:;
 L2772:;
   if (!(g_room == room_alphysalley)) goto L2864;
   /* gml: facing = 3 */
-  /* gml: dfacing = 3 */
+  c->dfacing = 3;
   c->tspr[0] = spr_alphysd;
   c->tspr[2] = spr_alphysu;
   c->tspr[1] = spr_alphysr;
@@ -2656,7 +2656,7 @@ L2772:;
 L2864:;
   if (!(g_room == room_town_south)) goto L2956;
   /* gml: facing = 0 */
-  /* gml: dfacing = 0 */
+  c->dfacing = 0;
   c->tspr[0] = spr_undyne_dt;
   c->tspr[2] = spr_undyne_ut;
   c->tspr[1] = spr_undyne_rt;
@@ -2664,7 +2664,7 @@ L2864:;
 L2956:;
   if (!(g_room == room_town_mid)) goto L3048;
   /* gml: facing = 0 */
-  /* gml: dfacing = 0 */
+  c->dfacing = 0;
   c->tspr[0] = spr_sans_d;
   c->tspr[3] = spr_sans_l;
   c->tspr[2] = spr_sans_u;
@@ -2672,7 +2672,7 @@ L2956:;
 L3048:;
   if (!(g_room == room_town_north)) goto L3180;
   /* gml: facing = 3 */
-  /* gml: dfacing = 3 */
+  c->dfacing = 3;
   c->tspr[0] = spr_noelle_dt;
   c->tspr[3] = spr_noelle_lt;
   c->tspr[2] = spr_noelle_ut;
@@ -2680,7 +2680,7 @@ L3048:;
   if (!(sv.flag[255] < 1)) goto L3180;
   c->gone = 1;
 L3180:;
-  /* gml: scr_npcdir() */
+  if (c->tspr[c->dfacing]) c->spr = c->tspr[c->dfacing];
   c->y = (c->y - (spr_h(c->spr) * world_scale()));
   goto L3252; /* gml: if !(depthcancel == 0) goto L3252 */
   /* gml: scr_depth() */
@@ -2703,7 +2703,7 @@ L56:;
 L152:;
   MSG(0, obj_npc_facing_slash_Other_10_gml_10_0);
   if (!(g_room == room_alphysclass)) goto L2916;
-  goto L536; /* gml: if !(utsprite == 130) goto L536 */
+  if (!(c->tspr[2] == spr_noelle_ut)) goto L536;
   c->msc = 100;
   if (!(c->talked > 0)) goto L272;
   c->msc = 102;
@@ -2721,7 +2721,7 @@ L272:;
   c->fe = 3;
   MSG(0, obj_npc_facing_slash_Other_10_gml_37_0);
 L536:;
-  goto L1096; /* gml: if !(utsprite == 134) goto L1096 */
+  if (!(c->tspr[2] == spr_berdly_ut)) goto L1096;
   c->fc = 12;
   c->fe = 1;
   /* gml: global.typer = 13 */
@@ -2743,7 +2743,7 @@ L900:;
   if (!(c->talked > 0)) goto L1096;
   MSG(0, obj_npc_facing_slash_Other_10_gml_71_0);
 L1096:;
-  goto L1644; /* gml: if !(utsprite == 148) goto L1644 */
+  if (!(c->tspr[2] == spr_snowy_ut)) goto L1644;
   MSG(0, obj_npc_facing_slash_Other_10_gml_81_0);
   MSG(1, obj_npc_facing_slash_Other_10_gml_82_0);
   MSG(2, obj_npc_facing_slash_Other_10_gml_83_0);
@@ -2762,7 +2762,7 @@ L1388:;
   if (!(c->talked > 0)) goto L1644;
   MSG(0, obj_npc_facing_slash_Other_10_gml_104_0);
 L1644:;
-  goto L2012; /* gml: if !(utsprite == 152) goto L2012 */
+  if (!(c->tspr[2] == spr_mkid_ut)) goto L2012;
   MSG(0, obj_npc_facing_slash_Other_10_gml_114_0);
   MSG(1, obj_npc_facing_slash_Other_10_gml_115_0);
   MSG(2, obj_npc_facing_slash_Other_10_gml_116_0);
@@ -2776,7 +2776,7 @@ L1828:;
   if (!(c->talked > 0)) goto L2012;
   MSG(0, obj_npc_facing_slash_Other_10_gml_132_0);
 L2012:;
-  goto L2220; /* gml: if !(utsprite == 139) goto L2220 */
+  if (!(c->tspr[2] == spr_catti_ut)) goto L2220;
   c->fc = 13;
   c->fe = 0;
   MSG(0, obj_npc_facing_slash_Other_10_gml_145_0);
@@ -2785,7 +2785,7 @@ L2012:;
   MSG(0, obj_npc_facing_slash_Other_10_gml_150_0);
   MSG(1, obj_npc_facing_slash_Other_10_gml_151_0);
 L2220:;
-  goto L2580; /* gml: if !(utsprite == 140) goto L2580 */
+  if (!(c->tspr[2] == spr_jockington_ut)) goto L2580;
   c->fc = 14;
   MSG(0, obj_npc_facing_slash_Other_10_gml_159_0);
   MSG(1, obj_npc_facing_slash_Other_10_gml_160_0);
@@ -2799,7 +2799,7 @@ L2488:;
   MSG(0, obj_npc_facing_slash_Other_10_gml_174_0);
   MSG(1, obj_npc_facing_slash_Other_10_gml_175_0);
 L2580:;
-  goto L2916; /* gml: if !(utsprite == 120) goto L2916 */
+  if (!(c->tspr[2] == spr_alphysu)) goto L2916;
   c->fc = 11;
   /* gml: global.typer = 20 */
   c->fe = 3;
@@ -2994,7 +2994,7 @@ L7120:;
   FACE(5, 'S', 2);
   MSG(6, obj_npc_facing_slash_Other_10_gml_444_0);
 L7380:;
-  goto L7672; /* gml: if !(dtsprite == 211) goto L7672 */
+  if (!(c->tspr[0] == spr_lancer_dt)) goto L7672;
   /* gml: global.typer = 32 */
   c->fc = 5;
   c->fe = 0;
@@ -3277,7 +3277,7 @@ L14128:;
   /* gml: } // end with */
 L14172:;
   if (!(g_room == room_town_north)) goto L14280;
-  goto L14280; /* gml: if !(dtsprite == 124) goto L14280 */
+  if (!(c->tspr[0] == spr_noelle_dt)) goto L14280;
   c->msc = 385;
   /* gml: global.typer = 12 */
   c->fc = 3;

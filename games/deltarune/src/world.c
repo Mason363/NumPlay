@@ -15,6 +15,7 @@ bool cam_locked;
 uint8_t g_fade;
 uint16_t g_fade_col;
 int g_shake;
+bool g_tiles_hidden;
 static RoomInfo ri;
 
 const RoomInfo *world_room_info(void) { return g_room >= 0 ? &ri : NULL; }
@@ -251,7 +252,9 @@ void world_enter(int room, int x, int y, int dir) {
   pl.x = x, pl.y = y, pl.dir = (uint8_t)dir;
   pl.frozen = false, pl.hidden = false, pl.spr = 0, pl.img = 0;
   pl.walktimer = 0, pl.walkbuffer = 0, pl.runtimer = 0;
-  cam_locked = false;
+  pl.hs = pl.vs = pl.fx = pl.fy = pl.ispd = pl.imgf = 0;
+  cam_locked = false, cam_x = cam_y = 0;
+  g_tiles_hidden = false;
   follow_on = true;
   follow_reset();
   room_setup(room);
@@ -315,45 +318,56 @@ void world_enter_marker(int room, int entrance) {
 /* ---------------------------------------------------------------- the camera */
 void world_camera(void) {
   if (cam_locked) return;
-  int s = world_scale();
   if (world_dark()) {
+    /* obj_mainchara's end step */
     cam_x = pl.x - (view_w() / 2 - 19);
     cam_y = pl.y - (view_h() / 2 - 38);
-  } else {
+  } else if (g_room == room_krisroom) {
+    cam_x = cam_y = 0;
+  } else if (plot() >= 245) {
+    /* obj_mainchara's end step, back home */
     cam_x = pl.x + 11 - view_w() / 2;
     cam_y = pl.y + 17 - view_h() / 2;
+  } else {
+    /* the view following Kris (its borders as wide as half the view: him at its middle; the closet's, 0 high:
+     * only when he'd leave it) */
+    cam_x = pl.x - view_w() / 2;
+    if (g_room != room_insidecloset) cam_y = pl.y - view_h() / 2;
+    else if (pl.y < cam_y) cam_y = pl.y;
+    else if (pl.y > cam_y + view_h()) cam_y = pl.y - view_h();
   }
-  (void)s;
   cam_x = clamp_i(cam_x, 0, max_i(0, ri.w - view_w()));
   cam_y = clamp_i(cam_y, 0, max_i(0, ri.h - view_h()));
 }
 
 /* ---------------------------------------------------------------- doors and fades */
 static struct {
-  int phase, t;            /* 1 fading out, 2 fading in */
+  int phase, t;            /* 1 fading out (t frames), 2 fading in (t: the alpha, 1/1000) */
   int room, entrance;
 } fade;
 
+/* a door: obj_fadeout (0.08 a frame) for its alarm's 8 frames, the room, then obj_persistentfadein from 1 */
 void world_fade_to(int room, int entrance) {
   fade.phase = 1, fade.t = 0, fade.room = room, fade.entrance = entrance;
   g_fade_col = C_BLACK;
 }
 bool world_fading(void) { return fade.phase != 0; }
-/* (from black, as obj_persistentfadein with image_alpha 1.2: three frames black, then 0.08 a frame) */
-void world_fade_in(void) { fade.phase = 2, fade.t = 11, g_fade_col = C_BLACK, g_fade = 255; }
+bool world_fading_out(void) { return fade.phase == 1; }
+/* (from black, as obj_persistentfadein with image_alpha 1.2) */
+void world_fade_in(void) { fade.phase = 2, fade.t = 1200, g_fade_col = C_BLACK, g_fade = 255; }
 
 static void fade_step(void) {
   if (!fade.phase) return;
   if (fade.phase == 1) {
     fade.t++;
-    g_fade = (uint8_t)min_i(255, fade.t * 255 / 8);
+    g_fade = (uint8_t)(fade.t * 80 * 255 / 1000);
     if (fade.t >= 8) {
       world_enter_marker(fade.room, fade.entrance);
-      fade.phase = 2, fade.t = 8;
+      fade.phase = 2, fade.t = 1000, g_fade = 255;
     }
   } else {
-    fade.t--;
-    g_fade = (uint8_t)clamp_i(fade.t * 255 / 8, 0, 255);
+    fade.t -= 80;
+    g_fade = (uint8_t)clamp_i(fade.t * 255 / 1000, 0, 255);
     if (fade.t <= 0) fade.phase = 0, g_fade = 0;
   }
 }
@@ -471,7 +485,18 @@ static struct {
 } walk;
 void pl_walk_to(int x, int y, int sp) { walk.x = x, walk.y = y, walk.sp = sp ? sp : 4, walk.on = true; }
 bool pl_walking(void) { return walk.on; }
+void pl_speed(int hs16, int vs16, int ispd16) { pl.hs = hs16, pl.vs = vs16, pl.ispd = ispd16; }
+void pl_halt(void) { pl.hs = pl.vs = pl.ispd = 0, pl.imgf = 0, pl.img = 0; }
 static void pl_walk_step(void) {
+  if (pl.hs || pl.vs || pl.ispd) {
+    /* moved and animated as the cutscene says (obj_mainchara's fun = 1) */
+    pl.fx += pl.hs, pl.fy += pl.vs;
+    pl.x += pl.fx / FX, pl.y += pl.fy / FX;
+    pl.fx %= FX, pl.fy %= FX;
+    pl.imgf += pl.ispd;
+    if (pl.spr) pl.img = pl.imgf / FX;
+    if (!walk.on) return;
+  }
   if (!walk.on) {
     if (!pl.spr) kris_animate(false, false);   /* (a cutscene's own sprite keeps its frame) */
     return;
@@ -489,8 +514,8 @@ void world_update(void) {
   for (int i = 0; i < MAX_OBJS; i++)
     if (!(objs[i].flags & OF_GONE)) obj_step(&objs[i]);
   fade_step();
-  if (fade.phase) return;
-  bool busy = text_active() || event_blocking() || pl.frozen;
+  if (fade.phase == 1) return;
+  bool busy = fade.phase || text_active() || event_blocking() || pl.frozen;
   if (!busy) {
     kris_move();
     if (g_pressed & K_Z) {
@@ -529,7 +554,7 @@ void world_draw_scene(void) {
   int shx = g_shake ? (int)(rnd() % 5) - 2 : 0;
   int ox = cam_x / s - shx, oy = cam_y / s;
   if (ri.bgcol) gfx_rect(0, 0, SCREEN_W, SCREEN_H, ri.bgcol, 255);
-  gfx_tiles(ox, oy, false);
+  if (!g_tiles_hidden) gfx_tiles(ox, oy, false);
   room_draw_under();
   DrawRef refs[MAX_OBJS + 4];
   int n = 0;
@@ -571,7 +596,7 @@ void world_draw_scene(void) {
         gfx_sprite(o->spr, fr, sx_of(o->x / FX) + shx, sy_of(o->y / FX), o->flags & OF_FLIPX ? GFX_FLIPX : 0, o->alpha);
     }
   }
-  if (ri.fgrid) gfx_tiles(ox, oy, true);
+  if (ri.fgrid && !g_tiles_hidden) gfx_tiles(ox, oy, true);
   room_draw_over();
 }
 

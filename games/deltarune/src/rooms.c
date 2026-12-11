@@ -145,10 +145,13 @@ static bool is_door(int obj) {
 }
 
 static void npc_setup(const Inst *in);
-/* an npc a cutscene makes (instance_create of obj_npc_room...): as the room's own */
+/* an npc a cutscene makes (instance_create of obj_npc_room...): as the room's own, at (x, y) */
+static bool npc_made;
 Obj *room_add_npc(int obj, int x, int y) {
   Inst in = {(uint16_t)obj, (int16_t)x, (int16_t)y, 100, 100, 250};
+  npc_made = true;
   npc_setup(&in);
+  npc_made = false;
   for (int i = MAX_OBJS - 1; i >= 0; i--)
     if (!(objs[i].flags & OF_GONE) && objs[i].inst == 250) return &objs[i];
   return NULL;
@@ -199,7 +202,7 @@ void room_setup(int room) {
 void room_queue_event(int id) { pending_ev = id; }
 
 void room_step(void) {
-  if (pending_ev && !event_running() && !world_fading()) {
+  if (pending_ev && !event_running() && !world_fading_out()) {   /* (a room's event starts with it, as its create) */
     int id = pending_ev;
     pending_ev = 0;
     event_start(id, NULL);
@@ -210,6 +213,7 @@ void room_step(void) {
 
 void room_draw_under(void) {
   if (world_dark()) puzzles_draw_under(), board_draw_under();
+  else lw_draw_under();
 }
 
 void room_draw_over(void) {
@@ -369,6 +373,7 @@ static void tc_begin(const Obj *o) {
     }
   }
   tc.spr = o->spr;
+  memcpy(tc.tspr, o->sprs, sizeof tc.tspr);
   tc.type = o->arg;
   tc.read = reads[o->inst & 255];
   tc.talked = tc.read;
@@ -429,13 +434,16 @@ static int ev_read(Ev *c) {
   if (!tc_say()) return 1;
   if (tc.msc) text_on_choice(tc_choice);
   WAIT_UNTIL(!text_active());
+  /* (an obj_npc_facing turns back the way it faced: scr_npcdir with dfacing) */
+  if (c->self->obj == obj_npc_facing && c->self->sprs[0])
+    c->self->dir = c->self->ddir, c->self->spr = c->self->sprs[c->self->ddir];
   EV_END;
 }
 
 /* an npc's sprite (its create) */
 static void npc_setup(const Inst *in) {
   memset(&tc, 0, sizeof tc);
-  tc.x = in->x, tc.y = in->y, tc.spr = 0xFFFF, tc.ispd = -1;
+  tc.x = in->x, tc.y = in->y, tc.spr = 0xFFFF, tc.ispd = -1, tc.dfacing = 0;
   switch (in->obj) {
     case obj_npc_room: gm_npc_room_create(&tc); break;
     case obj_npc_sign: gm_npc_sign_create(&tc); break;
@@ -444,7 +452,9 @@ static void npc_setup(const Inst *in) {
     default: break;
   }
   if (tc.gone) return;
+  if (npc_made) tc.y = in->y;   /* (where the cutscene puts it) */
   Obj *o = obj_new(tc.spr, tc.x, tc.y);
+  o->dir = o->ddir = (uint8_t)tc.dfacing;
   o->flags |= OF_TALK | OF_SOLID;
   if (tc.hidden) o->flags |= OF_HIDDEN;
   o->obj = in->obj, o->inst = (int16_t)in->n;

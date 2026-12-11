@@ -43,6 +43,8 @@ void gfx_sprite_color(uint16_t s, int i, int x, int y, uint8_t flags, uint16_t c
 void gfx_sprite_blend(uint16_t s, int i, int x, int y, uint8_t flags, uint16_t color, uint8_t alpha);
 /* the same, scaled (fixed point 8.8, 256 = 1) around its origin, and turned by angle (0-255 for a turn) */
 void gfx_sprite_ex(uint16_t s, int i, int x, int y, int scale_x, int scale_y, int angle, uint16_t color, uint8_t alpha);
+/* the same, its colours times color (image_blend) */
+void gfx_sprite_ex_blend(uint16_t s, int i, int x, int y, int scale_x, int scale_y, int angle, uint16_t color, uint8_t alpha);
 /* the room's tiles (world.c gives them), its point (wx, wy) in screen pixels at the screen's top-left; front:
  * those drawn over the characters */
 void gfx_tiles(int wx, int wy, bool front);

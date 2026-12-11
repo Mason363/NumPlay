@@ -31,6 +31,7 @@ typedef struct Ev {
 /* the dialogue box with the original's texts (their ids, data.h), a face first or none */
 #define TALK(...) do { say_list(0, 0, (const int[]){__VA_ARGS__, -1}); WAIT_UNTIL(!text_active()); } while (0)
 #define TALKF(fc, fe, ...) do { say_list(fc, fe, (const int[]){__VA_ARGS__, -1}); WAIT_UNTIL(!text_active()); } while (0)
+#define TALKF_NOWAIT(fc, fe, ...) say_list(fc, fe, (const int[]){__VA_ARGS__, -1})
 #define FREE(b) (c->free = (b))
 /* a thing walks to (x, y) at sp units a frame; WALK waits for it */
 #define WALK(o, X, Y, SP) do { obj_walk_to(o, X, Y, SP); WAIT_UNTIL(!(o)->walking); } while (0)
