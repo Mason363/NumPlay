@@ -93,6 +93,7 @@ typedef struct {
   float headstart;       /* time left of a headstart */
   float crash_t;         /* since the crash */
   float lean;            /* sideways, while changing lanes */
+  float fall;            /* this jump's gravity, of the game's (a low roof: a flatter jump, as long) */
   float board_wait;      /* before another hoverboard */
   uint8_t ev;            /* what happened this step (EV_*: the animations follow) */
   bool on_roof, dead;

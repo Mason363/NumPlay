@@ -366,6 +366,12 @@ static void collide(float prev_x) {
       pl.lane = pl.from_lane;
       return;
     }
+    /* (the game's lower impact: its top only at the feet, the runner's lowest third, trips him over it) */
+    if (o->type >= O_HURDLE && pl.state == ST_AIR && topy - pl.y <= 0.33f * h) {
+      stumble();
+      if (!pl.dead) pl.y = topy, pl.vy = pl.vy > 0 ? pl.vy : 0;
+      return;
+    }
     crash();
     return;
   }
@@ -440,14 +446,15 @@ void run_step(uint32_t keys, uint32_t pressed) {
     pl.ground = world_ground(pl.x, pl.z, pl.y);
     bool on = pl.y <= pl.ground + 0.02f && pl.vy <= 0;
     if (on) {
-      pl.y = pl.ground, pl.vy = 0;
+      pl.y = pl.ground, pl.vy = 0, pl.fall = 1;
       if (pl.state == ST_AIR) pl.state = ST_RUN;
       if (pl.state == ST_AIR) pl.ev |= EV_LAND;
       if (pressed & K_UP) {
         pl.vy = super ? SUPER_V : JUMP_V;
-        /* (not through a low roof) */
+        pl.fall = 1;
+        /* (not through a low roof: as long a jump, flatter) */
         float room = world_roof(pl.z + 3) - pl.y - STAND_H;
-        if (room < 2.6f) pl.vy = room > 0.4f ? __builtin_sqrtf(2 * GRAVITY * room) : 0;
+        if (room < 2.6f) pl.fall = room > 0.4f ? room / 2.6f : 0, pl.vy = JUMP_V * pl.fall;
         pl.state = ST_AIR;
         pl.roll = 0;
         run.jumps++;
@@ -458,7 +465,7 @@ void run_step(uint32_t keys, uint32_t pressed) {
         pl.ev |= EV_ROLL;
       }
     } else {
-      pl.vy -= GRAVITY * DT;
+      pl.vy -= GRAVITY * (pl.fall > 0 && pl.vy > -JUMP_V ? pl.fall : 1) * DT;
       pl.y += pl.vy * DT;
       pl.state = ST_AIR;
       if (pressed & K_DOWN) {
