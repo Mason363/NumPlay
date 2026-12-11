@@ -15,6 +15,7 @@
 #include "menu.h"
 #include "puzzles.h"
 #include "rooms.h"
+#include "tables.h"
 
 enum {
   EV_BADGUY = EV_FOREST_FIRST, EV_SUITS1, EV_SUITS1_LEAVE, EV_SUITS1_WON, EV_BEFORECLOVER_SPIKES, EV_CLOVER_N, EV_CLOVER,
@@ -84,6 +85,23 @@ void ow_bullet(uint16_t spr, int x, int y, float hs, float vs, float grav, int a
   h->alpha = 0, h->moving = true;
 }
 
+/* scr_damage on the overworld (a bullet at Kris: target 0): less his DF thrice, at least 1; at 0 HP he falls */
+static void ow_damage_kris(int dmg) {
+  if (ow_inv > 0) return;
+  int c = CH_KRIS, d = dmg - 3 * (sv.df[c] + armor_defs[sv.armor1[c]].df + armor_defs[sv.armor2[c]].df);
+  if (d < 1) d = 1;
+  g_shake = 6;
+  sv.hp[c] = (int16_t)(sv.hp[c] - d);
+  ow_inv = 40;
+  if (sv.hp[c] <= 0) {
+    sv.hp[c] = (int16_t)(-sv.maxhp[c] / 2);
+    bool any = false;
+    for (int k = 0; k < 3; k++)
+      if (sv.chr[k] && sv.hp[sv.chr[k]] > 0) any = true;
+    if (!any) menu_gameover_start();
+  }
+}
+
 static void hz_step(void) {
   if (ow_inv > 0) ow_inv--;
   for (int i = 0; i < MAX_HZ; i++) {
@@ -106,7 +124,7 @@ static void hz_step(void) {
       /* (Kris's heart: obj_mainchara's battlemode rectangle) */
       if (h->alpha == 255 && h->x + h->br > pl.x + 12 && h->x + h->bl < pl.x + 28 && h->y + h->bb > pl.y + 40 &&
           h->y + h->bt < pl.y + 58)
-        ow_damage(h->dmg);
+        ow_damage_kris(h->dmg);
     } else if (party_on((int)h->x + h->bl, (int)h->y + h->bt, (int)h->x + h->br, (int)h->y + h->bb, false))
       ow_damage(h->dmg);
   }

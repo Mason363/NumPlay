@@ -67,17 +67,27 @@ rc, s = play("--battle", 2, "--party", "1,2,0", "--frames", 9000, "--mash")
 check("Lancer's first fight, won", rc == 0 and s.get("alive") == "0" and s.get("mode") == "1")
 
 # ---------------------------------------------------------------- scripted runs
-rc, s = play("--room", R["room_krisroom"], "--at", "246,97", "--frames", 12000, "--mash", "--path",
-             "150,216;420,82r;590,130r;460,100@%d;460,20@%d" % (R["room_schoollobby"], R["room_schoollobby"]))
-check("Kris's room to the Dark World", rc == 0 and s.get("plot") == "10" and s.get("room") == str(R["room_dark1"]))
+# the school: Toriel takes Kris to class; he asks Noelle (Yes. Ask.), Susie comes; the chalk, the north hall,
+# the closet
+cls, lob, clo = R["room_alphysclass"], R["room_schoollobby"], R["room_insidecloset"]
+rc, s = play("--room", R["room_krisroom"], "--at", "246,97", "--frames", 16000, "--mash", "--choose", 1, "--path",
+             "150,216;420,82r;590,130r;101,106@%d;242,40p3;71,202@%d;430,200@%d;440,70@%d;300,90@%d;470,90@%d;650,90@%d"
+             % (cls, lob, lob, lob, clo, clo, clo))
+check("Kris's room to the Dark World, awake there", rc == 0 and s.get("plot") == "11" and s.get("room") == str(R["room_dark1"]))
 path = ";".join([
     "600,220@%d" % R["room_dark1"], "600,220@%d" % R["room_dark1a"], "3600,290@%d" % R["room_dark2"],
     "1480,880@%d" % R["room_dark3"], "1280,300@%d" % R["room_dark_wobbles"], "1310,300@%d" % R["room_dark_eyepuzzle"],
-    "1270,620@%d" % R["room_dark7"], "2000,660@%d" % R["room_dark7"], "5360,800@%d" % R["room_dark_chase1"],
+    "1200,620@%d" % R["room_dark7"], "1270,620w30", "2000,660@%d" % R["room_dark7"], "5360,800@%d" % R["room_dark_chase1"],
     "600,260@%d" % R["room_castle_outskirts"], "300,150@%d" % R["room_castle_town"]])
 rc, s = play("--room", R["room_dark1"], "--at", "280,200", "--plot", 10, "--flag", "201=1", "--frames", 16000, "--mash",
              "--path", path)
 check("the landing to the castle, Lancer's fight and Ralsei", rc == 0 and s.get("plot") == "30" and s.get("party") == "1,3,0")
+
+# Castle Town, Ralsei with Kris: the tutorial's room, then the Great Door; it opens, and the Field
+rc, s = play("--room", R["room_castle_town"], "--at", "300,600", "--plot", 30, "--party", "1,3,0", "--frames", 6000,
+             "--mash", "--choose", 1, "--path", "600,940@%d;1380,320@%d;440,300@%d;440,150@%d" % (
+                 R["room_castle_town"], R["room_castle_tutorial"], R["room_castle_darkdoor"], R["room_castle_darkdoor"]))
+check("the Great Door, to the Field", rc == 0 and s.get("plot") == "33" and s.get("room") == str(R["room_field_start"]))
 
 # the tutorial: Ralsei offers it (Yes), then a lesson a turn: FIGHT, DEFEND, his PACIFY, the Hug, SPARE; the Manual
 rc, s = play("--room", R["room_castle_tutorial"], "--at", "90,310", "--plot", 30, "--party", "1,3,0", "--frames", 7000,
@@ -115,6 +125,43 @@ check("a shortcut door to the Field", rc == 0 and s.get("room") == str(R["room_f
 rc, s = play("--room", R["room_forest_puzzle1"], "--at", "560,220", "--plot", 72, "--party", "1,3,0", "--frames", 200,
              "--keys", "1-120:right")
 check("the chapter ends at the suits room for now", rc == 0 and s.get("room") == str(R["room_forest_puzzle1"]))
+
+# ---------------------------------------------------------------- the walls
+# where Kris can stand (--walkmap's mask), filled from where he comes in, the doors stopping it: the room's
+# black (the void) out of reach, and what a puzzle or someone in the way closes
+def reach(room, plot, x, y, *more):
+    out = os.path.join(HERE, "..", "build", "walk.ppm")
+    play("--room", R[room], "--at", "0,0", "--plot", plot, "--walkmap", out, *more)
+    with open(out, "rb") as f:
+        head = f.read(32).split(b"\n")
+    W, H = int(head[1].split()[0]), int(head[1].split()[1])
+    m = open(out + ".mask", "rb").read()
+    seen = bytearray(W * H)
+    st = [((x + 18) // 2, (y + 64) // 2)]
+    while st:
+        px, py = st.pop()
+        if px < 0 or py < 0 or px >= W or py >= H:
+            continue
+        i = py * W + px
+        if seen[i] or not m[i] & 1:
+            continue
+        seen[i] = 1
+        if not m[i] & 4:
+            st += [(px + 1, py), (px - 1, py), (px, py + 1), (px, py - 1)]
+    black = sum(1 for i in range(W * H) if seen[i] and m[i] & 2)
+    return lambda kx, ky: seen[((ky + 64) // 2) * W + (kx + 18) // 2], black   # (Kris's top-left there)
+
+
+for room, plot, x, y in [("room_dark1", 11, 280, 200), ("room_dark1a", 11, 10, 180), ("room_dark2", 11, 10, 180),
+                         ("room_dark3", 12, 20, 340), ("room_dark3a", 13, 440, 0), ("room_dark_wobbles", 13, 10, 300),
+                         ("room_dark7", 13, 10, 220), ("room_field_start", 33, 300, 380), ("room_field1", 33, 450, 310),
+                         ("room_field_puzzle2", 37, 0, 300)]:
+    at, black = reach(room, plot, x, y)
+    check("walls: %s's black out of reach" % room[5:], black < 40)
+at, black = reach("room_dark_eyepuzzle", 12, 40, 300)
+check("walls: the eye puzzle's gap shut, its black out of reach", black == 0 and not at(1100, 300) and at(900, 300))
+at, black = reach("room_castle_town", 17, 24, 940)
+check("walls: Susie in Castle Town, the tutorial's way shut before the castle", at(300, 940) and not at(560, 940))
 
 # ---------------------------------------------------------------- random keys
 starts = [("room_krisroom", "246,97", 0), ("room_schoollobby", "110,200", 3), ("room_dark1", "280,200", 10),

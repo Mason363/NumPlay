@@ -62,7 +62,8 @@ static void parse_keys(const char *s) {
 
 /* --path "x,y;x,y;...": Kris is steered to each point in turn (his top-left), along a way found over the
  * floor (a breadth-first search on a grid of the room's units), when no scripted key is held. A point with
- * "r" after it (x,yr) waits for the room to change first; with "@N" (x,y@N), for room N (data.h's number). */
+ * "r" after it (x,yr) waits for the room to change first; with "@N" (x,y@N), for room N (data.h's number);
+ * with "pN" (x,ypN), for the plot to reach N; with "wN" after it, Kris stays there N frames (free). */
 #define GO_R 700
 #define GO_N (2 * GO_R + 1)
 static int16_t go_wp[1024][2];
@@ -137,6 +138,7 @@ static uint32_t path_keys(void) {
     if (sscanf(path_at, "%d,%d%c%d", &x, &y, &r, &rm) < 2) return 0;
     if (r == 'r' && path_room == g_room) return 0;
     if (r == '@' && rm != g_room) return 0;
+    if (r == 'p' && plot() < rm) return 0;   /* (Np: once the plot is N) */
     path_room = g_room;
     go_plan(x, y);
   }
@@ -154,6 +156,15 @@ static uint32_t path_keys(void) {
     go_plan(go_wp[go_n - 1][0], go_wp[go_n - 1][1]);
   }
   if (go_i >= go_n) {
+    /* (xwN: N frames there first, Kris free) */
+    static int hold = -1;
+    int hx, hy, hn = 0;
+    char hc = 0;
+    if (sscanf(path_at, "%d,%d%c%d", &hx, &hy, &hc, &hn) == 4 && hc == 'w') {
+      if (hold < 0) hold = hn;
+      if (hold-- > 0) return 0;
+    }
+    hold = -1;
     replans = 0;
     go_n = 0;
     while (*path_at && *path_at != ';') path_at++;

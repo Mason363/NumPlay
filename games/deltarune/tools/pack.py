@@ -54,6 +54,8 @@ SOLID_SHAPES = {"obj_sdl": 1, "obj_sdl_dark": 1, "obj_sdr": 2, "obj_sul": 3, "ob
                 "obj_solidcircle": 5}
 # characters' depth (scr_depth: 100000 - 10 (y + height)): tiles nearer than this are drawn over them
 FRONT_DEPTH = 50000
+# tile layers a room's create hides (tile_set_alpha 0: the outlines only the chase's darkness shows)
+HIDDEN_TILES = {("room_dark_chase1", 99999), ("room_dark_wobbles", 777777)}
 
 
 class Blocks:
@@ -272,7 +274,7 @@ def render_room(g, r, front):
     """the room's tiles and backgrounds (front: only those drawn over the characters), at the original's size"""
     im = Image.new("RGBA", (r["w"], r["h"]), (0, 0, 0, 0))
     for L in sorted(r["layers"], key=lambda L: -L["depth"]):
-        if (L["depth"] < FRONT_DEPTH) != front or not L["visible"]:
+        if (L["depth"] < FRONT_DEPTH) != front or not L["visible"] or (r["name"], L["depth"]) in HIDDEN_TILES:
             continue
         if L["type"] == 1 and L["sprite"] >= 0 and L["bg_visible"]:
             fr = g.sprite_frames(L["sprite"])[0]

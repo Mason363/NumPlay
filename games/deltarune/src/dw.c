@@ -19,7 +19,7 @@
 
 enum {
   EV_SUSIE_DUST = EV_DW_FIRST, EV_EYE_SWITCH, EV_EYE_OPEN, EV_CHASE1, EV_SLIDE, EV_CASTLE_FRONT, EV_TUTORIAL,
-  EV_BIGDOOR, EV_DARKSLIDE, EV_BIGDOOR_TALK, EV_SUSIE_TOWN, EV_RALSEI_RUN
+  EV_BIGDOOR, EV_DARKSLIDE, EV_BIGDOOR_TALK, EV_SUSIE_TOWN, EV_RALSEI_RUN, EV_SUSIE_RACE
 };
 
 /* the rooms' event objects' own (their con...) */
@@ -28,6 +28,12 @@ static struct {
   int talked;                 /* obj_npc_susiedark */
   int rcon, runamt;           /* obj_ralsei_runevent */
   int ccon;                   /* obj_lancerchaseevent: 1 waiting, 2 its cutscene, 3 the chase */
+  int scon, st, speedtimer;   /* obj_dustpile_susie: her shadow (1-6), the race (33) */
+  int wcon, waketimer;        /* obj_darkwakeevent */
+  int lcon;                   /* obj_darklancer: 1 there, 2 gone */
+  int land;                   /* obj_darklanding: frames Kris lies there */
+  struct { Obj *o; int x; bool evil, wobbled; } wob[8];   /* obj_wobblything(_evil) */
+  int nwob;
   int spade_t, darkamt;       /* obj_overworld_spademaker's alarm, its darkness (1/100) */
   struct { float x, y, sp, fric, dir; int alpha; bool on; } b[2];   /* Lancer's two spades (markers) */
 } D;
@@ -54,13 +60,41 @@ void dw_setup(int room) {
   memset(&D, 0, sizeof D);
   Inst in;
   switch (room) {
+    case room_dark1:
+      /* (obj_darkwakeevent) Kris where he fell; the arrows wake him sooner */
+      if (plot() < 11) {
+        D.wcon = 1, D.waketimer = -50;
+        pl.hidden = true, pl.frozen = true;
+        mk(spr_kris_fell, pl.x, pl.y, ACT_K);
+      }
+      break;
+    case room_dark2: case room_dark3:
+      /* (obj_darklancer) someone on the cliffs, off once in view */
+      if (plot() < (room == room_dark2 ? 12 : 13) && world_inst(obj_darklancer, 0, &in)) {
+        mk(spr_darklancer, in.x, in.y, ACT_LANCER);
+        D.lcon = 1;
+      }
+      break;
+    case room_castle_outskirts:
+      /* (obj_darklanding) the view of the castle; Kris where he slid to, on his back a moment */
+      marker(bg_darkwest, 160, 0, 0, 0)->flags |= OF_BACK;
+      if (plot() < 16) {
+        D.land = 45;
+        pl.frozen = true, pl.spr = spr_kris_fallen_dark, pl.img = 0;
+      } else if (have_char(CH_RALSEI)) {
+        Obj *o = obj_new(0xFFFF, 240, 240);
+        o->flags |= OF_TALK | OF_HIDDEN, o->obj = obj_readable_room1, o->event = EV_READ;
+        obj_set_box(o, 0, 0, 160, 40);
+      }
+      break;
     case room_dark7:
       /* (obj_dustpile_susie) Susie hides in a dust pile */
       if (plot() < 14 && world_inst(obj_dustpile_susie, 0, &in)) {
-        Obj *d = marker(spr_dustpile, in.x, in.y, 0, ACT_PROP);
+        Obj *d = marker(spr_dustpile, in.x, in.y, FX / 4, ACT_PROP);
         d->flags |= OF_TALK | OF_SOLID;
         obj_set_box(d, 0, 20, 60, 30);
         d->event = EV_SUSIE_DUST;
+        D.scon = 1;
       }
       break;
     case room_dark_eyepuzzle:
@@ -132,6 +166,13 @@ void dw_setup(int room) {
       break;
     default: break;
   }
+  /* the wobbly things (obj_wobblything): they shake as Kris passes; the evil ones throw */
+  for (int e = 0; e < 2; e++)
+    for (int k = 0; D.nwob < 8 && world_inst(e ? obj_wobblything_evil : obj_wobblything, k, &in); k++) {
+      typeof(D.wob[0]) *w = &D.wob[D.nwob++];
+      w->o = marker(e ? spr_wobblything_evil : spr_wobblything, in.x, in.y, 0, 0);
+      w->x = in.x, w->evil = e;
+    }
   /* the torches (obj_castle_torch) */
   for (int k = 0; world_inst(obj_castle_torch, k, &in); k++) marker(spr_castle_torch, in.x, in.y, FX / 5, 0);
   /* the slopes (obj_darkslide): down them Kris slides, and can't climb back */
@@ -194,7 +235,75 @@ void dw_step(void) {
     last_room = g_room;
     if (g_room == room_dark_chase2 && plot() < 16) room_queue_event(EV_SLIDE);
   }
+  for (int i = 0; i < D.nwob; i++) {
+    typeof(D.wob[0]) *w = &D.wob[i];
+    if (w->wobbled || pl.x <= w->x - (w->evil ? 20 : 10) || pl.x >= w->x + 50) continue;
+    if (w->evil && !idle()) continue;
+    w->wobbled = true, w->o->ispd = FX / 5;
+    if (w->evil)
+      for (int k = 0; k < 3; k++) {
+        float dir = 250.f + k * 20;
+        ow_bullet(spr_wobblebullet, w->x, w->o->y / FX, lengthdir_x(10, dir), lengthdir_y(10, dir), 0,
+                  (int)(-dir * 256 / 360) & 255, 15);
+      }
+  }
   switch (g_room) {
+    case room_dark2: case room_dark3:
+      if (D.lcon == 1) {
+        Obj *l = act(ACT_LANCER);
+        if (l->x / FX < cam_x + (g_room == room_dark2 ? 630 : 610)) {
+          D.lcon = 2, l->ispd = FX / 5;
+          if (g_room == room_dark2) l->vs = -8 * FX;
+          else l->hs = 8 * FX;
+          if (plot() < (g_room == room_dark2 ? 12 : 13)) set_plot(g_room == room_dark2 ? 12 : 13);
+        }
+      }
+      break;
+    case room_castle_outskirts:
+      if (D.land > 0 && --D.land == 0) {
+        pl.spr = 0, pl.dir = DIR_DOWN, pl.frozen = false;
+        if (plot() < 16) set_plot(16);
+      }
+      break;
+    case room_dark1:
+      if (D.wcon == 1) {
+        int t = ++D.waketimer;
+        Obj *k = act(ACT_K);
+        bool canclick = t < 50 || (t > 65 && t < 110) || (t > 125 && t < 170);
+        if (canclick)
+          for (uint32_t b = K_LEFT; b <= K_DOWN; b <<= 1)
+            if (g_pressed & b) D.waketimer += 2;
+        t = D.waketimer;
+        int x0 = pl.x * FX, y0 = pl.y * FX;
+        if (t == 60 || t == 62) k->spr = spr_kris_fallen_dark, k->x = x0 + (rnd_n(2) ? 2 : -2) * FX, k->y = y0 + (rnd_n(2) ? 2 : -2) * FX;
+        if (t == 63) k->x = x0, k->y = y0;
+        if ((t >= 120 && t <= 123) || (t >= 180 && t <= 184))
+          k->x = x0 + (rnd_n(3) - 1) * 2 * FX, k->y = y0 + (rnd_n(3) - 1) * 2 * FX;
+        if (t == 185) {
+          gone(ACT_K);
+          pl.hidden = false, pl.frozen = false;
+          D.wcon = 2;
+          if (plot() < 11) set_plot(11);
+        }
+      }
+      break;
+    case room_dark7:
+      /* her shadow, running by ahead, twice */
+      if ((D.scon == 1 && cam_x >= 280) || (D.scon == 4 && cam_x >= 540)) {
+        if (pl.y > 535) {
+          int x0 = D.scon == 1 ? 873 : 1116, y0 = D.scon == 1 ? 602 : 720;
+          mk(spr_susier_shadow, x0, y0, ACT_X5)->ispd = FX / 5;
+          move_over(ACT_X5, D.scon == 1 ? 1116 : 1348, D.scon == 1 ? 720 : 643, 15);
+          D.scon++, D.st = 15;
+        }
+      }
+      if ((D.scon == 2 || D.scon == 5) && --D.st <= 0) gone(ACT_X5), D.scon++;
+      /* the race: back the way they came, or to the end of the room */
+      if (D.scon == 33 && idle()) {
+        D.speedtimer++;
+        if (pl.x < 560 || pl.x > 1760) D.scon = 34, event_start(EV_SUSIE_RACE, NULL);
+      }
+      break;
     case room_dark_chase1:
       if (D.ccon == 1 && pl.x >= 1060 && idle()) D.ccon = 2, event_start(EV_CHASE1, NULL);
       if (D.ccon == 3) spademaker_step();
@@ -236,32 +345,94 @@ void dw_draw(void) {
 }
 
 /* ---------------------------------------------------------------- events */
+/* obj_dustpile_susie: the pile bursts, Susie out of it; she joins, and races Kris */
 static int ev_susie_dust(Ev *c) {
   Obj *d = c->self;
   EV_BEGIN;
-  TALKF(FC_SUSIE, 7, obj_dustpile_susie_slash_Step_0_gml_57_0);
-  d->spr = spr_dustpile, d->ispd = FX / 4;
+  pl.frozen = true;
+  g_shake = 10;
+  d->spr = spr_dustpile_parts, d->img = 4 * FX, d->ispd = 0;
+  d->flags &= (uint16_t)~OF_TALK;
   {
-    Obj *s = marker(spr_susied_dark, d->x / FX + 10, d->y / FX - 40, 0, ACT_SUSIE);
-    walker(s, CH_SUSIE);
+    Obj *s2 = mk(spr_susie_shock, d->x / FX + 10, d->y / FX, ACT_SUSIE);
+    walker(s2, CH_SUSIE);
+    s2->hs = 10 * FX;
   }
+  WAIT(2);
+  act(ACT_SUSIE)->hs = 0;
   WAIT(20);
-  TALKF(FC_SUSIE, 6, obj_dustpile_susie_slash_Step_0_gml_78_0, obj_dustpile_susie_slash_Step_0_gml_79_0,
-        obj_dustpile_susie_slash_Step_0_gml_80_0, obj_dustpile_susie_slash_Step_0_gml_81_0,
-        obj_dustpile_susie_slash_Step_0_gml_82_0);
-  TALKF(FC_SUSIE, 6, obj_dustpile_susie_slash_Step_0_gml_104_0);
-  TALKF(FC_SUSIE, 7, obj_dustpile_susie_slash_Step_0_gml_119_0);
-  obj_free(obj_get(ACT_SUSIE));
-  obj_free(d);
+  SAY(FC_SUSIE, 7, obj_dustpile_susie_slash_Step_0_gml_57_0);
+  /* the pile fades */
+  for (c->v[0] = 1; c->v[0] <= 30; c->v[0]++) {
+    act(ACT_PROP)->alpha = (uint8_t)clamp_i(255 - c->v[0] * 10, 0, 255);
+    WAIT(1);
+  }
+  gone(ACT_PROP);
+  act(ACT_SUSIE)->spr = spr_susiel_dark;
+  SAY(FC_SUSIE, 6, obj_dustpile_susie_slash_Step_0_gml_78_0, obj_dustpile_susie_slash_Step_0_gml_79_0,
+      obj_dustpile_susie_slash_Step_0_gml_80_0, obj_dustpile_susie_slash_Step_0_gml_81_0,
+      obj_dustpile_susie_slash_Step_0_gml_82_0);
+  act(ACT_SUSIE)->spr = spr_susier_dark;
+  WAIT(30);
+  act(ACT_SUSIE)->spr = spr_susieu_dark;
+  WAIT(30);
+  SAY(FC_SUSIE, 6, obj_dustpile_susie_slash_Step_0_gml_104_0);
+  WAIT(30);
+  act(ACT_SUSIE)->spr = spr_susiel_dark;
+  SAY(FC_SUSIE, 7, obj_dustpile_susie_slash_Step_0_gml_119_0);
+  go_hv(ACT_SUSIE, -4 * FX, 0, FX / 5);
+  WAIT(15);
+  /* into her place behind Kris */
   party_add(CH_SUSIE);
-  TALKF(FC_SUSIE, 1, obj_dustpile_susie_slash_Step_0_gml_156_0);
-  /* she won't be led for long */
-  FREE(true);
-  WAIT(150);
-  FREE(false);
-  TALKF(FC_SUSIE, 0, obj_dustpile_susie_slash_Step_0_gml_201_0);
+  follow_show(false);
+  {
+    int x, y;
+    follower_xy(CH_SUSIE, &x, &y);
+    move_over(ACT_SUSIE, x, y, 10);
+  }
+  WAIT(10);
+  gone(ACT_SUSIE);
+  follow_show(true);
+  WAIT(30);
+  SAY(FC_SUSIE, 1, obj_dustpile_susie_slash_Step_0_gml_156_0);
+  pl.frozen = false;
+  D.scon = 33, D.speedtimer = 0;
+  EV_END;
+}
+
+/* ...the race: Kris back the way they came (she goes on alone), or to the room's end (how fast?) */
+static int ev_susie_race(Ev *c) {
+  EV_BEGIN;
+  pl.frozen = true;
+  c->v[1] = pl.x < 560;
+  if (c->v[1]) {
+    set_flag(202, 2);
+    SAY(FC_SUSIE, 0, obj_dustpile_susie_slash_Step_0_gml_182_0);
+  } else if (D.speedtimer < 80) {
+    set_flag(202, 1);
+    SAY(FC_SUSIE, 0, obj_dustpile_susie_slash_Step_0_gml_197_0);
+  } else
+    SAY(FC_SUSIE, 0, obj_dustpile_susie_slash_Step_0_gml_201_0);
+  {
+    int x, y;
+    follower_xy(CH_SUSIE, &x, &y);
+    follow_show(false);
+    Obj *n = mk(spr_susier_dark, x, y, ACT_SUSIE);
+    n->ispd = FX / 3;
+    if (c->v[1]) {
+      float dir = point_direction((float)x, (float)y, 940, 660);
+      n->hs = (int32_t)(lengthdir_x(14, dir) * FX), n->vs = (int32_t)(lengthdir_y(14, dir) * FX);
+    } else
+      n->hs = 14 * FX;
+  }
+  WAIT(40);
   party_remove(CH_SUSIE);
-  set_plot(14);
+  follow_show(true);
+  pl.dir = DIR_DOWN;
+  if (plot() < 14) set_plot(14);
+  gone(ACT_SUSIE);
+  D.scon = 41;
+  pl.frozen = false;
   EV_END;
 }
 
@@ -661,6 +832,7 @@ int dw_event(Ev *c) {
   if (c->id >= EV_FIELD_FIRST) return field_event(c);
   switch (c->id) {
     case EV_SUSIE_DUST: return ev_susie_dust(c);
+    case EV_SUSIE_RACE: return ev_susie_race(c);
     case EV_EYE_SWITCH: return ev_eye_switch(c);
     case EV_EYE_OPEN: return ev_eye_open(c);
     case EV_CHASE1: return ev_chase1(c);
