@@ -18,6 +18,8 @@ static uint16_t fb[GFX_W * GFX_H];
 static unsigned frame_ticks;
 uint8_t *platform_storage(size_t *size) { *size = sizeof(store); return store; }
 void platform_storage_commit(void) {}
+static bool unpin_ok = true;
+bool platform_storage_unpin(void) { return unpin_ok; }
 bool platform_init(void) { return true; }
 void platform_close(void) {}
 uint32_t platform_keys(void) { return 0; }
@@ -163,11 +165,13 @@ static void test_storage(void) {
   Progress q;
   const uint8_t *d = storage_read(arena, sizeof(arena), "numdash.nds", &len);
   assert(d && progress_decode(&q, d, len) && q.lv[2].normal == 58 && q.lv[2].attempts == 123456 && q.options == (OPT_FPS | OPT_BAR));
-  /* a record that is not the last one never grows */
+  /* a record that is not the last one doesn't grow while the calculator's memory of a record can't be cleared */
   uint32_t crc = nd_crc32(arena, sizeof(arena));
   uint8_t big[400] = {1};
+  unpin_ok = false;
   assert(!storage_put(arena, sizeof(arena), "numdash.nds", big, sizeof(big), 1));
   assert(crc == nd_crc32(arena, sizeof(arena)));
+  unpin_ok = true;
   /* but it can shrink in place (padded) */
   assert(storage_put(arena, sizeof(arena), "numdash.nds", small, 3, 1));
   assert(storage_read(arena, sizeof(arena), "b.py", &len) == bpy);
@@ -184,6 +188,14 @@ static void test_storage(void) {
   assert(storage_remove_last(arena, sizeof(arena), "c.ndl"));
   assert(!storage_read(arena, sizeof(arena), "c.ndl", &len));
   assert(storage_read(arena, sizeof(arena), "b.py", &len) == bpy);
+  /* a record that is not the last one grows at the end, the ones after it sliding down (a level that gets bigger) */
+  assert(storage_put(arena, sizeof(arena), "numdash.nds", big, sizeof(big), 512));
+  const uint8_t *b2 = storage_read(arena, sizeof(arena), "b.py", &len);
+  assert(b2 && b2 < bpy && len == 3 && !memcmp(b2, small, 3));
+  d = storage_read(arena, sizeof(arena), "numdash.nds", &len);
+  assert(d && d > b2 && len >= sizeof(big) && !memcmp(d, big, sizeof(big)));
+  const uint8_t *apy = storage_read(arena, sizeof(arena), "a.py", &len);
+  assert(apy && len == 3 && !memcmp(apy, small, 3));
   /* full storage */
   static uint8_t giant[4000];
   assert(!storage_put(arena, sizeof(arena), "d.ndl", giant, sizeof(giant), 1));

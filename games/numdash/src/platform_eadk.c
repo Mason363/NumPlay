@@ -2,6 +2,10 @@
 #include <eadk.h>
 #include <string.h>
 #include "../../common/epsilon_app.h"
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-function"
+#include "../../common/epsilon_files.h"
+#pragma GCC diagnostic pop
 
 bool platform_begin(void) {
   np_app_begin();
@@ -85,3 +89,11 @@ uint8_t *platform_storage(size_t *size) {
   return a;
 }
 void platform_storage_commit(void) {}
+bool platform_storage_unpin(void) {
+  ef_fs_t fs;
+  int end = ef_open(&fs) ? ef_end(&fs) : -1;
+  uint32_t *cache = end >= 0 ? ef_cache(&fs, end) : NULL;
+  if (!cache) return false;
+  cache[1] = cache[2] = 0;
+  return true;
+}

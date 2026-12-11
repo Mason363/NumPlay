@@ -6,6 +6,7 @@
  * place with the same size, or resized when they are the very last one. */
 #include "save.h"
 #include <string.h>
+#include "platform.h"
 
 uint32_t nd_crc32(const uint8_t *p, size_t n) {
   uint32_t c = ~0u;
@@ -289,6 +290,13 @@ const uint8_t *storage_read(const uint8_t *a, size_t size, const char *name, siz
   return a + found + head;
 }
 
+static void flip(uint8_t *a, uint8_t *b) {
+  while (a < --b) {
+    uint8_t t = *a;
+    *a++ = *b, *b = t;
+  }
+}
+
 bool storage_put(uint8_t *a, size_t size, const char *name, const uint8_t *data, size_t len, size_t granule) {
   size_t found, end, nlen = name ? strlen(name) : 0;
   if (!data || !nlen || nlen > 32 || !scan(a, size, name, &found, &end)) return false;
@@ -301,6 +309,11 @@ bool storage_put(uint8_t *a, size_t size, const char *name, const uint8_t *data,
   if (found != SIZE_MAX) {
     size_t old = rd16(a + found);
     bool last = found + old == end;
+    if (!last && need > old) { /* (it grows, with others after it: it goes to the end, they slide down) */
+      if (end - old + need + 2 > size || !platform_storage_unpin()) return false;
+      flip(a + found, a + found + old), flip(a + found + old, a + end), flip(a + found, a + end);
+      found = end - old, last = true;
+    }
     if (need <= old && !(last && rounded < old)) {
       total = old;                                  /* same size, padded */
     } else if (last) {
@@ -337,8 +350,6 @@ bool storage_remove_last(uint8_t *a, size_t size, const char *name) {
 }
 
 /* ------------------------------------------------------------ platform glue */
-
-#include "platform.h"
 
 static const char *slot_name(int slot) {
   static const char *names[CUSTOM_SLOTS] = {"numdash1.ndl", "numdash2.ndl", "numdash3.ndl"};

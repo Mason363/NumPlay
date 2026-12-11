@@ -83,6 +83,7 @@ uint8_t *platform_storage(size_t *size) {
   *size = sizeof(storage);
   return storage;
 }
+bool platform_storage_unpin(void) { return true; }
 void platform_storage_commit(void) {
   char tmp[1024];
   if (snprintf(tmp, sizeof(tmp), "%s.tmp", store_path()) >= (int)sizeof(tmp)) return;

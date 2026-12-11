@@ -31,4 +31,7 @@ void platform_frame_end(void);
  * through save.c's move-safe helpers; commit persists them where needed. */
 uint8_t *platform_storage(size_t *size);
 void platform_storage_commit(void);
+/* before records move: the calculator's memory of the last one looked up is cleared; false if it can't be (then
+   nothing may move) */
+bool platform_storage_unpin(void);
 #endif
