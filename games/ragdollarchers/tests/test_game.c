@@ -212,9 +212,9 @@ static void test_physics_and_all_33_arrows(void) {
 }
 
 /* A tap of OK shoots at any frame rate, and the OK that starts a game doesn't */
-static int arrows_out(void) {
+static int arrows_out(void) { /* (the player's: the enemy shoots when it likes) */
   int n = 0;
-  for (int i = 0; i < MAX_ARROWS; i++) n += g.arrows[i].active;
+  for (int i = 0; i < MAX_ARROWS; i++) n += g.arrows[i].active && g.arrows[i].owner_idx == 0;
   return n;
 }
 
