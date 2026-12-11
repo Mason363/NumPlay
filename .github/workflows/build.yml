@@ -93,12 +93,12 @@ jobs:
         # NumPlay Studio (customize/) links a NumPlay of your own from the kit (make kit): it goes on the
         # branch "kit", one commit, and the site is deployed again with it. Any run of a commit newer than the
         # kit's makes it, so the Studio has every game as soon as one build of it ends; a run of an older commit
-        # that ends last leaves the newer kit alone
+        # that ends last leaves the newer kit alone (a kit from a commit main no longer has is replaced)
         run: |
           kit=$(gh api "repos/$GITHUB_REPOSITORY/commits/kit" --jq .commit.message 2>/dev/null | grep -o '[0-9a-f]\{40\}' | tail -1)
           if [ -n "$kit" ]; then
             how=$(gh api "repos/$GITHUB_REPOSITORY/compare/$kit...$GITHUB_SHA" --jq .status 2>/dev/null || echo unknown)
-            if [ "$how" != ahead ]; then
+            if [ "$how" = behind ] || [ "$how" = identical ]; then
               echo "(the kit is from $kit, which this commit isn't newer than: $how)"
               exit 0
             fi
