@@ -54,5 +54,7 @@ void gs_gfx_draw_text(const GsBand *b, const GsFont *font, const char *text,
 void gs_fmt_int(char *buf, int val);
 void gs_fmt_float2(char *buf, float val);
 void gs_fmt_time(char *buf, float seconds);
+/* tmpl with its first %s filled by a, the second by b, into out (size bytes) */
+void gs_fmt_fill(char *out, int size, const char *tmpl, const char *a, const char *b);
 
 #endif /* GS_GFX_H */

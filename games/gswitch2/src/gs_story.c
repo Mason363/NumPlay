@@ -1,5 +1,6 @@
 /* G-Switch 2: Exact Story Ending Dialog Sequences (PlayState.js L565-L594, L1838-L1903) */
 #include "gs_story.h"
+#include "../../common/np_text.h"
 
 typedef struct {
     bool        is_left;
@@ -8,45 +9,45 @@ typedef struct {
 } GsDialogLine;
 
 static const GsDialogLine s_level1_dialogs[] = {
-    { true,  "Where... where am I?\n... WHO am I?\n\nI can't remember anything...", 9.0f },
-    { false, "Ah, I see you are regaining\nconsciousness.", 5.0f },
-    { true,  "? ? ? ? ? ?\nWhat voice is this?\nWho are you?!", 5.0f },
-    { false, "There's no time to explain now.\n\nLook out ahead!", 5.0f },
-    { true,  "\n. . .", 3.0f }
+    { true,  T("Where... where am I?\n... WHO am I?\n\nI can't remember anything..."), 9.0f },
+    { false, T("Ah, I see you are regaining\nconsciousness."), 5.0f },
+    { true,  T("? ? ? ? ? ?\nWhat voice is this?\nWho are you?!"), 5.0f },
+    { false, T("There's no time to explain now.\n\nLook out ahead!"), 5.0f },
+    { true,  T("\n. . ."), 3.0f }
 };
 
 static const GsDialogLine s_level2_dialogs[] = {
-    { true,  "Wow, that was amazing!!!\n\nHow did I get such reflexes?\nI didn't miss a single jump!", 8.5f },
-    { false, "\nWell actually, you did\nmiss a FEW.", 4.8f },
-    { true,  "\nWhat do you mean?\nMy run was flawless!", 5.5f },
-    { false, "No, you died. Lots of times.\n\nWe just made a new clone\nof your mind each time.", 6.5f },
-    { true,  "... I died?\n... A new clone?\n\nWhy?", 5.0f },
-    { false, "Would you rather remember\neach of your incredibly\nagonizing deaths?", 6.7f },
-    { true,  "\nI... guess... not...", 3.6f },
-    { false, "I thought so.\n\nLook sharp now.\nYour ultimate test is next!", 6.7f }
+    { true,  T("Wow, that was amazing!!!\n\nHow did I get such reflexes?\nI didn't miss a single jump!"), 8.5f },
+    { false, T("\nWell actually, you did\nmiss a FEW."), 4.8f },
+    { true,  T("\nWhat do you mean?\nMy run was flawless!"), 5.5f },
+    { false, T("No, you died. Lots of times.\n\nWe just made a new clone\nof your mind each time."), 6.5f },
+    { true,  T("... I died?\n... A new clone?\n\nWhy?"), 5.0f },
+    { false, T("Would you rather remember\neach of your incredibly\nagonizing deaths?"), 6.7f },
+    { true,  T("\nI... guess... not..."), 3.6f },
+    { false, T("I thought so.\n\nLook sharp now.\nYour ultimate test is next!"), 6.7f }
 };
 
 static const GsDialogLine s_level3_dialogs[] = {
-    { false, "Excellent!\n\nYou have performed much better\nthan expected.", 5.6f },
-    { true,  "\nGreat. Now can you tell me\nwhat is going on?!", 4.4f },
-    { false, "Of course.\n\nIt is quite simple, actually.", 3.7f },
-    { false, "We are in the process of\ncreating the ultimate mind.\nYou volunteered to become\npart of the experiment.", 8.3f },
-    { false, "Humankind is on the brink of\nextinction, and you are\nour last hope.", 6.0f },
-    { true,  "\nReally...", 2.5f },
-    { false, "You are now inside a\nsimulation. We are using it\nto run multiple tests\non your mind.", 6.8f },
-    { false, "When you fail a test, we\nreplace your mind with a\nslightly different version,\nand try again.", 7.3f },
-    { false, "In other words, we are using\nyou to artificially accelerate\nthe process of evolution.", 6.0f },
-    { true,  "\nWell that's... depressing.", 3.5f },
-    { false, "Hopefully, your then superior\nmind will give us a solution\nto our predicament.", 6.4f },
-    { true,  "How do I know if you're\ntelling me the truth?\nFor all I know you're the\none causing the trouble.", 6.4f },
-    { false, "Haha, well, I guess you can't\nknow for sure.\nYou'll have to trust your\ninstinct.", 5.8f },
-    { true,  "\nI'm just a rat in\na maze...", 4.0f },
-    { false, "Not so much anymore.\nNow that this test is done,\nyou are free to do\nas you wish.", 6.1f },
-    { false, "You may try playing endless\nmode, or multiplayer with\nfriends! It's a lot of fun!", 6.3f },
-    { true,  "\n... What are you\ntalking about?", 4.0f },
-    { false, "You can even stop playing,\nif you wish!\n\nYou are now free.", 5.0f },
-    { true,  "\n! ! ! ! ! ! ! !", 2.8f },
-    { false, "The experiment will continue\nanother day, once you are ready.\n\nUntil we meet again, my friend.", 10.5f }
+    { false, T("Excellent!\n\nYou have performed much better\nthan expected."), 5.6f },
+    { true,  T("\nGreat. Now can you tell me\nwhat is going on?!"), 4.4f },
+    { false, T("Of course.\n\nIt is quite simple, actually."), 3.7f },
+    { false, T("We are in the process of\ncreating the ultimate mind.\nYou volunteered to become\npart of the experiment."), 8.3f },
+    { false, T("Humankind is on the brink of\nextinction, and you are\nour last hope."), 6.0f },
+    { true,  T("\nReally..."), 2.5f },
+    { false, T("You are now inside a\nsimulation. We are using it\nto run multiple tests\non your mind."), 6.8f },
+    { false, T("When you fail a test, we\nreplace your mind with a\nslightly different version,\nand try again."), 7.3f },
+    { false, T("In other words, we are using\nyou to artificially accelerate\nthe process of evolution."), 6.0f },
+    { true,  T("\nWell that's... depressing."), 3.5f },
+    { false, T("Hopefully, your then superior\nmind will give us a solution\nto our predicament."), 6.4f },
+    { true,  T("How do I know if you're\ntelling me the truth?\nFor all I know you're the\none causing the trouble."), 6.4f },
+    { false, T("Haha, well, I guess you can't\nknow for sure.\nYou'll have to trust your\ninstinct."), 5.8f },
+    { true,  T("\nI'm just a rat in\na maze..."), 4.0f },
+    { false, T("Not so much anymore.\nNow that this test is done,\nyou are free to do\nas you wish."), 6.1f },
+    { false, T("You may try playing endless\nmode, or multiplayer with\nfriends! It's a lot of fun!"), 6.3f },
+    { true,  T("\n... What are you\ntalking about?"), 4.0f },
+    { false, T("You can even stop playing,\nif you wish!\n\nYou are now free."), 5.0f },
+    { true,  T("\n! ! ! ! ! ! ! !"), 2.8f },
+    { false, T("The experiment will continue\nanother day, once you are ready.\n\nUntil we meet again, my friend."), 10.5f }
 };
 
 void gs_story_reset(GsGame *g) {

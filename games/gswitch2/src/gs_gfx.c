@@ -2,6 +2,7 @@
 #include "gs_gfx.h"
 #include <math.h>
 #include <string.h>
+#include "../../common/np_text.h"
 
 /* Static 15,360-byte band framebuffer + 1,024-byte player frame decode scratch */
 static uint16_t s_band_buf[GS_SCREEN_W * GS_BAND_H];
@@ -582,6 +583,128 @@ void gs_gfx_draw_menu_wheel(const GsBand *b, float wheel_angle_deg, int cx, int 
 /* -------------------------------------------------------------------------
  * Proportional 1-Bit Bitmap Font Renderer
  * ------------------------------------------------------------------------- */
+#if NP_TEXT_EXTRA
+/* In another language: a letter at a time (UTF-8), French ones from assets/gs_fontx.h (tools/fontx.py), Chinese ones
+ * from the 12-pixel font, centred on the line. */
+#include "assets/gs_fontx.h"
+static int font_index(const GsFont *font) {
+    return font == &gs_font_tiny ? 0 : font == &gs_font_small ? 1 : font == &gs_font_medium ? 2 : 3;
+}
+/* s's next letter: its glyph and bitmap, or NULL for a Chinese one (*cp its code) */
+static const GsGlyph *letter(const GsFont *font, const char **s, uint32_t *cp, const uint8_t **bitmap) {
+    uint32_t c = np_utf8(s);
+    if (c == 0xA0u) c = ' ';   /* (no-break space) */
+    *cp = c;
+    *bitmap = gs_font_bitmap;
+    if (c >= 32u && c <= 126u) return &font->glyphs[c - 32u];
+    for (int k = 0; k < FX_N; k++)
+        if (fx_codes[k] == c) return *bitmap = fx_bits, &fx_glyphs[font_index(font)][k];
+    if (np_xglyph(c)) return NULL;
+    return &font->glyphs['?' - 32u];
+}
+static int line_width(const GsFont *font, const char *s, const char *end) {
+    int w = 0;
+    while (s < end) {
+        uint32_t cp;
+        const uint8_t *bm;
+        const GsGlyph *g = letter(font, &s, &cp, &bm);
+        w += g ? g->adv : np_xadvance(cp, 1);
+    }
+    return w;
+}
+
+int gs_gfx_text_width(const GsFont *font, const char *text) {
+    int max_w = 0;
+    const char *p = text;
+    while (*p) {
+        const char *nl = p;
+        while (*nl && *nl != '\n') nl++;
+        int lw = line_width(font, p, nl);
+        if (lw > max_w) max_w = lw;
+        p = (*nl == '\n') ? (nl + 1) : nl;
+    }
+    return max_w;
+}
+
+static void draw_glyph(const GsBand *b, const uint8_t *bitmap, const GsGlyph *g, int gx, int gy, uint16_t color) {
+    if (g->w == 0u || g->h == 0u) return;
+    int px = gx + g->xoff;
+    int py = gy + g->yoff;
+    if (px >= GS_SCREEN_W || px + (int)g->w <= 0) return;
+    int sy0 = b->y0 - py;
+    if (sy0 < 0) sy0 = 0;
+    int sy1 = b->y1 - py;
+    if (sy1 > (int)g->h) sy1 = (int)g->h;
+    if (sy0 >= sy1) return;
+
+    int row_bytes = ((int)g->w + 7) >> 3;
+    const uint8_t *bits = bitmap + g->bit_offset;
+
+    for (int sy = sy0; sy < sy1; sy++) {
+        uint16_t *dst = b->pixels + (py + sy - b->y0) * GS_SCREEN_W;
+        const uint8_t *brow = bits + sy * row_bytes;
+        for (int sx = 0; sx < (int)g->w; sx++) {
+            int dx = px + sx;
+            if ((unsigned)dx >= (unsigned)GS_SCREEN_W) continue;
+            if ((brow[sx >> 3] & (uint8_t)(0x80u >> (sx & 7))) != 0u) {
+                dst[dx] = color;
+            }
+        }
+    }
+}
+
+typedef struct {
+    const GsBand *b;
+    uint16_t color;
+} XPen;
+static void xpen(int x, int y, void *ctx) {
+    const XPen *p = (const XPen *)ctx;
+    if ((unsigned)x < (unsigned)GS_SCREEN_W && y >= p->b->y0 && y < p->b->y1)
+        p->b->pixels[(y - p->b->y0) * GS_SCREEN_W + x] = p->color;
+}
+
+void gs_gfx_draw_text(const GsBand *b, const GsFont *font, const char *text,
+                      int x, int y, int max_w, GsTextAlign align,
+                      uint16_t color, bool shadow, uint16_t shadow_col) {
+    if (!text) return;
+    const char *p = text;
+    int cy = y;
+    int lh = (int)font->line_height;
+    XPen pen = {b, color}, spen = {b, shadow_col};
+
+    while (*p) {
+        const char *nl = p;
+        bool cjk = false;   /* (a Chinese line a little apart from the next) */
+        while (*nl && *nl != '\n') cjk |= (unsigned char)*nl++ >= 0xE3u;
+
+        if (cy + lh + 4 > b->y0 && cy - 4 < b->y1) {
+            int lw = line_width(font, p, nl);
+            int cx = x;
+            if (align == GS_ALIGN_CENTER && max_w > 0) cx = x + (max_w - lw) / 2;
+            else if (align == GS_ALIGN_RIGHT && max_w > 0) cx = x + max_w - lw;
+
+            const char *s = p;
+            while (s < nl) {
+                uint32_t cp;
+                const uint8_t *bm;
+                const GsGlyph *g = letter(font, &s, &cp, &bm);
+                if (g) {
+                    if (shadow) draw_glyph(b, bm, g, cx + 1, cy + 1, shadow_col);
+                    draw_glyph(b, bm, g, cx, cy, color);
+                    cx += g->adv;
+                } else {
+                    int top = cy + (lh - 12) / 2;
+                    if (shadow) np_xdraw(cp, cx + 1, top + 1, 1, xpen, &spen);
+                    cx += np_xdraw(cp, cx, top, 1, xpen, &pen);
+                }
+            }
+        }
+        cy += cjk && lh < 14 ? 14 : lh;
+        p = (*nl == '\n') ? (nl + 1) : nl;
+    }
+}
+
+#else
 static int line_width(const GsFont *font, const char *s, const char *end) {
     int w = 0;
     while (s < end) {
@@ -605,7 +728,7 @@ int gs_gfx_text_width(const GsFont *font, const char *text) {
     return max_w;
 }
 
-static void draw_glyph(const GsBand *b, const GsGlyph *g, int gx, int gy, uint16_t color) {
+static void draw_glyph(const GsBand *b, const uint8_t *bitmap, const GsGlyph *g, int gx, int gy, uint16_t color) {
     if (g->w == 0u || g->h == 0u) return;
     int px = gx + g->xoff;
     int py = gy + g->yoff;
@@ -617,7 +740,7 @@ static void draw_glyph(const GsBand *b, const GsGlyph *g, int gx, int gy, uint16
     if (sy0 >= sy1) return;
 
     int row_bytes = ((int)g->w + 7) >> 3;
-    const uint8_t *bits = gs_font_bitmap + g->bit_offset;
+    const uint8_t *bits = bitmap + g->bit_offset;
 
     for (int sy = sy0; sy < sy1; sy++) {
         uint16_t *dst = b->pixels + (py + sy - b->y0) * GS_SCREEN_W;
@@ -656,9 +779,9 @@ void gs_gfx_draw_text(const GsBand *b, const GsFont *font, const char *text,
                 if (ch < 32u || ch > 126u) ch = '?';
                 const GsGlyph *g = &font->glyphs[ch - 32u];
                 if (shadow) {
-                    draw_glyph(b, g, cx + 1, cy + 1, shadow_col);
+                    draw_glyph(b, gs_font_bitmap, g, cx + 1, cy + 1, shadow_col);
                 }
-                draw_glyph(b, g, cx, cy, color);
+                draw_glyph(b, gs_font_bitmap, g, cx, cy, color);
                 cx += g->adv;
             }
         }
@@ -667,9 +790,27 @@ void gs_gfx_draw_text(const GsBand *b, const GsFont *font, const char *text,
     }
 }
 
+#endif
+
 /* -------------------------------------------------------------------------
  * Zero-stdio Formatting Helpers
  * ------------------------------------------------------------------------- */
+void gs_fmt_fill(char *out, int size, const char *tmpl, const char *a, const char *b) {
+    int n = 0;
+    while (*tmpl && n < size - 1) {
+        if (tmpl[0] == '%' && tmpl[1] == 's') {
+            const char *v = a ? a : "";
+            a = b;
+            b = NULL;
+            while (*v && n < size - 1) out[n++] = *v++;
+            tmpl += 2;
+        } else {
+            out[n++] = *tmpl++;
+        }
+    }
+    out[n] = '\0';
+}
+
 void gs_fmt_int(char *buf, int val) {
     char tmp[16];
     int n = 0;
@@ -711,7 +852,7 @@ void gs_fmt_float2(char *buf, float val) {
 
 void gs_fmt_time(char *buf, float seconds) {
     if (seconds <= 0.0f) {
-        strcpy(buf, "<None>");
+        strcpy(buf, T("<None>"));
         return;
     }
     int total_cs = (int)(seconds * 100.0f);

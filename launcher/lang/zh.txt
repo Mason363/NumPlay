@@ -235,3 +235,6 @@ Based on Monkey Mart by TinyDobbins	改编自 TinyDobbins 的 Monkey Mart
 Clash Royale	皇室战争
 Knock down the towers	摧毁防御塔
 Based on the game by Supercell	改编自 Supercell 的游戏
+G-Switch 2	G-Switch 2
+Flip gravity at full speed	全速翻转重力
+Based on G-Switch 2 by Vasco Freitas	改编自 Vasco Freitas 的 G-Switch 2

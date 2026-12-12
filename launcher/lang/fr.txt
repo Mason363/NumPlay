@@ -236,3 +236,6 @@ Based on Monkey Mart by TinyDobbins	D'après Monkey Mart de TinyDobbins
 Clash Royale	Clash Royale
 Knock down the towers	Abats les tours
 Based on the game by Supercell	D'après le jeu de Supercell
+G-Switch 2	G-Switch 2
+Flip gravity at full speed	Inverse la gravité à toute vitesse
+Based on G-Switch 2 by Vasco Freitas	D'après G-Switch 2 de Vasco Freitas

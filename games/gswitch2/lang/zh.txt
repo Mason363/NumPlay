@@ -1,0 +1,82 @@
+# G-Switch 2 in Chinese (the game has none of its own)
+Score: %s	分数：%s
+Best: %s	最高：%s
+L%s CP %s/10	第%s关 %s/10
+Press any key to flip	按任意键翻转重力
+FINAL ROUND\nPress OK to start	决赛\n按 OK 开始
+Press OK to start	按 OK 开始
+Press any key to continue	按任意键继续
+Rankings	排名
+Final Round	决赛
+Round %s of 6	第%s轮，共6轮
+Back	返回
+Play Again	再玩一次
+Next	下一轮
+Game Paused	游戏暂停
+Main Menu	主菜单
+Continue	继续
+Quit to menu?	返回主菜单？
+Yes	是
+No	否
+Secret Orb Found	发现秘密宝珠
+Last character unlocked! All orbs found!	最后一个角色已解锁！宝珠已全部找到！
+New character unlocked!	新角色已解锁！
+Tie!	平局！
+Winner	胜者
+Players are tied\nfor first place!	多名玩家\n并列第一！
+has won the tournament!	赢得了锦标赛！
+Play	开始
+Endless	无尽模式
+Multiplayer	多人模式
+Credits	制作人员
+Made as part of NumPlay	NumPlay 的一部分
+Continue?	继续？
+Continue Previous Game?	继续上次的游戏？
+Start Over	重新开始
+Select Level	选择关卡
+Level %s	第%s关
+Best time	最佳时间
+Select Players	选择玩家
+Number of players:	玩家人数：
+Play against computer	与电脑对战
+Choose New Key	选择新按键
+Press new key...	请按新的按键……
+\"%s\" is already in use.\nPlease choose another key.	「%s」已被占用。\n请选择其他按键。
+Cancel	取消
+Game Design and Programming	游戏设计与编程
+Artwork	美术
+Sound: POP POPOV   Testing: WESLEY JUE	音效：POP POPOV   测试：WESLEY JUE
+Where... where am I?\n... WHO am I?\n\nI can't remember anything...	我在……在哪里？\n……我是谁？\n\n我什么都想不起来……
+Ah, I see you are regaining\nconsciousness.	啊，看来你\n恢复意识了。
+? ? ? ? ? ?\nWhat voice is this?\nWho are you?!	？？？？？？\n这是谁的声音？\n你是谁？！
+There's no time to explain now.\n\nLook out ahead!	现在没时间解释了。\n\n小心前面！
+\n. . .	\n. . .
+Wow, that was amazing!!!\n\nHow did I get such reflexes?\nI didn't miss a single jump!	哇，太厉害了！！！\n\n我怎么会有这种反应力？\n我一次都没失误！
+\nWell actually, you did\nmiss a FEW.	\n其实嘛，你确实\n失误了好几次。
+\nWhat do you mean?\nMy run was flawless!	\n什么意思？\n我跑得完美无缺！
+No, you died. Lots of times.\n\nWe just made a new clone\nof your mind each time.	不，你死了，死了很多次。\n\n每次我们都给你的意识\n做了一个新的克隆。
+... I died?\n... A new clone?\n\nWhy?	……我死了？\n……新的克隆？\n\n为什么？
+Would you rather remember\neach of your incredibly\nagonizing deaths?	你难道想记住\n每一次极度痛苦的\n死亡吗？
+\nI... guess... not...	\n我……想……不要吧……
+I thought so.\n\nLook sharp now.\nYour ultimate test is next!	我就知道。\n\n打起精神。\n你的终极考验就要来了！
+Excellent!\n\nYou have performed much better\nthan expected.	太棒了！\n\n你的表现远远\n超出了预期。
+\nGreat. Now can you tell me\nwhat is going on?!	\n好极了。现在你能告诉我\n到底发生了什么吗？！
+Of course.\n\nIt is quite simple, actually.	当然。\n\n其实很简单。
+We are in the process of\ncreating the ultimate mind.\nYou volunteered to become\npart of the experiment.	我们正在创造\n终极的意识。\n你自愿成为\n这个实验的一部分。
+Humankind is on the brink of\nextinction, and you are\nour last hope.	人类正处于灭绝的\n边缘，而你是\n我们最后的希望。
+\nReally...	\n真的吗……
+You are now inside a\nsimulation. We are using it\nto run multiple tests\non your mind.	你现在身处一个\n模拟世界中。我们用它\n对你的意识进行\n各种测试。
+When you fail a test, we\nreplace your mind with a\nslightly different version,\nand try again.	当你测试失败时，我们会\n把你的意识换成一个\n略有不同的版本，\n然后再试一次。
+In other words, we are using\nyou to artificially accelerate\nthe process of evolution.	换句话说，我们在利用\n你人为地加速\n进化的过程。
+\nWell that's... depressing.	\n这可真是……令人沮丧。
+Hopefully, your then superior\nmind will give us a solution\nto our predicament.	但愿你那时更优秀的\n意识能帮我们\n摆脱困境。
+How do I know if you're\ntelling me the truth?\nFor all I know you're the\none causing the trouble.	我怎么知道你\n说的是不是真话？\n说不定你才是\n制造麻烦的人。
+Haha, well, I guess you can't\nknow for sure.\nYou'll have to trust your\ninstinct.	哈哈，我想你\n没法确定。\n你只能相信\n自己的直觉。
+\nI'm just a rat in\na maze...	\n我只是迷宫里的\n一只老鼠……
+Not so much anymore.\nNow that this test is done,\nyou are free to do\nas you wish.	现在不再是了。\n这次测试结束了，\n你可以自由地\n做你想做的事。
+You may try playing endless\nmode, or multiplayer with\nfriends! It's a lot of fun!	你可以试试无尽模式，\n或者和朋友们一起玩\n多人模式！很好玩的！
+\n... What are you\ntalking about?	\n……你在说\n什么？
+You can even stop playing,\nif you wish!\n\nYou are now free.	你甚至可以不玩了，\n如果你愿意的话！\n\n你现在自由了。
+\n! ! ! ! ! ! ! !	\n！！！！！！！！
+The experiment will continue\nanother day, once you are ready.\n\nUntil we meet again, my friend.	实验将在你准备好的\n某一天继续。\n\n后会有期，我的朋友。
+<None>	暂无

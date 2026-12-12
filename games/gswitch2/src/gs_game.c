@@ -4,6 +4,7 @@
 #include "gs_level.h"
 #include "gs_physics.h"
 #include "gs_story.h"
+#include "../../common/np_text.h"
 #include <math.h>
 #include <string.h>
 
@@ -1853,36 +1854,30 @@ static void render_play_band(const GsBand *b, const GsGame *g) {
 
     /* 3. HUD: Endless score, Story CP/Timer, Tap hint, Press-Any-Key, Multi Countdown */
     if (g->endless_mode) {
-        char buf[32], num[16];
-        strcpy(buf, "Score: ");
+        char buf[48], num[16];
         gs_fmt_int(num, (int)g->endless_score);
-        strcat(buf, num);
+        gs_fmt_fill(buf, sizeof buf, T("Score: %s"), num, NULL);
         gs_gfx_draw_text(b, &gs_font_small, buf, 224, 210, 92, GS_ALIGN_RIGHT, COL_WHITE, true, COL_DARK);
-        strcpy(buf, "Best: ");
         gs_fmt_int(num, (int)g->save.endless_max_score);
-        strcat(buf, num);
+        gs_fmt_fill(buf, sizeof buf, T("Best: %s"), num, NULL);
         gs_gfx_draw_text(b, &gs_font_small, buf, 224, 223, 92, GS_ALIGN_RIGHT, COL_WHITE, true, COL_DARK);
     } else if (g->num_players == 1u) {
         /* Subtle top-left Level & CP badge */
-        char hdr[28], n1[8], n2[8];
-        strcpy(hdr, "L");
+        char hdr[40], n1[8], n2[8];
         gs_fmt_int(n1, g->save.level);
-        strcat(hdr, n1);
-        strcat(hdr, " CP ");
         gs_fmt_int(n2, g->save.last_checkpoint + 1);
-        strcat(hdr, n2);
-        strcat(hdr, "/10");
+        gs_fmt_fill(hdr, sizeof hdr, T("L%s CP %s/10"), n1, n2);
         gs_gfx_fill_rect_alpha(b, 4, 4, 68, 14, COL_BLACK, 14);
         gs_gfx_draw_text(b, &gs_font_small, hdr, 8, 5, 62, GS_ALIGN_LEFT, COL_WHITE, false, 0);
 
         if (g->show_tap_hint && g->tap_hint_visible) {
-            gs_gfx_draw_text(b, &gs_font_medium, "Press any key to flip",
+            gs_gfx_draw_text(b, &gs_font_medium, T("Press any key to flip"),
                              10, 108, 300, GS_ALIGN_CENTER, COL_WHITE, true, COL_DARK);
         }
     } else if (!g->multi_showing_rankings) {
         if (g->waiting_for_multi_start && g->multi_countdown > 3.5f && g->tap_hint_visible) {
-            const char *msg = (g->multi_level == 6u) ? "FINAL ROUND\nPress OK to start"
-                                                     : "Press OK to start";
+            const char *msg = (g->multi_level == 6u) ? T("FINAL ROUND\nPress OK to start")
+                                                     : T("Press OK to start");
             gs_gfx_draw_text(b, &gs_font_medium, msg, 10, 32, 300, GS_ALIGN_CENTER, COL_DARK, true, COL_WHITE);
         } else if (g->multi_countdown <= 3.0f) {
             if (g->multi_countdown > 2.0f) {
@@ -1902,7 +1897,7 @@ static void render_play_band(const GsBand *b, const GsGame *g) {
         gs_gfx_fill_rect_alpha(b, 0, 0, GS_SCREEN_W, GS_SCREEN_H, COL_BLACK, 10);
         gs_gfx_fill_rect_alpha(b, 0, 92, GS_SCREEN_W, 38, COL_BLACK, 24);
         if (g->press_any_key_blink) {
-            gs_gfx_draw_text(b, &gs_font_medium, "Press any key to continue",
+            gs_gfx_draw_text(b, &gs_font_medium, T("Press any key to continue"),
                              0, 103, GS_SCREEN_W, GS_ALIGN_CENTER, COL_WHITE, true, COL_DARK);
         }
     }
@@ -1935,16 +1930,10 @@ static void render_play_band(const GsBand *b, const GsGame *g) {
     if (g->multi_showing_rankings) {
         gs_gfx_fill_rect_alpha(b, 0, 0, GS_SCREEN_W, GS_SCREEN_H, COL_BLACK, 8);
         gs_gfx_draw_alpha_rle(b, &gs_ui_title_backdrop, 0, 0, 32u);
-        gs_gfx_draw_text(b, &gs_font_medium, "Rankings", 12, 8, 170, GS_ALIGN_LEFT, COL_WHITE, false, 0);
-        char rbuf[24], rn[8];
-        if (g->multi_level == 6u) {
-            strcpy(rbuf, "Final Round");
-        } else {
-            strcpy(rbuf, "Round ");
-            gs_fmt_int(rn, g->multi_level);
-            strcat(rbuf, rn);
-            strcat(rbuf, " of 6");
-        }
+        gs_gfx_draw_text(b, &gs_font_medium, T("Rankings"), 12, 8, 170, GS_ALIGN_LEFT, COL_WHITE, false, 0);
+        char rbuf[40], rn[8];
+        gs_fmt_int(rn, g->multi_level);
+        gs_fmt_fill(rbuf, sizeof rbuf, g->multi_level == 6u ? T("Final Round") : T("Round %s of 6"), rn, NULL);
         gs_gfx_draw_text(b, &gs_font_medium, rbuf, 198, 8, 118, GS_ALIGN_CENTER, COL_BLACK, false, 0);
 
         int n = (int)g->num_players;
@@ -2021,12 +2010,12 @@ static void render_play_band(const GsBand *b, const GsGame *g) {
                 bool bsel = (g->rank_btn_cursor == 0);
                 bool psel = (g->rank_btn_cursor != 0);
                 gs_gfx_draw_alpha_rle(b, &gs_ui_left_btn[bsel ? 1 : 0], -58, 195, 32u);
-                gs_gfx_draw_text(b, &gs_font_medium, "Back", 0, 205, 60, GS_ALIGN_RIGHT, COL_WHITE, false, 0);
+                gs_gfx_draw_text(b, &gs_font_medium, T("Back"), 0, 205, 60, GS_ALIGN_RIGHT, COL_WHITE, false, 0);
                 gs_gfx_draw_alpha_rle(b, &gs_ui_right_btn[psel ? 1 : 0], 200, 195, 32u);
-                gs_gfx_draw_text(b, &gs_font_medium, "Play Again", 226, 205, 90, GS_ALIGN_LEFT, COL_WHITE, false, 0);
+                gs_gfx_draw_text(b, &gs_font_medium, T("Play Again"), 226, 205, 90, GS_ALIGN_LEFT, COL_WHITE, false, 0);
             } else {
                 gs_gfx_draw_alpha_rle(b, &gs_ui_right_btn[1], 222, 195, 32u);
-                gs_gfx_draw_text(b, &gs_font_medium, "Next", 254, 205, 62, GS_ALIGN_LEFT, COL_WHITE, false, 0);
+                gs_gfx_draw_text(b, &gs_font_medium, T("Next"), 254, 205, 62, GS_ALIGN_LEFT, COL_WHITE, false, 0);
             }
         }
     }
@@ -2035,45 +2024,45 @@ static void render_play_band(const GsBand *b, const GsGame *g) {
     if (g->overlay == GS_OVERLAY_PAUSE) {
         gs_gfx_fill_rect_alpha(b, 0, 0, GS_SCREEN_W, GS_SCREEN_H, COL_BLACK, 14);
         gs_gfx_draw_alpha_rle(b, &gs_ui_generic_plate, 0, 42, 32u);
-        gs_gfx_draw_text(b, &gs_font_medium, "Game Paused", 12, 48, 185, GS_ALIGN_LEFT, COL_WHITE, false, 0);
-        draw_lone_button(b, 12, 110, "Main Menu", g->modal_cursor == 0);
-        draw_lone_button(b, 148, 110, "Continue", g->modal_cursor == 1);
+        gs_gfx_draw_text(b, &gs_font_medium, T("Game Paused"), 12, 48, 185, GS_ALIGN_LEFT, COL_WHITE, false, 0);
+        draw_lone_button(b, 12, 110, T("Main Menu"), g->modal_cursor == 0);
+        draw_lone_button(b, 148, 110, T("Continue"), g->modal_cursor == 1);
     } else if (g->overlay == GS_OVERLAY_QUIT) {
         gs_gfx_fill_rect_alpha(b, 0, 0, GS_SCREEN_W, GS_SCREEN_H, COL_BLACK, 14);
         gs_gfx_draw_alpha_rle(b, &gs_ui_generic_plate, 0, 42, 32u);
-        gs_gfx_draw_text(b, &gs_font_medium, "Quit to menu?", 12, 48, 185, GS_ALIGN_LEFT, COL_WHITE, false, 0);
-        draw_lone_button(b, 12, 110, "Yes", g->modal_cursor == 0);
-        draw_lone_button(b, 148, 110, "No", g->modal_cursor == 1);
+        gs_gfx_draw_text(b, &gs_font_medium, T("Quit to menu?"), 12, 48, 185, GS_ALIGN_LEFT, COL_WHITE, false, 0);
+        draw_lone_button(b, 12, 110, T("Yes"), g->modal_cursor == 0);
+        draw_lone_button(b, 148, 110, T("No"), g->modal_cursor == 1);
     } else if (g->overlay == GS_OVERLAY_ORB) {
         gs_gfx_fill_rect_alpha(b, 0, 0, GS_SCREEN_W, GS_SCREEN_H, COL_BLACK, 14);
         gs_gfx_draw_alpha_rle(b, &gs_ui_generic_plate, 0, 42, 32u);
-        gs_gfx_draw_text(b, &gs_font_medium, "Secret Orb Found", 12, 48, 190, GS_ALIGN_LEFT, COL_WHITE, false, 0);
+        gs_gfx_draw_text(b, &gs_font_medium, T("Secret Orb Found"), 12, 48, 190, GS_ALIGN_LEFT, COL_WHITE, false, 0);
         const char *desc = (g->save.unlocked_chars_mask == 0xFFu)
-            ? "Last character unlocked! All orbs found!"
-            : "New character unlocked!";
+            ? T("Last character unlocked! All orbs found!")
+            : T("New character unlocked!");
         gs_gfx_draw_text(b, &gs_font_small, desc, 8, 76, 256, GS_ALIGN_CENTER, COL_WHITE, false, 0);
         if (g->char_just_unlocked >= 1 && g->char_just_unlocked <= 7) {
             gs_gfx_draw_player(b, (uint8_t)g->char_just_unlocked, g->menu_runner_frame, 122, 92, 0.0f, false, 32);
         }
-        draw_lone_button(b, 68, 128, "Continue", true);
+        draw_lone_button(b, 68, 128, T("Continue"), true);
     } else if (g->overlay == GS_OVERLAY_WINNER) {
         gs_gfx_fill_rect_alpha(b, 0, 0, GS_SCREEN_W, GS_SCREEN_H, COL_BLACK, 16);
         gs_gfx_draw_alpha_rle(b, &gs_ui_generic_plate, 0, 42, 32u);
         bool is_tie = (g->multi_num_winners >= 2u);
-        gs_gfx_draw_text(b, &gs_font_medium, is_tie ? "Tie!" : "Winner", 12, 48, 185, GS_ALIGN_LEFT,
+        gs_gfx_draw_text(b, &gs_font_medium, is_tie ? T("Tie!") : T("Winner"), 12, 48, 185, GS_ALIGN_LEFT,
                          COL_WHITE, false, 0);
         if (is_tie) {
-            gs_gfx_draw_text(b, &gs_font_medium, "Players are tied\nfor first place!",
+            gs_gfx_draw_text(b, &gs_font_medium, T("Players are tied\nfor first place!"),
                              12, 82, 246, GS_ALIGN_CENTER, COL_WHITE, false, 0);
         } else if (g->char_that_won_multi >= 0) {
             uint8_t w = (uint8_t)g->char_that_won_multi;
             bool cpu = ((g->save.multi_humans_mask & (uint8_t)(1u << w)) == 0u);
             render_key_badge(b, 38, 74, cpu ? "CPU" : gs_key_label(g->save.multi_keys[w]), 32, cpu);
-            gs_gfx_draw_text(b, &gs_font_small, "has won the tournament!", 68, 77, 195, GS_ALIGN_LEFT,
+            gs_gfx_draw_text(b, &gs_font_small, T("has won the tournament!"), 68, 77, 195, GS_ALIGN_LEFT,
                              COL_WHITE, false, 0);
             gs_gfx_draw_player(b, w, g->menu_runner_frame, 122, 94, 0.0f, false, 32);
         }
-        draw_lone_button(b, 68, 128, "Continue", true);
+        draw_lone_button(b, 68, 128, T("Continue"), true);
     }
 }
 
@@ -2114,7 +2103,7 @@ static void render_menu_band(const GsBand *b, const GsGame *g) {
         gs_gfx_draw_rle(b, &gs_ui_title, 0, 10);
 
         /* Authentic G-Switch 2 slanted right_button & left_button sprites */
-        static const char *s_btns[3] = { "Play", "Endless", "Multiplayer" };
+        static const char *s_btns[3] = { T("Play"), T("Endless"), T("Multiplayer") };
         static const int   s_bx[3]   = { 216, 203, 189 };
         static const int   s_by[3]   = {  83, 122, 161 };
         for (int i = 0; i < 3; i++) {
@@ -2127,27 +2116,27 @@ static void render_menu_band(const GsBand *b, const GsGame *g) {
         /* Credits bottom-left button */
         bool csel = (g->screen == GS_SCREEN_MENU && g->menu_cursor == 3);
         gs_gfx_draw_alpha_rle(b, &gs_ui_left_btn[csel ? 1 : 0], -48, 182, 32u);
-        gs_gfx_draw_text(b, &gs_font_medium, "Credits", 4, 192, 68, GS_ALIGN_RIGHT, COL_WHITE, false, 0);
+        gs_gfx_draw_text(b, &gs_font_medium, T("Credits"), 4, 192, 68, GS_ALIGN_RIGHT, COL_WHITE, false, 0);
 
         /* Small port credit at bottom of main menu (no controls tooltip bar) */
-        gs_gfx_draw_text(b, &gs_font_tiny, "Made as part of NumPlay",
+        gs_gfx_draw_text(b, &gs_font_tiny, T("Made as part of NumPlay"),
                          0, 228, GS_SCREEN_W, GS_ALIGN_CENTER, COL_WHITE, true, COL_DARK);
 
         /* Continue Previous Game Modal (authentic generic_plate + lone_button) */
         if (g->screen == GS_SCREEN_CONTINUE_MODAL) {
             gs_gfx_fill_rect_alpha(b, 0, 0, GS_SCREEN_W, GS_SCREEN_H, COL_BLACK, 18);
             gs_gfx_draw_alpha_rle(b, &gs_ui_generic_plate, 0, 42, 32u);
-            gs_gfx_draw_text(b, &gs_font_medium, "Continue?", 12, 48, 185, GS_ALIGN_LEFT, COL_WHITE, false, 0);
-            gs_gfx_draw_text(b, &gs_font_medium, "Continue Previous Game?", 10, 86, 250,
+            gs_gfx_draw_text(b, &gs_font_medium, T("Continue?"), 12, 48, 185, GS_ALIGN_LEFT, COL_WHITE, false, 0);
+            gs_gfx_draw_text(b, &gs_font_medium, T("Continue Previous Game?"), 10, 86, 250,
                              GS_ALIGN_CENTER, COL_WHITE, false, 0);
 
-            const char *left_lbl = g->menu_ask_start_over ? "Start Over" : "Select Level";
+            const char *left_lbl = g->menu_ask_start_over ? T("Start Over") : T("Select Level");
             draw_lone_button(b, 12, 118, left_lbl, g->modal_cursor == 0);
-            draw_lone_button(b, 148, 118, "Yes", g->modal_cursor == 1);
+            draw_lone_button(b, 148, 118, T("Yes"), g->modal_cursor == 1);
         }
     } else if (g->screen == GS_SCREEN_LEVEL_SELECT) {
         gs_gfx_draw_alpha_rle(b, &gs_ui_title_backdrop, 0, 0, 32u);
-        gs_gfx_draw_text(b, &gs_font_medium, "Select Level", 12, 8, 185, GS_ALIGN_LEFT, COL_WHITE, false, 0);
+        gs_gfx_draw_text(b, &gs_font_medium, T("Select Level"), 12, 8, 185, GS_ALIGN_LEFT, COL_WHITE, false, 0);
 
         for (int i = 0; i < 3; i++) {
             int cx = 28 + i * 96;
@@ -2161,13 +2150,12 @@ static void render_menu_band(const GsBand *b, const GsGame *g) {
                 gs_gfx_fill_rect(b, cx + 6, cy - 3, 60, 2, COL_WHITE);
             }
 
-            char title[12], ln[4];
-            strcpy(title, "Level ");
+            char title[32], ln[4];
             gs_fmt_int(ln, i + 1);
-            strcat(title, ln);
+            gs_fmt_fill(title, sizeof title, T("Level %s"), ln, NULL);
             gs_gfx_draw_text(b, &gs_font_small, title, cx + 2, cy + 8, 66, GS_ALIGN_CENTER, COL_BLACK, false, 0);
 
-            gs_gfx_draw_text(b, &gs_font_tiny, "Best time", cx + 8, cy + 38, 64, GS_ALIGN_CENTER, COL_WHITE, false, 0);
+            gs_gfx_draw_text(b, &gs_font_tiny, T("Best time"), cx + 8, cy + 38, 64, GS_ALIGN_CENTER, COL_WHITE, false, 0);
             char tbuf[16];
             gs_fmt_time(tbuf, unlocked ? g->save.best_times[i] : 0.0f);
             gs_gfx_draw_text(b, &gs_font_small, tbuf, cx + 8, cy + 51, 64, GS_ALIGN_CENTER, COL_WHITE, false, 0);
@@ -2184,15 +2172,15 @@ static void render_menu_band(const GsBand *b, const GsGame *g) {
         /* Authentic bottom-left Back button */
         bool bsel = (g->level_select_cursor == 3);
         gs_gfx_draw_alpha_rle(b, &gs_ui_left_btn[bsel ? 1 : 0], -58, 195, 32u);
-        gs_gfx_draw_text(b, &gs_font_medium, "Back", 0, 205, 60, GS_ALIGN_RIGHT, COL_WHITE, false, 0);
+        gs_gfx_draw_text(b, &gs_font_medium, T("Back"), 0, 205, 60, GS_ALIGN_RIGHT, COL_WHITE, false, 0);
     } else if (g->screen == GS_SCREEN_MULTI_SETUP || g->screen == GS_SCREEN_CHOOSE_KEY) {
         gs_gfx_draw_alpha_rle(b, &gs_ui_title_backdrop, 0, 0, 32u);
-        gs_gfx_draw_text(b, &gs_font_medium, "Select Players", 12, 8, 185, GS_ALIGN_LEFT, COL_WHITE, false, 0);
+        gs_gfx_draw_text(b, &gs_font_medium, T("Select Players"), 12, 8, 185, GS_ALIGN_LEFT, COL_WHITE, false, 0);
 
         /* Row 0: Authentic multi_numbers_backdrop + 2..8 rounded buttons */
         bool r0 = (g->screen == GS_SCREEN_MULTI_SETUP && g->multi_row == 0);
         gs_gfx_draw_alpha_rle(b, &gs_ui_multi_num_bg, 12, 37, 32u);
-        gs_gfx_draw_text(b, &gs_font_tiny, "Number of players:", 26, 39, 130, GS_ALIGN_LEFT, COL_BLACK, false, 0);
+        gs_gfx_draw_text(b, &gs_font_tiny, T("Number of players:"), 26, 39, 130, GS_ALIGN_LEFT, COL_BLACK, false, 0);
         for (int n = 2; n <= 8; n++) {
             int bx = 52 + (n - 2) * 38;
             int by = 50;
@@ -2259,7 +2247,7 @@ static void render_menu_band(const GsBand *b, const GsGame *g) {
         if (vs_cpu) {
             gs_gfx_draw_alpha_rle(b, &gs_ui_checkmark, 94, 202, 32u);
         }
-        gs_gfx_draw_text(b, &gs_font_tiny, "Play against computer", 116, 207, 105, GS_ALIGN_LEFT,
+        gs_gfx_draw_text(b, &gs_font_tiny, T("Play against computer"), 116, 207, 105, GS_ALIGN_LEFT,
                          COL_BLACK, false, 0);
         if (r3) {
             draw_focus_box(b, 93, 200, 132, 24);
@@ -2270,55 +2258,54 @@ static void render_menu_band(const GsBand *b, const GsGame *g) {
         bool bsel = (r4 && g->multi_col == 0);
         bool psel = (r4 && g->multi_col != 0);
         gs_gfx_draw_alpha_rle(b, &gs_ui_left_btn[bsel ? 1 : 0], -58, 195, 32u);
-        gs_gfx_draw_text(b, &gs_font_medium, "Back", 0, 205, 60, GS_ALIGN_RIGHT, COL_WHITE, false, 0);
+        gs_gfx_draw_text(b, &gs_font_medium, T("Back"), 0, 205, 60, GS_ALIGN_RIGHT, COL_WHITE, false, 0);
         gs_gfx_draw_alpha_rle(b, &gs_ui_right_btn[psel ? 1 : 0], 227, 195, 32u);
-        gs_gfx_draw_text(b, &gs_font_medium, "Play", 258, 205, 58, GS_ALIGN_LEFT, COL_WHITE, false, 0);
+        gs_gfx_draw_text(b, &gs_font_medium, T("Play"), 258, 205, 58, GS_ALIGN_LEFT, COL_WHITE, false, 0);
 
         /* Choose New Key Modal (authentic ChooseKeyWindowState) */
         if (g->screen == GS_SCREEN_CHOOSE_KEY) {
             gs_gfx_fill_rect_alpha(b, 0, 0, GS_SCREEN_W, GS_SCREEN_H, COL_BLACK, 18);
             gs_gfx_draw_alpha_rle(b, &gs_ui_generic_plate, 0, 42, 32u);
-            gs_gfx_draw_text(b, &gs_font_medium, "Choose New Key", 12, 48, 190, GS_ALIGN_LEFT, COL_WHITE, false, 0);
+            gs_gfx_draw_text(b, &gs_font_medium, T("Choose New Key"), 12, 48, 190, GS_ALIGN_LEFT, COL_WHITE, false, 0);
 
             if (!g->choose_key_conflict) {
-                gs_gfx_draw_text(b, &gs_font_medium, "Press new key...", 12, 88, 246,
+                gs_gfx_draw_text(b, &gs_font_medium, T("Press new key..."), 12, 88, 246,
                                  GS_ALIGN_CENTER, COL_WHITE, false, 0);
             } else {
-                char msg[80];
-                strcpy(msg, "\"");
-                strcat(msg, gs_key_label(g->choose_key_conflict_key));
-                strcat(msg, "\" is already in use.\nPlease choose another key.");
+                char msg[120];
+                gs_fmt_fill(msg, sizeof msg, T("\"%s\" is already in use.\nPlease choose another key."),
+                            gs_key_label(g->choose_key_conflict_key), NULL);
                 gs_gfx_draw_text(b, &gs_font_small, msg, 8, 82, 250,
                                  GS_ALIGN_CENTER, COL_WHITE, false, 0);
             }
             /* Show which runner is being rebound on the translucent white right wing */
             gs_gfx_draw_player(b, (uint8_t)g->choose_key_player, g->menu_runner_frame, 276, 94, 0.0f, false, 32);
-            draw_lone_button(b, 12, 124, "Cancel", true);
+            draw_lone_button(b, 12, 124, T("Cancel"), true);
         }
     } else if (g->screen == GS_SCREEN_CREDITS) {
         gs_gfx_fill_rect_alpha(b, 0, 0, GS_SCREEN_W, GS_SCREEN_H, COL_BLACK, 18);
         gs_gfx_draw_alpha_rle(b, &gs_ui_generic_plate, 0, 38, 32u);
-        gs_gfx_draw_text(b, &gs_font_medium, "Credits", 12, 44, 185, GS_ALIGN_LEFT, COL_WHITE, false, 0);
+        gs_gfx_draw_text(b, &gs_font_medium, T("Credits"), 12, 44, 185, GS_ALIGN_LEFT, COL_WHITE, false, 0);
 
-        gs_gfx_draw_text(b, &gs_font_tiny, "Game Design and Programming", 12, 68, 210, GS_ALIGN_CENTER,
+        gs_gfx_draw_text(b, &gs_font_tiny, T("Game Design and Programming"), 12, 68, 210, GS_ALIGN_CENTER,
                          GS_RGB565(216, 236, 255), false, 0);
         gs_gfx_draw_text(b, &gs_font_small, "VASCO FREITAS", 12, 78, 210, GS_ALIGN_CENTER, COL_WHITE, false, 0);
 
-        gs_gfx_draw_text(b, &gs_font_tiny, "Artwork", 12, 92, 210, GS_ALIGN_CENTER,
+        gs_gfx_draw_text(b, &gs_font_tiny, T("Artwork"), 12, 92, 210, GS_ALIGN_CENTER,
                          GS_RGB565(216, 236, 255), false, 0);
         gs_gfx_draw_text(b, &gs_font_small, "FREDERICO MARTINS", 12, 102, 210, GS_ALIGN_CENTER, COL_WHITE, false, 0);
 
-        gs_gfx_draw_text(b, &gs_font_tiny, "Sound: POP POPOV   Testing: WESLEY JUE",
+        gs_gfx_draw_text(b, &gs_font_tiny, T("Sound: POP POPOV   Testing: WESLEY JUE"),
                          10, 118, 216, GS_ALIGN_CENTER, COL_WHITE, false, 0);
 
         gs_gfx_fill_rect_alpha(b, 20, 134, 196, 1, COL_WHITE, 18);
-        gs_gfx_draw_text(b, &gs_font_small, "Made as part of NumPlay",
+        gs_gfx_draw_text(b, &gs_font_small, T("Made as part of NumPlay"),
                          8, 141, 216, GS_ALIGN_CENTER, COL_WHITE, true, COL_BLUE_DARK);
 
         gs_gfx_draw_alpha_rle(b, &gs_ui_serius_logo, 224, 128, 32u);
 
         gs_gfx_draw_alpha_rle(b, &gs_ui_left_btn[1], -58, 195, 32u);
-        gs_gfx_draw_text(b, &gs_font_medium, "Back", 0, 205, 60, GS_ALIGN_RIGHT, COL_WHITE, false, 0);
+        gs_gfx_draw_text(b, &gs_font_medium, T("Back"), 0, 205, 60, GS_ALIGN_RIGHT, COL_WHITE, false, 0);
     }
 }
 

@@ -1,0 +1,82 @@
+# G-Switch 2 in French (the game has none of its own)
+Score: %s	Score : %s
+Best: %s	Record : %s
+L%s CP %s/10	N%s CP %s/10
+Press any key to flip	Appuie sur une touche pour basculer
+FINAL ROUND\nPress OK to start	FINALE\nAppuie sur OK pour commencer
+Press OK to start	Appuie sur OK pour commencer
+Press any key to continue	Appuie sur une touche pour continuer
+Rankings	Classement
+Final Round	Finale
+Round %s of 6	Manche %s sur 6
+Back	Retour
+Play Again	Rejouer
+Next	Suivant
+Game Paused	Pause
+Main Menu	Menu
+Continue	Continuer
+Quit to menu?	Retour au menu ?
+Yes	Oui
+No	Non
+Secret Orb Found	Orbe secret trouvé
+Last character unlocked! All orbs found!	Dernier personnage ! Tous les orbes trouvés !
+New character unlocked!	Nouveau personnage débloqué !
+Tie!	Égalité !
+Winner	Vainqueur
+Players are tied\nfor first place!	Des joueurs sont ex aequo\nà la première place !
+has won the tournament!	a gagné le tournoi !
+Play	Jouer
+Endless	Infini
+Multiplayer	Multijoueur
+Credits	Crédits
+Made as part of NumPlay	Fait dans le cadre de NumPlay
+Continue?	Continuer ?
+Continue Previous Game?	Reprendre la partie ?
+Start Over	Du début
+Select Level	Niveaux
+Level %s	Niveau %s
+Best time	Record
+Select Players	Joueurs
+Number of players:	Nombre de joueurs :
+Play against computer	Contre l'ordinateur
+Choose New Key	Nouvelle touche
+Press new key...	Appuie sur une touche...
+\"%s\" is already in use.\nPlease choose another key.	« %s » est déjà utilisée.\nChoisis une autre touche.
+Cancel	Annuler
+Game Design and Programming	Conception et programmation
+Artwork	Graphismes
+Sound: POP POPOV   Testing: WESLEY JUE	Son : POP POPOV   Tests : WESLEY JUE
+Where... where am I?\n... WHO am I?\n\nI can't remember anything...	Où... où suis-je ?\n... QUI suis-je ?\n\nJe ne me souviens de rien...
+Ah, I see you are regaining\nconsciousness.	Ah, je vois que tu\nreprends connaissance.
+? ? ? ? ? ?\nWhat voice is this?\nWho are you?!	? ? ? ? ? ?\nQuelle est cette voix ?\nQui êtes-vous ?!
+There's no time to explain now.\n\nLook out ahead!	Pas le temps d'expliquer.\n\nAttention, devant toi !
+\n. . .	\n. . .
+Wow, that was amazing!!!\n\nHow did I get such reflexes?\nI didn't miss a single jump!	Waouh, c'était génial !!!\n\nD'où me viennent ces\nréflexes ? Je n'ai raté\naucun saut !
+\nWell actually, you did\nmiss a FEW.	\nEn fait, tu en as\nraté QUELQUES-UNS.
+\nWhat do you mean?\nMy run was flawless!	\nComment ça ?\nMa course était parfaite !
+No, you died. Lots of times.\n\nWe just made a new clone\nof your mind each time.	Non, tu es mort. Souvent.\n\nÀ chaque fois, on a fait un\nnouveau clone de ton esprit.
+... I died?\n... A new clone?\n\nWhy?	... Je suis mort ?\n... Un nouveau clone ?\n\nPourquoi ?
+Would you rather remember\neach of your incredibly\nagonizing deaths?	Tu préférerais te souvenir\nde chacune de tes morts\nincroyablement atroces ?
+\nI... guess... not...	\nJe... suppose... que non...
+I thought so.\n\nLook sharp now.\nYour ultimate test is next!	C'est bien ce que je pensais.\n\nReste concentré.\nTon épreuve ultime arrive !
+Excellent!\n\nYou have performed much better\nthan expected.	Excellent !\n\nTu as fait bien mieux\nque prévu.
+\nGreat. Now can you tell me\nwhat is going on?!	\nSuper. Maintenant, vous\npouvez me dire ce qui\nse passe ?!
+Of course.\n\nIt is quite simple, actually.	Bien sûr.\n\nC'est assez simple, en fait.
+We are in the process of\ncreating the ultimate mind.\nYou volunteered to become\npart of the experiment.	Nous sommes en train de\ncréer l'esprit ultime.\nTu t'es porté volontaire\npour cette expérience.
+Humankind is on the brink of\nextinction, and you are\nour last hope.	L'humanité est au bord de\nl'extinction, et tu es\nnotre dernier espoir.
+\nReally...	\nVraiment...
+You are now inside a\nsimulation. We are using it\nto run multiple tests\non your mind.	Tu es dans une simulation.\nNous nous en servons pour\nfaire de nombreux tests\nsur ton esprit.
+When you fail a test, we\nreplace your mind with a\nslightly different version,\nand try again.	Quand tu rates un test,\nnous remplaçons ton esprit\npar une version un peu\ndifférente, et recommençons.
+In other words, we are using\nyou to artificially accelerate\nthe process of evolution.	Autrement dit, nous nous\nservons de toi pour accélérer\nartificiellement l'évolution.
+\nWell that's... depressing.	\nEh bien, c'est... déprimant.
+Hopefully, your then superior\nmind will give us a solution\nto our predicament.	Avec un peu de chance, ton\nesprit alors supérieur nous\nsortira de cette impasse.
+How do I know if you're\ntelling me the truth?\nFor all I know you're the\none causing the trouble.	Comment savoir si vous\ndites la vérité ?\nC'est peut-être vous qui\ncausez tous ces ennuis.
+Haha, well, I guess you can't\nknow for sure.\nYou'll have to trust your\ninstinct.	Haha, eh bien, tu ne peux\npas en être sûr.\nTu devras te fier\nà ton instinct.
+\nI'm just a rat in\na maze...	\nJe ne suis qu'un rat\ndans un labyrinthe...
+Not so much anymore.\nNow that this test is done,\nyou are free to do\nas you wish.	Plus tellement.\nCe test étant terminé,\ntu es libre de faire\nce que tu veux.
+You may try playing endless\nmode, or multiplayer with\nfriends! It's a lot of fun!	Tu peux essayer le mode\nInfini, ou le multijoueur avec\ndes amis ! C'est très amusant !
+\n... What are you\ntalking about?	\n... De quoi\nparlez-vous ?
+You can even stop playing,\nif you wish!\n\nYou are now free.	Tu peux même arrêter de\njouer, si tu veux !\n\nTu es libre, maintenant.
+\n! ! ! ! ! ! ! !	\n! ! ! ! ! ! ! !
+The experiment will continue\nanother day, once you are ready.\n\nUntil we meet again, my friend.	L'expérience reprendra un\nautre jour, quand tu seras prêt.\n\nÀ la prochaine, mon ami.
+<None>	<Aucun>
