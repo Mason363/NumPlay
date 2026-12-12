@@ -19,6 +19,7 @@
 #ifdef __TICE__
 #include <string.h>
 #include <wchar.h>
+#include "../../../platform/ti84ce/ce_draw.h"
 #endif
 
 #ifdef __ELF__ /* app name and API level, for the calculator's installer */
@@ -83,8 +84,19 @@ static void fill(int x, int y, int w, int h, color c) {
 }
 #ifdef __TICE__ /* (the TI-84 Plus CE: each row of the buffer where refresh() set it, no multiply a pixel) */
 static color *rowp[240];
+__attribute__((naked)) static void ce_bits(color *p, unsigned b, color c) { __asm__(CE_BITS_ASM); }
 static void pset(int x, int y, color c) {
   if (x >= cx0 && x < cx1 && y >= cy0 && y < cy1) rowp[y][x] = c;
+}
+/* pset(x + i, y, c) for each bit i of b, a row at a time */
+static void pset_bits(int x, int y, unsigned b, color c) {
+  if (y < cy0 || y >= cy1 || x >= cx1) return;
+  if (x < cx0) {
+    if (cx0 - x >= 16) return;
+    b >>= cx0 - x, x = cx0;
+  }
+  if (cx1 - x < 16) b &= (1u << (cx1 - x)) - 1;
+  ce_bits(rowp[y] + x, b, c);
 }
 #else
 static void pset(int x, int y, color c) {
@@ -240,9 +252,7 @@ static void pac_r(int x, int y, int d, int open, int die, int r) {
         m[j + 6] = (uint16_t)row;
       }
     }
-    for (int j = 0; j < 13; j++)
-      for (unsigned b = m[j], i = 0; b; i++, b >>= 1)
-        if (b & 1) pset(x - 6 + (int)i, y - 6 + j, YELLOW);
+    for (int j = 0; j < 13; j++) pset_bits(x - 6, y - 6 + j, m[j], YELLOW);
     return;
   }
 #endif
@@ -275,8 +285,12 @@ static void ghost_draw(int x, int y, color body, int d, int look, int fr) {
   if (look != LOOK_EYES) {
     if (look) body = look == LOOK_FLASH ? WHITE : BLUE;
     for (int r = 0; r < 13; r++)
+#ifdef __TICE__
+      pset_bits(x, y + r, r < 11 ? ghost_body[r] : ghost_skirt[fr * 2 + r - 11], body);
+#else
       for (unsigned c = 0, b = r < 11 ? ghost_body[r] : ghost_skirt[fr * 2 + r - 11]; b; c++, b >>= 1)
         if (b & 1) pset(x + (int)c, y + r, body);
+#endif
   }
   if (look == LOOK_BLUE || look == LOOK_FLASH) { /* frightened: little eyes and a wavy mouth */
     color f = look == LOOK_FLASH ? RED : PEACH;
@@ -796,22 +810,26 @@ static void maze_draw(void) {
 #ifdef __TICE__ /* (the TI-84 Plus CE: the tiles' rows of wall pixels, no 64-bit shift) */
   static const uint8_t bit[7] = {1, 2, 4, 8, 16, 32, 64};
   static const uint8_t big[7] = {0x1C, 0x3E, 0x7F, 0x7F, 0x7F, 0x3E, 0x1C}; /* an energizer: a * a + b * b <= 10 */
-  for (int y = y0; y < y1; y++) {
-    int my = y - MY, ty = my / 7, py = my - ty * 7, mx = x0 - MX, tx = mx / 7, px = mx - tx * 7;
-    const uint8_t *w = &wrow[ty][tx][py], *k = &cell[ty][tx];
+  if (x0 >= x1 || y0 >= y1) return;
+  int mx = x0 - MX, tx0 = mx / 7, px0 = mx - tx0 * 7, my = y0 - MY, ty = my / 7, py = my - ty * 7;
+  const uint8_t *wt = wrow[ty][tx0], *kt = &cell[ty][tx0]; /* (row after row: no division, no multiply) */
+  color *row = buf + (y0 - by) * bw + x0 - bx;
+  for (int y = y0; y < y1; y++, row += bw, ++py == 7 ? py = 0, ty++, wt += 28 * 7, kt += 28 : 0) {
+    const uint8_t *w = wt + py, *k = kt;
+    int tx = tx0, px = px0;
     bool dots = py == 3 || py == 4;
-    color *p = buf + (y - by) * bw + x0 - bx;
-    for (int x = x0; x < x1; x++, p++) {
-      color c = BLACK;
-      if (*w & bit[px]) {
-        c = ty == 12 && (tx == 13 || tx == 14) ? PINK : wallc;
-      } else if (*k == 1) {
-        if (dots && (px == 3 || px == (tx < 14 ? 4 : 2))) c = PEACH;
-      } else if (*k == 2 && energizers_on) {
-        if (big[py] & bit[px]) c = PEACH;
-      }
-      *p = c;
-      if (++px == 7) px = 0, tx++, w += 7, k++;
+    color *p = row;
+    for (int n = x1 - x0; n > 0; px = 0, tx++, w += 7, k++) { /* a tile at a time: its walls, then its dot */
+      uint8_t wm = *w, om = 0, b = bit[px]; /* (bytes, and the ands cast to them: no call for each) */
+      color wc = ty == 12 && (tx == 13 || tx == 14) ? PINK : wallc;
+      if (*k == 1) om = dots ? (uint8_t)(bit[3] | bit[tx < 14 ? 4 : 2]) : 0;
+      else if (*k == 2 && energizers_on) om = big[py];
+      int m = 7 - px < n ? 7 - px : n;
+      n -= m;
+      if (!(uint8_t)(wm | om))
+        for (; m; m--) *p++ = BLACK;
+      else
+        for (; m; m--, b = (uint8_t)(b << 1)) *p++ = (uint8_t)(wm & b) ? wc : (uint8_t)(om & b) ? PEACH : BLACK;
     }
   }
 #else

@@ -12,7 +12,8 @@
  *                  h rows (1..255) of w pixels (4..320), a screen's width apart, row j the 4 colours at pat + 4 j over
  *                  and over from colour s (0..3) on
  *   CE_LUT_ASM     the body of a naked void f(color_t *o, const uint8_t *r, unsigned n, const color_t *pal): n pixels
- *                  (1..255), o[i] = pal[r[i]], r's values 0..7, the 8 colours of pal within a 256-byte page */
+ *                  (1..255), o[i] = pal[r[i]], r's values 0..7, the 8 colours of pal within a 256-byte page
+ *   CE_BITS_ASM    the body of a naked void f(color_t *p, unsigned b, color_t c): p[i] = c for each bit i of b's 16 */
 #ifndef NP_CE_DRAW_H
 #define NP_CE_DRAW_H
 #include <stdint.h>
@@ -268,7 +269,30 @@ enum { CE_T_R = 0, CE_T_B = 256, CE_T_GHI = 512, CE_T_GLO = 768, CE_T_GH = 1024,
   "jr nz, 1b\n" \
   "ret\n"
 
-static void ce_tables(uint8_t *m, uint16_t c, unsigned t) {
+#define CE_BITS_ASM \
+  "ld iy, 0\n" \
+  "add iy, sp\n" \
+  "ld hl, (iy + 3)\n" \
+  "ld de, (iy + 6)\n" \
+  "ld bc, (iy + 9)\n" \
+  "1:\n" \
+  "ld a, d\n" \
+  "or a, e\n" \
+  "ret z\n" \
+  "srl d\n" \
+  "rr e\n" \
+  "jr nc, 2f\n" \
+  "ld (hl), c\n" \
+  "inc hl\n" \
+  "ld (hl), b\n" \
+  "inc hl\n" \
+  "jr 1b\n" \
+  "2:\n" \
+  "inc hl\n" \
+  "inc hl\n" \
+  "jr 1b\n"
+
+__attribute__((unused)) static void ce_tables(uint8_t *m, uint16_t c, unsigned t) {
   if (m[CE_T_GHI + 255] != 56) /* (the green pages, the first time) */
     for (unsigned v = 0; v < 256; v++) m[CE_T_GHI + v] = (uint8_t)((v & 7) << 3), m[CE_T_GLO + v] = (uint8_t)(v >> 5);
   unsigned u = 32 - t, cr = (unsigned)(c >> 11) * t, cg = (unsigned)(c >> 5 & 63) * t, cb = (unsigned)(c & 31) * t;
