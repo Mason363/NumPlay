@@ -25,7 +25,7 @@ MODEL ?= n0110
 
 # the drawing runs every frame at -O2; the rest is small at -Os (each file says so)
 SRC = $(filter-out src/plat_host.c,$(wildcard src/*.c))
-HEADERS = $(wildcard src/*.h) ../common/epsilon_app.h ../common/epsilon_files.h
+HEADERS = $(wildcard src/*.h) ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h
 
 CFLAGS = -std=gnu11 $(shell $(NWLINK) eadk-cflags-device) -DEPSILON_XL=1
 CFLAGS += -O2 -Wall -Wextra -Wno-unused-parameter -fno-math-errno -fsingle-precision-constant

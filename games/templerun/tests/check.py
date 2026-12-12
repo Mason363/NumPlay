@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Plays Temple Run on a computer (tests/play.c, built with the sanitizers) and checks it:
 
-- a first start shows how to play, then the title; Home saves (templerun.sav and its copy, templerun_saves.py);
+- a first start shows how to play, then the title; Home saves (templerun.sav, a line of templerun_saves.py);
 - runs played by the bot on many seeds, on the game's own path: corners turned, gaps jumped, steps up a level jumped,
   roots and trunks jumped, branches and fire slid under, narrow paths leaned along; the score adds up;
 - a missed corner is a fall; a stumble in the first seconds, or two close together, and they catch you;
 - long runs where nothing hurts, with every power-up: minutes of path, no fault;
 - the store: upgrades and things to use bought, coins taken, all kept, the upgrade objectives met;
 - wings save a run, a head start runs ahead;
-- the save comes back from its copy when the file is gone (as after installing apps);
+- an older version's file is taken into the script;
 - pause, Quit game, Yes: the run's coins are kept;
 - random keys for hundreds of sessions: no fault.
 
@@ -19,6 +19,9 @@ import struct
 import subprocess
 import sys
 import tempfile
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))
+import np_saves  # noqa: E402
 
 PLAY = sys.argv[1] if len(sys.argv) > 1 else "build/play"
 # templerun.sav: magic, version, size, then the progress (game.h)
@@ -43,8 +46,13 @@ def play(saves, *args):
     return stats
 
 
+def raw(saves):
+    assert not os.path.exists(os.path.join(saves, "templerun.sav")), "templerun.sav left"
+    return np_saves.lines(os.path.join(saves, "templerun_saves.py"))["templerun.sav"]
+
+
 def save(saves):
-    data = open(os.path.join(saves, "templerun.sav"), "rb").read()
+    data = raw(saves)
     if len(data) != struct.calcsize(FMT):
         raise AssertionError(f"templerun.sav is {len(data)} bytes")
     return dict(zip(FIELDS, struct.unpack(FMT, data)))
@@ -72,8 +80,8 @@ def first_start(d):
     play(d, "--frames", "200", "--keys", "30:ok,150:home")
     s = save(d)
     assert s["magic"] == 0x31524E54 and s["version"] == 1 and s["help"] == 1 and s["mult"] == 10, s
-    copy = open(os.path.join(d, "templerun_saves.py"), "rb").read()
-    assert copy[0] == 0 and b"#>templerun.sav:" in copy, copy[:80]
+    script = open(os.path.join(d, "templerun_saves.py"), "rb").read()
+    assert script[0] == 0 and script[-1] == 0, script[:80]
     # the next start: the title (OK runs)
     st = play(d, "--frames", "400", "--keys", "30:ok,350:home")
     assert st["dist"] > 10, st
@@ -150,7 +158,9 @@ def copy_restore(d):
     play(d, "--frames", "900", "--keys", "30:ok,90:ok,850:home", "--bot", "100")
     before = save(d)
     assert before["runs"] == 1 and before["coins"] > 0, before
-    os.remove(os.path.join(d, "templerun.sav"))
+    data = raw(d)
+    os.remove(os.path.join(d, "templerun_saves.py"))
+    open(os.path.join(d, "templerun.sav"), "wb").write(data)
     play(d, "--frames", "60")
     after = save(d)
     assert after == before, (before, after)
@@ -177,7 +187,7 @@ check("stumbles", stumbles)
 check("long runs", long_runs)
 check("store", store)
 check("wings and head start", wings_and_headstart)
-check("save copy", copy_restore)
+check("an older version's file", copy_restore)
 check("pause, quit game", pause_quit)
 check("random keys", fuzz)
 sys.exit(1 if failed else 0)
