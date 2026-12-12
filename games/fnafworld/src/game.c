@@ -34,7 +34,6 @@ void game_init(void) {
   memset(&g, 0, sizeof g);
   g.running = true;
   seed ^= plat_millis() * 2654435761u + 1;
-  save_restore_copy();
   go(SC_TITLE);
 }
 

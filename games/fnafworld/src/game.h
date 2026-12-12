@@ -198,7 +198,6 @@ void game_draw(void);
 void save_file(void);
 bool load_file(int slot, File *f);
 void save_new(int slot);
-void save_restore_copy(void);
 void save_summary(int slot, uint8_t *mode, uint8_t *diff, uint8_t *hours, uint8_t *minutes, bool *started);
 
 /* the overworld (world.c) */

@@ -8,12 +8,14 @@
 #include "../src/game.h"
 #include "../src/gfx.h"
 #include "../src/plat.h"
+#include "../../common/np_saves.h"
 
 extern const uint8_t fnafw_data[];
 const uint8_t *fnafw_bin;
 extern uint32_t host_keys, host_time;
 void host_shot(const char *path);
 void host_save_dir(const char *d);
+extern bool host_storage_full;
 static int fails, checks;
 #define CHECK(c, ...) (checks++, (c) ? 0 : (fails++, printf("FAIL %d: ", __LINE__), printf(__VA_ARGS__), printf("\n")))
 #define B g.b
@@ -221,11 +223,28 @@ static void saves(void) {
   File f;
   CHECK(load_file(1, &f) && f.tokens == 1234 && f.lv[3] == 7 && f.chest[5] && f.chip[0] == 5 && f.x == 2000 && f.diff == 2,
         "a file comes back");
+  uint32_t n;
+  static uint8_t kept[2048];
+  int32_t len = np_save_read("fnafw_saves.py", "fnafw1.sav", kept, sizeof kept);
+  CHECK(len > 0 && len < (int32_t)sizeof kept && !plat_load("fnafw1.sav", &n), "a line of fnafw_saves.py, no file");
   plat_save("fnafw2.sav", "garbage", 7);
   CHECK(!load_file(2, &f), "a bad file is not loaded");
+  plat_remove("fnafw2.sav");
+  /* an older version's file: read, then taken in; damaged: the line read */
+  g.f.tokens = 5;
+  save_file();
+  plat_save("fnafw1.sav", kept, (uint32_t)len);
+  CHECK(load_file(1, &f) && f.tokens == 1234 && !plat_load("fnafw1.sav", &n), "an older version's file: read, taken in");
+  kept[20] ^= 1;
+  plat_save("fnafw1.sav", kept, (uint32_t)len);
+  CHECK(load_file(1, &f) && f.tokens == 1234, "a damaged file: the line read");
   plat_remove("fnafw1.sav");
-  save_restore_copy();
-  CHECK(load_file(1, &f) && f.tokens == 1234, "the file back from the script's copy");
+  /* a full storage: what was there stays */
+  host_storage_full = true;
+  g.f.tokens = 5;
+  save_file();
+  host_storage_full = false;
+  CHECK(load_file(1, &f) && f.tokens == 1234, "a full storage: what was there stays");
 }
 
 static void shots(const char *dir) {
