@@ -132,6 +132,37 @@ static inline void draw_char_styled(int n, int left, int top, int fg, int bg, pr
     int outline_dx[] = {-1, 0, 1, -1, 1, -1, 0, 1};
     int outline_dy[] = {-1, -1, -1, 0, 0, 1, 1, 1};
 
+    /* (pixel_set's colours: without a fill pattern, the same for every pixel) */
+    uint8_t fg_col = 0, bg_col = 0, outline_col = 0;
+    pixel_color(fg, 0, DRAWTYPE_DEFAULT, 0, &fg_col);
+    pixel_color(bg, 0, DRAWTYPE_DEFAULT, 0, &bg_col);
+    pixel_color(state->outline_colour, 0, DRAWTYPE_DEFAULT, 0, &outline_col);
+
+    if (!state->use_custom_font && !state->outline_enabled && !state->stripey && scale_x == 1 && scale_y == 1 &&
+        (unsigned)n < 256) {
+        /* (the same pixels, the font's rows read straight) */
+        int x0, y0, x1, y1, cx, cy;
+        drawn_area(&x0, &y0, &x1, &y1, &cx, &cy);
+        const uint8_t *glyph = font_map + (n / 16) * 8 * 64 + (n % 16) * 4;
+        for (int y = 0; y < state->char_h; y++) {
+            int py = top + y - cy;
+            if (py < y0 || py >= y1)
+                continue;
+            for (int x = 0; x < char_w; x++) {
+                bool is_fg = x < render_width && y < render_height &&
+                             (x & 1 ? glyph[y * 64 + (x >> 1)] >> 4 : glyph[y * 64 + (x >> 1)] & 0xF) == 7;
+                if (state->invert)
+                    is_fg = !is_fg;
+                if (!is_fg && bg == -1)
+                    continue;
+                int px = left + x - cx;
+                if (px >= x0 && px < x1)
+                    gfx_set(px, py, MEMORY_SCREEN, MEMORY_SCREEN_SIZE, is_fg ? fg_col : bg_col);
+            }
+        }
+        return;
+    }
+
     for (int y = 0; y < state->char_h; y++) {
         for (int x = 0; x < char_w; x++) {
             bool is_fg = (x < render_width && y < render_height) ? get_font_pixel(n, x, y, state->use_custom_font) : false;
@@ -162,7 +193,7 @@ static inline void draw_char_styled(int n, int left, int top, int fg, int bg, pr
                                         continue;
                                     int px = left + x_offset + x * scale_x + dx + outline_dx[nb];
                                     int py = top + y_offset + y * scale_y + dy + outline_dy[nb];
-                                    pixel_set(px, py, state->outline_colour, 0, DRAWTYPE_DEFAULT);
+                                    pixel_put(px, py, outline_col);
                                 }
                             }
                         }
@@ -178,7 +209,7 @@ static inline void draw_char_styled(int n, int left, int top, int fg, int bg, pr
 
                         int px = left + x_offset + x * scale_x + dx;
                         int py = top + y_offset + y * scale_y + dy;
-                        pixel_set(px, py, colour, 0, DRAWTYPE_DEFAULT);
+                        pixel_put(px, py, is_fg ? fg_col : bg_col);
                     }
                 }
             }

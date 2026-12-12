@@ -468,6 +468,20 @@ static inline void pixel_set(int x, int y, int c, int fillp, int draw_type)
     }
 }
 
+/* pixel_set's pixel in a colour it worked out (pixel_color) */
+static inline void pixel_put(int x, int y, uint8_t col)
+{
+    int cx, cy;
+    camera_get(&cx, &cy);
+    x -= cx;
+    y -= cy;
+    int x0, y0, x1, y1;
+    clip_get(&x0, &y0, &x1, &y1);
+
+    if (x >= x0 && x < x1 && y >= y0 && y < y1)
+        gfx_set(x, y, MEMORY_SCREEN, MEMORY_SCREEN_SIZE, col);
+}
+
 /* where pixel_set draws: the clip rectangle in the screen (x0 <= x < x1, y0 <= y < y1), and the camera */
 static inline void drawn_area(int *x0, int *y0, int *x1, int *y1, int *cx, int *cy)
 {
