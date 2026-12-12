@@ -55,6 +55,7 @@ Keys are the CE's (`2nd mode del alpha enter clear up down left right 0`-`9` ...
 
 - `--frames-from MS` counts frames from then on, past a slow title. A frame is a call to `eadk_display_wait_for_vblank`, or a key scan once the screen changed (when the build inlined it), or a graphx buffer swap.
 - `--profile 15` names the functions the time goes to.
+- `--frame SYMBOL` counts a frame at another function; `--frame-log FILE` writes each frame's time, cycle and screen CRC, to time one step or compare two builds' screens.
 - `--vars-out DIR` keeps the appvars at the end; give them back to the next run to test saves.
 - `--ram NAME` puts a variable in RAM instead of the archive.
 
