@@ -1,6 +1,6 @@
-/* What's kept, in fnf.sav, and a copy of it in a Python script, fnf_saves.py (installing apps from the NumWorks
- * website keeps only scripts, so the save comes back from it): the options, how to play seen, the menus' last
- * choices, each chart's best score and rank, and each week's best score. */
+/* What's kept, in fnf.sav, a line of the Python script fnf_saves.py (games/common/np_saves.h: installing apps from
+ * the NumWorks website keeps only scripts): the options, how to play seen, the menus' last choices, each chart's
+ * best score and rank, and each week's best score. */
 #ifndef FNF_SAVE_H
 #define FNF_SAVE_H
 #include <stdbool.h>
@@ -37,7 +37,7 @@ typedef struct {
 void fnf_fresh(fnf_progress_t *p);
 uint32_t fnf_sum(const void *data, uint32_t n);
 bool fnf_file_ok(const fnf_file_t *f);
-bool save_load(fnf_progress_t *p);     /* the save, its copy, or a fresh start; false: a fresh start */
+bool save_load(fnf_progress_t *p);     /* the save, or a fresh start; false: a fresh start */
 bool save_write(const fnf_progress_t *p);
 /* a song cleared: the best score and the best rank kept (Save.applySongRank) */
 void fnf_record(fnf_progress_t *p, unsigned chart, int32_t score, int rank, int32_t completion);

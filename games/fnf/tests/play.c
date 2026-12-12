@@ -4,7 +4,7 @@
  *                    holds and their drops, misses, ghost misses, the note offset, ranks); every chart unpacked and
  *                    read; a bot playing every chart on time to a full combo (and the same scores on every
  *                    computer: a hash of them); bots hitting late and missing; a few hundred sessions of the whole
- *                    app with random keys; saves written and read back, damaged, and back from their copy; the
+ *                    app with random keys; saves written and read back, taken in, damaged; the
  *                    game over of the players through the app (deathLoop, OK, the fade, the song again, Back)
  *   play shots DIR   pictures of the screens (DIR/<name>.ppm)
  *   play film DIR CHART MS   MS milliseconds of a chart, a bot playing (DIR/<frame>_<ms>.raw, for tools/record.py)
@@ -61,9 +61,23 @@ const uint8_t *plat_load(const char *name, uint32_t *len) {
     if (files[i].on && !strcmp(files[i].name, name)) return *len = files[i].len, files[i].data;
   return 0;
 }
-static void forget(const char *name) {
+bool plat_remove(const char *name) {
   for (int i = 0; i < 4; i++)
     if (files[i].on && !strcmp(files[i].name, name)) files[i].on = false;
+  return true;
+}
+#define forget plat_remove
+#define NP_SAVES_IMPL
+#define NP_SAVES_PLAT
+#include "../../common/np_saves.h"
+/* a save as the game wrote it (a line of its script), in a buffer of the test's */
+static uint8_t *save_data(const char *script, const char *name, uint32_t *len) {
+  static uint8_t buf[2][16384];
+  static int turn;
+  int32_t n = np_save_read(script, name, buf[turn ^= 1], sizeof buf[0]);
+  if (n < 0 || n > (int32_t)sizeof buf[0]) return 0;
+  *len = (uint32_t)n;
+  return buf[turn];
 }
 static uint8_t *file_data(const char *name, uint32_t *len) {
   for (int i = 0; i < 4; i++)
@@ -484,7 +498,7 @@ static void fuzz(void) {
     memset(files, 0, sizeof files);
     app_session(4000 + rnd() % 26000, random_keys);
     uint32_t n;
-    uint8_t *d = file_data(FNF_SAVE_NAME, &n);
+    uint8_t *d = save_data(FNF_COPY_NAME, FNF_SAVE_NAME, &n);
     CHECK(d && n == sizeof(fnf_file_t) && fnf_file_ok((const fnf_file_t *)d), "session %d: the save is good", s);
     mix(n), mix((uint32_t)G.score);
   }
@@ -528,7 +542,7 @@ static void sessions(void) {
   app_session(14000, scripted);
   CHECK(A.view == V_QUIT || A.view == V_PAUSE, "paused, quitting: %d", A.view);
   uint32_t n;
-  uint8_t *d = file_data(FNF_SAVE_NAME, &n);
+  uint8_t *d = save_data(FNF_COPY_NAME, FNF_SAVE_NAME, &n);
   CHECK(d && fnf_file_ok((const fnf_file_t *)d) && ((const fnf_file_t *)d)->p.guide == 1, "the guide seen, saved");
 }
 
@@ -695,41 +709,35 @@ static void saves(void) {
   CHECK(p.chart[7].score == 60000 && p.chart[7].rank == 5, "a better score kept, the rank too");
   CHECK(save_write(&p), "written");
   CHECK(save_load(&q) && !memcmp(&p, &q, sizeof p), "read back the same");
-  /* damaged: each byte changed in turn: never read, the copy instead */
   uint32_t n;
-  uint8_t *d = file_data(FNF_SAVE_NAME, &n);
-  CHECK(n == sizeof(fnf_file_t), "%u bytes", n);
-  for (uint32_t i = 0; i < n; i += 7) {
-    d[i] ^= 0x5A;
-    fnf_file_t f;
-    memcpy(&f, d, sizeof f);
-    CHECK(!fnf_file_ok(&f), "byte %u changed: refused", i);
-    CHECK(save_load(&q) && !memcmp(&p, &q, sizeof p), "byte %u changed: the copy read", i);
-    d = file_data(FNF_SAVE_NAME, &n);   /* (put back from the copy) */
+  CHECK(!file_data(FNF_SAVE_NAME, &n) && file_data(FNF_COPY_NAME, &n), "a line of fnf_saves.py, no file");
+  /* an older version's file (its copy in the script): read, then taken in */
+  fnf_file_t f;
+  CHECK(np_save_read(FNF_COPY_NAME, FNF_SAVE_NAME, &f, sizeof f) == sizeof f, "%u bytes", (unsigned)sizeof f);
+  fnf_progress_t o = p;
+  o.week = 1;
+  f.p = o, f.sum = fnf_sum(&f, offsetof(fnf_file_t, sum));
+  plat_save(FNF_SAVE_NAME, &f, sizeof f);
+  CHECK(save_load(&q) && !memcmp(&o, &q, sizeof o) && !file_data(FNF_SAVE_NAME, &n), "an older version's file: read, taken in");
+  /* a file of its own damaged, each byte in turn, or cut short: never read, the line instead */
+  for (uint32_t i = 0; i <= sizeof f; i += 7) {
+    fnf_file_t d = f;
+    if (i < sizeof f) ((uint8_t *)&d)[i] ^= 0x5A;
+    CHECK(i == sizeof f || !fnf_file_ok(&d), "byte %u changed: refused", i);
+    plat_save(FNF_SAVE_NAME, &d, i < sizeof f ? sizeof d : sizeof d - 1);
+    CHECK(save_load(&q) && !memcmp(&o, &q, sizeof o), "byte %u changed: the line read", i);
   }
-  /* only the copy left (installed again) */
   forget(FNF_SAVE_NAME);
-  CHECK(save_load(&q) && !memcmp(&p, &q, sizeof p), "from the copy alone");
-  CHECK(file_data(FNF_SAVE_NAME, &n), "and put back");
-  /* both damaged: a fresh start */
-  uint8_t *c = file_data(FNF_COPY_NAME, &n);
-  c[n / 2] = c[n / 2] == 'A' ? 'B' : 'A';
-  d = file_data(FNF_SAVE_NAME, &n);
-  d[20] ^= 1;
-  CHECK(!save_load(&q) && q.guide == 0 && q.chart[7].score == 0, "both damaged: a fresh start");
-  /* cut short, too long, nothing */
-  memset(files, 0, sizeof files);
-  save_write(&p);
-  forget(FNF_COPY_NAME);
-  d = file_data(FNF_SAVE_NAME, &n);
-  files[0].len = n - 1;
-  CHECK(!save_load(&q), "cut short: refused");
-  memset(files, 0, sizeof files);
-  CHECK(!save_load(&q), "nothing: a fresh start");
-  /* the storage full: the game goes on */
+  /* the storage full: not written, what was there stays */
   storage_full = true;
   CHECK(!save_write(&p), "full: not written");
   storage_full = false;
+  CHECK(save_load(&q) && !memcmp(&o, &q, sizeof o), "full: what was there stays");
+  /* a damaged line: a fresh start */
+  CHECK(np_save_damage(FNF_COPY_NAME, FNF_SAVE_NAME) && !save_load(&q) && q.guide == 0 && q.chart[7].score == 0,
+        "a damaged line: a fresh start");
+  memset(files, 0, sizeof files);
+  CHECK(!save_load(&q), "nothing: a fresh start");
 }
 
 /* ---------------------------------------------------------------- pictures */
