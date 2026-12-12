@@ -112,10 +112,11 @@ def copy_lines(text):
     return copied
 
 
-def held(recs):
-    """The saves the files stand for: the lines of NumPlay's script, then the files of their own (newer)."""
+def held(recs, script=COPY):
+    """The saves the files stand for: the lines of a script (NumPlay's, or a big game's), then the files of their own
+    (newer)."""
     out = {}
-    c = recs.get(COPY)
+    c = recs.get(script)
     if c:
         try:
             out = copy_lines(c[1:].split(b"\0")[0].decode("ascii"))

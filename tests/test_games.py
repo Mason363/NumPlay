@@ -8,10 +8,10 @@ what used to crash calculators or lose saves:
 - no unaligned multi-word access (a fault on the Cortex-M7), no write to flash
   or to the firmware's RAM outside the file system;
 - the file system stays valid: the game's save is there (a file of its own, or a
-  line of numplay_saves.py, then not a file too), the other files are untouched,
-  and a file added after the save does not stop the game from updating it on the
-  second run; a save kept in a script is there after an update (the scripts only
-  left).
+  line of numplay_saves.py or of a big game's own script, then not a file too; a
+  big game keeps no file but its script), the other files are untouched, and a
+  file added after the save does not stop the game from updating it on the second
+  run; a save kept in a script is there after an update (the scripts only left).
 
 Usage: test_games.py build/compiled/games [--game NAME] [--out DIR]
 """
@@ -27,8 +27,17 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import emu  # noqa: E402
 from test_progress import COPY, copy_lines, held, in_place  # noqa: E402
 
+GAMES_JSON = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "games", "games.json")))
 # (a game that reads its files where they are keeps them, with copies in NumPlay's script)
-IN_PLACE = in_place(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "games", "games.json"))))
+IN_PLACE = in_place(GAMES_JSON)
+RECORDS = {g["id"]: g["records"] for g in GAMES_JSON}
+
+
+def own_files(name, recs):
+    """a big game's files that aren't its script: its saves are lines of the script"""
+    rs = RECORDS.get(name, RECORDS.get(name.split("-")[0], []))
+    return sorted(n for n in recs if not n.endswith(".py") and not IN_PLACE(n)
+                  and any(n == r or (r.endswith("*") and n.startswith(r[:-1])) for r in rs))
 
 K = emu.KEYS
 
@@ -1004,16 +1013,19 @@ def play(name, path, out, index=None, copy=None, tag=None, start=800):
         open(storage, "wb").write(buf)
         c, problems, stack = run_once(path, storage, keys1, home1, out, f"{tag}_1")
         recs = dict(records(open(storage, "rb").read()))
-        have = held(recs)
+        script = copy or COPY
+        have = held(recs, script)
         if recs.get("pi.py") != pre[0][1]:
             problems.append("pi.py changed")
         if save and save not in have:
             problems.append(f"{save} not written")
         elif name in CHECKS and not CHECKS[name][0](have[save]):
             problems.append(f"{save} not updated")
-        lined = save and not IN_PLACE(save) and save in held({COPY: recs[COPY]} if COPY in recs else {})
+        lined = save and not IN_PLACE(save) and save in held({script: recs[script]} if script in recs else {}, script)
         if lined and save in recs:
-            problems.append(f"{save} both a file and a line of {COPY}")
+            problems.append(f"{save} both a file and a line of {script}")
+        if copy:
+            problems += [f"{n} a file of its own, not a line of {copy}" for n in own_files(name, recs) if n != save]
         copy = copy or (COPY if lined else None)
         # a script added after the save, then a second session
         buf = bytearray(open(storage, "rb").read())
@@ -1049,7 +1061,7 @@ def play(name, path, out, index=None, copy=None, tag=None, start=800):
         problems += [f"second run: {x}" for x in problems2]
         try:
             recs2 = dict(records(open(storage, "rb").read()))
-            have2 = held(recs2)
+            have2 = held(recs2, script)
             if recs2.get("pi.py") != pre[0][1] or recs2.get("late.py") != late:
                 problems.append("second run: other files changed")
             if save and save not in have2:
@@ -1057,7 +1069,10 @@ def play(name, path, out, index=None, copy=None, tag=None, start=800):
             elif name in CHECKS and not CHECKS[name][1](have2[save]):
                 problems.append(f"second run: {save} not updated")
             if lined and save in recs2:
-                problems.append(f"second run: {save} both a file and a line of {COPY}")
+                problems.append(f"second run: {save} both a file and a line of {script}")
+            if copy != COPY and copy:
+                problems += [f"second run: {n} a file of its own, not a line of {copy}" for n in own_files(name, recs2)
+                             if n != save]
         except ValueError as e:
             problems.append(f"second run: file system corrupt ({e})")
     return problems, max(stack, stack2), recs

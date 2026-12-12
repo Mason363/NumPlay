@@ -108,14 +108,24 @@ async function oneScript(c, r, size, steps) {
     } else if (x < 0.5) {
       ok((await c.ask(`sx ${scr} ${name}`))[0] === '1', `a save taken off ${at}`);
       model.get(scr).delete(name); own.delete(name);
-    } else if (x < 0.7) {  // read: its own file first, then taken in (if read whole)
+    } else if (x < 0.6) {  // read: its own file first, then taken in (if read whole)
       const want = own.get(name) || model.get(scr).get(name), cap = r() < 0.2 ? r() * 40 | 0 : 70000;
       const got = (await c.ask(`sr ${scr} ${name} ${cap}`)).split(' ');
       if (!want) ok(got[0] === '-1', `a save that isn't there read as ${got[0]} ${at}`);
       else ok(+got[0] === want.length && got[1] === hex(want.subarray(0, Math.min(cap, want.length))), `${name} read ${at}`);
       if (own.has(name) && cap >= want.length && !S.files(await dump()).some((f) => f.name === name)) { model.get(scr).set(name, want); own.delete(name); }
+    } else if (x < 0.7) {  // read by a game that tells good saves (here: their first byte) from bad: its own file if good
+      const mine = own.get(name), line = model.get(scr).get(name), cap = r() < 0.2 ? r() * 40 | 0 : 70000;
+      const y = r(), firsts = [mine, line].filter((d) => d && d.length).map((d) => d[0]);
+      const first = y < 0.35 && mine && mine.length ? mine[0] : y < 0.7 && line && line.length ? line[0] : [...Array(256).keys()].find((v) => !firsts.includes(v));
+      const good = (d) => d && d.length && d.length <= cap && d[0] === first, want = good(mine) ? mine : good(line) ? line : null;
+      const got = (await c.ask(`sl ${scr} ${name} ${cap} ${first.toString(16)}`)).split(' ');
+      if (!want) ok(got[0] === '-1', `no good save read as ${got[0]} ${at}`);
+      else ok(+got[0] === want.length && got[1] === hex(want), `${name} read (good ones only) ${at}`);
+      if (want === mine && mine && !S.files(await dump()).some((f) => f.name === name)) { model.get(scr).set(name, mine); own.delete(name); }
     } else if (x < 0.78) {  // a file of its own put there (by an older version, or here)
       const d = saveLike(r, 1 + r() * 200 | 0);
+      d[0] = r() * 256 | 0;
       if ((await c.ask(`w ${name} ${hex(d)}`))[0] === '1') own.set(name, d);
     } else if (x < 0.84) {  // struck out here (Studio forgets it), then the struck lines taken out there
       const b = await dump(), gone = model.get(S.COPY);

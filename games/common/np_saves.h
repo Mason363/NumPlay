@@ -11,8 +11,10 @@
  * that finds no room leaves the script, and that file, as they were.
  *
  * On the calculator and the other targets it works in place with epsilon_files.h (include it first): no RAM but
- * a table on the stack for packing (NP_SAVES_HASH entries). On a computer (tests) each file is a file of the folder
- * NP_SAVES_DIR. Prototypes for any file; the functions in one, with NP_SAVES_IMPL defined first. */
+ * a table on the stack for packing (NP_SAVES_HASH entries). On the TI-84 Plus CE, where nothing erases a game's
+ * files, a save stays a file of its own. On a computer (tests) each file is a file of the folder NP_SAVES_DIR, or
+ * with NP_SAVES_PLAT, one of the game's own plat_load, plat_save and plat_remove. Prototypes for any file; the
+ * functions in one, with NP_SAVES_IMPL defined first. */
 #ifndef NP_SAVES_H
 #define NP_SAVES_H
 #include <stdbool.h>
@@ -23,6 +25,10 @@
 /* Save `name` into out (cap bytes at most): its size (more than cap: only its first cap bytes read), or -1 when
  * there is none or its line is damaged. */
 int32_t np_save_read(const char *script, const char *name, void *out, uint32_t cap);
+/* np_save_read for a save the game can tell good from bad (ok): a file of its own is taken only if good, else its
+ * line is read; its size, or -1 when there is no good one that fits in cap bytes. */
+typedef bool np_save_ok(const void *data, uint32_t len);
+int32_t np_save_load(const char *script, const char *name, void *out, uint32_t cap, np_save_ok *ok);
 /* Writes save `name`; false when there is no room (then what was there stays). */
 bool np_save_write(const char *script, const char *name, const void *data, uint32_t len);
 /* Takes save `name` away; false if it couldn't be. */
@@ -34,6 +40,37 @@ uint32_t np_save_room(const char *script, const char *name);
 bool np_save_drop_lines(const char *script, const char *prefix);
 /* Takes out the lines struck out by NumPlay Studio (its saves forgotten); false if it couldn't. */
 bool np_save_drop_struck(const char *script);
+#endif
+
+#if defined(NP_SAVES_IMPL) && !defined(NP_SAVES_IMPL_DONE) && defined(__ez80__)
+#define NP_SAVES_IMPL_DONE
+/* (the TI-84 Plus CE: a save is a file of its own) */
+int32_t np_save_load(const char *script, const char *name, void *out, uint32_t cap, np_save_ok *ok) {
+  (void)script;
+  uint32_t n;
+  const uint8_t *d = ef_read(name, &n);
+  if (!d || (ok && n > cap)) return -1;
+  for (uint32_t i = 0; i < n && i < cap; i++) ((uint8_t *)out)[i] = d[i];
+  return !ok || ok(out, n) ? (int32_t)n : -1;
+}
+int32_t np_save_read(const char *script, const char *name, void *out, uint32_t cap) {
+  return np_save_load(script, name, out, cap, 0);
+}
+bool np_save_write(const char *script, const char *name, const void *data, uint32_t len) {
+  (void)script;
+  return ef_write(name, data, len);
+}
+bool np_save_remove(const char *script, const char *name) {
+  (void)script;
+  return ef_remove(name);
+}
+uint32_t np_save_room(const char *script, const char *name) {
+  (void)script;
+  uint32_t n;
+  return ef_read(name, &n) ? n : 0;
+}
+bool np_save_drop_lines(const char *script, const char *prefix) { return (void)script, (void)prefix, true; }
+bool np_save_drop_struck(const char *script) { return (void)script, true; }
 #endif
 
 #if defined(NP_SAVES_IMPL) && !defined(NP_SAVES_IMPL_DONE)
@@ -60,21 +97,29 @@ static void nps_move(uint8_t *to, const uint8_t *from, uint32_t n) {
 static const uint8_t *nps_get(const char *name, uint32_t *len) { return ef_read(name, len); }
 /* the file made len bytes long, what it held kept (zeros after), or NULL with no room */
 static uint8_t *nps_size(const char *name, uint32_t len) { return ef_resize(name, len); }
-static void nps_done(const char *name) {
+/* what nps_size made written: false if it couldn't be (then nothing changed) */
+static bool nps_done(const char *name) {
   (void)name;
   EF_CHANGED();
+  return true;
 }
 static bool nps_del(const char *name) { return ef_remove(name); }
 static bool nps_put(const char *name, const void *data, uint32_t len) { return ef_write(name, data, len); }
-#else /* a computer: a folder */
+#else /* a computer: a file is changed in nps_edit, then written */
 #include <stdio.h>
 #include <string.h>
+#ifdef NP_SAVES_PLAT /* (the game's own files) */
+static const uint8_t *nps_get(const char *name, uint32_t *len) { return plat_load(name, len); }
+static bool nps_put(const char *name, const void *data, uint32_t len) { return plat_save(name, data, len); }
+static bool nps_del(const char *name) {
+  plat_remove(name);
+  return true;
+}
+#else /* a folder */
 #ifndef NP_SAVES_DIR
 #define NP_SAVES_DIR "build/host-saves"
 #endif
-static uint8_t nps_read_buf[2][65536], nps_edit[65536];
-static char nps_edit_name[64];
-static uint32_t nps_edit_len;
+static uint8_t nps_read_buf[2][65536];
 static int nps_turn;
 static FILE *nps_open(const char *name, const char *mode) {
   char p[512];
@@ -89,11 +134,28 @@ static const uint8_t *nps_get(const char *name, uint32_t *len) {
   fclose(f);
   return b;
 }
+static bool nps_put(const char *name, const void *data, uint32_t len) {
+  FILE *f = nps_open(name, "wb");
+  if (!f) return false;
+  bool ok = fwrite(data, 1, len, f) == len;
+  return fclose(f) == 0 && ok;
+}
+static bool nps_del(const char *name) {
+  char p[512];
+  snprintf(p, sizeof p, "%s/%s", NP_SAVES_DIR, name);
+  remove(p);
+  return true;
+}
+#endif
+static uint8_t nps_edit[65536];
+static char nps_edit_name[64];
+static uint32_t nps_edit_len;
 static uint8_t *nps_size(const char *name, uint32_t len) {
   if (len > sizeof nps_edit) return NULL;
   if (strcmp(nps_edit_name, name)) {
     uint32_t n = 0;
     const uint8_t *d = nps_get(name, &n);
+    if (d && n > sizeof nps_edit) return NULL;
     memcpy(nps_edit, d ? d : nps_edit, d ? n : 0);
     nps_edit_len = d ? n : 0;
     snprintf(nps_edit_name, sizeof nps_edit_name, "%s", name);
@@ -102,21 +164,9 @@ static uint8_t *nps_size(const char *name, uint32_t len) {
   nps_edit_len = len;
   return nps_edit;
 }
-static bool nps_put(const char *name, const void *data, uint32_t len) {
-  FILE *f = nps_open(name, "wb");
-  if (!f) return false;
-  bool ok = fwrite(data, 1, len, f) == len;
-  return fclose(f) == 0 && ok;
-}
-static void nps_done(const char *name) {
-  nps_put(name, nps_edit, nps_edit_len);
+static bool nps_done(const char *name) {
   nps_edit_name[0] = 0;
-}
-static bool nps_del(const char *name) {
-  char p[512];
-  snprintf(p, sizeof p, "%s/%s", NP_SAVES_DIR, name);
-  remove(p);
-  return true;
+  return nps_put(name, nps_edit, nps_edit_len);
 }
 #endif
 
@@ -296,11 +346,9 @@ static bool nps_write(const char *script, const char *name, const void *data, ui
   bool pack = packed < len && nd + 1 + nps_b64_len(packed) < nps_b64_len(len);
   uint32_t body = pack ? nd + 1 + nps_b64_len(packed) : nps_b64_len(len);
   uint8_t *o = nps_place(script, name, 2 + nl + 1 + body + 1);
-  if (!o) {
-    /* (no room: a file of its own that is there takes it, the same size in place) */
-    uint32_t m;
-    return !keep && nps_get(name, &m) && nps_put(name, data, len);
-  }
+  uint32_t m;
+  /* (no room: a file of its own that is there takes it, the same size in place) */
+  if (!o) return !keep && nps_get(name, &m) && nps_put(name, data, len);
   *o++ = '#', *o++ = pack ? '=' : '>';
   nps_move(o, (const uint8_t *)name, nl), o += nl;
   *o++ = ':';
@@ -317,7 +365,7 @@ static bool nps_write(const char *script, const char *name, const void *data, ui
     o += nps_b64_len(len);
   }
   *o = '\n';
-  nps_done(script);
+  if (!nps_done(script)) return !keep && nps_get(name, &m) && nps_put(name, data, len);
   /* (its own file, older now: gone, or if it can't be, the same) */
   return keep || nps_del(name) || nps_put(name, data, len);
 }
@@ -348,13 +396,15 @@ static int32_t nps_find(const char *script, const char *name, nps_reader *r, boo
   return size;
 }
 
-int32_t np_save_read(const char *script, const char *name, void *out, uint32_t cap) {
+int32_t np_save_load(const char *script, const char *name, void *out, uint32_t cap, np_save_ok *ok) {
   uint32_t n;
   const uint8_t *f = nps_get(name, &n);
   if (f) {
     nps_move((uint8_t *)out, f, n < cap ? n : cap);
-    if (n <= cap) np_save_write(script, name, out, n); /* (into the script) */
-    return (int32_t)n;
+    if (!ok || (n <= cap && ok(out, n))) {
+      if (n <= cap) np_save_write(script, name, out, n); /* (into the script) */
+      return (int32_t)n;
+    }
   }
   nps_reader r;
   bool packed;
@@ -362,9 +412,15 @@ int32_t np_save_read(const char *script, const char *name, void *out, uint32_t c
   int32_t size = nps_find(script, name, &r, &packed, &room);
   if (size < 0) return -1;
   uint8_t *o = (uint8_t *)out;
-  if (packed) return nps_unpack(&r, o, (uint32_t)size, cap) ? size : -1;
-  for (int32_t i = 0; i < size && (uint32_t)i < cap; i++) o[i] = (uint8_t)nps_next(&r);
-  return size;
+  if (packed) {
+    if (!nps_unpack(&r, o, (uint32_t)size, cap)) return -1;
+  } else {
+    for (int32_t i = 0; i < size && (uint32_t)i < cap; i++) o[i] = (uint8_t)nps_next(&r);
+  }
+  return !ok || ((uint32_t)size <= cap && ok(out, (uint32_t)size)) ? size : -1;
+}
+int32_t np_save_read(const char *script, const char *name, void *out, uint32_t cap) {
+  return np_save_load(script, name, out, cap, 0);
 }
 
 /* no live line left: no script (false if it couldn't go) */
@@ -383,10 +439,8 @@ static bool nps_tidy(const char *script) {
 bool np_save_remove(const char *script, const char *name) {
   uint32_t n, len;
   const uint8_t *t;
-  while ((t = nps_get(script, &n)) && nps_line(t, n, name, true, &len) >= 0) {
-    if (!nps_place(script, name, 0)) return false;
-    nps_done(script);
-  }
+  while ((t = nps_get(script, &n)) && nps_line(t, n, name, true, &len) >= 0)
+    if (!nps_place(script, name, 0) || !nps_done(script)) return false;
   bool gone = nps_del(name);
   return nps_tidy(script) && gone;
 }
@@ -404,6 +458,7 @@ static bool nps_cut(const char *script, nps_pick *drop, const char *arg) {
     any |= drop(t + p, e - p, arg);
   }
   uint8_t *s = any ? nps_size(script, n) : NULL; /* (the same size: where to write) */
+  bool done = !any;
   if (s) {
     for (uint32_t p = 1, e; p < z; p = e) {
       for (e = p; e < z && s[e] != '\n'; e++) {}
@@ -415,9 +470,9 @@ static bool nps_cut(const char *script, nps_pick *drop, const char *arg) {
     }
     s[w] = 0;
     nps_size(script, w + 1);
-    nps_done(script);
+    done = nps_done(script);
   }
-  return (!any || s) && nps_tidy(script);
+  return done && nps_tidy(script);
 }
 static bool nps_struck(const uint8_t *l, uint32_t len, const char *arg) {
   (void)arg;

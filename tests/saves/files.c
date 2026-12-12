@@ -12,6 +12,7 @@
  * and a game's saves in one script (games/common/np_saves.h):
  *   sw PY NAME HEX np_save_write                           -> "1" or "0", then the list's checksum
  *   sr PY NAME CAP np_save_read into CAP bytes             -> its size and the bytes read in hex, or "-1"
+ *   sl PY NAME CAP FIRST  np_save_load, good if it starts with byte FIRST (hex): as sr
  *   sx PY NAME     np_save_remove                          -> "1" or "0", then the list's checksum
  *   room PY NAME   np_save_room                            -> the room it takes
  *   sd PY PREFIX   np_save_drop_lines                      -> "1" or "0", then the list's checksum
@@ -38,6 +39,9 @@ static void np_storage_changed(void) {}
 #include "../../games/common/np_lz.h"
 #define NP_SAVES_IMPL
 #include "../../games/common/np_saves.h"
+
+static uint8_t first; /* (sl's good saves start with it) */
+static bool starts(const void *data, uint32_t len) { return len && *(const uint8_t *)data == first; }
 
 static uint32_t sum(void) { /* FNV-1a */
   uint32_t h = 0x811C9DC5u;
@@ -88,7 +92,8 @@ int main(void) {
     } else if (!strncmp(line, "dump", 4)) {
       for (uint32_t i = 0; i < store_size; i++) printf("%02x", store[i]);
       putchar('\n');
-    } else if (!strcmp(line, "sw") || !strcmp(line, "sr") || !strcmp(line, "sx") || !strcmp(line, "sd") || !strcmp(line, "room")) {
+    } else if (!strcmp(line, "sw") || !strcmp(line, "sr") || !strcmp(line, "sl") || !strcmp(line, "sx") || !strcmp(line, "sd") ||
+               !strcmp(line, "room")) {
       char *nm = strchr(arg, ' '), *rest;
       *nm++ = 0;
       nm[strcspn(nm, " \n")] = 0;
@@ -103,8 +108,9 @@ int main(void) {
       } else if (line[0] == 'r') {
         printf("%u\n", (unsigned)np_save_room(arg, nm));
       } else {
-        uint32_t cap = (uint32_t)atoi(rest);
-        int32_t got = np_save_read(arg, nm, data, cap);
+        uint32_t cap = (uint32_t)strtoul(rest, &rest, 10);
+        first = (uint8_t)strtoul(rest, NULL, 16);
+        int32_t got = line[1] == 'l' ? np_save_load(arg, nm, data, cap, starts) : np_save_read(arg, nm, data, cap);
         printf("%d ", (int)got);
         for (int32_t i = 0; i < got && (uint32_t)i < cap; i++) printf("%02x", data[i]);
         printf(" %08x\n", (unsigned)sum());
