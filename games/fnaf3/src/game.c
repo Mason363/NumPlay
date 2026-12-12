@@ -4,6 +4,7 @@
  * ending), the night's card, the night, 5 AM turning 6 AM, the static and game over when Springtrap gets you, and
  * the endings after the 5th and the 6th night. */
 #include <stdio.h>
+#include "../../common/np_text.h"
 #include <string.h>
 #include "game.h"
 #include "gfx.h"
@@ -82,20 +83,20 @@ static void title_draw(void) {
   gfx_text_s(FONT_HUGE, 120, 50, "3", WHITE);
   uint8_t items[4];
   int n = title_items(items);
-  static const char *const names[4] = {"New Game", "Continue", "6th Night", "Extras"};
+  static const char *const names[4] = {T("New Game"), T("Continue"), T("6th Night"), T("Extras")};
   for (int i = 0; i < n; i++) {
     int y = 120 + 22 * i;
     if (i == g.menu) gfx_text_s(FONT_TEXT, 14, y, ">>", WHITE);
     gfx_text_s(FONT_TEXT, 34, y, names[items[i]], WHITE);
     if (items[i] == M_CONTINUE) {
       char t[12];
-      snprintf(t, sizeof t, "Night %d", g.level > 5 ? 5 : g.level);
+      snprintf(t, sizeof t, T("Night %d"), g.level > 5 ? 5 : g.level);
       gfx_text_s(FONT_HUD, 112, y + 1, t, GREY_TEXT);
     }
   }
   int stars = g.beatgame + g.beat6 + g.goodend;
   for (int i = 0; i < stars; i++) gfx_img(IMG_STAR, 14 + 26 * i, 96, WHITE);
-  gfx_text(FONT_HUD, 8, SCREEN_H - 14, "Up Down choose   OK start   Back quit", WHITE);
+  gfx_text(FONT_HUD, 8, SCREEN_H - 14, T("Up Down choose   OK start   Back quit"), WHITE);
 }
 
 /* ------------------------------------------------------------ the minigames */
@@ -117,8 +118,8 @@ static void mini_over(void) {
 }
 
 /* ------------------------------------------------------------ extras */
-static const char *const mini_names[MINI_COUNT] = {"BB's Air Adventure", "Mangle's Quest", "Chica's Party",
-                                                    "Stage 01", "Shadow Bonnie", "Happiest Day"};
+static const char *const mini_names[MINI_COUNT] = {T("BB's Air Adventure"), T("Mangle's Quest"), T("Chica's Party"),
+                                                    T("Stage 01"), T("Shadow Bonnie"), T("Happiest Day")};
 /* Extras: the cheats (after the 6th night and the good ending), the minigames (once the game is beaten), Exit */
 static int extras_n(void) { return (g.goodend && g.beat6 ? 4 : 0) + (g.beatgame ? 1 : 0) + 1; }
 
@@ -146,35 +147,36 @@ static void extras_step(void) {
 static void extras_draw(void) {
   gfx_fill(0, 0, SCREEN_W, SCREEN_H, BLACK);
   if (g.extras_sub) {
-    gfx_text_s(FONT_BIG, 14, 12, "Minigames", WHITE);
+    gfx_text_s(FONT_BIG, 14, 12, T("Minigames"), WHITE);
     for (int i = 0; i < MINI_COUNT; i++) {
       int y = 50 + 22 * i;
       if (i == g.menu) gfx_text(FONT_TEXT, 14, y, ">>", WHITE);
       gfx_text(FONT_TEXT, 34, y, mini_names[i], WHITE);
     }
-    gfx_text(FONT_HUD, 8, SCREEN_H - 14, "Up Down choose   OK play   Back extras", WHITE);
+    gfx_text(FONT_HUD, 8, SCREEN_H - 14, T("Up Down choose   OK play   Back extras"), WHITE);
     return;
   }
-  gfx_text_s(FONT_BIG, 14, 12, "Extras", WHITE);
+  gfx_text_s(FONT_BIG, 14, 12, T("Extras"), WHITE);
   bool cheats = g.goodend && g.beat6;
-  static const char *const names[4] = {"Fast Nights", "Radar", "Aggressive", "No Errors"};
+  static const char *const names[4] = {T("Fast Nights"), T("Radar"), T("Aggressive"), T("No Errors")};
   int i = 0, y = 50;
   if (cheats)
     for (; i < 4; i++, y += 22) {
       if (i == g.extras_sel) gfx_text(FONT_TEXT, 14, y, ">>", WHITE);
       gfx_text(FONT_TEXT, 34, y, names[i], WHITE);
-      gfx_text(FONT_TEXT, 160, y, g.cheats >> i & 1 ? "ON" : "OFF", g.cheats >> i & 1 ? GREEN_TEXT : GREY_TEXT);
+      gfx_text(FONT_TEXT, 160, y, g.cheats >> i & 1 ? T("ON") : T("OFF"), g.cheats >> i & 1 ? GREEN_TEXT : GREY_TEXT);
     }
   else
-    gfx_text(FONT_TEXT, 14, y, "The cheats open after the 6th night and the good ending.", GREY_TEXT), y += 22;
+    gfx_text(FONT_TEXT, 14, y, T("The cheats open after the 6th night"), GREY_TEXT),
+        gfx_text(FONT_TEXT, 14, y + 14, T("and the good ending."), GREY_TEXT), y += 36;
   if (g.beatgame) {
     if (i == g.extras_sel) gfx_text(FONT_TEXT, 14, y, ">>", WHITE);
-    gfx_text(FONT_TEXT, 34, y, "Minigames", WHITE);
+    gfx_text(FONT_TEXT, 34, y, T("Minigames"), WHITE);
     i++, y += 22;
   }
   if (i == g.extras_sel) gfx_text(FONT_TEXT, 14, y, ">>", WHITE);
-  gfx_text(FONT_TEXT, 34, y, "Exit", WHITE);
-  gfx_text(FONT_HUD, 8, SCREEN_H - 14, "Up Down choose   OK pick   Back title", WHITE);
+  gfx_text(FONT_TEXT, 34, y, T("Exit"), WHITE);
+  gfx_text(FONT_HUD, 8, SCREEN_H - 14, T("Up Down choose   OK pick   Back title"), WHITE);
 }
 
 /* ------------------------------------------------------------ the night and around it */
@@ -188,9 +190,9 @@ static void captions_draw(void) {
 }
 
 static const char *key_line(void) {
-  if (g.n.viewing >= 2) return g.n.vents_map ? "Arrows cams   OK seal   Del map   EXE down" : "Arrows cams   OK audio   Del map   EXE down";
-  if (g.n.panel >= 2) return g.n.rebooting ? "Rebooting..." : "Up Down choose   OK reboot   EXE exit";
-  return "Left Right look   OK monitor   Down panel";
+  if (g.n.viewing >= 2) return g.n.vents_map ? T("Arrows cams   OK seal   Del map   EXE down") : T("Arrows cams   OK audio   Del map   EXE down");
+  if (g.n.panel >= 2) return g.n.rebooting ? T("Rebooting...") : T("Up Down choose   OK reboot   EXE exit");
+  return T("Left Right look   OK monitor   Down panel");
 }
 
 static void pause_step(void) {
@@ -210,13 +212,13 @@ static void pause_step(void) {
 static void pause_draw(void) {
   gfx_dim(0, 60, SCREEN_W, 120, 22);
   if (g.confirm) {
-    gfx_text_c(FONT_TEXT, SCREEN_W / 2, 90, "Quit the night?", WHITE);
-    gfx_text_c(FONT_HUD, SCREEN_W / 2, 120, "OK quit   Back stay", WHITE);
+    gfx_text_c(FONT_TEXT, SCREEN_W / 2, 90, T("Quit the night?"), WHITE);
+    gfx_text_c(FONT_HUD, SCREEN_W / 2, 120, T("OK quit   Back stay"), WHITE);
     return;
   }
-  gfx_text_c(FONT_BIG, SCREEN_W / 2, 74, "Paused", WHITE);
-  gfx_text_c(FONT_TEXT, SCREEN_W / 2, 110, g.pause_item == 0 ? "> Resume <" : "Resume", WHITE);
-  gfx_text_c(FONT_TEXT, SCREEN_W / 2, 134, g.pause_item == 1 ? "> Quit game <" : "Quit game", WHITE);
+  gfx_text_c(FONT_BIG, SCREEN_W / 2, 74, T("Paused"), WHITE);
+  gfx_text_c(FONT_TEXT, SCREEN_W / 2, 110, g.pause_item == 0 ? T("> Resume <") : T("Resume"), WHITE);
+  gfx_text_c(FONT_TEXT, SCREEN_W / 2, 134, g.pause_item == 1 ? T("> Quit game <") : T("Quit game"), WHITE);
 }
 
 /* 6 AM: after each of the first five nights its minigame (the phone builds' "cutscenes"), Happiest Day the last */
@@ -290,7 +292,7 @@ static void game_band(void) {
     gfx_fill(0, 0, SCREEN_W, SCREEN_H, BLACK);
     gfx_text_c(FONT_CLOCK, SCREEN_W / 2, 90, "12:00 AM", WHITE);
     char t[12];
-    snprintf(t, sizeof t, "Night %d", g.n.night);
+    snprintf(t, sizeof t, T("Night %d"), g.n.night);
     gfx_text_c(FONT_BIG, SCREEN_W / 2, 126, t, WHITE);
     break;
   }

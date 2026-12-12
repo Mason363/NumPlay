@@ -1,0 +1,51 @@
+# Five Nights at Freddy's 3 in French: the English text as in the source, a tab, the translation (see tools/lang.py)
+New Game	Nouvelle partie
+Continue	Continuer
+6th Night	6e nuit
+Extras	Extras
+Night %d	Nuit %d
+Up Down choose   OK start   Back quit	Haut Bas choisir   OK jouer   Retour quitter
+BB's Air Adventure	L'aventure aérienne de BB
+Mangle's Quest	La quête de Mangle
+Chica's Party	La fête de Chica
+Stage 01	Stage 01
+Shadow Bonnie	Shadow Bonnie
+Happiest Day	Le plus beau jour
+Minigames	Mini-jeux
+Up Down choose   OK play   Back extras	Haut Bas choisir   OK jouer   Retour extras
+Fast Nights	Nuits rapides
+Radar	Radar
+Aggressive	Agressifs
+No Errors	Sans pannes
+ON	OUI
+OFF	NON
+The cheats open after the 6th night	Les triches se débloquent après la 6e nuit
+and the good ending.	et la bonne fin.
+Exit	Quitter
+Up Down choose   OK pick   Back title	Haut Bas choisir   OK valider   Retour titre
+Arrows cams   OK seal   Del map   EXE down	Flèches cam  OK ferme  Effacer plan  EXE bas
+Arrows cams   OK audio   Del map   EXE down	Flèches cam  OK son  Effacer plan  EXE bas
+Rebooting...	Redémarrage...
+Up Down choose   OK reboot   EXE exit	Haut Bas choisir   OK relancer   EXE sortir
+Left Right look   OK monitor   Down panel	Gauche Droite voir  OK moniteur  Bas panneau
+Quit the night?	Quitter la nuit ?
+OK quit   Back stay	OK quitter   Retour rester
+Paused	Pause
+> Resume <	> Reprendre <
+Resume	Reprendre
+> Quit game <	> Quitter le jeu <
+Quit game	Quitter le jeu
+SEALING...	FERMETURE...
+Left Right walk   OK jump   Back pause	Flèches marcher   OK sauter   Retour pause
+A loud bang in the vents	Un grand bruit dans les conduits
+A mask moves over you	Un masque passe devant toi
+A quiet sound in the vents	Un petit bruit dans les conduits
+BB laughs on the camera	BB rit sur la caméra
+BB screams	BB hurle
+Chica screams	Chica hurle
+Footsteps	Des pas
+Foxy screams	Foxy hurle
+Mangle's radio garbles	La radio de Mangle grésille
+Phantom Freddy screams	Phantom Freddy hurle
+Springtrap screams	Springtrap hurle
+The ventilation alarm	L'alarme de la ventilation

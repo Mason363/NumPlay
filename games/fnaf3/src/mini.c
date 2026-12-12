@@ -7,6 +7,7 @@
  * every 60 ms. Each level hides a cake: carry the one from Mangle's Quest to the four children (BB's Air Adventure,
  * Chica's Party, Stage 01, Shadow Bonnie) and Happiest Day ends the game well. */
 #include <string.h>
+#include "../../common/np_text.h"
 #include "game.h"
 #include "gfx.h"
 #include "plat.h"
@@ -340,5 +341,5 @@ void mini_draw(void) {
     int i = first(NM.win_screen);
     if (i >= 0) gfx_sprite(anim_of(&in[i])->first, 0, 24);
   }
-  if (M.frame < 300) gfx_text(FONT_HUD, 6, SCREEN_H - 14, "Left Right walk   OK jump   Back pause", RGB(0x9A9A9A));
+  if (M.frame < 300) gfx_text(FONT_HUD, 6, SCREEN_H - 14, T("Left Right walk   OK jump   Back pause"), RGB(0x9A9A9A));
 }

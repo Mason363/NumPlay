@@ -2,6 +2,7 @@
  * Android build's Clickteam events), 60 steps a second. Within a step things happen in the events' order, so each
  * reads what the ones before it just changed. The comments name the game's own counters and objects. */
 #include <string.h>
+#include "../../common/np_text.h"
 #include "game.h"
 #include "data.h"
 #include "mini.h"
@@ -26,8 +27,8 @@ static bool err(int8_t h) { return h <= -10; }
 /* ------------------------------------------------------------ moving him */
 static void go(int loc) { N.loc = (uint8_t)loc, N.turns = 0, N.action = 0; }
 
-static void quiet_vent(void) { caption("A quiet sound in the vents"); }
-static void loud_vent(void) { caption("A loud bang in the vents"); }
+static void quiet_vent(void) { caption(T("A quiet sound in the vents")); }
+static void loud_vent(void) { caption(T("A loud bang in the vents")); }
 
 /* the room graph (fnaf3_spec 2.4): a move for the action chosen, if this place has one now */
 static void room_graph(void) {
@@ -135,7 +136,7 @@ static void play_audio(void) {
   N.play = 1;   /* (0, held at its minimum 1) */
   N.audio = (int8_t)clampi(N.audio - N.ai, -10, 0);
   N.sdfg = 133, N.lure_cam = N.cam;
-  caption("BB laughs on the camera");
+  caption(T("BB laughs on the camera"));
   if (rnd_n(7) + 1 == 1) return;   /* [220-221]: one time in 7 he doesn't come */
   if (lure_pulls(N.cam, N.loc) && !N.lure_to) N.lure_to = N.cam, N.lure_t = (int16_t)rnd_n(100), N.static_s4 = 200;
 }
@@ -271,7 +272,7 @@ static void phantoms(void) {
     N.bb_shown = 0, N.bb = 0;
     monitor_down();
     start_scare(PH_BB);
-    caption("BB screams");
+    caption(T("BB screams"));
   }
   /* Mangle [513-514, 557, 560-568] */
   if (every(20000) && cam != 4 && N.mangle == 1 && rnd_n(7) + 1 <= N.ai && !noon) N.mangle = 2;
@@ -285,11 +286,11 @@ static void phantoms(void) {
     N.mangle = 0, N.mangle_win = 1;
     monitor_down();
     N.audio = -10;
-    caption("Mangle's radio garbles");
+    caption(T("Mangle's radio garbles"));
   }
   if (N.mangle_win) {   /* up 100 px at 5 (160 frames), half a second, down at 50 (16 frames) */
     if (++N.mangle_win > 160 + 30 + 16) N.mangle_win = 0, N.breath = 500;
-    else if (N.mangle_win % 60 == 0) caption("Mangle's radio garbles");
+    else if (N.mangle_win % 60 == 0) caption(T("Mangle's radio garbles"));
   }
   /* the Puppet [515-516, 558, 563, 569, 571-584] */
   if (every(20000) && cam != 8 && N.puppet == 1 && rnd_n(10) + 1 <= N.ai && !noon) N.puppet = 2;
@@ -302,7 +303,7 @@ static void phantoms(void) {
   if (N.puppet == 2 && N.puppet_stare >= N.tlimit && !N.cooldown) {
     N.puppet = 0, N.head_t = 500, N.head_out = 1, N.head_x = 160;
     monitor_down(), panel_down();
-    caption("A mask moves over you");
+    caption(T("A mask moves over you"));
   }
   if (N.head_t > 0) {
     N.head_t--, N.black2 = 100;
@@ -321,7 +322,7 @@ static void phantoms(void) {
   if (N.chica == 1 && N.chica_stare >= N.tlimit && !N.cooldown && !N.chica_in) N.chica_in = 1, N.chica = 3;
   if (N.chica_in == 1) {
     if (N.x > 512) N.x = (int16_t)(N.x - 30 < 512 ? 512 : N.x - 30);
-    if (N.x < 600) N.chica_in = 2, start_scare(PH_CHICA), caption("Chica screams");
+    if (N.x < 600) N.chica_in = 2, start_scare(PH_CHICA), caption(T("Chica screams"));
   }
   /* Phantom Freddy [519-520, 541-546, 551, 530, 554, 556] */
   if (every(60000) && N.freddy == 1 && rnd_n(12) + 1 <= N.ai && !noon) N.freddy_pending = 1;
@@ -337,7 +338,7 @@ static void phantoms(void) {
   if (N.fscare_ready && every(1000) && rnd_n(2) && !N.cooldown) {
     N.fscare_ready = 0, N.freddy_pending = 0;
     start_scare(PH_FREDDY);
-    caption("Phantom Freddy screams");
+    caption(T("Phantom Freddy screams"));
   }
 }
 
@@ -347,7 +348,7 @@ static void foxy_step(void) {   /* [709-713, 588, 602, 606] */
   if (N.foxy && !N.foxy_done && N.x < 568 && !N.cooldown && !screen_up() && N.panel == 0) {
     N.foxy_done = 1, N.foxy = 0;
     start_scare(PH_FOXY);
-    caption("Foxy screams");
+    caption(T("Foxy screams"));
   }
 }
 
@@ -373,7 +374,7 @@ static void ventilation(void) {
     N.red = 50, N.hallucinating = 1;
     if (every(250)) {
       N.red_on ^= 1;
-      if (N.red_on && N.alarm > 0) caption("The ventilation alarm");
+      if (N.red_on && N.alarm > 0) caption(T("The ventilation alarm"));
     }
     N.halluc_t = (int16_t)(N.halluc_t - 2);
   } else {
@@ -490,7 +491,7 @@ static void attack(void) {
   panel_down();
   N.bb_shown = 0, N.chica_in = 0, N.fwalk = 0, N.foxy = 0, N.head_t = 0, N.head_out = 0, N.mangle_win = 0;
   if (N.got_you == 1 && N.x > 512) N.x = (int16_t)(N.x - 20 < 512 ? 512 : N.x - 20);
-  if (++N.death_t == 1) caption("Springtrap screams");
+  if (++N.death_t == 1) caption(T("Springtrap screams"));
   if (N.death_t >= 37 + 4) {   /* the lunge (11 pictures at 30), then 5 frames: the static */
     g.scene = SC_STATIC, g.t = 0;
   }
@@ -517,7 +518,7 @@ void night_step(void) {
     /* the walk cue [141]: on the step the action turns > 1 */
     bool walk = N.action > 1;
     if (walk && !N.walk_was && !N.window && !N.head)
-      N.static_s5 = (int16_t)(50 + rnd_n(100)), N.static_s4 = (int16_t)(N.static_s4 + 100), caption("Footsteps");
+      N.static_s5 = (int16_t)(50 + rnd_n(100)), N.static_s4 = (int16_t)(N.static_s4 + 100), caption(T("Footsteps"));
     N.walk_was = walk;
     room_graph();
     office_visuals();

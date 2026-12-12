@@ -1,6 +1,7 @@
 /* Drawing (gfx.h): a band of 16 rows at a time, then pushed to the screen. */
 #include "gfx.h"
 #include "res.h"
+#include "../../common/np_text.h"
 
 uint16_t *gfx_band;
 int gfx_y0;
@@ -118,6 +119,82 @@ static void alpha_rows(const uint8_t *rows, int w, int h, int x, int y, uint16_t
   }
 }
 
+#if NP_TEXT_EXTRA
+/* In French or Chinese (games/common/np_text.h): the French letters are each font's own (src/fontx.h, tools/fontx.py),
+   another accented letter its letter and np_text.h's accent, Chinese the 12-pixel font's (twice as big in the 24-pixel
+   fonts), in the middle of the line. */
+#include "fontx.h"
+typedef struct { int adv, w, h, x, y; const uint8_t *rows; } letter_t;
+/* the letter at *s (moved past it): 0 for a Chinese one (*cp), else its glyph, its accent (*acc) and a second
+   letter (*second: œ's e) */
+static bool letter_at(int font, const char **s, uint32_t *cp, letter_t *l, int *acc, int *second) {
+  const uint8_t *f = font_at(font);
+  *acc = 0, *second = 0;
+  uint32_t ch = *cp = np_utf8(s);
+  if (ch == 0xA0) ch = ' ';   /* (a no-break space) */
+  if (ch >= 128) {
+    for (int k = 0; k < FX_N; k++)
+      if (fx_codes[k] == ch && fx_glyphs[font][k].adv) {   /* (0: a font without them) */
+        const fx_glyph *g = &fx_glyphs[font][k];
+        *l = (letter_t){g->adv, g->w, g->h, g->x, g->y, fx_rows + g->rows};
+        return true;
+      }
+    char base = 0, sec = 0;
+    if (ch < 0x2100) *acc = np_latin(ch, &base, &sec);
+    if (base) ch = (uint8_t)base, *second = sec;
+    else if (np_xglyph(ch)) return false;
+    else ch = '?';
+  }
+  if (ch < 32 || ch > 126) ch = '?';
+  const uint8_t *g = f + 4 + 12 * (ch - 32);
+  *l = (letter_t){g[0], g[1], g[2], (int8_t)g[3], (int8_t)g[4], f + rd32(g + 8)};
+  return true;
+}
+static int xscale(int font) { return font_at(font)[0] >= 24 ? 2 : 1; }
+typedef struct { uint16_t c; } xpen_t;
+static void xpen(int x, int y, void *ctx) {
+  if ((unsigned)x < SCREEN_W && y >= gfx_y0 && y < gfx_y0 + BAND_H) gfx_band[(y - gfx_y0) * SCREEN_W + x] = ((xpen_t *)ctx)->c;
+}
+
+int gfx_text_n(int font, int x, int y, const char *s, int n, uint16_t c) {
+  const uint8_t *f = font_at(font);
+  int x0 = x;
+  bool here = y - 4 < gfx_y0 + BAND_H && y + f[0] + 2 > gfx_y0;
+  xpen_t pen = {c};
+  while (*s && n-- > 0) {
+    uint32_t cp;
+    letter_t l;
+    int acc, second;
+    if (!letter_at(font, &s, &cp, &l, &acc, &second)) {
+      int k = xscale(font);
+      x += here ? np_xdraw(cp, x, y + (f[0] - 12 * k) / 2, k, xpen, &pen) : np_xadvance(cp, k);
+      continue;
+    }
+    if (here && l.w) alpha_rows(l.rows, l.w, l.h, x + l.x, y + l.y, c);
+    if (here && acc) np_accent(acc, x + l.x + (l.w - 5) / 2, acc == NP_ACC_CEDIL ? y + f[1] : y + l.y - 3, 1, xpen, &pen);
+    x += l.adv;
+    if (second) {
+      const uint8_t *g = f + 4 + 12 * (second - 32);
+      if (here && g[1]) alpha_rows(f + rd32(g + 8), g[1], g[2], x + (int8_t)g[3], y + (int8_t)g[4], c);
+      x += g[0];
+    }
+  }
+  return x - x0;
+}
+
+int gfx_text_wn(int font, const char *s, int n) {
+  const uint8_t *f = font_at(font);
+  int w = 0;
+  while (*s && n-- > 0) {
+    uint32_t cp;
+    letter_t l;
+    int acc, second;
+    if (!letter_at(font, &s, &cp, &l, &acc, &second)) w += np_xadvance(cp, xscale(font));
+    else w += l.adv + (second ? f[4 + 12 * (second - 32)] : 0);
+  }
+  return w;
+}
+#else
 int gfx_text_n(int font, int x, int y, const char *s, int n, uint16_t c) {
   const uint8_t *f = font_at(font);
   int x0 = x;
@@ -132,8 +209,6 @@ int gfx_text_n(int font, int x, int y, const char *s, int n, uint16_t c) {
   return x - x0;
 }
 
-int gfx_text(int font, int x, int y, const char *s, uint16_t c) { return gfx_text_n(font, x, y, s, 1 << 30, c); }
-
 int gfx_text_wn(int font, const char *s, int n) {
   const uint8_t *f = font_at(font);
   int w = 0;
@@ -144,6 +219,9 @@ int gfx_text_wn(int font, const char *s, int n) {
   }
   return w;
 }
+#endif
+
+int gfx_text(int font, int x, int y, const char *s, uint16_t c) { return gfx_text_n(font, x, y, s, 1 << 30, c); }
 int gfx_text_w(int font, const char *s) { return gfx_text_wn(font, s, 1 << 30); }
 
 void gfx_text_c(int font, int cx, int y, const char *s, uint16_t c) { gfx_text(font, cx - gfx_text_w(font, s) / 2, y, s, c); }

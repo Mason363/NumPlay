@@ -216,3 +216,6 @@ Based on Stickman Hook by Madbox	D'après Stickman Hook de Madbox
 The World's Hardest Game	The World's Hardest Game
 Dodge the dots, grab the coins	Évite les points, ramasse les pièces
 Based on The World's Hardest Game by Snubby Land	D'après The World's Hardest Game de Snubby Land
+Five Nights at Freddy's 3	Five Nights at Freddy's 3
+Survive Fazbear's Fright	Survis à Fazbear's Fright
+Based on the game by Scott Cawthon	D'après le jeu de Scott Cawthon

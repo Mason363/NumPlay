@@ -3,6 +3,7 @@
  * standing in it) are patches tools/pack.py made from the game's pictures. The monitor is the camera feed with the
  * map over it, the maintenance panel its own picture with the menu's words. */
 #include <stdio.h>
+#include "../../common/np_text.h"
 #include "game.h"
 #include "gfx.h"
 #include "data.h"
@@ -115,7 +116,7 @@ static void monitor(void) {
   if (N.audio <= -10) gfx_img(IMG_M_AUDIO, 14, y, RED), y += gfx_img_h(IMG_M_AUDIO) + 2;
   if (!video) gfx_img(IMG_M_VIDEO, 14, y, RED), y += gfx_img_h(IMG_M_VIDEO) + 2;
   if (N.vent_h <= -10) gfx_img(IMG_M_VENT, 14, y, RED);
-  if (N.sealing) gfx_text_s(FONT_HUD, MAP_X, MAP_Y - 14, "SEALING...", WHITE);
+  if (N.sealing) gfx_text_s(FONT_HUD, MAP_X, MAP_Y - 14, T("SEALING..."), WHITE);
   if (!N.vents_map && N.play < 7) {
     char p[4];
     snprintf(p, sizeof p, "%d", N.play);
@@ -148,7 +149,7 @@ static void hud(void) {
   if (N.hour == 0) snprintf(t, sizeof t, "12 AM");
   else snprintf(t, sizeof t, "%d AM", N.hour);
   gfx_text_r(FONT_CLOCK, SCREEN_W - 6, 2, t, WHITE);
-  snprintf(t, sizeof t, "Night %d", N.night);
+  snprintf(t, sizeof t, T("Night %d"), N.night);
   gfx_text_r(FONT_TEXT, SCREEN_W - 6, 30, t, WHITE);
   for (int i = 0; i < 2; i++)
     gfx_fill(6 + 7 * i, 18 - 6 * i, 5, 6 + 6 * i, i < N.nearby ? (N.nearby == 2 ? RED : RGB(0xE0A030)) : RGB(0x303030));

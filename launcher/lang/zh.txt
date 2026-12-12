@@ -215,3 +215,6 @@ Based on Stickman Hook by Madbox	改编自 Madbox 的 Stickman Hook
 The World's Hardest Game	世界上最难的游戏
 Dodge the dots, grab the coins	躲开圆点，收集金币
 Based on The World's Hardest Game by Snubby Land	改编自 Snubby Land 的《世界上最难的游戏》
+Five Nights at Freddy's 3	Five Nights at Freddy's 3
+Survive Fazbear's Fright	在 Fazbear's Fright 活下来
+Based on the game by Scott Cawthon	改编自 Scott Cawthon 的游戏

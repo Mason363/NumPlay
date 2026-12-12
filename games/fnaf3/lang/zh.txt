@@ -1,0 +1,51 @@
+# Five Nights at Freddy's 3 in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py)
+New Game	新游戏
+Continue	继续
+6th Night	第 6 夜
+Extras	额外内容
+Night %d	第 %d 夜
+Up Down choose   OK start   Back quit	上下 选择   OK 开始   返回 退出
+BB's Air Adventure	BB 的空中冒险
+Mangle's Quest	Mangle 的探险
+Chica's Party	Chica 的派对
+Stage 01	Stage 01
+Shadow Bonnie	Shadow Bonnie
+Happiest Day	最快乐的一天
+Minigames	小游戏
+Up Down choose   OK play   Back extras	上下 选择   OK 开始   返回 额外内容
+Fast Nights	快速夜晚
+Radar	雷达
+Aggressive	更具攻击性
+No Errors	无故障
+ON	开
+OFF	关
+The cheats open after the 6th night	作弊选项在第 6 夜
+and the good ending.	和好结局之后解锁。
+Exit	退出
+Up Down choose   OK pick   Back title	上下 选择   OK 确定   返回 标题
+Arrows cams   OK seal   Del map   EXE down	方向键 摄像头   OK 封闭   退格 地图   EXE 放下
+Arrows cams   OK audio   Del map   EXE down	方向键 摄像头   OK 音频   退格 地图   EXE 放下
+Rebooting...	重启中...
+Up Down choose   OK reboot   EXE exit	上下 选择   OK 重启   EXE 退出
+Left Right look   OK monitor   Down panel	左右 查看   OK 监视器   下 面板
+Quit the night?	退出这一夜？
+OK quit   Back stay	OK 退出   返回 留下
+Paused	暂停
+> Resume <	> 继续 <
+Resume	继续
+> Quit game <	> 退出游戏 <
+Quit game	退出游戏
+SEALING...	封闭中...
+Left Right walk   OK jump   Back pause	左右 行走   OK 跳跃   返回 暂停
+A loud bang in the vents	通风管里一声巨响
+A mask moves over you	一张面具从你眼前掠过
+A quiet sound in the vents	通风管里一声轻响
+BB laughs on the camera	BB 在摄像头里笑
+BB screams	BB 尖叫
+Chica screams	Chica 尖叫
+Footsteps	脚步声
+Foxy screams	Foxy 尖叫
+Mangle's radio garbles	Mangle 的收音机沙沙作响
+Phantom Freddy screams	Phantom Freddy 尖叫
+Springtrap screams	Springtrap 尖叫
+The ventilation alarm	通风警报
