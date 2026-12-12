@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """docs/calculators/<calculator>.md, one page a calculator: how to install NumPlay's games on it, its keys, and the
-games that run on it (games/games.json "ports"). Run it after a game gets a new target.
+games that run on it (games/games.json "ports"). Run it after a game gets a new target. A page already there keeps
+what was written in it by hand: only its counts of games and its tables of games change.
 
   python3 tools/calc_pages.py"""
 import json
@@ -73,6 +74,33 @@ KEYS = {
 }
 
 
+# the counts of games in a page (each: the text before it, the count)
+COUNTS = [r"^()(\d+)(?= games )", r"(NumPlay\.nwa, and )(\d+)(?= big games)", r"^(## The )(\d+)(?= )"]
+
+
+def write(path, text):
+    """The page as made here, or, when it is there, the page with its counts and tables of games from this one."""
+    if os.path.exists(path):
+        old = open(path).read()
+        for pat in COUNTS:
+            want = [m.group(2) for m in re.finditer(pat, text, re.M)]
+            have = list(re.finditer(pat, old, re.M))
+            if len(want) != len(have):
+                raise SystemExit(f"{os.path.relpath(path, ROOT)}: {len(have)} counts like /{pat}/, not {len(want)}")
+            for m, n in reversed(list(zip(have, want))):
+                old = old[:m.start(2)] + n + old[m.end(2):]
+
+        def tables(t):  # (each table of games: its rows, one after another)
+            return list(re.finditer(r"(?:^\| \[.*\n)+", t, re.M))
+        want, have = tables(text), tables(old)
+        if len(want) != len(have):
+            raise SystemExit(f"{os.path.relpath(path, ROOT)}: {len(have)} tables of games, not {len(want)}")
+        for m, n in reversed(list(zip(have, want))):
+            old = old[:m.start()] + n.group() + old[m.end():]
+        text = old
+    open(path, "w").write(text)
+
+
 def numworks(games, out):
     """The NumWorks's page: NumPlay.nwa's games (the Makefile's GAMES) and the big games, each with its download."""
     mk = open(os.path.join(ROOT, "Makefile")).read()
@@ -97,7 +125,7 @@ def numworks(games, out):
               for g in big]
     lines += ["", '<br clear="right">', "",
               "[All calculators](../../README.md#pick-your-calculator) · [How to play each game](../play.md)", ""]
-    open(os.path.join(out, "numworks.md"), "w").write("\n".join(lines))
+    write(os.path.join(out, "numworks.md"), "\n".join(lines))
     print(f"docs/calculators/numworks.md: {len(small)} games, {len(big)} big games")
 
 
@@ -125,7 +153,7 @@ def main():
         lines += [f"| [{g['title']}](../../games/{g['id']}/README.md) | {g['tagline']} |" for g in on]
         lines += ["", "<br clear=\"right\">", "",
                   f"[All calculators](../../README.md#pick-your-calculator) · [Run NumPlay on anything](../porting.md)", ""]
-        open(os.path.join(out, slug + ".md"), "w").write("\n".join(lines))
+        write(os.path.join(out, slug + ".md"), "\n".join(lines))
         print(f"docs/calculators/{slug}.md: {len(on)} games")
 
 
