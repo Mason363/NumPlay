@@ -410,13 +410,7 @@ bool load_game(void) {
   if (d && len >= 16) {   /* a file of its own (an older version's), newer than its line: then taken into it */
     memcpy(head, d, 16);
     io.in = d + 16, io.inlen = len - 16;
-    if ((ok = read_save(&io, head))) {
-      uint8_t *dst = np_save_place(FE_SAVES, SAVE_NAME, len);
-      if (dst && (d = plat_load(SAVE_NAME, &len)) != NULL) {   /* (read again: making room may have moved it) */
-        memcpy(dst, d, len);
-        np_save_placed(FE_SAVES, SAVE_NAME, dst, len);
-      }
-    }
+    if ((ok = read_save(&io, head))) np_save_take(FE_SAVES, SAVE_NAME);
   }
   if (!ok) ok = open_line(&io, head) && read_save(&io, head);
   if (!ok) {

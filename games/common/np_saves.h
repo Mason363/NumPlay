@@ -12,7 +12,7 @@
  *
  * On the calculator and the other targets it works in place with epsilon_files.h (include it first): no RAM but
  * a table on the stack for packing (NP_SAVES_HASH entries). On the TI-84 Plus CE, where nothing erases a game's
- * files, a save stays a file of its own. On a computer (tests) each file is a file of the folder NP_SAVES_DIR, or
+ * files, a save stays a file of its own (elsewhere too with NP_SAVES_FILES). On a computer (tests) each file is a file of the folder NP_SAVES_DIR, or
  * with NP_SAVES_PLAT, one of the game's own plat_load, plat_save and plat_remove. Prototypes for any file; the
  * functions in one, with NP_SAVES_IMPL defined first. */
 #ifndef NP_SAVES_H
@@ -43,7 +43,8 @@ bool np_save_drop_struck(const char *script);
 /* A save too big for RAM, in place (not on the TI-84 Plus CE). Written: np_save_place gives the room for its len
  * bytes in its line (NULL when there is none: then nothing changed), np_save_placed makes them its line, its own
  * file gone. Read: np_save_open finds its line (false when there is none, or it is packed or damaged), np_save_next
- * reads its next n bytes (how many there were). Nothing may change the storage in between. */
+ * reads its next n bytes (how many there were). Nothing may change the storage in between. np_save_take puts its
+ * own file into its line (false when there is no room: then the file stays). */
 typedef struct {
   const uint8_t *p;
   uint32_t left, bits;
@@ -53,11 +54,12 @@ uint8_t *np_save_place(const char *script, const char *name, uint32_t len);
 bool np_save_placed(const char *script, const char *name, uint8_t *at, uint32_t len);
 bool np_save_open(const char *script, const char *name, np_save_reader *r, uint32_t *size);
 uint32_t np_save_next(np_save_reader *r, void *out, uint32_t n);
+bool np_save_take(const char *script, const char *name);
 #endif
 
-#if defined(NP_SAVES_IMPL) && !defined(NP_SAVES_IMPL_DONE) && defined(__ez80__)
+#if defined(NP_SAVES_IMPL) && !defined(NP_SAVES_IMPL_DONE) && (defined(__ez80__) || defined(NP_SAVES_FILES))
 #define NP_SAVES_IMPL_DONE
-/* (the TI-84 Plus CE: a save is a file of its own) */
+/* (the TI-84 Plus CE, or NP_SAVES_FILES: a save is a file of its own) */
 int32_t np_save_load(const char *script, const char *name, void *out, uint32_t cap, np_save_ok *ok) {
   (void)script;
   uint32_t n;
@@ -457,6 +459,14 @@ uint32_t np_save_next(np_save_reader *r, void *out, uint32_t n) {
   uint32_t i = 0;
   for (int x; i < n && (x = nps_next(r)) >= 0; i++) ((uint8_t *)out)[i] = (uint8_t)x;
   return i;
+}
+bool np_save_take(const char *script, const char *name) {
+  uint32_t n, m;
+  const uint8_t *f = nps_get(name, &n);
+  uint8_t *at = f ? np_save_place(script, name, n) : NULL;
+  if (!at || !(f = nps_get(name, &m)) || m != n) return false; /* (read again: making room may have moved it) */
+  nps_move(at, f, n);
+  return np_save_placed(script, name, at, n);
 }
 
 /* no live line left: no script (false if it couldn't go) */
