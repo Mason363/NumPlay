@@ -1,4 +1,5 @@
 #include "../src/app.h"
+#include "../../common/np_text.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -19,6 +20,11 @@ void np_push(int x, int y, int w, int h, const color_t *p) {
   for (unsigned i = 0; i < 8; i++) assert(guarded.pre[i] == 0x1234abcd && guarded.post[i] == 0x1234abcd);
 }
 static void bounds(const np_font_t *f, int x, int y, const char *s) {
+#if NP_TEXT_EXTRA
+  /* (in French or Chinese: the whole line inside the screen) */
+  assert(x >= 0 && x + gfx_text_width(f, s) <= 320 && y - f->ascent >= 0 && y + f->descent <= 240);
+  return;
+#endif
   for (unsigned j = 0; s[j]; j++) {
     unsigned c = (unsigned char)s[j];
     assert(c >= f->first && c < f->first + f->count);

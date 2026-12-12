@@ -1,0 +1,92 @@
+# The World's Hardest Game in French: the English text as in the source, a tab, the translation (see tools/lang.py)
+PLAY\nGAME	JOUER
+RECORDS	RECORDS
+HOW TO\nPLAY	COMMENT\nJOUER
+CREDITS	CRÉDITS
+CONTINUE\nRUN	JOUER\nLA SUITE
+Arrows / OK    EXE: new game	Flèches / OK    EXE : nouvelle partie
+Arrows to select / OK to start	Flèches pour choisir / OK pour commencer
+BACK: MENU	RETOUR : MENU
+DEATHS	MORTS
+ COINS	 PIÈCES
+ARROWS: MOVE	FLÈCHES : BOUGER
+HOW TO PLAY	COMMENT JOUER
+You are the red square.	Tu es le carré rouge.
+Avoid the enemy circles.	Évite les cercles ennemis.
+Collect all the yellow coins.	Ramasse toutes les pièces jaunes.
+Reach the green finish zone.	Atteins la zone verte d'arrivée.
+Other green zones are checkpoints.	Les autres zones vertes sont des points de contrôle.
+A death resets coins, but keeps your checkpoint.	Mourir efface les pièces, pas le point de contrôle.
+BACK: RETURN	RETOUR : REVENIR
+Fewest deaths	Le moins de morts
+Last completed run	Dernière partie finie
+Runs completed	Parties finies
+Furthest level	Niveau le plus avancé
+Local records	Records locaux
+The World's Hardest Game	The World's Hardest Game
+Published by Armor Games	Publié par Armor Games
+Calculator adaptation by Bobydeluxe	Adaptée sur calculatrice par Bobydeluxe
+Made as part of NumPlay	Créé pour NumPlay
+Original version 1.0	Version originale 1.0
+PAUSED	PAUSE
+Resume	Reprendre
+Retry checkpoint	Recommencer
+How to play	Comment jouer
+Main menu	Menu principal
+Quit game	Quitter le jeu
+NEW GAME?	NOUVELLE PARTIE ?
+MAIN MENU?	MENU PRINCIPAL ?
+RETRY CHECKPOINT?	RECOMMENCER ?
+QUIT GAME?	QUITTER LE JEU ?
+It counts as a death.	Tu repars du point de contrôle, et ça compte comme une mort.
+YES	OUI
+NO	NON
+ARROWS / OK	FLÈCHES / OK
+BACK: CANCEL	RETOUR : ANNULER
+SAVE FAILED	ÉCHEC DE SAUVEGARDE
+There is not enough free storage.	Il n'y a pas assez de mémoire libre.
+Retry save	Réessayer
+Return to game	Revenir au jeu
+Exit without saving	Quitter sans enregistrer
+TIP	ASTUCE
+Take your time.	Prends ton temps.
+OK: CONTINUE	OK : CONTINUER
+OK: START	OK : COMMENCER
+YOU BEAT THE GAME!	TU AS FINI LE JEU !
+All 30 levels complete.	Les 30 niveaux sont réussis.
+TOTAL DEATHS	MORTS AU TOTAL
+Well done!	Bravo !
+OK: MAIN MENU	OK : MENU PRINCIPAL
+AROUND AND AROUND...	ÇA TOURNE, ÇA TOURNE...
+BABY WANT HIS BOTTLE?	BÉBÉ VEUT SON BIBERON ?
+DON'T CHOKE!	NE CRAQUE PAS !
+DON'T EVEN BOTHER TRYING.	N'ESSAIE MÊME PAS.
+DON'T GET CONFUZED, NOW.	NE T'EMBROUILLE PAS, HEIN.
+DON'T GET DIZZY, NOW.	N'ATTRAPE PAS LE TOURNIS, HEIN.
+GIVE UP, THIS ONE ISN'T EVEN HARD.	ABANDONNE, CELUI-CI N'EST MÊME PAS DUR.
+HARDER THAN IT LOOKS.	PLUS DUR QU'IL N'EN A L'AIR.
+HOW FAST CAN YOU GO?	TU VAS VITE COMMENT ?
+HOW GOOD ARE YOUR REFLEXES?	QUE VALENT TES RÉFLEXES ?
+I CAN ALMOST GUARANTEE YOU WILL FAIL.	JE TE GARANTIS PRESQUE QUE TU VAS ÉCHOUER.
+I HOPE YOU'RE NOT IN A HURRY.	J'ESPÈRE QUE TU N'ES PAS PRESSÉ.
+IMPOSSIBLE.	IMPOSSIBLE.
+IT GETS HARDER NOW.	ÇA SE CORSE MAINTENANT.
+IT STARTS TO GET REAL TRICKY HERE.	ÇA COMMENCE À DEVENIR VRAIMENT CORSÉ.
+JUST GIVE UP... IT KEEPS GETTING HARDER.	ABANDONNE... ÇA DEVIENT DE PLUS EN PLUS DUR.
+MIGHT BE TRICKY.	ÇA RISQUE D'ÊTRE DÉLICAT.
+NOT HARD AT ALL.	PAS DUR DU TOUT.
+NOT SO EASY, IS IT?	PAS SI FACILE, HEIN ?
+SHOULDN'T EVEN TAKE MORE THAN 2 DEATHS...	ÇA NE DEVRAIT PAS COÛTER PLUS DE 2 MORTS...
+THAT ONE WAS EASY.	CELUI-LÀ ÉTAIT FACILE.
+THERE'S AN EASY WAY AND A HARD WAY.	IL Y A UNE MÉTHODE FACILE ET UNE DIFFICILE.
+THIS IS WAY TOO EASY. SERIOUSLY. NOT HARD.	C'EST BEAUCOUP TROP FACILE. SÉRIEUX. PAS DUR.
+THIS ONE IS EASIER THAN YOUR MOTHER.	CELUI-CI EST PLUS FACILE QUE TA MÈRE.
+THIS ONE IS SO HARD YOU'LL NEVER DO IT.	CELUI-CI EST SI DUR QUE TU N'Y ARRIVERAS JAMAIS.
+THIS ONE ISN'T HARD IF YOU KNOW THE TRICK.	CELUI-CI N'EST PAS DUR SI TU CONNAIS L'ASTUCE.
+YOU DON'T KNOW WHAT YOU'RE GETTING INTO.	TU NE SAIS PAS DANS QUOI TU T'ENGAGES.
+YOU WON'T BEAT THE GAME.	TU NE FINIRAS PAS LE JEU.
+YOU'RE PROBABLY GETTING FRUSTRATED.	TU COMMENCES SÛREMENT À T'ÉNERVER.
+YOU'VE ALREADY LOST.	TU AS DÉJÀ PERDU.
+Don't just jump right into a level you've never played before! Analyze the level beforehand and plan out how you are going to beat it. Remember, the objective is to beat the game with the least amount of deaths; not in the fastest time.	Ne fonce pas tête baissée dans un niveau que tu n'as jamais joué ! Étudie-le d'abord et prévois comment tu vas le réussir. N'oublie pas : le but est de finir le jeu avec le moins de morts possible, pas le plus vite possible.
+When challenged with obstacles that require your attention in more than one place at a time, sometimes it helps to sacrafice your player a few times just focussing on one aspect of the level, and when you're more comfortable with that skill you can attempt the other aspects of the level at the same time.	Quand des obstacles demandent ton attention à plusieurs endroits à la fois, il peut être utile de sacrifier ton carré quelques fois en te concentrant sur un seul aspect du niveau ; une fois plus à l'aise avec celui-ci, tu peux t'attaquer aux autres en même temps.
+The following level is impossible.	Le niveau suivant est impossible.

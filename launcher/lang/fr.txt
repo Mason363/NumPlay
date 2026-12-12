@@ -213,3 +213,6 @@ Based on the game by Sonic Team	D'après le jeu de Sonic Team
 Stickman Hook	Stickman Hook
 Swing from hook to hook	Balance-toi de crochet en crochet
 Based on Stickman Hook by Madbox	D'après Stickman Hook de Madbox
+The World's Hardest Game	The World's Hardest Game
+Dodge the dots, grab the coins	Évite les points, ramasse les pièces
+Based on The World's Hardest Game by Snubby Land	D'après The World's Hardest Game de Snubby Land

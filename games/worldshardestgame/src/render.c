@@ -1,5 +1,6 @@
 #include "app.h"
 #include <string.h>
+#include "../../common/np_text.h"
 #define BLACK HEX(0x000000)
 #define WHITE HEX(0xffffff)
 #define RED HEX(0xf02525)
@@ -60,18 +61,22 @@ static void title_art(void) {
     }
   }
 }
-static void outline_center(int x, int y, const char *s, color_t c) {
-  int left = x - gfx_text_width(&np_font_body, s) / 2;
+static void outline_font(const np_font_t *f, int x, int y, const char *s, color_t c) {
+  int left = x - gfx_text_width(f, s) / 2;
   for (int yy = -1; yy <= 1; yy++)
     for (int xx = -1; xx <= 1; xx++)
-      if (xx || yy) body(left + xx, y + yy, s, BLACK);
-  body(left, y, s, c);
+      if (xx || yy) gfx_text(f, left + xx, y + yy, s, BLACK, 256);
+  gfx_text(f, left, y, s, c, 256);
+}
+static void outline_center(int x, int y, const char *s, color_t c) {
+  outline_font(&np_font_body, x, y, s, c);
 }
 static void home(const WhgApp *a) {
   paper();
   title_art();
   gfx_text_right(&np_font_small, 307, 112, "VERSION 1.0", BLACK, 256);
-  static const char *const top[] = {"PLAY", "RECORDS", "HOW TO", "CREDITS"}, *const bottom[] = {"GAME", "", "PLAY", ""};
+  /* (each button's two lines, split at the \n) */
+  static const char *const labels[] = {T("PLAY\nGAME"), T("RECORDS"), T("HOW TO\nPLAY"), T("CREDITS")};
   static const color_t colors[] = {HEX(0xff3030), HEX(0x5e63ff), HEX(0x5edb65), HEX(0xe5d32d)};
   for (unsigned i = 0; i < 4; i++) {
     int x = 41 + (int)i * 79;
@@ -79,11 +84,23 @@ static void home(const WhgApp *a) {
       gfx_fill(7 + (int)i * 79, 133, 69, 55, WHITE);
       gfx_fill(7 + (int)i * 79, 187, 69, 3, colors[i]);
     }
-    outline_center(x, 153, i == 0 && a->profile.has_run ? "CONTINUE" : top[i], colors[i]);
-    outline_center(x, 175, i == 0 && a->profile.has_run ? "RUN" : bottom[i], colors[i]);
+    const char *s = i == 0 && a->profile.has_run ? T("CONTINUE\nRUN") : labels[i], *nl = strchr(s, '\n');
+#if NP_TEXT_EXTRA
+    if ((uint8_t)*s >= 0xE0) {   /* (in Chinese: one line, in the title font's bigger letters) */
+      outline_font(&np_font_title, x, 169, s, colors[i]);
+      continue;
+    }
+#endif
+    char line[32];
+    size_t n = nl ? (size_t)(nl - s) : strlen(s);
+    if (n >= sizeof line) n = sizeof line - 1;
+    memcpy(line, s, n);
+    line[n] = 0;
+    outline_center(x, 153, line, colors[i]);
+    outline_center(x, 175, nl ? nl + 1 : "", colors[i]);
   }
   gfx_text_center(&np_font_small, 160, 214,
-                  a->profile.has_run ? "Arrows / OK    EXE: new game" : "Arrows to select / OK to start", BLACK, 256);
+                  a->profile.has_run ? T("Arrows / OK    EXE: new game") : T("Arrows to select / OK to start"), BLACK, 256);
   footer("", "SNUBBY LAND");
 }
 static void dots(int x, int y, color_t fill, int alpha) {
@@ -127,20 +144,20 @@ static void field(const WhgApp *a) {
   gfx_fill_alpha(px - 4, py - 4, 9, 9, HEX(0xff0000), alpha);
   char text[16];
   gfx_fill(0, 0, 320, 19, BLACK);
-  small(6, 14, "BACK: MENU", WHITE);
+  small(6, 14, T("BACK: MENU"), WHITE);
   number(text, r->level + 1);
   strcat(text, "/30");
   gfx_text_center(&np_font_small, 157, 14, text, WHITE, 256);
   number(text, r->deaths);
   gfx_text_right(&np_font_small, 314, 14, text, WHITE, 256);
-  gfx_text_right(&np_font_small, 314 - gfx_text_width(&np_font_small, text) - 4, 14, "DEATHS", WHITE, 256);
+  gfx_text_right(&np_font_small, 314 - gfx_text_width(&np_font_small, text) - 4, 14, T("DEATHS"), WHITE, 256);
   char tally[20], n[12];
   number(tally, r->collected);
   strcat(tally, "/");
   number(n, l->coin_count);
   strcat(tally, n);
-  strcat(tally, " COINS");
-  footer(tally, "ARROWS: MOVE");
+  strcat(tally, T(" COINS"));
+  footer(tally, T("ARROWS: MOVE"));
 }
 static void header(const char *s) {
   paper();
@@ -148,61 +165,61 @@ static void header(const char *s) {
   gfx_fill(15, 49, 290, 2, BLACK);
 }
 static void help(void) {
-  header("HOW TO PLAY");
+  header(T("HOW TO PLAY"));
   gfx_fill(20, 65, 12, 12, BLACK);
   gfx_fill(21, 66, 10, 10, HEX(0xff0000));
-  body(44, 77, "You are the red square.", BLACK);
+  body(44, 77, T("You are the red square."), BLACK);
   dots(26, 99, BLUE, 256);
-  body(44, 104, "Avoid the enemy circles.", BLACK);
+  body(44, 104, T("Avoid the enemy circles."), BLACK);
   dots(26, 126, HEX(0xffff00), 256);
-  body(44, 131, "Collect all the yellow coins.", BLACK);
+  body(44, 131, T("Collect all the yellow coins."), BLACK);
   gfx_fill(20, 148, 13, 13, HEX(0xb5feb4));
-  body(44, 159, "Reach the green finish zone.", BLACK);
-  small(18, 181, "Other green zones are checkpoints.", BLACK);
-  small(18, 198, "A death resets coins, but keeps your checkpoint.", BLACK);
-  footer("ARROWS: MOVE", "BACK: RETURN");
+  body(44, 159, T("Reach the green finish zone."), BLACK);
+  small(18, 181, T("Other green zones are checkpoints."), BLACK);
+  small(18, 198, T("A death resets coins, but keeps your checkpoint."), BLACK);
+  footer(T("ARROWS: MOVE"), T("BACK: RETURN"));
 }
 static void records(const WhgApp *a) {
-  header("RECORDS");
+  header(T("RECORDS"));
   char s[20];
   const WhgProfile *p = &a->profile;
-  body(20, 81, "Fewest deaths", BLACK);
+  body(20, 81, T("Fewest deaths"), BLACK);
   if (p->finishes)
     number(s, p->best_deaths);
   else
     strcpy(s, "--");
   gfx_text_right(&np_font_title, 300, 83, s, BLUE, 256);
-  body(20, 116, "Last completed run", BLACK);
+  body(20, 116, T("Last completed run"), BLACK);
   if (p->finishes)
     number(s, p->last_deaths);
   else
     strcpy(s, "--");
   gfx_text_right(&np_font_body, 300, 116, s, BLACK, 256);
-  body(20, 151, "Runs completed", BLACK);
+  body(20, 151, T("Runs completed"), BLACK);
   number(s, p->finishes);
   gfx_text_right(&np_font_body, 300, 151, s, BLACK, 256);
-  body(20, 186, "Furthest level", BLACK);
+  body(20, 186, T("Furthest level"), BLACK);
   number(s, p->furthest + 1);
   strcat(s, "/30");
   gfx_text_right(&np_font_body, 300, 186, s, BLACK, 256);
-  footer("Local records", "BACK: RETURN");
+  footer(T("Local records"), T("BACK: RETURN"));
 }
 static void credits(void) {
-  header("CREDITS");
-  center(160, 78, "The World's Hardest Game", BLUE);
+  header(T("CREDITS"));
+  center(160, 78, T("The World's Hardest Game"), BLUE);
   center(160, 104, "Stephen Critoph / Snubby Land", BLACK);
-  center(160, 130, "Published by Armor Games", BLACK);
-  center(160, 164, "Calculator adaptation by Bobydeluxe", BLACK);
-  center(160, 188, "Made as part of NumPlay", BLACK);
-  footer("Original version 1.0", "BACK: RETURN");
+  center(160, 130, T("Published by Armor Games"), BLACK);
+  center(160, 164, T("Calculator adaptation by Bobydeluxe"), BLACK);
+  center(160, 188, T("Made as part of NumPlay"), BLACK);
+  footer(T("Original version 1.0"), T("BACK: RETURN"));
 }
 static void pause_menu(const WhgApp *a) {
   field(a);
   gfx_fill_alpha(0, 19, 320, 203, WHITE, 215);
   gfx_fill(47, 39, 226, 172, BLACK);
   gfx_fill(49, 41, 222, 168, WHITE);
-  title(68, "PAUSED");
-  static const char *const options[] = {"Resume", "Retry checkpoint", "How to play", "Main menu", "Quit game"};
+  title(68, T("PAUSED"));
+  static const char *const options[] = {T("Resume"), T("Retry checkpoint"), T("How to play"), T("Main menu"), T("Quit game")};
   for (int i = 0; i < 5; i++) {
     int y = 94 + i * 24;
     if (a->selected == i) {
@@ -214,27 +231,27 @@ static void pause_menu(const WhgApp *a) {
 }
 static void confirmation(const WhgApp *a) {
   paper();
-  title(63, a->confirm == 1   ? "NEW GAME?"
-            : a->confirm == 2 ? "MAIN MENU?"
-            : a->confirm == 4 ? "RETRY CHECKPOINT?"
-                              : "QUIT GAME?");
-  if (a->confirm == 4) gfx_paragraph(&np_font_body, 160, 105, 280, 21, "It counts as a death.", BLACK, 256);
-  center(102, 183, "YES", a->selected == 0 ? RED : BLACK);
-  center(218, 183, "NO", a->selected == 1 ? BLUE : BLACK);
+  title(63, a->confirm == 1   ? T("NEW GAME?")
+            : a->confirm == 2 ? T("MAIN MENU?")
+            : a->confirm == 4 ? T("RETRY CHECKPOINT?")
+                              : T("QUIT GAME?"));
+  if (a->confirm == 4) gfx_paragraph(&np_font_body, 160, 105, 280, 21, T("It counts as a death."), BLACK, 256);
+  center(102, 183, T("YES"), a->selected == 0 ? RED : BLACK);
+  center(218, 183, T("NO"), a->selected == 1 ? BLUE : BLACK);
   gfx_fill(a->selected == 0 ? 78 : 199, 191, 45, 2, a->selected == 0 ? RED : BLUE);
-  footer("ARROWS / OK", "BACK: CANCEL");
+  footer(T("ARROWS / OK"), T("BACK: CANCEL"));
 }
 static void save_error(const WhgApp *a) {
-  header("SAVE FAILED");
-  gfx_paragraph(&np_font_body, 160, 81, 278, 20, "There is not enough free storage.",
+  header(T("SAVE FAILED"));
+  gfx_paragraph(&np_font_body, 160, 81, 278, 20, T("There is not enough free storage."),
                 BLACK, 256);
-  static const char *const opt[] = {"Retry save", "Return to game", "Exit without saving"};
+  static const char *const opt[] = {T("Retry save"), T("Return to game"), T("Exit without saving")};
   for (int i = 0; i < 3; i++) {
     int y = 149 + i * 26;
     if (i == a->selected) gfx_fill(28, y - 17, 264, 23, HEX(0xe0e0ff));
     center(160, y, opt[i], i == a->selected ? RED : BLACK);
   }
-  footer("ARROWS / OK", "BACK: RETURN");
+  footer(T("ARROWS / OK"), T("BACK: RETURN"));
 }
 void whg_draw(void *ctx) {
   WhgApp *a = ctx;
@@ -245,9 +262,9 @@ void whg_draw(void *ctx) {
   case UI_GAME:
     if (a->profile.run.phase == WHG_TIP) {
       paper();
-      title(43, "TIP");
+      title(43, T("TIP"));
       gfx_paragraph(&np_font_small, 160, 78, 282, 16, whg_tips[a->profile.run.level], BLACK, 256);
-      footer("Take your time.", "OK: CONTINUE");
+      footer(T("Take your time."), T("OK: CONTINUE"));
     } else if (a->profile.run.phase == WHG_INTRO) {
       paper();
       char s[16];
@@ -255,7 +272,7 @@ void whg_draw(void *ctx) {
       strcat(s, " / 30");
       center(160, 39, s, BLACK);
       gfx_paragraph(&np_font_title, 160, 109, 296, 27, whg_levels[a->profile.run.level].taunt, BLACK, 256);
-      footer("", "OK: START");
+      footer("", T("OK: START"));
     } else
       field(a);
     break;
@@ -279,13 +296,13 @@ void whg_draw(void *ctx) {
     break;
   case UI_FINISH: {
     paper();
-    title(63, "YOU BEAT THE GAME!");
-    center(160, 99, "All 30 levels complete.", BLACK);
+    title(63, T("YOU BEAT THE GAME!"));
+    center(160, 99, T("All 30 levels complete."), BLACK);
     char s[16];
     number(s, a->profile.run.deaths);
     gfx_text_center(&np_font_title, 160, 142, s, RED, 256);
-    center(160, 163, "TOTAL DEATHS", BLACK);
-    footer("Well done!", "OK: MAIN MENU");
+    center(160, 163, T("TOTAL DEATHS"), BLACK);
+    footer(T("Well done!"), T("OK: MAIN MENU"));
     break;
   }
   }

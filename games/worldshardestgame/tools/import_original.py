@@ -189,15 +189,15 @@ def main():
         print(f"Level {level+1}: {len(enemies)-eoff} enemies, {len(coins)-coff} coins, {len(walls)-woff} wall edges",flush=True)
     points=[];trackrows=[]
     for t in tracks:trackrows.append([len(points),len(t['points']),t['period']]);points.extend(t['points'])
-    text='/* Derived from the original Flash version 1.0; see docs/reference.md. */\n#include "game.h"\n'
+    text='/* Derived from the original Flash version 1.0; see docs/reference.md. */\n#include "game.h"\n#include "../../common/np_text.h"\n'
     text+=carray('whg_points','WhgPoint',points)+carray('whg_tracks','WhgTrack',trackrows)+carray('whg_enemies','WhgEnemy',enemies)+carray('whg_walls','WhgWall',walls)+carray('whg_coins','WhgCoin',coins)+carray('whg_checks','WhgCheck',checks)
-    text+='const WhgLevel whg_levels[30] = {\n'+''.join(' {'+','.join(str(v)for v in l[:9])+','+json.dumps(l[9])+'},\n'for l in levels)+'};\n'
+    text+='const WhgLevel whg_levels[30] = {\n'+''.join(' {'+','.join(str(v)for v in l[:9])+',T('+json.dumps(l[9])+')},\n'for l in levels)+'};\n'
     tips=[]
     for i in range(30):
         tid={4:197,19:315,29:412}.get(i)
         if tid:
             s=(ref/'text'/f'{tid}.txt').read_text().replace('\n--- RECORDSEPARATOR ---\n',' ')
-            s=re.sub(r'\s+',' ',s).removeprefix('TIP:').strip().rstrip('. ')+'.';tips.append(json.dumps(s))
+            s=re.sub(r'\s+',' ',s).removeprefix('TIP:').strip().rstrip('. ')+'.';tips.append('T('+json.dumps(s)+')')
         else:tips.append('0')
     text+='const char *const whg_tips[30] = {'+','.join(tips)+'};\n'
     for name,typ,values in [('whg_palette','uint16_t',pal),('whg_row_ids','uint16_t',row_ids),('whg_row_offsets','uint32_t',row_offsets),('whg_row_data','uint8_t',row_data)]:

@@ -1,0 +1,92 @@
+# The World's Hardest Game in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py)
+PLAY\nGAME	开始
+RECORDS	记录
+HOW TO\nPLAY	玩法
+CREDITS	鸣谢
+CONTINUE\nRUN	继续
+Arrows / OK    EXE: new game	方向键 / OK    EXE：新游戏
+Arrows to select / OK to start	方向键选择 / OK 开始
+BACK: MENU	返回：菜单
+DEATHS	死亡
+ COINS	 金币
+ARROWS: MOVE	方向键：移动
+HOW TO PLAY	玩法
+You are the red square.	你是红色方块。
+Avoid the enemy circles.	避开敌人圆点。
+Collect all the yellow coins.	收集所有黄色金币。
+Reach the green finish zone.	到达绿色终点区。
+Other green zones are checkpoints.	其他绿色区域是检查点。
+A death resets coins, but keeps your checkpoint.	死亡会重置金币，但保留检查点。
+BACK: RETURN	返回：离开
+Fewest deaths	最少死亡次数
+Last completed run	上次通关
+Runs completed	通关次数
+Furthest level	最远关卡
+Local records	本机记录
+The World's Hardest Game	世界上最难的游戏
+Published by Armor Games	发行：Armor Games
+Calculator adaptation by Bobydeluxe	计算器移植：Bobydeluxe
+Made as part of NumPlay	为NumPlay制作
+Original version 1.0	原版 1.0
+PAUSED	暂停
+Resume	继续
+Retry checkpoint	回到检查点
+How to play	玩法
+Main menu	主菜单
+Quit game	退出游戏
+NEW GAME?	开始新游戏？
+MAIN MENU?	回到主菜单？
+RETRY CHECKPOINT?	回到检查点？
+QUIT GAME?	退出游戏？
+It counts as a death.	这算作一次死亡。
+YES	是
+NO	否
+ARROWS / OK	方向键 / OK
+BACK: CANCEL	返回：取消
+SAVE FAILED	保存失败
+There is not enough free storage.	存储空间不足。
+Retry save	重新保存
+Return to game	回到游戏
+Exit without saving	不保存并退出
+TIP	提示
+Take your time.	慢慢来。
+OK: CONTINUE	OK：继续
+OK: START	OK：开始
+YOU BEAT THE GAME!	你通关了！
+All 30 levels complete.	30 关全部完成。
+TOTAL DEATHS	总死亡次数
+Well done!	干得好！
+OK: MAIN MENU	OK：主菜单
+AROUND AND AROUND...	转啊转啊……
+BABY WANT HIS BOTTLE?	宝宝要奶瓶吗？
+DON'T CHOKE!	别手抖！
+DON'T EVEN BOTHER TRYING.	别费劲了。
+DON'T GET CONFUZED, NOW.	可别被绕晕了。
+DON'T GET DIZZY, NOW.	可别转晕了。
+GIVE UP, THIS ONE ISN'T EVEN HARD.	放弃吧，这关根本不难。
+HARDER THAN IT LOOKS.	比看起来难。
+HOW FAST CAN YOU GO?	你能有多快？
+HOW GOOD ARE YOUR REFLEXES?	你的反应有多快？
+I CAN ALMOST GUARANTEE YOU WILL FAIL.	我几乎可以保证你会失败。
+I HOPE YOU'RE NOT IN A HURRY.	希望你不赶时间。
+IMPOSSIBLE.	不可能。
+IT GETS HARDER NOW.	现在开始变难了。
+IT STARTS TO GET REAL TRICKY HERE.	从这里开始真的棘手了。
+JUST GIVE UP... IT KEEPS GETTING HARDER.	放弃吧……只会越来越难。
+MIGHT BE TRICKY.	可能有点棘手。
+NOT HARD AT ALL.	一点都不难。
+NOT SO EASY, IS IT?	没那么简单吧？
+SHOULDN'T EVEN TAKE MORE THAN 2 DEATHS...	死两次以内应该就能过……
+THAT ONE WAS EASY.	刚才那关很简单。
+THERE'S AN EASY WAY AND A HARD WAY.	有捷径，也有难路。
+THIS IS WAY TOO EASY. SERIOUSLY. NOT HARD.	太简单了，真的不难。
+THIS ONE IS EASIER THAN YOUR MOTHER.	这关比你妈还简单。
+THIS ONE IS SO HARD YOU'LL NEVER DO IT.	这关难到你永远过不去。
+THIS ONE ISN'T HARD IF YOU KNOW THE TRICK.	知道诀窍的话，这关不难。
+YOU DON'T KNOW WHAT YOU'RE GETTING INTO.	你还不知道它有多难。
+YOU WON'T BEAT THE GAME.	你通不了关的。
+YOU'RE PROBABLY GETTING FRUSTRATED.	你大概开始抓狂了吧。
+YOU'VE ALREADY LOST.	你已经输了。
+Don't just jump right into a level you've never played before! Analyze the level beforehand and plan out how you are going to beat it. Remember, the objective is to beat the game with the least amount of deaths; not in the fastest time.	别一头冲进没玩过的关卡！先观察关卡，想好怎么过。记住，目标是用最少的死亡次数通关，而不是用最短的时间。
+When challenged with obstacles that require your attention in more than one place at a time, sometimes it helps to sacrafice your player a few times just focussing on one aspect of the level, and when you're more comfortable with that skill you can attempt the other aspects of the level at the same time.	如果障碍要你同时注意好几个地方，有时不妨先牺牲几次，只专注于关卡的一个部分；熟练之后，再同时应付其他部分。
+The following level is impossible.	下一关是不可能完成的。
