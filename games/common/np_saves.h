@@ -493,4 +493,15 @@ uint32_t np_save_room(const char *script, const char *name) {
   uint32_t room = 0;
   return nps_find(script, name, &r, &packed, &room) >= 0 ? room : 0;
 }
+#ifdef NP_SAVES_PLAT
+/* (tests) save `name`'s line damaged where it is, its last character one base64 doesn't have; false if none */
+__attribute__((unused)) static bool np_save_damage(const char *script, const char *name) {
+  uint32_t n, len;
+  uint8_t *t = (uint8_t *)nps_get(script, &n);
+  int32_t at = t ? nps_line(t, n, name, false, &len) : -1;
+  if (at < 0 || len < 4) return false;
+  t[(uint32_t)at + len - 1 - (t[(uint32_t)at + len - 1] == '\n')] = '!';
+  return true;
+}
+#endif
 #endif
