@@ -80,6 +80,7 @@ static const struct { uint32_t addr; const char *name; } BUILTIN[] = {
   {0x21D34, "os_SetCursorPos"}, {0x21D28, "os_GetCursorPos"}, {0x21ED4, "os_GetSystemInfo"},
   {0x21FF0, "os_MemChk"}, {0x22040, "os_ArcChk"}, {0x21FB8, "os_ChkFindSym"}, {0x22180, "os_GetAppVarData"},
   {0x22184, "os_CreateAppVar"}, {0x2217C, "os_DelAppVar"}, {0x21E00, "os_FontDrawText"}, {0x21E28, "os_FontSelect"},
+  {HLE_BASE + 3 * 4, "CheckIfEmulated"}, {HLE_BASE + 4 * 4, "KeypadScanFull"},  /* (rom.S: the boot code's, the host's) */
 };
 const char *os_name(uint32_t addr) {
   for (int i = 0; i < nnames; i++)
@@ -697,6 +698,7 @@ bool os_trap(uint32_t pc) {
     fprintf(stderr, "[dbg] %s", buf);
     return true;
   }
+  case 0x310: flag(F_Z, false); return true;  /* FindFirstCertField: none (a TI-84 Plus CE, not a Python Edition) */
   case 0x0BC: {                             /* boot_sprintf */
     char buf[1024];
     int n = ce_format(buf, sizeof buf, arg(1), 2);
@@ -740,6 +742,12 @@ bool os_trap(uint32_t pc) {
   case 0x20818: clear_home(); return true;                                        /* ClrTxtShd */
   case 0x20828: text_flush(), wr8(CUR_ROW, 0), wr8(CUR_COL, 0); return true;      /* HomeUp */
   case 0x20844: case 0x20848: case 0x21134: case 0x21138: return true;            /* RunIndic, APD */
+  case 0x21D90: {                                                                 /* DivHLByA: the rest in A */
+    uint32_t hl = R.HL & 0xFFFFFF;
+    if (!R.A) { emu_stop("crash", "DivHLByA by 0 (from %06X)", rd24(R.SPL)); return true; }
+    R.HL = hl / R.A, R.A = hl % R.A, emu_charge(1500);
+    return true;
+  }
   case 0x21A3C: vram_fill(0, 30, 0x52AA), emu_charge(150000); return true;        /* DrawStatusBar */
   case 0x21D2C: case 0x21D30:                                                     /* os_PutStrFull, os_PutStrLine */
     put_string(arg(0), pc == 0x21D2C), R.HL = 1;

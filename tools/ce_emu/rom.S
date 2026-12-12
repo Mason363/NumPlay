@@ -23,8 +23,18 @@
 	.byte	0x5B, 0xC3		; jp.lil boot (the eZ80 starts in Z80 mode)
 	.d24	boot
 
+	; rst 08h, OP1ToOP2. Programs that get at the privileged ports through TI's own code (TI-Boy CE's
+	; port_setup, its unlock.asm) look here: at 0x0D, where a call to CheckIfEmulated is
+	.org	0x08, 0xC9
+	jp	op1_to_op2
+	.org	0x0D, 0xC9
+	.d24	emulated_call
 	.org	0x38, 0xC9
 	jp	int_handler
+	; (__ineg's slot jumps here: those programs return through its bytes, 0x0040C3, after rst 08h with the
+	; stack at __indcall + 7)
+	.org	0x40, 0xC9
+	jp	__ineg
 	.org	0x66, 0xC9		; NMI: the host's (a protection fault)
 	.org	0x80, 0xC9
 
@@ -68,7 +78,7 @@
 	slot	0x154, __imulu
 	slot	0x158, __imuls
 	slot	0x15C, my_indcall
-	slot	0x160, __ineg
+	slot	0x160, 0x000040		; __ineg (above)
 	slot	0x164, __inot
 	slot	0x168, __ior
 	slot	0x16C, __irems
@@ -128,9 +138,11 @@
 	slot	0x3A0, set48mhz
 	slot	0x3A4, set6mhz
 	slot	0x3A8, set48mhz
+	slot	0x3D4, keypad_scan_full
 	slot	0x4F0, noop		; usb_ResetTimer
 	slot	0x4F4, noop		; usb_DisableTimer
 	slot	0x4F8, noop		; usb_EnableTimer
+	slot	0x578, HLE + 3 * 4	; CheckIfEmulated: the host's
 	.org	0x800, 0xC9
 
 ;-------------------------------------------------------------------------------
@@ -301,6 +313,35 @@ set48mhz:
 my_indcall:
 	jp	(iy)
 
+op1_to_op2:
+	push	hl
+	push	de
+	push	bc
+	ld	hl, OP1
+	ld	de, OP2
+	ld	bc, 11
+	ldir
+	pop	bc
+	pop	de
+	pop	hl
+	ret
+
+; TI's code the port unlock of those programs runs (see 0x08): the call it compares with CheckIfEmulated's slot,
+; and KeypadScanFull's port write, 10 bytes in (KeypadScanFull itself: the host's, not done)
+emulated_call:
+	call	HLE + 3 * 4
+	ret
+keypad_scan_full:
+	jp	HLE + 4 * 4
+	.byte	0, 0, 0, 0, 0, 0
+	.byte	0xED, 0x79		; out (bc), a
+	ld	a, b
+	cp	a, 0xA0
+	jr	z, .L.keypad_scan_full.end
+	rst	0x08
+.L.keypad_scan_full.end:
+	ret
+
 my_ishl_b:				; uhl <<= a
 	push	af
 	and	a, 31
@@ -426,6 +467,9 @@ my_longjmp:
 	push	bc
 	ex	de, hl
 	ret
+
+	.org	0x40C3, 0xC9		; (where those programs return to after rst 08h: see 0x40)
+	jp	(iy)
 
 ;-------------------------------------------------------------------------------
 ; the OS jump table

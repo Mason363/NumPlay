@@ -22,6 +22,7 @@ OTHER = [
     "python3 tests/test_apps.py build/data",
     f"python3 tests/test_saves.py {NUMPLAY}",
     f"python3 tests/test_install.py {NUMPLAY}",
+    "python3 tests/test_roms.py",
 ]
 HOST = ["numblocks", "numdrive", "championisland", "undertale", "doom", "isaac", "pvz", "fnaf", "sonic", "subway",
         "hillclimb", "leveldevil", "cookieclicker", "jetpackjoyride", "donkeykong", "dune", "monkeymart",
