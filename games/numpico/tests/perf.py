@@ -3,8 +3,10 @@
 bytes): each cart alone in output/perf.nwa (make output/perf.nwa PERF_CART=...), played for a while with
 keys held now and then. Prints the pictures shown and the frames run a second, Lua's memory at its most
 against what it has, and how the cart ended.
+--nspire cx2 or cx: the same on a TI-Nspire CX II or CX (tools/nspire_emu.py, make port TARGET=nspire), each cart
+alone in its folder of carts.
 
-usage: perf.py [--ms N] [--shots DIR] CART|DIR..."""
+usage: perf.py [--ms N] [--shots DIR] [--nspire MODEL] CART|DIR..."""
 import argparse
 import os
 import struct
@@ -33,13 +35,51 @@ def word(c, name):
     return struct.unpack("<I", bytes(c.uc.mem_read(c.symbols[name], 4)))[0] if name in c.symbols else 0
 
 
+END = ["playing", "quit", "home", "error", "OUT OF MEMORY", "load"]
+
+
+def nspire(a):
+    import nspire_emu  # noqa: E402
+    import shutil
+    import tempfile
+    r = subprocess.run(["make", "-s", "-C", GAME, "port", "TARGET=nspire"], capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(f"no build: {(r.stdout + r.stderr).strip()[-300:]}")
+    elf = os.path.join(GAME, "build", "nspire", "numpico", "numpico.elf")
+    for cart in carts(a.carts):
+        name = os.path.basename(cart)
+        saves = tempfile.mkdtemp(prefix="numpico_")
+        os.makedirs(os.path.join(saves, "documents", "numpico"))
+        shutil.copy(cart, os.path.join(saves, "documents", "numpico", name + ".tns"))
+        try:
+            m, rep = nspire_emu.run_one(elf, KEYS, until_ms=a.ms, saves=saves, model=a.nspire)
+        finally:
+            shutil.rmtree(saves, ignore_errors=True)
+        sym = m.prog.symbols
+
+        def word(n):
+            return struct.unpack("<I", bytes(m.uc.mem_read(nspire_emu.BASE + sym[n], 4)))[0] if n in sym else 0
+        secs = max(m.ms(), 1) / 1000
+        print(f"{name:28s} {word('perf_frames') / secs:5.1f} pictures/s {word('perf_updates') / secs:5.1f} frames/s  "
+              f"Lua {word('perf_heap') // 1024:4d} KB of {word('perf_heap_size') // 1024} KB  "
+              f"{END[min(word('perf_end'), 5)]}  CPU busy {rep['busy']}%", flush=True)
+        for f in rep["findings"]:
+            print("  " + f)
+        if a.shots:
+            os.makedirs(a.shots, exist_ok=True)
+            m.png(os.path.join(a.shots, name.split(".")[0] + ".png"))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ms", type=int, default=15000)
     ap.add_argument("--shots", help="a picture of each cart at the end, here")
     ap.add_argument("--ram", default="133652", help="the RAM apps get (several: each in turn)")
+    ap.add_argument("--nspire", choices=("cx2", "cx"), help="on a TI-Nspire CX II or CX instead")
     ap.add_argument("carts", nargs="+")
     a = ap.parse_args()
+    if a.nspire:
+        return nspire(a)
     nwlink = os.environ.get("NWLINK", "nwlink")
     for ram, cart in ((int(r), c) for c in carts(a.carts) for r in a.ram.split(",")):
         emu.configure("n0110", "epsilon", ram)
@@ -59,7 +99,7 @@ def main():
         secs = max(c.now_ms, 1) / 1000
         frames, updates = word(c, "perf_frames"), word(c, "perf_updates")
         heap, size = word(c, "perf_heap"), word(c, "perf_heap_size")
-        end = ["playing", "quit", "home", "error", "OUT OF MEMORY", "load"][min(word(c, "perf_end"), 5)]
+        end = END[min(word(c, "perf_end"), 5)]
         print(f"{name:28s} {frames / secs:5.1f} pictures/s {updates / secs:5.1f} frames/s  Lua {heap // 1024:3d} KB "
               f"of {size // 1024} KB  {end}  (API {word(c, 'perf_base') // 1024} KB, code {word(c, 'perf_load_used') // 1024} KB, "
               f"{word(c, 'perf_load_peak') // 1024} KB while read)", flush=True)

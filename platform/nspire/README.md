@@ -32,4 +32,6 @@ The screen: a game draws into a buffer, shown whole where a frame ends: where th
 
 Saves: every game's in one file, `/documents/ndless/numplay.sav.tns` (the file browser slows down with each file there is). It's a log, `NPS1` then entries (the id's length in a byte, the game's files id, the records' size and an FNV-1a check in 4 bytes each, the records): a save adds the game's records at the end, and the log is written again with each game's last entry when it's over 64 KB and twice what those take, or after an entry cut short (into `numplay.sav.new.tns`, then renamed). A game's own `numplay_<game>.sav.tns`, from an older NumPlay or written when the log couldn't be, is read instead, added to the log and removed.
 
+A game's own files (Retro-Go's games, NumPico's carts): a folder in `/documents` (`retrogo`, `numpico`), read with `opendir` and `readdir`; a name may end with `.tns`.
+
 Time: the second fast timer counts at 32768 Hz while a game runs and is put back after. Waits read it: never Ndless's `msleep`, which waits for the timer's interrupt with every other one masked, ON's too, and on real calculators hung for good in the games that call it hundreds of times a second. `tools/nspire_emu.py` reports a call to it.

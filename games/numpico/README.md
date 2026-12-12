@@ -7,7 +7,7 @@
 <h1 align="center">NumPico</h1>
 
 <p align="center">
-  <b>PICO-8 carts on the NumWorks calculator.</b><br>
+  <b>PICO-8 carts on the NumWorks calculator and the TI-Nspire CX.</b><br>
   Drop your .p8 and .p8.png carts on NumPlay Studio and play them with the keypad.
 </p>
 
@@ -40,6 +40,8 @@
 
 Open [NumPlay Studio](https://mason363.github.io/NumPlay/customize/), drop your carts on **Your own PICO-8 carts** and install. NumPico appears in NumPlay with your carts. Only add carts you made or that their authors share.
 
+On a TI-Nspire CX: copy your carts to a folder named **numpico** in My Documents, with `.tns` at the end of their names (`celeste.p8.png.tns`), then open NumPico ([the Nspire's keys](../../docs/calculators/ti-nspire.md#keys)).
+
 ## Controls
 
 | Key | What it does |
@@ -52,11 +54,11 @@ Open [NumPlay Studio](https://mason363.github.io/NumPlay/customize/), drop your 
 
 ## Good to know
 
-* **Memory:** PICO-8 gives a cart 2 MB, the calculator about 110 KB. Most small and mid-sized carts fit; the biggest ones say they need more memory than the calculator has.
+* **Memory:** PICO-8 gives a cart 2 MB, the NumWorks about 110 KB. Most small and mid-sized carts fit; the biggest ones say they need more memory than the calculator has. The TI-Nspire gives the whole 2 MB.
 * PICO-8's memory goes up to 0x7fff. The extra 32 KB above it isn't there.
 * No sound: the calculator has no speaker.
 * An error shows the line where its function starts.
-* `cstore` saves nothing: the carts are in the calculator's flash.
+* `cstore` saves nothing.
 
 ## Credits
 

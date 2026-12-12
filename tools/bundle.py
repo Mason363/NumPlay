@@ -37,7 +37,7 @@ GAMES = {
     "nspire": "numdash crossyroad numblocks numdrive balatro buckshot blockblast suika portal dinorun doodlejump chess "
               "flappybird flappydunk towerblock coreball pacman snake connectfour solitaire g2048 minesweeper breakout "
               "twoplayer invaders sudoku uttt sokoban meowdoku celeste hollowknight stickmanhook tombofthemask uno "
-              "mahjong",
+              "mahjong numpico",
     "casio-cg": "numdash crossyroad numdrive balatro buckshot blockblast suika portal dinorun chess flappybird towerblock "
                 "coreball pacman snake connectfour solitaire g2048 minesweeper breakout twoplayer invaders sudoku uttt "
                 "sokoban",

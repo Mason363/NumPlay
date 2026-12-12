@@ -2,7 +2,7 @@
 
 <img src="../media/calcs/nspire.png" height="200" align="right" alt="TI-Nspire CX">
 
-81 games for the TI-Nspire CX and CX II, CAS or not: NumBlocks, Hollow Knight, NumDrive, Celeste, Balatro, Undertale and more. The same games as on the NumWorks, made for this calculator's screen and keys.
+82 games for the TI-Nspire CX and CX II, CAS or not: NumBlocks, Hollow Knight, NumDrive, Celeste, Balatro, Undertale and more. The same games as on the NumWorks, made for this calculator's screen and keys.
 
 <a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay-Nspire.zip"><img src="https://img.shields.io/badge/Download-NumPlay--Nspire.zip-1E7F74?style=for-the-badge" alt="Download NumPlay-Nspire.zip"></a>
 
@@ -16,11 +16,13 @@
 3. Copy the games you want (`.tns` files) to the calculator with TI-Nspire Link or the TI-Nspire computer software.
 4. Open a game from **My Documents**.
 
-Or copy just [NumPlay.tns](https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay.tns), 35 of the games in one file with NumPlay's menu.
+Or copy just [NumPlay.tns](https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay.tns), 36 of the games in one file with NumPlay's menu.
 
 Or pick just the games you want in [NumPlay Studio](https://mason363.github.io/NumPlay/customize/?calc=nspire).
 
 Retro-Go plays the games in a folder named **retrogo** in My Documents: Game Boy, Game Boy Color, NES, Master System, Game Gear, SG-1000, ColecoVision, Game & Watch and Mega Drive files (`.gb` `.gbc` `.nes` `.sms` `.gg` `.sg` `.col` `.gw` `.md` `.gen` `.bin` `.smd`). Not Game Boy Advance.
+
+NumPico plays the PICO-8 carts in a folder named **numpico** in My Documents: `.p8` and `.p8.png` files, with `.tns` at the end of their names (`celeste.p8.png.tns`).
 
 ## Keys
 
@@ -91,7 +93,7 @@ The NumWorks keys: `left`, `up`, `down`, `right`, `ok`, `back`, `home`, `onoff`,
 
 A key you set gives only the new key: `del = back` takes ⌫ off del. Two Nspire keys can give the same NumWorks key.
 
-## The 81 games
+## The 82 games
 
 | Game | |
 | --- | --- |
@@ -167,6 +169,7 @@ A key you set gives only the new key: `del = back` takes ⌫ off del. Two Nspire
 | [Deltarune](../../games/deltarune/README.md) | Chapter 1: into the Dark World |
 | [FNAF World](../../games/fnafworld/README.md) | Battle through the world |
 | [Mr Bullet](../../games/mrbullet/README.md) | Bounce the bullets, get the spies |
+| [NumPico](../../games/numpico/README.md) | Your own PICO-8 carts |
 | [Moto X3M](../../games/motox3m/README.md) | Flip the bike, beat the clock |
 | [Among Us](../../games/amongus/README.md) | Find the Impostor, or be one |
 | [Imposter](../../games/imposter/README.md) | One of you doesn't know the word |

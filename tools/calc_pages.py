@@ -33,7 +33,7 @@ Or pick just the games you want in [NumPlay Studio](https://mason363.github.io/N
 3. Copy the games you want (`.tns` files) to the calculator with TI-Nspire Link or the TI-Nspire computer software.
 4. Open a game from **My Documents**.
 
-Or copy just [NumPlay.tns]({REL}/download/NumPlay.tns), 35 of the games in one file with NumPlay's menu.
+Or copy just [NumPlay.tns]({REL}/download/NumPlay.tns), 36 of the games in one file with NumPlay's menu.
 
 Or pick just the games you want in [NumPlay Studio](https://mason363.github.io/NumPlay/customize/?calc=nspire).""",
      "nspire", ""),

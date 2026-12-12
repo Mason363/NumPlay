@@ -2069,7 +2069,8 @@
     "xl": true,
     "carts": true,
     "ports": [
-      "sdl"
+      "sdl",
+      "nspire"
     ]
   },
   {
