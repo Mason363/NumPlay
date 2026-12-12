@@ -3,6 +3,8 @@
 #include "app.h"
 #include "../../common/epsilon_app.h"
 #include "../../common/epsilon_files.h"
+#define NP_SAVES_IMPL
+#include "../../common/np_saves.h"
 #include "storage.h"
 #ifndef NP_PORT
 const char eadk_app_name[] __attribute__((section(".rodata.eadk_app_name"))) = "World's Hardest Game";
@@ -44,7 +46,7 @@ int main(void) {
   gfx_buf = strip;
   memset(&app, 0, sizeof app);
   whg_defaults(&app.profile);
-  app.dirty = whg_storage_load(&app.profile) == 2;
+  whg_storage_load(&app.profile);
   uint64_t stale = eadk_keyboard_scan(), previous = 0, repeating = 0;
   uint32_t now = eadk_timing_millis(), last = now, draw_at = now, accum = 0, repeat_at = 0;
   bool redraw = true, stepped = false;

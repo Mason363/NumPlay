@@ -14,7 +14,8 @@ BUILD_DIR = output
 L = ../../launcher/src
 
 SRC = src/main.c src/game.c src/save.c src/levels.c src/title.c src/render.c $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c
-HEADERS = $(wildcard src/*.h) $(L)/gfx.h $(L)/font.h ../common/epsilon_app.h ../common/epsilon_files.h
+HEADERS = $(wildcard src/*.h) $(L)/gfx.h $(L)/font.h ../common/epsilon_app.h ../common/epsilon_files.h \
+  ../common/np_saves.h ../common/np_lz.h
 
 CFLAGS = -std=c11 $(shell $(NWLINK) eadk-cflags-device) -DPLATFORM_DEVICE=1 -DEPSILON_XL=1
 CFLAGS += -Os -Wall -Wextra -fno-math-errno -fno-tree-loop-distribute-patterns

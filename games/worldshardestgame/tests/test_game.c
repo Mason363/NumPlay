@@ -6,6 +6,63 @@
 #include <limits.h>
 #include "reference.inc"
 #include "wall-reference.inc"
+/* the files (src/storage.h, the save a line of whg_saves.py) */
+static struct { char name[16]; uint8_t data[512]; uint32_t len; bool on; } files[4];
+static bool storage_full;
+static int file_at(const char *name) {
+  for (int i = 0; i < 4; i++)
+    if (files[i].on && !strcmp(files[i].name, name)) return i;
+  return -1;
+}
+static const uint8_t *plat_load(const char *name, uint32_t *len) {
+  int i = file_at(name);
+  if (i < 0) return NULL;
+  *len = files[i].len;
+  return files[i].data;
+}
+static bool plat_save(const char *name, const void *data, uint32_t len) {
+  int i = file_at(name);
+  for (int k = 0; k < 4 && i < 0; k++)
+    if (!files[k].on) i = k;
+  if (storage_full || i < 0 || len > sizeof files[i].data) return false;
+  snprintf(files[i].name, sizeof files[i].name, "%s", name);
+  memcpy(files[i].data, data, len), files[i].len = len, files[i].on = true;
+  return true;
+}
+static bool plat_remove(const char *name) {
+  int i = file_at(name);
+  if (i >= 0) files[i].on = false;
+  return true;
+}
+#define NP_SAVES_IMPL
+#define NP_SAVES_PLAT
+#include "../../common/np_saves.h"
+#include "../src/storage.h"
+static void check_storage(void) {
+  WhgProfile p, q;
+  whg_new(&p);
+  p.run.deaths = 77, p.finishes = 3;
+  uint8_t b[WHG_SAVE_BYTES];
+  whg_encode(&p, b);
+  assert(whg_storage_save(&p) && file_at(WHG_SAVE_NAME) < 0 && file_at(WHG_COPY_NAME) >= 0);
+  whg_defaults(&q);
+  assert(whg_storage_load(&q) && !memcmp(&p, &q, sizeof p));
+  plat_remove(WHG_COPY_NAME), plat_save(WHG_SAVE_NAME, b, sizeof b); /* an older version's file: taken in */
+  whg_defaults(&q);
+  assert(whg_storage_load(&q) && !memcmp(&p, &q, sizeof p) && file_at(WHG_SAVE_NAME) < 0);
+  b[3] ^= 1, plat_save(WHG_SAVE_NAME, b, sizeof b), b[3] ^= 1; /* a broken file of its own: the line */
+  whg_defaults(&q);
+  assert(whg_storage_load(&q) && q.run.deaths == 77);
+  WhgProfile r = p;
+  r.run.deaths = 5, storage_full = true; /* a full storage: what was there stays */
+  assert(!whg_storage_save(&r));
+  storage_full = false;
+  whg_defaults(&q);
+  assert(whg_storage_load(&q) && q.run.deaths == 77);
+  assert(np_save_damage(WHG_COPY_NAME, WHG_SAVE_NAME)); /* a broken line: none */
+  whg_defaults(&q);
+  assert(!whg_storage_load(&q) && q.run.deaths == 0);
+}
 static unsigned rng = 1234567;
 static unsigned random32(void) {
   rng ^= rng << 13;
@@ -211,8 +268,10 @@ int main(void) {
   assert(p.finishes == 1);
   whg_encode(&p, b);
   assert(whg_decode(&q, b, sizeof b));
+  check_storage();
   solve_first();
   puts(
-      "All 30 stages, 480000 random-input steps, coins, checkpoints, death phases, records and save corruption passed");
+      "All 30 stages, 480000 random-input steps, coins, checkpoints, death phases, records, save corruption and storage "
+      "passed");
   return 0;
 }
