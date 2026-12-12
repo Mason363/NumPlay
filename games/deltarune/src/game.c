@@ -105,7 +105,6 @@ static void title_draw(void) {
 }
 
 void game_init(void) {
-  save_restore_copy();
   config_load();
   have_save = save_exists();
   g_mode = MODE_TITLE;

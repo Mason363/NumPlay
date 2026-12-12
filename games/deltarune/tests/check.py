@@ -9,8 +9,13 @@
 - random keys in many places, a few hundred thousand frames: nothing may crash"""
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))
+import np_saves  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PLAY = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "build", "play")
@@ -30,8 +35,8 @@ def ids():
 R = ids()
 
 
-def play(*args):
-    r = subprocess.run([PLAY, "--saves", os.path.join(HERE, "..", "build")] + [str(a) for a in args],
+def play(*args, saves=os.path.join(HERE, "..", "build")):
+    r = subprocess.run([PLAY, "--saves", saves] + [str(a) for a in args],
                        capture_output=True, text=True)
     if r.returncode:
         print(r.stdout[-2000:], r.stderr[-4000:])
@@ -162,6 +167,27 @@ at, black = reach("room_dark_eyepuzzle", 12, 40, 300)
 check("walls: the eye puzzle's gap shut, its black out of reach", black == 0 and not at(1100, 300) and at(900, 300))
 at, black = reach("room_castle_town", 17, 24, 940)
 check("walls: Susie in Castle Town, the tutorial's way shut before the castle", at(300, 940) and not at(560, 940))
+
+# ---------------------------------------------------------------- the saves
+# Home keeps the moment, a line of deltarune_saves.py (installing apps keeps only the scripts); the next start is
+# back there, and the line gone; an older version's file is read, then taken into the script
+d = tempfile.mkdtemp(prefix="deltarune_check_")
+script = os.path.join(d, "deltarune_saves.py")
+rc, s = play("--room", R["room_field1"], "--at", "450,310", "--plot", 33, "--party", "1,2,3", "--frames", 90,
+             "--keys", "20-50:right,80:home", saves=d)
+kept = np_saves.lines(script).get("drresume.sav")
+check("Home: a line drresume.sav, no file", rc == 0 and kept and not os.path.exists(os.path.join(d, "drresume.sav")))
+rc, s2 = play("--frames", 30, saves=d)
+check("back after Home", rc == 0 and s2.get("room") == str(R["room_field1"]) and s2.get("kris") == s.get("kris"))
+check("the kept moment read once", "drresume.sav" not in np_saves.lines(script))
+if kept:
+    if os.path.exists(script):
+        os.remove(script)
+    open(os.path.join(d, "drresume.sav"), "wb").write(kept)
+    rc, s3 = play("--frames", 30, saves=d)
+    check("an older version's file: read", rc == 0 and s3.get("room") == str(R["room_field1"]) and s3.get("kris") == s.get("kris"))
+    check("and gone", not os.path.exists(os.path.join(d, "drresume.sav")) and "drresume.sav" not in np_saves.lines(script))
+shutil.rmtree(d, ignore_errors=True)
 
 # ---------------------------------------------------------------- random keys
 starts = [("room_krisroom", "246,97", 0), ("room_schoollobby", "110,200", 3), ("room_dark1", "280,200", 10),
