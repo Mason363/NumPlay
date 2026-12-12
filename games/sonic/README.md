@@ -26,7 +26,7 @@
 * **The game itself, not a remake:** its code is the original's, routine by routine, in C: Sonic's physics (his speeds, slopes, loops, rolling, the way he sticks to the ground and lets go of it), every object and badnik with its quirks, every boss, the camera, the zones' moving backgrounds, the colour cycles, the water. The attract mode's demos play back the recorded buttons and Sonic goes where he went on the Mega Drive.
 * **Its pictures and levels:** the art, the levels, the object placement, the palettes and the demos come from the game's data (see Credits), drawn as the Mega Drive drew them: two scrolling planes and the sprites, a scroll for each line, the water's palette below its surface.
 * **The Special Stages:** the maze turning round Sonic, with its bumpers, UP and DOWN, R, glass and ghost blocks and the emerald in the middle, and the birds turning into fish behind it.
-* **Saved:** each act as it starts, and Home keeps where you are: Continue on the title goes back to it with your lives, continues, emeralds and score. The save is also copied into `sonic_saves.py`, so installing the app again doesn't erase it.
+* **Saved:** each act as it starts, and Home keeps where you are: Continue on the title goes back to it with your lives, continues, emeralds and score. The save is kept in `sonic_saves.py`, so installing the app again doesn't erase it.
 
 <table>
   <tr>

@@ -28,7 +28,7 @@
 * **48 levels** in six groups, from Easy to Extreme, with the game's tracks: loops, ramps that tip, catapults, trapdoors, falling platforms, speed pads and red saws. Finish fast for three stars: the next star's time shows at the top right. Each landed flip takes half a second off your time.
 * **55 bikes:** win them with gems, or open the special ones by playing runs, scoring, getting stars and finishing challenges, as the game has it.
 * **Challenges:** the game's challenges one after another, with gems, bikes and colours as rewards. **Ten colour themes** for the endless run.
-* **Saved:** your bikes, gems, stars, times and challenges. Home saves and quits from anywhere. Your game is also copied into `rider_saves.py`, so installing the app again doesn't erase it.
+* **Saved:** your bikes, gems, stars, times and challenges. Home saves and quits from anywhere. Your game is kept in `rider_saves.py`, so installing the app again doesn't erase it.
 
 <table>
   <tr>

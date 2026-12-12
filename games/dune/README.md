@@ -28,7 +28,7 @@
 * **Coins:** on the dunes, and in rows, blocks and letters in the sky when you fly over the line.
 * **The shop:** all 26 balls, each with its own trail, and all 7 landscapes, from Night Land to Candy Land, at the game's prices.
 * **The game's look:** its pictures, its landscapes with their moving layers, and its Bango Pro lettering.
-* **Saved as you go:** coins count the moment you grab them. Home saves the run and quits, and the next start picks it up paused. Your best, coins and shop are also copied into `dune_saves.py`, so installing the app again doesn't erase them.
+* **Saved as you go:** coins count the moment you grab them. Home saves the run and quits, and the next start picks it up paused. Your best, coins and shop are kept in `dune_saves.py`, so installing the app again doesn't erase them.
 
 <table>
   <tr>

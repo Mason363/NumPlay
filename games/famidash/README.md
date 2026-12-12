@@ -28,7 +28,7 @@
 * **Practice mode:** checkpoints you place, and ones the game places for you, up to eight.
 * **Its NES art:** the tiles, the moving background, the sprites and the menus, at their real size. The level is shown 320 pixels wide: the NES's 256 in the middle and a little more of the level on each side.
 * **19 icons and three colours** to choose in Customize. The **fun settings** are open from the start, as in HUGE: invisible player, platformer, retro, disco, blind mode, camera seesaw and the gameboy colours.
-* **Saved:** your coins, progress, icon, colours and settings. Home saves and quits from anywhere. Your game is also copied into `famidash_saves.py`, so installing the app again doesn't erase it.
+* **Saved:** your coins, progress, icon, colours and settings. Home saves and quits from anywhere. Your game is kept in `famidash_saves.py`, so installing the app again doesn't erase it.
 
 <table>
   <tr>

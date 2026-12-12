@@ -28,7 +28,7 @@
 * **Monsters, black holes and UFOs.** Shoot a monster or a UFO, or land on its head. Touch one any other way and he falls. A black hole takes him, and so does a UFO.
 * **The original's page:** its 320 by 480 page at half size, so every jump and gap is the one you know, harder and harder as you climb.
 * **Scores and stats:** your ten best scores, and the original's stats: games played, jumps, monsters shot, flights, and how each climb ended.
-* **Saved as you go:** Home keeps your climb, and you go on from there next time. Your scores are also copied into `doodlejump_saves.py`, so installing the app again doesn't erase them. The high score of Doodle Jump inside NumPlay comes along.
+* **Saved as you go:** Home keeps your climb, and you go on from there next time. Your scores are kept in `doodlejump_saves.py`, so installing the app again doesn't erase them. The high score of Doodle Jump inside NumPlay comes along.
 
 <table>
   <tr>

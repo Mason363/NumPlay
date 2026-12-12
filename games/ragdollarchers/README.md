@@ -29,7 +29,7 @@
 * **Apples:** red, yellow, green and the angel apple, thrown up for you to shoot.
 * **Three modes:** 1 Player, PvP against the computer in all 5 arenas, and 2 Players on one keypad, versus or co-op.
 * **The game's look:** its menu, settings, tower, HUD and Boncegro font.
-* **Saved as you go:** Home saves and quits. Progress is also copied into `ragdollarchers_saves.py`.
+* **Saved as you go:** Home saves and quits. Progress is kept in `ragdollarchers_saves.py`.
 
 <table>
   <tr>

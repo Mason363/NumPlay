@@ -26,7 +26,7 @@
 * **Its moves:** the square's speed, its diagonals and its walls, as in the original.
 * **Its tips and taunts** before the levels.
 * **Your records:** the fewest deaths, the last run and the furthest level.
-* **Saved as you go:** your run comes back where you left it. It is copied into `whg_saves.py` too, so installing the app again doesn't erase it.
+* **Saved as you go:** your run comes back where you left it. It is kept in `whg_saves.py` too, so installing the app again doesn't erase it.
 
 <table>
   <tr>

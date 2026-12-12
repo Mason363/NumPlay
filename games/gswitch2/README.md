@@ -27,7 +27,7 @@
 * **Endless:** its 63 pieces of track, one after another, and your best distance kept.
 * **Multiplayer:** 2 to 8 players on one calculator, people or the computer, all 6 rounds, each with a key of their own.
 * **8 runners:** the 7 secret orbs unlock them.
-* **Saved as you go:** checkpoints, best times, the Endless best, runners and keys. It is copied into `gswitch2_saves.py` too, so installing the app again doesn't erase it.
+* **Saved as you go:** checkpoints, best times, the Endless best, runners and keys. It is kept in `gswitch2_saves.py` too, so installing the app again doesn't erase it.
 
 <table>
   <tr>

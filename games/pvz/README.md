@@ -30,7 +30,7 @@
 * **Dr. Zomboss:** the Zombot on the roof at night, summoning zombies, stomping your plants, dropping a camper van, sending bungees, and lowering his head to spit fire and ice balls (Ice-shroom puts out the fire, Jalapeno melts the ice), until he goes down.
 * **Crazy Dave** and what he has to say before the levels, **his shop**, Crazy Dave's Twiddydinkies (more seed slots, the Pool Cleaner, the Roof Cleaner, the rake and Wall-nut First Aid), paid with the coins zombies drop, and **the Almanac**, with every plant and zombie you have met.
 * **Lawn mowers** in every lane, the shovel, choosing your seeds before each level, "the zombies ate your brains!", the trophy at the end, and Adventure again once it is done.
-* **Saves:** your progress is saved after each level, and Home keeps the level you are playing: Continue in the menu brings it back. Both are also copied into `pvz_saves.py`, so installing the app again doesn't erase them.
+* **Saves:** your progress is saved after each level, and Home keeps the level you are playing: Continue in the menu brings it back. Both are kept in `pvz_saves.py`, so installing the app again doesn't erase them.
 
 <table>
   <tr>

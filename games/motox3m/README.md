@@ -28,7 +28,7 @@
 * **Flips:** each one takes half a second off your time.
 * **Stars and bikes:** beat each level's three times for stars. Stars open the six bikes of the bike shop.
 * **The game's look:** its three worlds, its bikes, rider, menus, level map and fonts.
-* **Saves:** every level's stars and best time. Home saves and quits. Your progress is also copied into `motox3m_saves.py`, so installing the app again doesn't erase it.
+* **Saves:** every level's stars and best time. Home saves and quits. Your progress is kept in `motox3m_saves.py`, so installing the app again doesn't erase it.
 
 <table>
   <tr>

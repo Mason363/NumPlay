@@ -17,7 +17,7 @@ This page is for whoever works on NumPlay. It says what Saves does, why a new ga
 - **What fills the 42 KB**, game by game, with your Python scripts and other apps' files.
 - **A file opened as a backup**, one of its own or a `numplay_saves.py` saved by NumWorks' website or another tool.
 
-NumPlay's games keep their saves as lines of one script, `numplay_saves.py` (`games/common/np_saves.h`); a big game keeps a copy in its own `<game>_saves.py`. A save in a line counts as there. So right after an update, nothing looks missing and nothing old is offered in its place.
+NumPlay's games keep their saves as lines of one script, `numplay_saves.py` (`games/common/np_saves.h`); a big game as lines of its own, `<game>_saves.py`. A save in a line counts as there. So right after an update, nothing looks missing and nothing old is offered in its place.
 
 ## Install
 

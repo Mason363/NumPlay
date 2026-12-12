@@ -29,7 +29,7 @@
 * **The five skill levels,** from I'm too young to die to Nightmare!, and the menus as they were: New Game, Options, Load Game, Save Game, Read This! and Quit Game, with their questions and Doom's quit messages.
 * **All of vanilla's options:** messages, Graphic Detail (high, or low with its blocky double pixels), Screen Size from the smallest view in its border to the full screen without the status bar, five levels of brightness, and the automap's follow mode, grid, marks and zoom.
 * **The calculator's own options:** every key can do any action (Options, Keys), the automap can lie over the game, secret areas can show on it in their own colour, and a Cheats menu has every code: god mode, all weapons and keys, no clipping, warping, the powers, the whole map and the chainsaw. The codes can be typed too, letters and all.
-* **Saved like in the game:** six save slots, named after their level, and Quick Save and Quick Load. Home keeps the moment you were at, and the next start puts you back there. Your saves are also copied into `doom_saves.py`, so installing the app again doesn't erase them.
+* **Saved like in the game:** six save slots, named after their level, and Quick Save and Quick Load. Home keeps the moment you were at, and the next start puts you back there. Your saves are kept in `doom_saves.py`, so installing the app again doesn't erase them.
 * **Your own WAD:** build `Doom.nwa` from Doom, The Ultimate Doom, Doom II, Final Doom, Freedoom or your own maps, as many as fit in the calculator ([below](#doom-from-your-own-wad)).
 
 <table>
@@ -93,7 +93,7 @@ Press a key on the title screen for the menu, then choose New Game, Knee-Deep in
 
 In menus, the arrows choose, OK or EXE confirms and Back goes back. When the game asks a question, OK says yes and Back says no. Read This! in the menu shows the keys as they are, and the very first game starts with a word on them.
 
-**Options, Keys** gives any key any action: choose an action, press the key (it shows each action's keys, on pages that Left and Right turn; THE KEYS AS THEY CAME puts them back). The keys and the options are kept in `doom.cfg`.
+**Options, Keys** gives any key any action: choose an action, press the key (it shows each action's keys, on pages that Left and Right turn; THE KEYS AS THEY CAME puts them back). The keys and the options are kept in `doom_saves.py`.
 
 **Options, More Options**: Brightness (off and four levels, as vanilla's gamma), Always run (as vanilla's autorun trick: you run without holding alpha), Map over the view (the automap's second mode), Secrets on the map (the walls of secret areas in their own colour), and Screen refresh (which way the calculator's panel is refreshed, see below).
 
@@ -102,7 +102,7 @@ In menus, the arrows choose, OK or EXE confirms and Back goes back. When the gam
 ## Good to know
 
 * **No sound:** the calculator has no speaker, so Doom plays in silence.
-* **Saves:** a save takes a few KB of the calculator's 42 KB of files, and its copy in `doom_saves.py` as much again. If there is no room, the game says so: delete a slot or an old script.
+* **Saves:** a save takes a few KB of the calculator's 42 KB of files, a line of `doom_saves.py`. If there is no room, the game says so: delete a slot or an old script.
 * **Its own pace:** the game thinks 35 times a second, as Doom always did, and draws up to 35 frames a second. On the N0120, every view of all nine levels is drawn within 1/35 s (the slowest takes 22 ms). On the N0110, 79% of the views of E1M1 and 90 to 96% of the other levels' are; in low detail (Options, Graphic Detail), 98 to 100%. Where a room is too much, it draws fewer frames, but monsters, doors and you keep their speed. (Measured in an emulator from the middle of every part of each map, looking 8 ways: `tools/fps.py`.)
 * **No tearing:** the calculator's panel refreshes itself from its memory 40 times a second, a column at a time. Each part of a frame is sent once the panel has gone past it and before it comes back, so the panel never shows two frames at once. If your calculator's panel refreshes the other way (some may), choose Right to left in More Options.
 * **Only the shareware episode:** the registered episodes (The Shores of Hell and Inferno) are not part of the free shareware WAD, but you can [build Doom from yours](#doom-from-your-own-wad).

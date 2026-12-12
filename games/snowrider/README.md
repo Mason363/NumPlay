@@ -28,7 +28,7 @@
 * **Its camera and look:** the view from just behind the sled, leaning with the turns and the slopes, the world bending away over a near horizon, the low-poly colours, the sun and the falling snow.
 * **Gifts and 11 sleds:** pick up the gifts on the slope and spend them on the Metal Sleigh, the Santa Sleigh and the rest, each with its own model.
 * **Crashes:** the sled breaks into its pieces, time slows down and the camera turns around the wreck.
-* **Saved as you go:** your best score, gifts and sleds are kept. They are also copied into `snowrider_saves.py`, so installing the app again doesn't erase them.
+* **Saved as you go:** your best score, gifts and sleds are kept. They are kept in `snowrider_saves.py`, so installing the app again doesn't erase them.
 
 <table>
   <tr>

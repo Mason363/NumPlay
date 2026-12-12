@@ -25,7 +25,7 @@
 * **The power:** a point a second for each bar of usage, a little more each night, Foxy's bangs. When it runs out the doors open, Freddy's face lights up at the left door to the Toreador March, then the dark.
 * **The Phone Guy's calls as subtitles,** each line when it is said, and what can be heard as captions: footsteps, Freddy's laugh, pots and pans in the kitchen, the music box, Foxy's humming and running. Mute the call with 0.
 * **The secrets:** Golden Freddy's poster on 2B and what follows, the hallucinations, 1/9/8/7 on the Custom Night, Freddy's nose.
-* **Saved like in the game:** the night you reached and your stars. Home keeps the night as it is, and the next start puts you back in it, paused. Your saves are also copied into `fnaf_saves.py`, so installing the app again doesn't erase them.
+* **Saved like in the game:** the night you reached and your stars. Home keeps the night as it is, and the next start puts you back in it, paused. Your saves are kept in `fnaf_saves.py`, so installing the app again doesn't erase them.
 
 <table>
   <tr>

@@ -27,7 +27,7 @@
 * **Up to 3 imposters:** 2 from 5 players, 3 from 7.
 * **30 categories, 1695 words:** food, animals, countries, cities, jobs, sports, space, fantasy and more. Play them all or tick a few. No word comes back before its category runs out.
 * **Who starts:** the calculator picks who says the first word, and keeps a timer if you want one.
-* **Saved:** the names, the settings and the words already played. Home saves and quits, even in the middle of a round. It's also copied into `imposter_saves.py`, so installing apps again doesn't erase it.
+* **Saved:** the names, the settings and the words already played. Home saves and quits, even in the middle of a round. It's kept in `imposter_saves.py`, so installing apps again doesn't erase it.
 
 <table>
   <tr>

@@ -63,7 +63,7 @@
   | Dune Buggy | 800,000 | Engine, Suspension, Tires, Fuel |
 
 * **The game's own look:** its vehicles, wheels and Bill, its coins and fuel cans, each stage's sky, surface and ground, the pedals and the RPM and boost meters on the dashboard, the garage and the stage cards, all from the game itself.
-* **Saved as you go:** coins, what you own and its upgrades, and your best distance on each stage with each vehicle. A run left halfway keeps its coins. The save is also copied into `hillclimb_saves.py`, so installing the app again doesn't erase it. Saves from earlier versions load with their coins and progress.
+* **Saved as you go:** coins, what you own and its upgrades, and your best distance on each stage with each vehicle. A run left halfway keeps its coins. The save is kept in `hillclimb_saves.py`, so installing the app again doesn't erase it. Saves from earlier versions load with their coins and progress.
 
 <table>
   <tr>

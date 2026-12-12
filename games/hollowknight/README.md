@@ -23,7 +23,7 @@
 * **Its creatures and bosses:** from Crawlids and Vengeflies to Moss Knights and Mosskin, the False Knight, Gruz Mother and Hornet, each with its own attacks.
 * **The people of Hallownest:** Elderbug, Sly, Iselda, Cornifer, Salubra, the Snail Shaman, Quirrel, Tiso, the Stag and the Grubfather, with all they have to say.
 * **Everything to find and spend:** geo, charms and what they do, mask shards, vessel fragments, grubs, relics, the map, the quill and its markers, the stag stations and the shops.
-* **Saved like in the game:** rest at a bench to save; die and your shade waits where you fell. Your saves are also copied into `hollowknight_saves.py`, so installing the app again doesn't erase them.
+* **Saved like in the game:** rest at a bench to save; die and your shade waits where you fell. Your saves are kept in `hollowknight_saves.py`, so installing the app again doesn't erase them.
 
 <table>
   <tr>

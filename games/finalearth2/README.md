@@ -28,7 +28,7 @@
 * **Citizens live their lives:** they walk to work and to school, eat, look for fun after work, have children, grow old, and pick up hobbies.
 * **Research, upgrades and policies:** the same costs and effects as the original, down to the numbers.
 * **The game's look:** its own pictures, fonts, sky, planets, clouds and floating islands, day and night.
-* **Saved as you go:** Home saves and quits, the game saves every other day, and Continue picks up where you left off. Your city is also copied into `finalearth2_saves.py`, so installing the app again doesn't erase it.
+* **Saved as you go:** Home saves and quits, the game saves every other day, and Continue picks up where you left off. Your city is kept in `finalearth2_saves.py`, so installing the app again doesn't erase it.
 
 <table>
   <tr>

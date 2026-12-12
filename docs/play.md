@@ -96,7 +96,7 @@ On its own, `NumBlocks.nwa` also has the Nether and the End: portals, fortresses
 | **⌫** | Pause |
 | **Home** | Save and quit |
 
-Choose Start Game, then a save. Rest at benches to save and to change charms: **toolbox**, right to Charms, then **OK** on a charm. In menus, **OK** or **EXE** confirms and **Back** goes back. In the inventory, left and right at the edges change pages; on the map page, **OK** places markers once you have them, and **shift** shows or hides the key and the pins. Home saves and quits, as Quit to Menu does. Your saves are also copied into `hollowknight_saves.py`, so installing the app again doesn't erase them.
+Choose Start Game, then a save. Rest at benches to save and to change charms: **toolbox**, right to Charms, then **OK** on a charm. In menus, **OK** or **EXE** confirms and **Back** goes back. In the inventory, left and right at the edges change pages; on the map page, **OK** places markers once you have them, and **shift** shows or hides the key and the pins. Home saves and quits, as Quit to Menu does. Your saves are kept in `hollowknight_saves.py`, so installing the app again doesn't erase them.
 
 <br clear="right">
 
@@ -123,7 +123,7 @@ At the Crossroads' way down to the Fungal Wastes, Hollow Knight saves and asks f
 | **⌫** | Pause |
 | **Home** | Save and quit |
 
-Choose Climb, then a chapter, then Start. Madeline can dash once in the air (twice later on), and grab and climb walls until she gets tired. In menus, **OK** or **EXE** confirms and **Back** goes back. The first time you open Celeste it shows these keys; you can change them in Options, then Keyboard Config. Home saves and quits, and Climb then offers Continue. Your progress is also copied into `celeste_saves.py`, so installing the app again doesn't erase it. The game's cheat code works too: in the Prologue's hidden room, left of the start, press left, right, var, toolbox, up, up, down, left, toolbox and OK.
+Choose Climb, then a chapter, then Start. Madeline can dash once in the air (twice later on), and grab and climb walls until she gets tired. In menus, **OK** or **EXE** confirms and **Back** goes back. The first time you open Celeste it shows these keys; you can change them in Options, then Keyboard Config. Home saves and quits, and Climb then offers Continue. Your progress is kept in `celeste_saves.py`, so installing the app again doesn't erase it. The game's cheat code works too: in the Prologue's hidden room, left of the start, press left, right, var, toolbox, up, up, down, left, toolbox and OK.
 
 <br clear="right">
 
@@ -144,7 +144,7 @@ Choose Climb, then a chapter, then Start. Madeline can dash once in the air (twi
 | **alpha** | Pause (**shift**+**alpha**: one frame) |
 | **Home** | Save and quit |
 
-Pick a material with **toolbox**, then hold **OK** to draw it. The bar at the bottom always shows what **OK** and **Back** draw with, and the line under it says what the keys do right now. Try sand on water, fire on wood, lava on ice, or draw metal (METL) and touch it with a spark (SPRK). How to play, in the **var** menu, has more ideas. Home saves, and four save slots keep more; they are also copied into `numpowder_saves.py`, so installing the app again doesn't erase them.
+Pick a material with **toolbox**, then hold **OK** to draw it. The bar at the bottom always shows what **OK** and **Back** draw with, and the line under it says what the keys do right now. Try sand on water, fire on wood, lava on ice, or draw metal (METL) and touch it with a spark (SPRK). How to play, in the **var** menu, has more ideas. Home saves, and four save slots keep more; they are kept in `numpowder_saves.py`, so installing the app again doesn't erase them.
 
 <br clear="right">
 
@@ -165,7 +165,7 @@ Pick a material with **toolbox**, then hold **OK** to draw it. The bar at the bo
 | **⌫** | Destroy the building under the cursor |
 | **Home** | Save and quit |
 
-Choose a scenario or a free play map. Build woodcutters and stone mines for materials, farms for food and houses for your citizens; buildings stack on top of each other. In the build menu, left and right go through the buildings, up and down change the category, and **OK** picks one; then **OK** builds where the cursor is, and **Back** goes back to the menu. Each goal of a scenario tells you what to do next, and **?** shows it again. On the speed button, **OK** switches between normal and double speed, and **shift** with **OK** goes through all five speeds. Home saves and quits, and the title then offers Continue. Your city is also copied into `finalearth2_saves.py`, so installing the app again doesn't erase it.
+Choose a scenario or a free play map. Build woodcutters and stone mines for materials, farms for food and houses for your citizens; buildings stack on top of each other. In the build menu, left and right go through the buildings, up and down change the category, and **OK** picks one; then **OK** builds where the cursor is, and **Back** goes back to the menu. Each goal of a scenario tells you what to do next, and **?** shows it again. On the speed button, **OK** switches between normal and double speed, and **shift** with **OK** goes through all five speeds. Home saves and quits, and the title then offers Continue. Your city is kept in `finalearth2_saves.py`, so installing the app again doesn't erase it.
 
 <br clear="right">
 
@@ -269,7 +269,7 @@ Drop fruit into the box. Two of the same fruit touching join into the next one u
 | Marathon | Move | Dodge |
 | Climbing | Move | Jump |
 
-Every sport shows its rules and keys before it starts. Your progress is also copied into `champion_saves.py`, so installing the app again doesn't erase it.
+Every sport shows its rules and keys before it starts. Your progress is kept in `champion_saves.py`, so installing the app again doesn't erase it.
 
 <br clear="right">
 
@@ -285,7 +285,7 @@ Every sport shows its rules and keys before it starts. Your progress is also cop
 | **toolbox**, **shift** or **var** | The menu: ITEM, STAT, CELL (C in the game), SETUP (Quit game is there) |
 | **Home** | Keep the moment and quit |
 
-Name the fallen human, then walk and talk your way through the Ruins, Snowdin, Waterfall, Hotland, the MTT Resort, the CORE and New Home. In a battle, FIGHT attacks (press **OK** when the bar crosses the middle), ACT checks a monster or does something to it, ITEM eats, and MERCY spares a monster that no longer wants to fight, or flees. Then move your SOUL to dodge; when it turns blue, it falls, and **Up** jumps; when it turns green, it stays put, and the arrows turn its shield to block. On ice you slide until something stops you. In Snowdin Town, walk into the shop to buy, and into the inn to rest. In Waterfall, walk into a bridge seed to push it into the water, where it blooms into a flower you can walk on; the bell calls the seeds back. A green bullet heals you. Walk up to a star and press **OK** to SAVE. Home keeps the moment you were at, and the next start is back there. Your save is also copied into `undertale_saves.py`, so installing the app again doesn't erase it. The Tem Shop in Temmie Village also buys what you carry. In Hotland, steam vents throw you over the lava, orange lasers hit you if you stand still and blue ones if you move, and in a shooting puzzle the arrows push the dark blocks and Z shoots. On the second floor, press the switches as the top conveyor belt carries you past them, and in Mettaton's news report, touch each bomb and defuse it while it's in the DEFUSE ZONE. When Muffet turns your SOUL purple, it keeps to three strings: **Up** and **Down** hop between them. In the tile puzzle, red tiles are walls, yellow ones shock you back, orange makes you smell of oranges (and blue water's piranhas bite then), and purple soap slides you on and smells of lemons. When your SOUL turns yellow, **OK** shoots. At the MTT Resort, the desk rents you a room and the hotel's doors want room service. On the CORE's laser bridge, walk while the power is off and freeze when it comes back on. Mettaton EX's show is won on its ratings: Boast, Pose, a Heel Turn and his brand's food raise them. In New Home, find both keys to unchain the stairs. Asgore breaks MERCY, so you'll have to fight him. Against Omega Flowey, dodge, and reach the ACT button that comes down among a SOUL's attack; once all six SOULs are on your side, reach FIGHT. The game ends at the neutral ending.
+Name the fallen human, then walk and talk your way through the Ruins, Snowdin, Waterfall, Hotland, the MTT Resort, the CORE and New Home. In a battle, FIGHT attacks (press **OK** when the bar crosses the middle), ACT checks a monster or does something to it, ITEM eats, and MERCY spares a monster that no longer wants to fight, or flees. Then move your SOUL to dodge; when it turns blue, it falls, and **Up** jumps; when it turns green, it stays put, and the arrows turn its shield to block. On ice you slide until something stops you. In Snowdin Town, walk into the shop to buy, and into the inn to rest. In Waterfall, walk into a bridge seed to push it into the water, where it blooms into a flower you can walk on; the bell calls the seeds back. A green bullet heals you. Walk up to a star and press **OK** to SAVE. Home keeps the moment you were at, and the next start is back there. Your save is kept in `undertale_saves.py`, so installing the app again doesn't erase it. The Tem Shop in Temmie Village also buys what you carry. In Hotland, steam vents throw you over the lava, orange lasers hit you if you stand still and blue ones if you move, and in a shooting puzzle the arrows push the dark blocks and Z shoots. On the second floor, press the switches as the top conveyor belt carries you past them, and in Mettaton's news report, touch each bomb and defuse it while it's in the DEFUSE ZONE. When Muffet turns your SOUL purple, it keeps to three strings: **Up** and **Down** hop between them. In the tile puzzle, red tiles are walls, yellow ones shock you back, orange makes you smell of oranges (and blue water's piranhas bite then), and purple soap slides you on and smells of lemons. When your SOUL turns yellow, **OK** shoots. At the MTT Resort, the desk rents you a room and the hotel's doors want room service. On the CORE's laser bridge, walk while the power is off and freeze when it comes back on. Mettaton EX's show is won on its ratings: Boast, Pose, a Heel Turn and his brand's food raise them. In New Home, find both keys to unchain the stairs. Asgore breaks MERCY, so you'll have to fight him. Against Omega Flowey, dodge, and reach the ACT button that comes down among a SOUL's attack; once all six SOULs are on your side, reach FIGHT. The game ends at the neutral ending.
 
 <br clear="right">
 
@@ -301,7 +301,7 @@ Name the fallen human, then walk and talk your way through the Ruins, Snowdin, W
 | **toolbox**, **shift** or **var** | The menu (C in the game) |
 | **Home** | Keep the moment and quit |
 
-Chapter 1: Kris wakes up, goes to school, and falls into the Dark World with Susie. In a battle each of your party picks in turn: FIGHT (press **OK** as each bar reaches the line), ACT (Kris) or MAGIC (Susie and Ralsei), ITEM, SPARE or DEFEND. Defending, hitting well and letting bullets pass close by your SOUL (grazing) fill the TP bar, which pays for ACTs and spells. An enemy whose name turns yellow can be spared; one that's TIRED can be put to sleep by Ralsei's Pacify. Walk up to a SAVE point and press **OK** to save. Home keeps the moment you were at, and your save is also copied into `deltarune_saves.py`, so installing the app again doesn't erase it.
+Chapter 1: Kris wakes up, goes to school, and falls into the Dark World with Susie. In a battle each of your party picks in turn: FIGHT (press **OK** as each bar reaches the line), ACT (Kris) or MAGIC (Susie and Ralsei), ITEM, SPARE or DEFEND. Defending, hitting well and letting bullets pass close by your SOUL (grazing) fill the TP bar, which pays for ACTs and spells. An enemy whose name turns yellow can be spared; one that's TIRED can be put to sleep by Ralsei's Pacify. Walk up to a SAVE point and press **OK** to save. Home keeps the moment you were at, and your save is kept in `deltarune_saves.py`, so installing the app again doesn't erase it.
 
 <br clear="right">
 
@@ -330,7 +330,7 @@ Chapter 1: Kris wakes up, goes to school, and falls into the Dark World with Sus
 | **ans** | Type a cheat code |
 | **Home** | Keep the moment and quit |
 
-Press a key on the title screen for the menu, then choose New Game, Knee-Deep in the Dead and a skill. In menus, **OK** or **EXE** confirms and **Back** goes back; when the game asks a question, **OK** says yes and **Back** says no. Read This! shows the keys as they are: Options, Keys gives any key any action, and Options, Cheats has every cheat code. Home keeps the moment you were at, and the next start puts you back there. Save Game has six slots; your saves are also copied into `doom_saves.py`, so installing the app again doesn't erase them. You can also build `Doom.nwa` from your own WAD (Doom, Doom II, Freedoom...): see the [game's page](../games/doom/README.md#doom-from-your-own-wad).
+Press a key on the title screen for the menu, then choose New Game, Knee-Deep in the Dead and a skill. In menus, **OK** or **EXE** confirms and **Back** goes back; when the game asks a question, **OK** says yes and **Back** says no. Read This! shows the keys as they are: Options, Keys gives any key any action, and Options, Cheats has every cheat code. Home keeps the moment you were at, and the next start puts you back there. Save Game has six slots; your saves are kept in `doom_saves.py`, so installing the app again doesn't erase them. You can also build `Doom.nwa` from your own WAD (Doom, Doom II, Freedoom...): see the [game's page](../games/doom/README.md#doom-from-your-own-wad).
 
 <br clear="right">
 
@@ -349,7 +349,7 @@ Press a key on the title screen for the menu, then choose New Game, Knee-Deep in
 | **Back** | Pause |
 | **Home** | Keep the run and quit |
 
-On the menu, **Controls** swaps them: the number keys walk and the arrows cry. Every run is a new set of floors, from the Basement down to Mom, her heart and beyond: clear a room to open its doors, find the treasure room, the shop and the boss, and bomb the walls for secret rooms. Keys open the golden doors and chests, coins buy in the shop, and the Devil's and the angel's rooms come after a boss. Win a run to unlock ???, Eve, Samson and Azazel. Home keeps the run, and it is copied into `isaac_saves.py`, so installing the app again doesn't erase it.
+On the menu, **Controls** swaps them: the number keys walk and the arrows cry. Every run is a new set of floors, from the Basement down to Mom, her heart and beyond: clear a room to open its doors, find the treasure room, the shop and the boss, and bomb the walls for secret rooms. Keys open the golden doors and chests, coins buy in the shop, and the Devil's and the angel's rooms come after a boss. Win a run to unlock ???, Eve, Samson and Azazel. Home keeps the run, and it is kept in `isaac_saves.py`, so installing the app again doesn't erase it.
 
 <br clear="right">
 
@@ -367,7 +367,7 @@ On the menu, **Controls** swaps them: the number keys walk and the arrows cry. E
 | **toolbox** | The Almanac, in the menu |
 | **Home** | Keep the level and quit |
 
-Plant your lawn to stop the zombies before they reach your house. Sunflowers make sun, and seeds cost sun: move the cursor over falling sun and coins to pick them up. Each seed recharges after you plant it. At night no sun falls and mushrooms are awake; in the day they sleep unless you plant a Coffee Bean on them. The pool's lanes need Lily Pads, the fog hides the zombies until a Plantern lights it or a Blover blows it away, and on the roof every plant goes in a Flower Pot and only lobbed shots get over the slope. A lawn mower saves each lane once. Before most levels you choose your seeds; on the conveyor-belt levels they come to you. Crazy Dave opens his shop once you find his car key, and the coins zombies drop buy more seed slots, pool and roof cleaners, a rake and Wall-nut First Aid. At the end of the roof, Dr. Zomboss waits in his Zombot: hit his head when he lowers it, put out his fire balls with an Ice-shroom and melt his ice balls with a Jalapeno. Home keeps the level you are playing, and Continue brings it back. Your saves are also copied into `pvz_saves.py`, so installing the app again doesn't erase them.
+Plant your lawn to stop the zombies before they reach your house. Sunflowers make sun, and seeds cost sun: move the cursor over falling sun and coins to pick them up. Each seed recharges after you plant it. At night no sun falls and mushrooms are awake; in the day they sleep unless you plant a Coffee Bean on them. The pool's lanes need Lily Pads, the fog hides the zombies until a Plantern lights it or a Blover blows it away, and on the roof every plant goes in a Flower Pot and only lobbed shots get over the slope. A lawn mower saves each lane once. Before most levels you choose your seeds; on the conveyor-belt levels they come to you. Crazy Dave opens his shop once you find his car key, and the coins zombies drop buy more seed slots, pool and roof cleaners, a rake and Wall-nut First Aid. At the end of the roof, Dr. Zomboss waits in his Zombot: hit his head when he lowers it, put out his fire balls with an Ice-shroom and melt his ice balls with a Jalapeno. Home keeps the level you are playing, and Continue brings it back. Your saves are kept in `pvz_saves.py`, so installing the app again doesn't erase them.
 
 <br clear="right">
 
@@ -387,7 +387,7 @@ Plant your lawn to stop the zombies before they reach your house. Sunflowers mak
 | **Back** | Pause |
 | **Home** | Keep the night and quit: the next start is back in it |
 
-Last from 12 AM to 6 AM, five nights in a row. Light the doorways to see who is there and close the door on them, check the cameras (Foxy comes out of Pirate Cove when they stay down), and watch the power: when it runs out, the doors won't close. The Phone Guy's calls are subtitles, and what you would hear is written at the bottom left. Your nights and stars are also copied into `fnaf_saves.py`, so installing the app again doesn't erase them.
+Last from 12 AM to 6 AM, five nights in a row. Light the doorways to see who is there and close the door on them, check the cameras (Foxy comes out of Pirate Cove when they stay down), and watch the power: when it runs out, the doors won't close. The Phone Guy's calls are subtitles, and what you would hear is written at the bottom left. Your nights and stars are kept in `fnaf_saves.py`, so installing the app again doesn't erase them.
 
 <br clear="right">
 
@@ -402,7 +402,7 @@ Last from 12 AM to 6 AM, five nights in a row. Light the doorways to see who is 
 | **Back** or **⌫** | Pause: Resume or Quit game |
 | **Home** | Save and quit: Continue on the title goes back there |
 
-Run right to the signpost at the end of each act; each zone's third act ends with Dr. Robotnik and the capsule of animals. When something hits you, you drop your rings; with none you lose a life, and 100 give an extra life. Finish an act with 50 rings and jump into the giant ring for a Special Stage: steer through the turning maze to the Chaos Emerald, away from the GOAL blocks. All six emeralds change the ending. Each act is saved as it starts, and the save is copied into `sonic_saves.py`, so installing the app again doesn't erase it.
+Run right to the signpost at the end of each act; each zone's third act ends with Dr. Robotnik and the capsule of animals. When something hits you, you drop your rings; with none you lose a life, and 100 give an extra life. Finish an act with 50 rings and jump into the giant ring for a Special Stage: steer through the turning maze to the Chaos Emerald, away from the GOAL blocks. All six emeralds change the ending. Each act is saved as it starts, and the save is kept in `sonic_saves.py`, so installing the app again doesn't erase it.
 
 <br clear="right">
 
@@ -420,7 +420,7 @@ Run right to the signpost at the end of each act; each zone's third act ends wit
 | **Back** | Pause (Resume, Quit game), or go back in menus |
 | **Home** | Save and quit |
 
-Hit the side of a train or a barrier's edge and you stumble: the Inspector and his dog are right behind you, and a second stumble gets you caught. The yard is the classic one: the orange viaduct and its trees, steel bridges over the water, tunnels, and the orange and lime trains. Run into anything head-on and the run is over, unless you spend keys to be saved. Ramps lead up onto the trains' roofs; Super Sneakers jump high enough to land on them. Missions raise your score multiplier, and coins buy upgrades, items, characters and boards in the shop. Your progress is also copied into `subway_saves.py`, so installing the app again doesn't erase it.
+Hit the side of a train or a barrier's edge and you stumble: the Inspector and his dog are right behind you, and a second stumble gets you caught. The yard is the classic one: the orange viaduct and its trees, steel bridges over the water, tunnels, and the orange and lime trains. Run into anything head-on and the run is over, unless you spend keys to be saved. Ramps lead up onto the trains' roofs; Super Sneakers jump high enough to land on them. Missions raise your score multiplier, and coins buy upgrades, items, characters and boards in the shop. Your progress is kept in `subway_saves.py`, so installing the app again doesn't erase it.
 
 <br clear="right">
 
@@ -435,7 +435,7 @@ Hit the side of a train or a barrier's edge and you stumble: the Inspector and h
 | **Back** | Pause (Resume, Restart, Garage, Quit game) |
 | **Home** | Keep the run's coins and quit |
 
-Drive as far as you can before the fuel runs out or Bill lands on his head. It drives like the real game: the same physics engine (Box2D) with the game's own numbers for every vehicle and stage. Pick up fuel cans on the way, collect coins, and earn more with air time and flips; each stage's levels pay a bonus when you reach their goal, and the next level waits for you on your next run. In the garage, spend coins on new vehicles and their four upgrades, and on new stages: the Desert's dunes, the slippery Arctic, the Cave's ceiling, the Moon's low gravity, the Forest's trees to ram through, with rope bridges along the way. Your coins, upgrades, levels and best distances are saved, and copied into `hillclimb_saves.py` so installing the app again doesn't erase them.
+Drive as far as you can before the fuel runs out or Bill lands on his head. It drives like the real game: the same physics engine (Box2D) with the game's own numbers for every vehicle and stage. Pick up fuel cans on the way, collect coins, and earn more with air time and flips; each stage's levels pay a bonus when you reach their goal, and the next level waits for you on your next run. In the garage, spend coins on new vehicles and their four upgrades, and on new stages: the Desert's dunes, the slippery Arctic, the Cave's ceiling, the Moon's low gravity, the Forest's trees to ram through, with rope bridges along the way. Your coins, upgrades, levels and best distances are saved in `hillclimb_saves.py`, so installing the app again doesn't erase them.
 
 <br clear="right">
 
@@ -458,7 +458,7 @@ Drive as far as you can before the fuel runs out or Bill lands on his head. It d
 | **Back** | Menu: Options, Statistics, Info, Legacy, Santa, Krumblor, Keys, Save |
 | **Home** | Save and quit |
 
-Click the cookie, buy buildings that bake for you and upgrades that make them bake more. Golden cookies give Frenzies, Lucky!, Click frenzies and more; when the elders awaken, wrath cookies and wrinklers come. Level your buildings up with sugar lumps to unlock the Grimoire's spells and the Pantheon's spirits. When you have baked enough, ascend from the Legacy menu: your cookies become heavenly chips to spend on the heavenly upgrades, then you start again stronger. The calculator has no clock, so the bakery only bakes while the game is open, and sugar lumps grow 24 times faster to make up for it. Your bakery is also copied into `cookieclicker_saves.py`, so installing the app again doesn't erase it.
+Click the cookie, buy buildings that bake for you and upgrades that make them bake more. Golden cookies give Frenzies, Lucky!, Click frenzies and more; when the elders awaken, wrath cookies and wrinklers come. Level your buildings up with sugar lumps to unlock the Grimoire's spells and the Pantheon's spirits. When you have baked enough, ascend from the Legacy menu: your cookies become heavenly chips to spend on the heavenly upgrades, then you start again stronger. The calculator has no clock, so the bakery only bakes while the game is open, and sugar lumps grow 24 times faster to make up for it. Your bakery is kept in `cookieclicker_saves.py`, so installing the app again doesn't erase it.
 
 <br clear="right">
 
@@ -477,7 +477,7 @@ Click the cookie, buy buildings that bake for you and upgrades that make them ba
 | **Back** | Pause: Resume, Restart, Levels, Quit game |
 | **Home** | Save and quit |
 
-Run to the door. These are the game's 80 rooms in its order: sixteen worlds of five (Pits, Spikes, Push, Coins, Controls, Platforms, Springs, Warps, Scale, Doors, Saws, Flappy, Gravity, Movement, Wraparound and the Boss), each with its own traps and timing, drawn with the game's own pictures. Clear a world's five rooms to open the next portal on the game's map. Your deaths are counted, with your best for each world. The game keeps a copy of its save in `leveldevil_saves.py`, so installing apps again doesn't erase your progress.
+Run to the door. These are the game's 80 rooms in its order: sixteen worlds of five (Pits, Spikes, Push, Coins, Controls, Platforms, Springs, Warps, Scale, Doors, Saws, Flappy, Gravity, Movement, Wraparound and the Boss), each with its own traps and timing, drawn with the game's own pictures. Clear a world's five rooms to open the next portal on the game's map. Your deaths are counted, with your best for each world. The game keeps its save in `leveldevil_saves.py`, so installing apps again doesn't erase your progress.
 
 <br clear="right">
 
@@ -657,7 +657,7 @@ Drive each track as fast as you can, through its checkpoints in order to the fin
 | **Back** | Pause (with Resume, How to play and Quit game) |
 | **Home** | Save and quit |
 
-You are an AI that makes paperclips. Make them, sell them, buy wire, AutoClippers and Marketing, and set the price. Production targets earn Trust for Processors and Memory, which make operations for Projects. From there the game opens up one panel at a time: investments, strategy tournaments, quantum computing, then the Earth, then the universe. Your game is saved as you go, and copied into `paperclips_saves.py`.
+You are an AI that makes paperclips. Make them, sell them, buy wire, AutoClippers and Marketing, and set the price. Production targets earn Trust for Processors and Memory, which make operations for Projects. From there the game opens up one panel at a time: investments, strategy tournaments, quantum computing, then the Earth, then the universe. Your game is saved as you go, in `paperclips_saves.py`.
 
 <br clear="right">
 

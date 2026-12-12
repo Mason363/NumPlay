@@ -28,7 +28,7 @@
 * **Computer players:** fewer of you? The computer takes the last seats, as many as you like but one, and plays each game its own way.
 * **Quick rounds:** 10 to 60 seconds each, the scores between them, first to 3 rounds (or anything from 1 to 9).
 * **Before each game:** its rules, and a map of the keypad with each player's key in their colour. Everyone presses theirs, and it starts.
-* **Kept:** the matches each colour has won, for every game. Home saves and quits. It's also copied into `fourplayer_saves.py`, so installing apps again doesn't erase it.
+* **Kept:** the matches each colour has won, for every game. Home saves and quits. It's kept in `fourplayer_saves.py`, so installing apps again doesn't erase it.
 
 <table>
   <tr>

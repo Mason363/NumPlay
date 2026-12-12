@@ -33,7 +33,7 @@
 * **Ascension:** the cookie bursts, then the heavens open with **all 129 heavenly upgrades** in their tree to buy with heavenly chips, the permanent upgrade slots, the Born again challenge, and a new run.
 * **Sugar lumps** that grow, ripen and level your buildings up; **Krumblor the cookie dragon** and its 21 auras; **Santa**'s 15 stages; the **seasons** of the season switcher, with their reindeer, eggs, hearts and spooky drops.
 * **The news ticker**, every English line of it, and **statistics** and **options** as the game has them.
-* **Saves:** the game saves itself every minute and when you leave, also in `cookieclicker_saves.py`, so installing the app again doesn't erase your bakery.
+* **Saves:** the game saves itself every minute and when you leave, in `cookieclicker_saves.py`, so installing the app again doesn't erase your bakery.
 
 <table>
   <tr>

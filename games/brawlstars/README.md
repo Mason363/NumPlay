@@ -26,7 +26,7 @@
 * **5 modes on the original maps:** Gem Grab (Hard Rock Mine), Showdown (Skull Creek), Brawl Ball (Backyard Bowl), Bounty (Temple Ruins) and Heist (Bandit Stash).
 * **The rules:** 3 ammo, healing after 3 seconds, bushes, walls that Supers break, Power Cubes and closing poison.
 * **Progress:** trophies per Brawler, the Trophy Road, tokens, Brawl Boxes, power points and Power 1 to 9.
-* **Saved as you go:** Home saves and quits. Progress is also copied into `brawlstars_saves.py`.
+* **Saved as you go:** Home saves and quits. Progress is kept in `brawlstars_saves.py`.
 
 <table>
   <tr>

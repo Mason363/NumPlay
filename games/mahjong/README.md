@@ -28,7 +28,7 @@
 * **Hint** shows two free tiles that match, and another pair each time you ask. **Undo** goes back as far as you like.
 * **No moves left?** The game tells you and offers to shuffle the tiles still on the board, so you can still win.
 * **Tiles you can read:** ivory tiles with their edge and green back showing, higher layers lighter, and shadows under them. The arrows only stop on tiles you can take.
-* **Saved:** your game and your best time on each layout. Home saves and quits from anywhere. Everything is also copied into `mahjong_saves.py`, so installing the app again doesn't erase it.
+* **Saved:** your game and your best time on each layout. Home saves and quits from anywhere. Everything is kept in `mahjong_saves.py`, so installing the app again doesn't erase it.
 
 <table>
   <tr>

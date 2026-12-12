@@ -27,7 +27,7 @@
 * **Levels that grow:** each circle you collect opens the next ring of the level, with its new balls, ropes and texts.
 * **Hard mode:** opens once you've beaten ten levels, as in the original.
 * **The game's look:** its colour for each level, its row of circles for menus, and its font, Open Sans.
-* **Saves:** the levels you've beaten and your best time on each. Home saves and quits. Your progress is also copied into `circloo_saves.py`, so installing the app again doesn't erase it.
+* **Saves:** the levels you've beaten and your best time on each. Home saves and quits. Your progress is kept in `circloo_saves.py`, so installing the app again doesn't erase it.
 
 <table>
   <tr>

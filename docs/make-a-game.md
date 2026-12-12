@@ -72,7 +72,7 @@ Plug the calculator in, open [my.numworks.com/apps](https://my.numworks.com/apps
 | **Translations**: mark texts with `T("...")`, add `lang/fr.txt` and `lang/zh.txt`, and the French and Chinese builds are made for you (accents and Chinese letters included) | `games/common/np_text.h`, `tools/lang.py` | every game in NumPlay |
 | **Saves**: a line of `numplay_saves.py`, which survives a reinstall; an older version's file taken in | `games/common/np_file.h` (`np_file_read`, `np_file_write`), `np_saves.h` | NumPlay's games |
 | **Files** read and written in place | `games/common/epsilon_files.h` (`ef_read`, `ef_write`) | NumBlocks, Retro-Go |
-| **Saves that survive a reinstall**: a copy kept in a Python script, which the NumWorks website keeps | `games/celeste/src/save.c` (`save_copy`) | Celeste, Hollow Knight, Undertale, the big games |
+| **A big game's saves**: lines of its own `<game>_saves.py`; one too big for RAM written and read in place | `games/common/np_saves.h` (`np_save_write`, `np_save_load`, `np_save_place`, `np_save_open`) | every big game, The Final Earth 2, NumPowder |
 | **Safety**: Home handled cleanly, the slower models and Upsilon recognised, keys let go before quitting | `games/common/epsilon_app.h` | every game |
 | **Compression**: LZ for pictures, DEFLATE for levels | `games/common/np_lz.h`, `launcher/src/inflate.c` | Chrome Dino, Sokoban, NumDash |
 | **3D**: perspective-correct textured triangles drawn a few columns at a time, each sent in step with the screen's refresh so nothing tears, with fog and light | [`src/render.c`](https://github.com/Mason363/NumWorks-Super-Mario-64/blob/main/src/render.c) in NumWorks-Super-Mario-64 | Super Mario 64 |

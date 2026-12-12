@@ -30,7 +30,7 @@
 * **The troublemaker:** he throws food off a shelf until you shoo him away.
 * **Upgrades and hats:** stamina, stack and speed for you, your workers, animals and machines, at the game's prices, and 17 hats to buy and wear.
 * **The game's look:** its own pictures, monkeys, animals and font.
-* **Saved as you go:** Home saves and quits, and the game saves every 30 seconds. Your marts are also copied into `monkeymart_saves.py`, so installing the app again doesn't erase them.
+* **Saved as you go:** Home saves and quits, and the game saves every 30 seconds. Your marts are kept in `monkeymart_saves.py`, so installing the app again doesn't erase them.
 
 <table>
   <tr>

@@ -28,7 +28,7 @@
 * **The beat, without the music:** the characters bop and sing, the camera and the health icons bump on the beat, and Ready, Set, Go counts you in.
 * **The game's look:** its own characters, stages, notes, ratings and letters, with Week 6 in pixels.
 * **The game over:** Boyfriend's skeleton, in pixels in Week 6, and Pico's fall with Nene's knife in Weekend 1, every frame, as the camera finds them.
-* **Saved as you go:** Home saves and quits. Your scores are also copied into `fnf_saves.py`, so installing the app again doesn't erase them.
+* **Saved as you go:** Home saves and quits. Your scores are kept in `fnf_saves.py`, so installing the app again doesn't erase them.
 
 <table>
   <tr>

@@ -27,7 +27,7 @@
 * **Heat and air:** everything has a temperature, so things melt, boil and freeze; explosions push the air around them.
 * **Electricity:** sparks run along metal, silicon makes switches and logic, batteries keep things powered.
 * **Walls, tools and views:** 17 kinds of walls, tools to heat, cool and push air, and the original's display modes, from fire to heat and pressure.
-* **Keep your creations:** four save slots and an autosave when you press Home, copied into `numpowder_saves.py` so installing the app again doesn't erase them.
+* **Keep your creations:** four save slots and an autosave when you press Home, kept in `numpowder_saves.py` so installing the app again doesn't erase them.
 
 <table>
   <tr>

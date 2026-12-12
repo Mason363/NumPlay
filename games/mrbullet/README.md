@@ -27,7 +27,7 @@
 * **Everything in the levels:** glass that breaks, red boxes that explode, switches that make blocks vanish or appear, ropes a bullet cuts, swinging and moving platforms, heavy blocks and balls.
 * **Ragdolls:** a spy hit by a bullet, a falling crate or a blast goes limp, as in the original.
 * **The game's look:** its spies, hostages, Mr Bullet himself and the city behind them.
-* **Stars:** clear a level with as few bullets as it needs for three stars. Every level's best is saved. Home saves and quits. Your progress is also copied into `mrbullet_saves.py`, so installing the app again doesn't erase it.
+* **Stars:** clear a level with as few bullets as it needs for three stars. Every level's best is saved. Home saves and quits. Your progress is kept in `mrbullet_saves.py`, so installing the app again doesn't erase it.
 
 <table>
   <tr>

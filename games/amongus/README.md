@@ -29,7 +29,7 @@
 * **Meetings:** report a body or press the emergency button, hear the bots out, have your say with Quick Chat, vote or skip, then the ejection. The bots weigh what you say as they weigh each other, and the one you accuse answers.
 * **Kills and ghosts:** the kill animation, and dead crewmates finish their tasks as ghosts.
 * **The lobby's settings** with the original's defaults: impostors, kill cooldown and distance, vision, speed, tasks, meetings, votes and more.
-* **Saves:** Home saves and quits mid-round. Your game and settings are also copied into `amongus_saves.py`, so installing the app again doesn't erase them.
+* **Saves:** Home saves and quits mid-round. Your game and settings are kept in `amongus_saves.py`, so installing the app again doesn't erase them.
 
 <table>
   <tr>

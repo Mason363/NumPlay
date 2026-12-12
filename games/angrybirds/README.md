@@ -28,7 +28,7 @@
 * **The Mighty Eagle:** throw the sardine can and the eagle sweeps through the level. Destroy it all for the level's feather. The eagle comes back after an hour of play, and stays ready on the level you used it on.
 * **Secrets:** the golden eggs hidden in the classic levels open the Chrome Dimension, and the eggs hidden in Easter Eggs open its special levels.
 * **The game's look:** its own birds, pigs, blocks, slingshot, backgrounds, episode pictures and story comics.
-* **Saved as you go:** stars, best scores, feathers and the levels you opened. Home saves and quits. Your progress is also copied into `angrybirds_saves.py`, so installing the app again doesn't erase it.
+* **Saved as you go:** stars, best scores, feathers and the levels you opened. Home saves and quits. Your progress is kept in `angrybirds_saves.py`, so installing the app again doesn't erase it.
 
 <table>
   <tr>

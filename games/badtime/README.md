@@ -29,7 +29,7 @@
 * **KR:** every hit takes 1 HP and adds karma, which keeps draining your HP after the hit, faster the more you have.
 * **The menu:** FIGHT (he dodges every time), ACT, ITEM (eight snacks to heal) and MERCY, between attacks. Late in the fight, the menu itself fights back.
 * **Practice:** every attack in order, each one again until you pass it. **Endless:** attacks back to back, forever. **Single attack:** pick any of the 24 and play it again and again.
-* **Saved:** your furthest attack and your wins. Home saves and quits from anywhere. Your record is also copied into `badtime_saves.py`, so installing the app again doesn't erase it.
+* **Saved:** your furthest attack and your wins. Home saves and quits from anywhere. Your record is kept in `badtime_saves.py`, so installing the app again doesn't erase it.
 
 <table>
   <tr>

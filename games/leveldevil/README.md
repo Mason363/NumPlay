@@ -9,7 +9,7 @@ Run to the door. The level has other plans. Unept's troll platformer on the NumW
 - **Its feel:** the runner's speed, jump and gravity, its five-step grace after running off an edge, springs, ice and moving platforms that carry you.
 - **Its pictures, all of them the game's:** the runner running, jumping and flapping, its pieces flying apart when it dies or warps and coming together again; the doors and their shutting, spikes, saws, springs, warps, buttons, coins and their sparks, and the arrow keys under the first room; the five squares of the world's rooms, its back button and its PRESS ANY KEY.
 - **Its screens:** the jaws with the Devil's eyes that shut between two rooms, the title with its 1 Player card, and the map of the worlds, with the game's sixteen portals on their paths: the one you pick lit up, the open ones in their world's colours, the locked ones dark. The pause is the shut jaws with the game's buttons on them.
-- **Deaths counted,** for the world and in all, with your best (the fewest deaths) for each one. The game remembers the room you reached, so you can stop any time, and keeps a copy of its save in `leveldevil_saves.py`, so installing the app again doesn't erase it.
+- **Deaths counted,** for the world and in all, with your best (the fewest deaths) for each one. The game remembers the room you reached, so you can stop any time, and keeps its save in `leveldevil_saves.py`, so installing the app again doesn't erase it.
 
 <img src="docs/title.png" width="240" alt="The title: LEVEL DEVIL over the flames, and the 1 Player card"> <img src="docs/map.png" width="240" alt="The map: the portals on their paths, Springs picked"> <img src="docs/pause.png" width="240" alt="The pause: the shut jaws and the game's buttons">
 

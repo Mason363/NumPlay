@@ -27,7 +27,7 @@
 * **All 96 projects** with their names, prices, quotes and messages, showing up when they do in the game.
 * **The game's own numbers and pace:** prices, demand, the wire market, trust, operations, creativity, the drones, the power grid and the probes, worked out 100 times a second as in the web version, and caught up on the slower calculators.
 * **Everything on the side:** the stock market, the strategy tournaments that earn yomi (RANDOM, A100, B100, GREEDY, GENEROUS, MINIMAX, TIT FOR TAT, BEAT LAST), quantum computing, the swarm and its gifts, and the battles against the drifters, drawn ship by ship.
-* **Saved as you go:** every 25 seconds, when you pause and when you leave. Your game is also copied into `paperclips_saves.py`, so installing the app again doesn't erase it.
+* **Saved as you go:** every 25 seconds, when you pause and when you leave. Your game is kept in `paperclips_saves.py`, so installing the app again doesn't erase it.
 
 <table>
   <tr>

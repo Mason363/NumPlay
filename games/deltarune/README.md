@@ -29,7 +29,7 @@
 * **The Forest's first rooms:** the Rabbicks in the bushes, Susie in Lancer's gang, the dark Ponmen and the suits puzzle with Susie and Lancer. Seam's shortcut doors take you back.
 * **Battles like in the game:** each member of the party picks FIGHT, ACT or MAGIC, ITEM, SPARE or DEFEND. FIGHT's bars, TP from defending, hitting and grazing, Rude Buster, Pacify and Heal Prayer, the enemies' bubbles and their bullets in the box: Lancer, the Dummy, Rudinn, Hathy, C. Round, Ponman, Jigsawry, Rabbick and K. Round with its crown and its milk.
 * **The original's own pictures, rooms and texts**, read from Chapter 1's game files, with its numbers: stats, items, spells, enemies and battles.
-* **Saved like in the game:** SAVE at the SAVE points. Home keeps the moment you were at, and your save is also copied into `deltarune_saves.py`, so installing the app again doesn't erase it.
+* **Saved like in the game:** SAVE at the SAVE points. Home keeps the moment you were at, and your save is kept in `deltarune_saves.py`, so installing the app again doesn't erase it.
 
 <table>
   <tr>

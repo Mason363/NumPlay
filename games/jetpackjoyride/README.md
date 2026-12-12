@@ -32,7 +32,7 @@
 * **The rooms:** the lab, the glass tube under the sea, the lava cave and the greenhouse, in a new order every run.
 * **The machine gun jetpack fires for real:** its bullets rain down and ricochet off the floor, and they knock out the scientists they hit.
 * **The game's look:** Halfbrick's own pictures of Barry, the rooms, the scientists, the hazards and the vehicles, and the game's font for the distance.
-* **Saved as you go:** Home saves the run and quits, and the next start picks it up paused. Your best and coins are also copied into `jetpackjoyride_saves.py`, so installing the app again doesn't erase them.
+* **Saved as you go:** Home saves the run and quits, and the next start picks it up paused. Your best and coins are kept in `jetpackjoyride_saves.py`, so installing the app again doesn't erase them.
 
 <table>
   <tr>

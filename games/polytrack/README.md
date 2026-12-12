@@ -28,7 +28,7 @@
 * **Records and splits:** your best time on each track and its checkpoint times. At each checkpoint you see how far ahead (green) or behind (red) of your record you are.
 * **Your ghost:** a ghost car drives your best run, as long as it is under two minutes. The ghosts of the last tracks you set records on are kept between games.
 * **Your car:** eight colours, and the view from behind the car or from the cockpit.
-* **Saved as you go:** Home saves and quits from anywhere. Your progress is also copied into `polytrack_saves.py`, so installing the app again doesn't erase it.
+* **Saved as you go:** Home saves and quits from anywhere. Your progress is kept in `polytrack_saves.py`, so installing the app again doesn't erase it.
 
 <table>
   <tr>
@@ -71,7 +71,7 @@ In the menus, the arrows choose, **OK** picks and **Back** goes back. 8, 4, 6, 2
 * **On its own:** PolyTrack is too big to fit next to NumPlay. Installing it from the NumWorks website swaps out NumPlay and the other apps, and installing NumPlay again swaps it back out. Your progress in each one is kept.
 * **Quit game** in the pause menu asks first: keep racing, go back to the tracks, or quit.
 * On the busiest stretches the picture gets simpler as needed, the far scenery first, then fewer pixels, so that the race keeps going at 30 frames a second, even on the N0110.
-* The ghosts take up to 12 KB in `polytrack_ghosts.sav`. There is no music or sound: the calculator has no speaker.
+* The ghosts take up to 12 KB in `polytrack_saves.py`. There is no music or sound: the calculator has no speaker.
 
 ## Credits
 

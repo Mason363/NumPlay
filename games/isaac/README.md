@@ -32,7 +32,7 @@
 * **Isaac's health as the game keeps it:** red heart containers, soul and black hearts (a black heart lost hurts the whole room), eternal hearts, up to twelve; coins, bombs and keys; pills (thirteen colours, their effects new each run, found out by taking them) and the tarot and playing cards.
 * **Eight characters with Rebirth's stats and starting items:** Isaac, Magdalene (Yum Heart), Cain (Lucky Foot), Judas (The Book of Belial), then, once won, ???, Eve, Samson and Azazel.
 * **The endings:** Mom's, Mom's Heart's, Satan's and Isaac's, and the bosses you've beaten marked on the menu.
-* **Kept like the game keeps a run:** Home (or the pause menu) keeps the run where you are, the next start continues it. Your run and progress are also copied into `isaac_saves.py`, so installing the app again doesn't erase them.
+* **Kept like the game keeps a run:** Home (or the pause menu) keeps the run where you are, the next start continues it. Your run and progress are kept in `isaac_saves.py`, so installing the app again doesn't erase them.
 
 <table>
   <tr>

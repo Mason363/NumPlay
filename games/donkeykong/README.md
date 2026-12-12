@@ -29,7 +29,7 @@
 * **Harder as you go:** the bonus, the barrels and the fires speed up with each level and the longer you stay on a board, up to level 22, the arcade's kill screen.
 * **The scenes:** Kong climbing up with Pauline, How high can you get?, the heart, Kong taking her higher, and Kong's fall when the last rivet goes.
 * **Drawn for the calculator:** new pictures, with the arcade's sizes, poses and colours, and the playfield at its full 224 pixels.
-* **Saved as you go:** Home saves the game and quits, and the next start picks it up paused. Your game and best score are also copied into `donkeykong_saves.py`, so installing the app again doesn't erase it.
+* **Saved as you go:** Home saves the game and quits, and the next start picks it up paused. Your game and best score are kept in `donkeykong_saves.py`, so installing the app again doesn't erase it.
 
 <table>
   <tr>

@@ -28,7 +28,7 @@
 * **Powerups:** coin addict, freeze, magnet and score booster turn up as you climb, and shields from the shop take a hit.
 * **Masks, upgrades, missions and the chest:** 16 masks with their powers, opened by your level and bought with coins, the four powerups' upgrades, three missions at a time, and the chest's wheel.
 * **The game's look:** its own pictures, characters, walls and pixel font, with the colours it gives each zone.
-* **Saved as you go:** Home saves and quits, from anywhere. Your progress is also copied into `tombofthemask_saves.py`, so installing the app again doesn't erase it.
+* **Saved as you go:** Home saves and quits, from anywhere. Your progress is kept in `tombofthemask_saves.py`, so installing the app again doesn't erase it.
 
 <table>
   <tr>

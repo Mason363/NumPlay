@@ -27,7 +27,7 @@
 * **The story:** every conversation with Theo, Granny, Oshiro and Badeline, with their portraits, and the scenes between, from the campfires to the hug in Reflection.
 * **Everything to find:** strawberries, golden strawberries, crystal hearts with their poems, cassettes that unlock the B-sides, the Summit's gems.
 * **The game's look:** its rooms, decorations and backgrounds, from dust bunnies and dream blocks to the Summit's wind, the mountain behind the chapter select and the picture at the end of each chapter.
-* **Saved as you go:** Home saves and quits, and Climb then offers Continue. Your progress is also copied into `celeste_saves.py`, so installing the app again doesn't erase it.
+* **Saved as you go:** Home saves and quits, and Climb then offers Continue. Your progress is kept in `celeste_saves.py`, so installing the app again doesn't erase it.
 
 <table>
   <tr>

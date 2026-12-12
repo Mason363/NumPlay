@@ -29,7 +29,7 @@
 * **The finish:** slow motion, the zoom on the stickman, confetti, then the victory dance.
 * **23 characters:** 14 from the start, and 9 that open on reaching levels 5 to 150, each with its own poses and dance.
 * **The game's look:** Madbox's own pictures, backgrounds, logo and lettering.
-* **Saved as you go:** Home saves and quits, and the level you were on comes back with the same course. Your progress is also copied into `stickmanhook_saves.py`, so installing the app again doesn't erase it.
+* **Saved as you go:** Home saves and quits, and the level you were on comes back with the same course. Your progress is kept in `stickmanhook_saves.py`, so installing the app again doesn't erase it.
 
 <table>
   <tr>

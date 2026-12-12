@@ -28,7 +28,7 @@
 * **Swishes:** no rim touched is a swish, and each swish in a row scores one more. The ball smokes after one and catches fire after two, the hoop throws its stars and bursts.
 * **Balls, wings, hoops and flames:** 26 balls, 10 wings, 9 hoops and 6 flames, unlocked with the game's goals, from scoring 20 to the mystery skins.
 * **The game's look:** its ball, wings, hoops in their back and front halves with the ball between, flames, stars and brick wall, and its Lilita One lettering.
-* **Saved as you go:** best score, goals, skins and challenges. Home saves and quits. It is all copied into `flappydunk_saves.py` too, so installing the app again doesn't erase it, and the first Flappy Dunk's best score and balls carry over.
+* **Saved as you go:** best score, goals, skins and challenges. Home saves and quits. It is all kept in `flappydunk_saves.py`, so installing the app again doesn't erase it, and the first Flappy Dunk's best score and balls carry over.
 
 <table>
   <tr>
