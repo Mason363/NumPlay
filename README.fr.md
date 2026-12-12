@@ -1,4 +1,4 @@
-<!-- README.md translated: c7538e474c89f23d7bab8e2f4a7d58b6451461d1 -->
+<!-- README.md translated: 31d726a21dc8eeb525e3cf380b450bd715144624 -->
 <p align="center">
   <img src="docs/media/icon.png" width="96" alt="Icône de NumPlay">
 </p>
@@ -384,10 +384,10 @@ Puis lis **[Make your own NumWorks game](docs/make-a-game.md)** (en anglais). Po
 - [x] Mr. Bullet
 - [x] NumPico, pour les cartouches PICO-8
 - [x] Moto X3M
+- [x] Among Us, contre des bots
 
 </details>
 
-- [x] Among Us, contre des bots
 - [x] 2 3 4 Player Games, avec des équipes
 - [x] Deltarune : le Field, le Great Board et le début de la Forest
 - [x] Hollow Knight: Fungal Wastes
@@ -397,6 +397,7 @@ Puis lis **[Make your own NumWorks game](docs/make-a-game.md)** (en anglais). Po
 - [x] Retro-Go : Game & Watch et Mega Drive
 - [x] Ragdoll Archers
 - [x] Brawl Stars, contre des bots
+- [x] NumView : tes fichiers réunis dans une seule app
 - [ ] Hollow Knight : plus d'Hallownest après Mantis Village
 - [ ] Zombie Tsunami
 - [ ] Deltarune : la suite du chapitre 1, et chaque chapitre suivant
@@ -430,7 +431,6 @@ Puis lis **[Make your own NumWorks game](docs/make-a-game.md)** (en anglais). Po
 - [ ] Bowmasters, à deux ou contre un bot
 - [ ] Castle Crush, contre des bots
 - [ ] Retro-Go : SNES
-- [ ] NumView : tes fichiers réunis dans une seule app
 - [ ] My Little Universe
 - [ ] Hollow Knight: Godhome
 - [ ] Hill Climb Racing : les niveaux et véhicules ajoutés après la version 1.10.2

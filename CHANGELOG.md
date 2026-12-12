@@ -2,6 +2,10 @@
 
 What's new in each version of NumPlay. Every file of every version is on the [downloads page](https://github.com/Mason363/NumPlay/releases).
 
+## 1.24.42: Your files in one app
+
+- **NumPlay Studio:** your pictures, PDFs, videos and books go in one app, listed on the calculator, and take much less space.
+
 ## 1.24.41: Fixes from issue #600
 
 - **Deltarune:** the school's cutscenes, the Dark World's walls and puzzles, Lancer's chase, Castle Town and the Great Door as the original's.

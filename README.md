@@ -383,10 +383,10 @@ Then read **[Make your own NumWorks game](docs/make-a-game.md)**. To help with N
 - [x] Mr. Bullet
 - [x] NumPico, for PICO-8 carts
 - [x] Moto X3M
+- [x] Among Us, against bots
 
 </details>
 
-- [x] Among Us, against bots
 - [x] 2 3 4 Player Games, with teams
 - [x] Deltarune: the Field, the Great Board and the start of the Forest
 - [x] Hollow Knight: Fungal Wastes
@@ -396,6 +396,7 @@ Then read **[Make your own NumWorks game](docs/make-a-game.md)**. To help with N
 - [x] Retro-Go: Game & Watch and Mega Drive
 - [x] Ragdoll Archers
 - [x] Brawl Stars, against bots
+- [x] NumView: your files together in one app
 - [ ] Hollow Knight: more of Hallownest past Mantis Village
 - [ ] Zombie Tsunami
 - [ ] Deltarune: the rest of Chapter 1, and each later chapter
@@ -429,7 +430,6 @@ Then read **[Make your own NumWorks game](docs/make-a-game.md)**. To help with N
 - [ ] Bowmasters, for two players or against a bot
 - [ ] Castle Crush, against bots
 - [ ] Retro-Go: SNES
-- [ ] NumView: your files together in one app
 - [ ] My Little Universe
 - [ ] Hollow Knight: Godhome
 - [ ] Hill Climb Racing: the stages and vehicles added after version 1.10.2
