@@ -173,3 +173,6 @@ Based on Mr Bullet by Lion Studios	改编自 Lion Studios 的 Mr Bullet
 Cat Ninja	Cat Ninja
 Wall jumps, traps and 50 crystals	蹬墙跳、陷阱和50颗水晶
 Based on Cat Ninja by Richman Stewart	改编自 Richman Stewart 的 Cat Ninja
+Donkey Kong	大金刚
+Climb the girders and save Pauline	爬上钢梁，救出宝琳
+Based on Donkey Kong by Nintendo	改编自任天堂的《大金刚》

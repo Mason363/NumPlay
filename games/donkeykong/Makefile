@@ -13,12 +13,17 @@ BUILD_DIR = output
 L = ../../launcher/src
 
 SRC = src/main.c src/sim.c src/draw.c src/save.c src/plat_eadk.c
-HEADERS = $(wildcard src/*.h) ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h $(L)/gfx.h $(L)/np.h $(L)/font.h
+HEADERS = $(wildcard src/*.h) ../common/epsilon_app.h ../common/epsilon_files.h $(L)/gfx.h $(L)/np.h $(L)/font.h \
+  ../common/np_text.h $(wildcard src/*.h) ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h $(L)/gfx.h $(L)/np.h $(L)/font.h
+# (in French or Chinese, tools/lang.py's letters for its texts)
+XFONT = $(wildcard lang/xfont.h)
+XFONT_FLAG = $(if $(XFONT),-DNP_XFONT='"$(CURDIR)/$(XFONT)"')
+HEADERS += $(XFONT) $(wildcard src/*.h) ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h $(L)/gfx.h $(L)/np.h $(L)/font.h
 
 CFLAGS = -std=gnu11 $(shell $(NWLINK) eadk-cflags-device) -DPLATFORM_DEVICE=1 -DEPSILON_XL=1
 CFLAGS += -Os -Wall -Wextra -Wno-unused-parameter -fno-math-errno
 CFLAGS += -fno-tree-loop-distribute-patterns -flto -fno-fat-lto-objects -fwhole-program -fvisibility=internal
-CFLAGS += -ffunction-sections -fdata-sections
+CFLAGS += -ffunction-sections -fdata-sections $(XFONT_FLAG)
 LDFLAGS = -Wl,--relocatable -nostartfiles --specs=nano.specs
 LDFLAGS += -Wl,-e,main -Wl,-u,eadk_app_name -Wl,-u,eadk_app_icon -Wl,-u,eadk_api_level
 LDFLAGS += -Wl,--gc-sections -flinker-output=nolto-rel
@@ -45,7 +50,7 @@ $(BUILD_DIR):
 
 # on a computer: tests/play.c runs the game with scripted keys, checks it and saves pictures
 HOST_FLAGS = -std=gnu11 -O2 -g -Wall -Wextra -Wno-unused-parameter -Isrc -DHOST \
-  -fsanitize=address,undefined -fno-sanitize-recover=undefined
+  -fsanitize=address,undefined -fno-sanitize-recover=undefined $(XFONT_FLAG)
 host: build/play
 build/play: $(filter-out src/plat_eadk.c,$(SRC)) tests/play.c $(HEADERS) $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c
 	$(Q) mkdir -p build

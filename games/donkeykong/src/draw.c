@@ -9,6 +9,7 @@
 #include "draw.h"
 #include "art.h"
 #include "rom.h"
+#include "../../common/np_text.h"
 
 #define PX 96 /* the play area's left edge */
 #define WHITE HEX(0xFFFFFF)
@@ -58,6 +59,46 @@ static void glyph_at(int x, int y, int index, color_t c, int scale) {
   }
 }
 
+#if NP_TEXT_EXTRA
+/* (translations: UTF-8, a line break goes 10 pixels down, and Chinese letters are Fusion Pixel's, made bold as the
+   arcade's letters are, each column doubled to the right, and centred on the 8-pixel cells' line) */
+typedef struct {
+  color_t c;
+} xpen_t;
+static void xplot(int x, int y, void *ctx) {
+  if (y < gfx_y0 || y >= gfx_y1) return;
+  for (int k = 0; k < 2; k++)
+    if ((unsigned)(x + k) < SCREEN_W) row_at(y)[x + k] = ((xpen_t *)ctx)->c;
+}
+static int atext_width(const char *s, int scale) {
+  int w = 0, best = 0;
+  while (*s) {
+    uint32_t cp = np_utf8(&s);
+    if (cp == '\n') best = w > best ? w : best, w = 0;
+    else w += np_xglyph(cp) && cp >= 0x2E80 ? np_xadvance(cp, scale) + 2 * scale : 8 * scale;
+  }
+  return w > best ? w : best;
+}
+static void atext(int x, int y, const char *s, color_t c, int scale) {
+  int x0 = x;
+  xpen_t pen = {c};
+  while (*s) {
+    uint32_t cp = np_utf8(&s);
+    if (cp == '\n') {
+      x = x0, y += 10 * scale;
+      continue;
+    }
+    if (np_xglyph(cp) && cp >= 0x2E80) {
+      if (y - 3 * scale < gfx_y1 && y + 10 * scale > gfx_y0) np_xdraw(cp, x, y - 3 * scale, scale, xplot, &pen);
+      x += np_xadvance(cp, scale) + 2 * scale;
+      continue;
+    }
+    const char *p = cp < 128 ? strchr(dk_font_chars, (int)cp) : 0;
+    if (cp != ' ' && p && y < gfx_y1 && y + 8 * scale > gfx_y0) glyph_at(x, y, (int)(p - dk_font_chars), c, scale);
+    x += 8 * scale;
+  }
+}
+#else
 static void atext(int x, int y, const char *s, color_t c, int scale) {
   if (y >= gfx_y1 || y + 8 * scale <= gfx_y0) return;
   for (; *s; s++, x += 8 * scale) {
@@ -65,6 +106,7 @@ static void atext(int x, int y, const char *s, color_t c, int scale) {
     if (*s != ' ' && p) glyph_at(x, y, (int)(p - dk_font_chars), c, scale);
   }
 }
+#endif
 
 /* ---------------------------------------------------------------- tiles */
 
@@ -246,7 +288,7 @@ static void digits_from(int x, int y, const uint16_t *cells, int n, int scale, c
 }
 
 static void keyline(int y) {
-  static const char *const keys[3][2] = {{"OK", "jump"}, {"arrows", "move"}, {"Back", "pause"}};
+  static const char *const keys[3][2] = {{T("OK"), T("jump")}, {T("arrows"), T("move")}, {T("Back"), T("pause")}};
   for (int i = 0; i < 3; i++) {
     gfx_text(&np_font_small, 8, y + i * 15, keys[i][0], WHITE, 256);
     gfx_text(&np_font_small, 8 + gfx_text_width(&np_font_small, keys[i][0]) + 5, y + i * 15, keys[i][1], MUTED, 256);
@@ -259,10 +301,14 @@ static void panel(void) {
   const bank_t *bk = &banks[bank()];
   static const uint16_t score[6] = {0x7781, 0x7761, 0x7741, 0x7721, 0x7701, 0x76E1};
   static const uint16_t high[6] = {0x7641, 0x7621, 0x7601, 0x75E1, 0x75C1, 0x75A1};
-  if (DK_VRAM(G, 0x7740) != 0x10) atext(8, 8, "1UP", HEX(0xFF2000), 1);
+  if (DK_VRAM(G, 0x7740) != 0x10) atext(8, 8, T("1UP"), HEX(0xFF2000), 1);
   digits_from(8, 20, score, 6, 1, WHITE);
+#if NP_TEXT_EXTRA
+  atext(8, 38, T("HIGH\nSCORE"), HEX(0xFF2000), 1);
+#else
   atext(8, 38, "HIGH", HEX(0xFF2000), 1);
   atext(8, 48, "SCORE", HEX(0xFF2000), 1);
+#endif
   digits_from(8, 60, high, 6, 1, WHITE);
   if (DK_VRAM(G, 0x7465) == 0x8D) { /* the BONUS box, as the board draws it */
     color_t box = HEX(bk->box);
@@ -270,15 +316,24 @@ static void panel(void) {
     gfx_fill(6, 116, 84, 2, box);
     gfx_fill(6, 80, 2, 38, box);
     gfx_fill(88, 80, 2, 38, box);
+#if NP_TEXT_EXTRA
+    atext(48 - atext_width(T("BONUS"), 1) / 2, 86, T("BONUS"), HEX(bk->bonus), 1);
+#else
     atext(28, 86, "BONUS", HEX(bk->bonus), 1);
+#endif
     static const uint16_t bonus[4] = {0x74E6, 0x74C6, 0x74A6, 0x7486};
     bool red = DK_VRAM(G, 0x74C6) >= 0x70;
     digits_from(16, 98, bonus, 4, 2, red ? HEX(0xFF2000) : WHITE);
   }
   if (DK_VRAM(G, 0x7503) == 0x1C) {
     static const uint16_t lv[2] = {0x74C3, 0x74A3};
+#if NP_TEXT_EXTRA
+    atext(8, 128, T("L="), HEX(bk->level), 1);
+    digits_from(8 + atext_width(T("L="), 1), 128, lv, 2, 1, HEX(bk->level));
+#else
     atext(8, 128, "L=", HEX(bk->level), 1);
     digits_from(24, 128, lv, 2, 1, HEX(bk->level));
+#endif
   }
   for (int i = 0; i < 6; i++) /* a little Mario for each life left */
     if (DK_VRAM(G, 0x7783 - i * 0x20) == 0xFF) {
@@ -334,23 +389,40 @@ static void title(void) {
   }
   G = keep;
   gfx_fill(0, gfx_y0, PX, gfx_y1 - gfx_y0, INK);
+#if NP_TEXT_EXTRA
+  atext(8, 8, T("HIGH\nSCORE"), HEX(0xFF2000), 1);
+#else
   atext(8, 8, "HIGH", HEX(0xFF2000), 1);
   atext(8, 18, "SCORE", HEX(0xFF2000), 1);
+#endif
   char b[12];
   uint32_t v = W->best < 7650 ? 7650 : W->best;
   for (int i = 5; i >= 0; i--) b[i] = (char)('0' + v % 10), v /= 10;
   b[6] = 0;
   atext(8, 30, b, WHITE, 1);
   if (W->best_level) {
-    atext(8, 50, "BEST L=", HEX(0x2020FF), 1);
+    atext(8, 50, T("BEST L="), HEX(0x2020FF), 1);
     b[0] = (char)('0' + W->best_level / 10 % 10), b[1] = (char)('0' + W->best_level % 10), b[2] = 0;
+#if NP_TEXT_EXTRA
+    atext(8 + atext_width(T("BEST L="), 1), 50, b, HEX(0x2020FF), 1);
+#else
     atext(64, 50, b, HEX(0x2020FF), 1);
+#endif
   }
+#if NP_TEXT_EXTRA
+  if ((W->clock / 32) & 1) atext(PX + 104 - atext_width(T("PRESS OK"), 1) / 2, 200, T("PRESS OK"), WHITE, 1);
+  static const char *const keys[2][2] = {{T("OK"), T("play")}, {T("Back"), T("quit")}};
+  for (int i = 0; i < 2; i++) {
+    gfx_text(&np_font_small, 8, 196 + i * 15, keys[i][0], WHITE, 256);
+    gfx_text(&np_font_small, 8 + gfx_text_width(&np_font_small, keys[i][0]) + 5, 196 + i * 15, keys[i][1], MUTED, 256);
+  }
+#else
   if ((W->clock / 32) & 1) atext(PX + 72, 200, "PRESS OK", WHITE, 1);
   gfx_text(&np_font_small, 8, 196, "OK", WHITE, 256);
   gfx_text(&np_font_small, 30, 196, "play", MUTED, 256);
   gfx_text(&np_font_small, 8, 211, "Back", WHITE, 256);
   gfx_text(&np_font_small, 39, 211, "quit", MUTED, 256);
+#endif
 }
 
 /* ---------------------------------------------------------------- menus */
@@ -370,21 +442,21 @@ static void choice(int y, const char *s, bool on) {
 
 static void pause_menu(void) {
   card(56, 128);
-  gfx_text_center(&np_font_title, PX + 112, 84, "PAUSED", WHITE, 256);
-  static const char *const items[4] = {"Resume", "New game", "How to play", "Quit game"};
+  gfx_text_center(&np_font_title, PX + 112, 84, T("PAUSED"), WHITE, 256);
+  static const char *const items[4] = {T("Resume"), T("New game"), T("How to play"), T("Quit game")};
   for (int i = 0; i < 4; i++) choice(110 + i * 20, items[i], W->sel == i);
 }
 
 static void confirm_menu(void) {
   card(80, 84);
-  gfx_text_center(&np_font_body, PX + 112, 106, W->confirm ? "Quit this game?" : "Start a new game?", WHITE, 256);
-  choice(132, "No", W->sel == 0);
-  choice(150, "Yes", W->sel == 1);
+  gfx_text_center(&np_font_body, PX + 112, 106, W->confirm ? T("Quit this game?") : T("Start a new game?"), WHITE, 256);
+  choice(132, T("No"), W->sel == 0);
+  choice(150, T("Yes"), W->sel == 1);
 }
 
 static void over_menu(void) {
   card(52, 136);
-  gfx_text_center(&np_font_title, PX + 112, 80, "GAME OVER", WHITE, 256);
+  gfx_text_center(&np_font_title, PX + 112, 80, T("GAME OVER"), WHITE, 256);
   char b[16];
   uint32_t v = dk_score(G);
   int n = 0;
@@ -396,31 +468,36 @@ static void over_menu(void) {
   }
   b[n] = 0;
   gfx_text_center(&np_font_title, PX + 112, 110, b, FOCUS, 256);
-  if (W->new_best) gfx_text_center(&np_font_body, PX + 112, 128, "New best!", WHITE, 256);
-  choice(152, "Play again", W->sel == 0);
-  choice(172, "Title", W->sel == 1);
+  if (W->new_best) gfx_text_center(&np_font_body, PX + 112, 128, T("New best!"), WHITE, 256);
+  choice(152, T("Play again"), W->sel == 0);
+  choice(172, T("Title"), W->sel == 1);
 }
 
 static void guide(void) {
   gfx_fill(0, gfx_y0, SCREEN_W, gfx_y1 - gfx_y0, INK);
-  gfx_text_center(&np_font_title, SCREEN_W / 2, 30, "How to play", WHITE, 256);
+  gfx_text_center(&np_font_title, SCREEN_W / 2, 30, T("How to play"), WHITE, 256);
   static const char *const lines[] = {
-      "Climb to Pauline. Donkey Kong throws barrels,",
-      "fires chase you, pies ride the belts,",
-      "springs bounce over the elevators.",
-      "On 100m, walk over all eight rivets.",
-      "Jump over a barrel or a fire for points,",
-      "grab a hammer to smash them (no jumping then).",
-      "Falling too far, or the bonus running out, costs a life.",
+      T("Climb to Pauline. Donkey Kong throws barrels,"),
+      T("fires chase you, pies ride the belts,"),
+      T("springs bounce over the elevators."),
+      T("On 100m, walk over all eight rivets."),
+      T("Jump over a barrel or a fire for points,"),
+      T("grab a hammer to smash them (no jumping then)."),
+      T("Falling too far, or the bonus running out, costs a life."),
   };
   for (int i = 0; i < 7; i++) gfx_text_center(&np_font_small, SCREEN_W / 2, 58 + i * 16, lines[i], HEX(0xE6EBF2), 256);
   static const char *const keys[4][2] = {
-      {"arrows", "walk, climb ladders"}, {"OK, EXE", "jump"}, {"Back", "pause"}, {"Home", "save and quit"}};
+      {T("arrows"), T("walk, climb ladders")}, {T("OK, EXE"), T("jump")}, {T("Back"), T("pause")}, {T("Home"), T("save and quit")}};
+#if NP_TEXT_EXTRA
+  const int ky = 178; /* (a little higher: room for Chinese letters over OK to go on) */
+#else
+  const int ky = 184;
+#endif
   for (int i = 0; i < 4; i++) {
-    gfx_text_right(&np_font_body, 140, 184 + i * 14, keys[i][0], WHITE, 256);
-    gfx_text(&np_font_small, 152, 184 + i * 14, keys[i][1], MUTED, 256);
+    gfx_text_right(&np_font_body, 140, ky + i * 14, keys[i][0], WHITE, 256);
+    gfx_text(&np_font_small, 152, ky + i * 14, keys[i][1], MUTED, 256);
   }
-  gfx_text_center(&np_font_small, SCREEN_W / 2, 236, "OK to go on", FOCUS, 256);
+  gfx_text_center(&np_font_small, SCREEN_W / 2, 236, T("OK to go on"), FOCUS, 256);
 }
 
 /* ---------------------------------------------------------------- the frame */

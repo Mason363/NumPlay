@@ -174,3 +174,6 @@ Based on Mr Bullet by Lion Studios	D'après Mr Bullet de Lion Studios
 Cat Ninja	Cat Ninja
 Wall jumps, traps and 50 crystals	Sauts muraux, pièges et 50 cristaux
 Based on Cat Ninja by Richman Stewart	D'après Cat Ninja de Richman Stewart
+Donkey Kong	Donkey Kong
+Climb the girders and save Pauline	Grimpe les poutres et sauve Pauline
+Based on Donkey Kong by Nintendo	D'après Donkey Kong de Nintendo

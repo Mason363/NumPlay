@@ -1,0 +1,40 @@
+# Donkey Kong in French: the English text as in the source, a tab, the translation (see tools/lang.py).
+1UP	1UP
+HIGH\nSCORE	MEILLEUR\nSCORE
+BONUS	BONUS
+L=	NIV=
+BEST L=	NIV. MAX=
+PRESS OK	APPUIE SUR OK
+OK	OK
+play	jouer
+Back	Retour
+quit	quitter
+jump	sauter
+arrows	flèches
+move	bouger
+pause	pause
+PAUSED	PAUSE
+Resume	Reprendre
+New game	Nouvelle partie
+How to play	Comment jouer
+Quit game	Quitter le jeu
+Quit this game?	Quitter cette partie ?
+Start a new game?	Nouvelle partie ?
+No	Non
+Yes	Oui
+GAME OVER	FIN DE PARTIE
+New best!	Nouveau record !
+Play again	Rejouer
+Title	Titre
+Climb to Pauline. Donkey Kong throws barrels,	Grimpe jusqu'à Pauline. Donkey Kong lance des tonneaux,
+fires chase you, pies ride the belts,	les flammes te poursuivent, les tartes roulent sur les tapis,
+springs bounce over the elevators.	les ressorts rebondissent par-dessus les ascenseurs.
+On 100m, walk over all eight rivets.	Sur 100m, marche sur les huit rivets.
+Jump over a barrel or a fire for points,	Saute par-dessus un tonneau ou une flamme pour des points,
+grab a hammer to smash them (no jumping then).	prends un marteau pour les écraser (sans sauter alors).
+Falling too far, or the bonus running out, costs a life.	Tomber de trop haut, ou le bonus à zéro, coûte une vie.
+walk, climb ladders	marcher, grimper aux échelles
+OK, EXE	OK, EXE
+Home	Accueil
+save and quit	sauver et quitter
+OK to go on	OK pour continuer

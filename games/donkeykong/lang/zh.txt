@@ -1,0 +1,40 @@
+# Donkey Kong in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py).
+1UP	1UP
+HIGH\nSCORE	最高分
+BONUS	奖励
+L=	关=
+BEST L=	最佳关=
+PRESS OK	按 OK 开始
+OK	OK
+play	开始
+Back	返回
+quit	退出
+jump	跳
+arrows	方向键
+move	移动
+pause	暂停
+PAUSED	暂停
+Resume	继续
+New game	新游戏
+How to play	玩法
+Quit game	退出游戏
+Quit this game?	退出这局游戏？
+Start a new game?	开始新游戏？
+No	否
+Yes	是
+GAME OVER	游戏结束
+New best!	新纪录！
+Play again	再玩一次
+Title	标题画面
+Climb to Pauline. Donkey Kong throws barrels,	爬到宝琳身边。大金刚会扔木桶，
+fires chase you, pies ride the belts,	火焰会追你，馅饼在传送带上移动，
+springs bounce over the elevators.	弹簧会从升降台上方弹过。
+On 100m, walk over all eight rivets.	在100m关，走过全部八个铆钉。
+Jump over a barrel or a fire for points,	跳过木桶或火焰可得分，
+grab a hammer to smash them (no jumping then).	拿起锤子可砸碎它们（此时不能跳）。
+Falling too far, or the bonus running out, costs a life.	从太高处摔下，或奖励分归零，都会失去一条命。
+walk, climb ladders	行走、爬梯子
+OK, EXE	OK、EXE
+Home	主页
+save and quit	保存并退出
+OK to go on	按 OK 继续
