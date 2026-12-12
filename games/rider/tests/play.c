@@ -1,6 +1,6 @@
 /* Rider on a computer, for tests and pictures (make host, make test).
  *   play test            the bike against the game's numbers, a level ridden to its end with the keys, a crash,
- *                        the endless run, saves (kept, damaged, from the copy) and random keys
+ *                        the endless run, saves (a line of the script, damaged, taken in) and random keys
  *   play docs DIR        the README's pictures (DIR/<name>.ppm)
  *   play film DIR        the frames of the README's GIF (DIR/<n>.ppm, 30 a second) */
 
@@ -40,7 +40,9 @@ static struct {
   uint32_t len;
   bool on;
 } files[4];
+static bool storage_full;
 bool plat_save(const char *name, const void *data, uint32_t len) {
+  if (storage_full) return false;
   int k = -1;
   for (int i = 0; i < 4; i++)
     if (files[i].on && !strcmp(files[i].name, name)) k = i;
@@ -60,16 +62,21 @@ static uint8_t *file_of(const char *name, uint32_t *len) {
     if (files[i].on && !strcmp(files[i].name, name)) return *len = files[i].len, files[i].data;
   return 0;
 }
-static void forget(const char *name) {
+bool plat_remove(const char *name) {
   for (int i = 0; i < 4; i++)
     if (files[i].on && !strcmp(files[i].name, name)) files[i].on = false;
+  return true;
 }
-/* the copy as the game wrote it before, under a longer head */
+#define forget plat_remove
+#define NP_SAVES_IMPL
+#define NP_SAVES_PLAT
+#include "../../common/np_saves.h"
+/* the script under a longer head, as the game wrote it before */
 static void old_copy(const char *head) {
   static uint8_t buf[sizeof files[0].data];
   uint32_t n, at = 1, hl = (uint32_t)strlen(head);
   const uint8_t *c = file_of(COPY_NAME, &n);
-  while (at + 1 < n && !(c[at] == '#' && c[at + 1] == '>')) at++;
+  while (at + 1 < n && !(c[at] == '#' && (c[at + 1] == '>' || c[at + 1] == '='))) at++;
   buf[0] = 0, memcpy(buf + 1, head, hl), memcpy(buf + 1 + hl, c + at, n - at);
   plat_save(COPY_NAME, buf, 1 + hl + n - at);
 }
@@ -390,31 +397,36 @@ static void test_app(void) {
     rnd = 77 + (uint32_t)s * 1013, frame_no = 0, quit_at = 400 + lcg() % 2000, script = rnd_keys;
     rider_main();
     uint32_t n;
-    const uint8_t *d = file_of(SAVE_NAME, &n);
-    CHECK(d && n == sizeof(save_t), "saved on Home (%d)", s);
-    if (d) {
-      save_t t;
-      memcpy(&t, d, sizeof t);
-      CHECK(save_ok(&t), "the save reads back (%d)", s);
-    }
+    save_t t;
+    CHECK(np_save_read(COPY_NAME, SAVE_NAME, &t, sizeof t) == sizeof t && !file_of(SAVE_NAME, &n), "saved on Home (%d)", s);
+    CHECK(save_ok(&t), "the save reads back (%d)", s);
   }
-  /* damaged: the copy in rider_saves.py brings it back */
+  /* a damaged file of its own: the line read */
   uint32_t n;
-  uint8_t *d = file_of(SAVE_NAME, &n);
   save_t before;
-  memcpy(&before, d, sizeof before);
+  np_save_read(COPY_NAME, SAVE_NAME, &before, sizeof before);
   before.gems = 4321;
   sv = before, save();
-  d = file_of(SAVE_NAME, &n), d[10] ^= 0x55;
+  save_t bad = sv;
+  ((uint8_t *)&bad)[10] ^= 0x55;
+  plat_save(SAVE_NAME, &bad, sizeof bad);
   load();
-  CHECK(sv.gems == 4321, "a damaged save comes back from the copy (%u)", (unsigned)sv.gems);
-  forget(SAVE_NAME);
+  CHECK(sv.gems == 4321, "a damaged file: the line read (%u)", (unsigned)sv.gems);
+  /* an older version's file: read, then taken in */
+  bad = sv;
+  forget(COPY_NAME);
+  plat_save(SAVE_NAME, &bad, sizeof bad);
+  sv.gems = 0;
   load();
-  CHECK(sv.gems == 4321, "a lost save comes back from the copy (%u)", (unsigned)sv.gems);
+  CHECK(sv.gems == 4321 && !file_of(SAVE_NAME, &n), "an older version's file: read, taken in (%u)", (unsigned)sv.gems);
   old_copy("# Rider keeps a copy of your game here,\n# so that installing it again doesn't erase it.\n");
   sv.gems = 0;
   load();
-  CHECK(sv.gems == 4321, "a lost save comes back from an older copy (%u)", (unsigned)sv.gems);
+  CHECK(sv.gems == 4321, "a script under an older head (%u)", (unsigned)sv.gems);
+  /* a full storage: what was there stays */
+  sv.gems = 7, storage_full = true, save(), storage_full = false;
+  load();
+  CHECK(sv.gems == 4321, "a full storage: what was there stays (%u)", (unsigned)sv.gems);
   forget(COPY_NAME), forget(SAVE_NAME);
   load();
   CHECK(sv.gems == 0 && owned(0), "nothing left: a fresh start");

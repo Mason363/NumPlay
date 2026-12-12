@@ -14,6 +14,7 @@
 #include <string.h>
 #include "gfx.h"
 #include "plat.h"
+#include "../../common/np_saves.h"
 #include "rider.h"
 #include "data.h"
 
@@ -61,52 +62,11 @@ static bool save_ok(const save_t *s) {
   return (s->owned[s->bike >> 3] >> (s->bike & 7)) & 1;
 }
 
-static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-#define TAG "#>" SAVE_NAME ":" /* the copy's line (found anywhere: an older copy has a longer head) */
-static const char head[] = TAG;
-static uint8_t copy[1 + sizeof head + (sizeof(save_t) + 2) / 3 * 4 + 2];
+static bool file_ok(const void *d, uint32_t n) { return n == sizeof(save_t) && save_ok(d); }
 
 static void save(void) {
   sv.sum = fnv(&sv, offsetof(save_t, sum));
-  plat_save(SAVE_NAME, &sv, sizeof sv);
-  uint8_t *p = copy;
-  const uint8_t *f = (const uint8_t *)&sv;
-  *p++ = 0; /* (a script's first byte: not imported) */
-  memcpy(p, head, sizeof head - 1), p += sizeof head - 1;
-  for (uint32_t i = 0; i < sizeof sv; i += 3, p += 4) {
-    uint32_t left = sizeof sv - i;
-    uint32_t v = (uint32_t)f[i] << 16 | (left > 1 ? (uint32_t)f[i + 1] << 8 : 0) | (left > 2 ? f[i + 2] : 0);
-    p[0] = (uint8_t)b64[v >> 18 & 63], p[1] = (uint8_t)b64[v >> 12 & 63];
-    p[2] = left > 1 ? (uint8_t)b64[v >> 6 & 63] : '=', p[3] = left > 2 ? (uint8_t)b64[v & 63] : '=';
-  }
-  *p++ = '\n';
-  *p++ = 0; /* (a script's text ends with a zero) */
-  plat_save(COPY_NAME, copy, (uint32_t)(p - copy));
-}
-static int b64v(uint8_t c) {
-  for (int i = 0; i < 64; i++)
-    if ((uint8_t)b64[i] == c) return i;
-  return c == '=' ? 0 : -1;
-}
-static bool copy_read(save_t *out) {
-  uint32_t n;
-  const uint8_t *c = plat_load(COPY_NAME, &n);
-  if (!c) return false;
-  const uint32_t hl = sizeof TAG - 1, m = (sizeof(save_t) + 2) / 3 * 4;
-  for (uint32_t i = 0; i + hl + m <= n; i++) {
-    if (memcmp(c + i, head + sizeof head - sizeof TAG, hl)) continue;
-    const uint8_t *l = c + i + hl;
-    uint8_t buf[(sizeof(save_t) + 2) / 3 * 3];
-    for (uint32_t k = 0; k < m; k += 4) {
-      int v0 = b64v(l[k]), v1 = b64v(l[k + 1]), v2 = b64v(l[k + 2]), v3 = b64v(l[k + 3]);
-      if (v0 < 0 || v1 < 0 || v2 < 0 || v3 < 0) return false;
-      uint32_t w = (uint32_t)(v0 << 18 | v1 << 12 | v2 << 6 | v3);
-      buf[k / 4 * 3] = (uint8_t)(w >> 16), buf[k / 4 * 3 + 1] = (uint8_t)(w >> 8), buf[k / 4 * 3 + 2] = (uint8_t)w;
-    }
-    memcpy(out, buf, sizeof *out);
-    return save_ok(out);
-  }
-  return false;
+  np_save_write(COPY_NAME, SAVE_NAME, &sv, sizeof sv);   /* (a line of rider_saves.py: games/common/np_saves.h) */
 }
 static void fresh(void) {
   memset(&sv, 0, sizeof sv);
@@ -114,15 +74,9 @@ static void fresh(void) {
   own(0);
 }
 static void load(void) {
-  uint32_t n;
-  const uint8_t *d = plat_load(SAVE_NAME, &n);
   static save_t t;
-  if (d && n == sizeof t) {
-    memcpy(&t, d, sizeof t);
-    if (save_ok(&t)) { sv = t; return; }
-  }
-  if (copy_read(&t)) { sv = t; return; }
-  fresh();
+  if (np_save_load(COPY_NAME, SAVE_NAME, &t, sizeof t, file_ok) >= 0) sv = t;
+  else fresh();
 }
 
 /* ---------------------------------------------------------------- bikes, colours, gifts */

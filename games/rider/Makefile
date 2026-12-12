@@ -21,7 +21,7 @@ GAMESRC ?= $(HOME)/Documents/Assets/gamesrc/rider
 
 SRC = src/main.c src/game.c src/draw.c src/plat_eadk.c $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c
 HEADERS = src/rider.h src/data.h src/plat.h src/phys.h $(L)/gfx.h $(L)/font.h $(L)/np.h ../common/epsilon_app.h \
-  ../common/epsilon_files.h ../common/np_text.h
+  ../common/epsilon_files.h ../common/np_saves.h ../common/np_text.h
 BOX2D = $(wildcard src/Box2D/*/*.cpp src/Box2D/*/*/*.cpp)
 BOX2D_H = $(wildcard src/Box2D/*/*.h src/Box2D/*/*/*.h)
 PHYS = src/phys.cpp $(BOX2D)
