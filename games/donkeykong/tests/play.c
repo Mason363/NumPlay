@@ -37,7 +37,9 @@ void plat_begin(void) {}
 int plat_end(void) { return 0; }
 
 static struct { char name[32]; uint8_t data[8192]; uint32_t len; bool on; } files[4];
+static bool storage_full;
 bool plat_save(const char *name, const void *data, uint32_t len) {
+  if (storage_full) return false;
   int k = -1;
   for (int i = 0; i < 4; i++)
     if (files[i].on && !strcmp(files[i].name, name)) k = i;
@@ -52,10 +54,15 @@ const uint8_t *plat_load(const char *name, uint32_t *len) {
     if (files[i].on && !strcmp(files[i].name, name)) return *len = files[i].len, files[i].data;
   return 0;
 }
-static void forget(const char *name) {
+bool plat_remove(const char *name) {
   for (int i = 0; i < 4; i++)
     if (files[i].on && !strcmp(files[i].name, name)) files[i].on = false;
+  return true;
 }
+#define forget plat_remove
+#define NP_SAVES_IMPL
+#define NP_SAVES_PLAT
+#include "../../common/np_saves.h"
 
 static void shot(const char *path) {
   FILE *f = fopen(path, "wb");
@@ -539,20 +546,36 @@ static void saves(void) {
     dk_tick(&s, j), dk_tick(&back, j);
   }
   CHECK(!memcmp(back.ram, s.ram, DK_SNAP) && !memcmp(back.vram, s.vram, 0x400), "the game went another way after loading");
-  /* the file gone: the copy in the script brings it back */
-  forget(DK_SAVE_NAME);
+  uint32_t n, m;
+  CHECK(!plat_load(DK_SAVE_NAME, &m) && plat_load(DK_COPY_NAME, &m), "a line of donkeykong_saves.py, no file");
+  static uint8_t keep[DK_SAVE_MAX], bad[DK_SAVE_MAX];
+  n = (uint32_t)np_save_read(DK_COPY_NAME, DK_SAVE_NAME, keep, sizeof keep);
+  /* an older version's file (its copy in the script): read, then taken in */
+  dk_profile o = p;
+  o.best = 500;
+  save_write(&o, 0);
+  plat_save(DK_SAVE_NAME, keep, n);
   memset(&q, 0, sizeof q);
   save_load(&q, &back);
-  CHECK(q.best == 12300 && q.has_run, "from the copy");
-  uint32_t n;
-  CHECK(plat_load(DK_SAVE_NAME, &n) != 0, "the save restored from the copy");
-  /* every byte damaged in turn: refused, never a crash */
-  forget(DK_COPY_NAME);
-  save_write(&p, &s);
-  forget(DK_COPY_NAME);
-  static uint8_t keep[DK_SAVE_MAX], bad[DK_SAVE_MAX];
-  const uint8_t *d = plat_load(DK_SAVE_NAME, &n);
-  memcpy(keep, d, n);
+  CHECK(q.best == 12300 && q.has_run && !plat_load(DK_SAVE_NAME, &m), "an older version's file: read, taken in");
+  /* a damaged file of its own: the line read */
+  memcpy(bad, keep, n);
+  bad[n / 2] ^= 1;
+  plat_save(DK_SAVE_NAME, bad, n);
+  save_load(&q, &back);
+  CHECK(q.best == 12300 && q.has_run, "a damaged file of its own: the line read");
+  forget(DK_SAVE_NAME);
+  /* a full storage: not written, what was there stays */
+  storage_full = true;
+  CHECK(!save_write(&o, 0), "a full storage: not written");
+  storage_full = false;
+  save_load(&q, &back);
+  CHECK(q.best == 12300 && q.has_run, "a full storage: what was there stays");
+  /* a damaged line: a fresh start */
+  CHECK(np_save_damage(DK_COPY_NAME, DK_SAVE_NAME), "a line damaged");
+  save_load(&q, &back);
+  CHECK(q.best == 0 && !q.has_run, "a damaged line: a fresh start");
+  /* every byte of a file of its own damaged in turn, no line: refused, never a crash */
   int refused = 0;
   for (uint32_t i = 0; i < n; i++) {
     memcpy(bad, keep, n);
@@ -604,15 +627,13 @@ static void fuzz(void) {
     fuzz_rng = (uint32_t)s * 7919u + 1;
     script = fuzz_keys, frame_no = 0, quit_at = 100 + xr() % 3000;
     dk_app_main();
-    uint32_t n;
-    const uint8_t *d = plat_load(DK_SAVE_NAME, &n);
-    CHECK(d != 0, "session %d: no save", s);
-    if (d) {
+    static uint8_t copy_of[DK_SAVE_MAX];
+    int32_t n = np_save_read(DK_COPY_NAME, DK_SAVE_NAME, copy_of, sizeof copy_of);
+    CHECK(n > 0, "session %d: no save", s);
+    if (n > 0) {
       dk_profile p;
       static dk_state t;
-      static uint8_t copy_of[DK_SAVE_MAX];
-      memcpy(copy_of, d, n);
-      CHECK(dk_file_ok(copy_of, n, &p, &t), "session %d: the save doesn't read back", s);
+      CHECK(dk_file_ok(copy_of, (uint32_t)n, &p, &t), "session %d: the save doesn't read back", s);
       if (p.has_run) CHECK(dk_valid(&t), "session %d: a broken game was saved", s);
     }
   }

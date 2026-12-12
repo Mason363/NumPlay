@@ -1,7 +1,8 @@
-/* The save (save.h): a magic, a version, the profile, the game packed (PackBits) and a checksum. Anything
- * else (another version, damaged, cut short) is not read, and the copy in the Python script is tried. */
+/* The save (save.h): a magic, a version, the profile, the game packed (PackBits) and a checksum. Anything else
+ * (another version, damaged, cut short) is not read: a fresh start. */
 #include <string.h>
 #include "plat.h"
+#include "../../common/np_saves.h"
 #include "save.h"
 
 uint32_t dk_sum(const void *data, uint32_t n) {
@@ -93,73 +94,13 @@ bool dk_file_ok(const uint8_t *d, uint32_t n, dk_profile *p, dk_state *s) {
   return true;
 }
 
-static const char head[] = "";
-static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-static uint8_t copy[1 + sizeof head + 2 + sizeof DK_SAVE_NAME + 1 + (DK_SAVE_MAX + 2) / 3 * 4 + 2];
-
-static bool copy_write(const uint8_t *d, uint32_t len) {
-  uint32_t nl = sizeof DK_SAVE_NAME - 1;
-  uint8_t *p = copy;
-  *p++ = 0; /* (a script's first byte: not imported) */
-  memcpy(p, head, sizeof head - 1), p += sizeof head - 1;
-  *p++ = '#', *p++ = '>';
-  memcpy(p, DK_SAVE_NAME, nl), p += nl;
-  *p++ = ':';
-  for (uint32_t i = 0; i < len; i += 3, p += 4) {
-    uint32_t left = len - i, v = (uint32_t)d[i] << 16 | (left > 1 ? (uint32_t)d[i + 1] << 8 : 0) | (left > 2 ? d[i + 2] : 0);
-    p[0] = (uint8_t)b64[v >> 18 & 63];
-    p[1] = (uint8_t)b64[v >> 12 & 63];
-    p[2] = left > 1 ? (uint8_t)b64[v >> 6 & 63] : '=';
-    p[3] = left > 2 ? (uint8_t)b64[v & 63] : '=';
-  }
-  *p++ = '\n';
-  *p++ = 0; /* (a script's text ends with a zero) */
-  return plat_save(DK_COPY_NAME, copy, (uint32_t)(p - copy));
-}
-
-static int b64v(uint8_t c) {
-  for (int i = 0; i < 64; i++)
-    if ((uint8_t)b64[i] == c) return i;
-  return -1;
-}
-
-static uint32_t copy_read(void) { /* the copy, decoded into file[]: its length, or 0 */
-  uint32_t n, nl = sizeof DK_SAVE_NAME - 1;
-  const uint8_t *c = plat_load(DK_COPY_NAME, &n);
-  if (!c) return 0;
-  for (uint32_t i = 0; i + nl + 3 <= n; i++) {
-    if (c[i] != '#' || c[i + 1] != '>' || memcmp(c + i + 2, DK_SAVE_NAME, nl) || c[i + 2 + nl] != ':') continue;
-    const uint8_t *l = c + i + 3 + nl;
-    uint32_t m = 0, o = 0;
-    while (l + m < c + n && l[m] != '\n' && l[m]) m++;
-    if (m % 4 || m / 4 * 3 > DK_SAVE_MAX) return 0;
-    for (uint32_t k = 0; k < m; k += 4) {
-      int v0 = b64v(l[k]), v1 = b64v(l[k + 1]), v2 = l[k + 2] == '=' ? 0 : b64v(l[k + 2]),
-          v3 = l[k + 3] == '=' ? 0 : b64v(l[k + 3]);
-      if (v0 < 0 || v1 < 0 || v2 < 0 || v3 < 0) return 0;
-      uint32_t w = (uint32_t)(v0 << 18 | v1 << 12 | v2 << 6 | v3);
-      file[o++] = (uint8_t)(w >> 16);
-      if (l[k + 2] != '=') file[o++] = (uint8_t)(w >> 8);
-      if (l[k + 3] != '=') file[o++] = (uint8_t)w;
-    }
-    return o;
-  }
-  return 0;
-}
+static dk_profile *load_p;
+static dk_state *load_s;
+static bool file_ok(const void *d, uint32_t n) { return dk_file_ok(d, n, load_p, load_s); }
 
 void save_load(dk_profile *p, dk_state *s) {
-  uint32_t n;
-  const uint8_t *d = plat_load(DK_SAVE_NAME, &n);
-  if (d && n <= DK_SAVE_MAX) {
-    memcpy(file, d, n);
-    if (dk_file_ok(file, n, p, s)) return;
-  }
-  n = copy_read();
-  if (n && dk_file_ok(file, n, p, s)) {
-    plat_save(DK_SAVE_NAME, file, n); /* back where it belongs */
-    return;
-  }
-  memset(p, 0, sizeof *p);
+  load_p = p, load_s = s;
+  if (np_save_load(DK_COPY_NAME, DK_SAVE_NAME, file, sizeof file, file_ok) < 0) memset(p, 0, sizeof *p);
 }
 
 bool save_write(const dk_profile *p, const dk_state *s) {
@@ -180,7 +121,5 @@ bool save_write(const dk_profile *p, const dk_state *s) {
   file[6] = (uint8_t)(n + 4), file[7] = (uint8_t)((n + 4) >> 8);
   put32(file + n, dk_sum(file, n));
   n += 4;
-  bool ok = plat_save(DK_SAVE_NAME, file, n);
-  copy_write(file, n);
-  return ok;
+  return np_save_write(DK_COPY_NAME, DK_SAVE_NAME, file, n);
 }

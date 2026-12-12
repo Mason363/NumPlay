@@ -1,6 +1,6 @@
-/* What's kept, in donkeykong.sav: the best score and a few totals, and a game left with Home (the arcade's
- * RAM and tile map, packed), with a copy in a Python script, donkeykong_saves.py (installing apps from the
- * NumWorks website keeps only scripts, so the save comes back from it). */
+/* What's kept, in donkeykong.sav, a line of the Python script donkeykong_saves.py (games/common/np_saves.h:
+ * installing apps from the NumWorks website keeps only scripts): the best score and a few totals, and a game left
+ * with Home (the arcade's RAM and tile map, packed). */
 #ifndef DK_SAVE_H
 #define DK_SAVE_H
 #include "dk.h"
@@ -22,6 +22,6 @@ uint32_t dk_sum(const void *data, uint32_t n);
 uint32_t dk_pack(const dk_state *s, uint8_t *out, uint32_t room);           /* 0 if it doesn't fit */
 bool dk_unpack(dk_state *s, const uint8_t *in, uint32_t n);
 bool dk_file_ok(const uint8_t *d, uint32_t n, dk_profile *p, dk_state *s); /* p, s filled when true */
-void save_load(dk_profile *p, dk_state *s);   /* the save, its copy, or a fresh start */
+void save_load(dk_profile *p, dk_state *s);   /* the save, or a fresh start */
 bool save_write(const dk_profile *p, const dk_state *s);
 #endif
