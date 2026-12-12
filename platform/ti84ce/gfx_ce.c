@@ -93,7 +93,8 @@ typedef struct {
 } cursor_t;
 static cursor_t cur[SLOTS];
 static int list_base = -1;          /* the first strip's row */
-static cursor_t *strip_of[SCREEN_H]; /* each row's strip, from there */
+static uint16_t strip_of[SCREEN_H]; /* each row's strip, from there: its bytes into cur (no multiply to find it) */
+#define STRIP_OF(y) ((cursor_t *)((uint8_t *)cur + strip_of[y]))
 int gfx_x0, gfx_x1 = SCREEN_W; /* the columns drawn (gfx.h) */
 #define gx0 gfx_x0
 #define gx1 gfx_x1
@@ -159,7 +160,7 @@ static void put(cursor_t *k, const void *v, unsigned n) {
 static void add(int top, int bottom, const void *v, unsigned n) {
   top = NP_MAX(top, gfx_y0), bottom = NP_MIN(bottom, gfx_y1);
   if (top >= bottom) return;
-  cursor_t *k = strip_of[top], *e = strip_of[bottom - 1];
+  cursor_t *k = STRIP_OF(top), *e = STRIP_OF(bottom - 1);
   for (; k <= e; k++) put(k, v, n);
 }
 void gfx_list(const void *p, unsigned bytes) {
@@ -177,7 +178,7 @@ void gfx_list_rows(int top, int bottom) {
   if (!gfx_listing) return;
   top = NP_MAX(top, gfx_y0), bottom = NP_MIN(bottom, gfx_y1);
   if (top >= bottom) return;
-  for (cursor_t *k = strip_of[top], *e = strip_of[bottom - 1]; k <= e; k++) k->whole = false, k->changed = k->full = true;
+  for (cursor_t *k = STRIP_OF(top), *e = STRIP_OF(bottom - 1); k <= e; k++) k->whole = false, k->changed = k->full = true;
 }
 void gfx_list_always(void) { gfx_list_rows(gfx_y0, gfx_y1); }
 #define LIST(top, bottom, kind, ...)                                                                      \
@@ -318,7 +319,7 @@ void gfx_render(gfx_scene_t scene, void *ctx, int y0, int y1) {
   }
   if (list_base != y0) {
     list_base = y0;
-    for (int y = y0; y < SCREEN_H; y++) strip_of[y] = cur + (y0 >> 4) + ((y - y0) >> 4);
+    for (int y = y0; y < SCREEN_H; y++) strip_of[y] = (uint16_t)(((y0 >> 4) + ((y - y0) >> 4)) * sizeof(cursor_t));
   }
   if (gfx_pure) { /* the scene once for every strip, then each strip that changed from its list */
     for (int y = y0; y < y1; y += STRIP_H) begin(y >> 4, y, NP_MIN(STRIP_H, y1 - y), scene, ctx);
