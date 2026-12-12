@@ -168,3 +168,6 @@ Based on Hill Climb Racing by Fingersoft	D'après Hill Climb Racing de Fingersof
 Rider	Rider
 Ride, flip, land on both wheels	Roule, fais des flips, atterris sur deux roues
 Inspired by Rider by Ketchapp	Inspiré de Rider de Ketchapp
+Mr Bullet	Mr Bullet
+Bounce the bullets, get the spies	Fais rebondir les balles, abats les espions
+Based on Mr Bullet by Lion Studios	D'après Mr Bullet de Lion Studios

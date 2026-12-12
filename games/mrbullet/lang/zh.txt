@@ -1,0 +1,52 @@
+# Mr Bullet in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py).
+# The game's own words where it has them (its i18n/zh-CN.json: the modes, the praise, 没有子弹了！)
+Classic	经典
+Grenades	手榴弹
+Hostages	人质
+Friendly Fire	友善之火
+Good!	好！
+Well done!	做得好！
+Awesome!	真棒！
+Fantastic!	太棒了！
+Play	开始玩
+How to play	玩法
+Quit	退出
+Up Down choose  -  OK select  -  Home quit	上下 选择  -  OK 确定  -  主页 退出
+Modes	模式
+Up Down choose  -  OK open  -  Back title	上下 选择  -  OK 打开  -  返回 标题
+%s  -  Chapter %u of %u	%s  -  第 %u 章，共 %u 章
+Arrows choose  -  OK play  -  Back modes	方向键 选择  -  OK 开始  -  返回 模式
+Level %u	第%u关
+Left Right	左右键
+power	力度
+turn	转身
+Resume	继续
+Restart	重新开始
+Levels	关卡
+Quit game	退出游戏
+Don't kill the hostages!	不要杀人质！
+Don't shoot yourself!	不要射中自己！
+No bullets!	没有子弹了！
+Next level	下一关
+Replay	重玩
+Shoot every enemy in the level.	射杀关卡中的所有敌人。
+Bullets bounce off walls: aim at them	子弹会在墙上反弹：瞄准墙壁
+to reach enemies you can't see.	去打中你看不到的敌人。
+Fewer bullets, more stars.	子弹越少，星星越多。
+Glass breaks, red boxes explode,	玻璃会碎，红色箱子会爆炸，
+a coloured switch moves its blocks.	彩色开关会移动同色的方块。
+Grenades go off after 2.5 seconds.	手榴弹在 2.5 秒后爆炸。
+Don't hit hostages, or yourself in	不要打中人质，在友善之火模式中
+Friendly Fire.	也不要打中自己。
+Up Down aim, Left Right turn	上下：瞄准，左右：转身
+(grenades: Left Right power), OK fire.	（手榴弹：左右调力度），OK：开火。
+OK or Back  continue	OK 或返回  继续
+Quit Mr Bullet?	退出 Mr Bullet？
+Stay	留下
+TNT	TNT
+Power	力度
+Up Down	上下键
+aim	瞄准
+fire	开火
+Back	返回
+pause	暂停

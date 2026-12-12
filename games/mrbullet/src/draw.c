@@ -2,6 +2,7 @@
 #include <math.h>
 #include <string.h>
 #include "draw.h"
+#include "../../common/np_text.h"
 #include "game.h"
 #include "res.h"
 #include "world.h"
@@ -233,7 +234,7 @@ static void draw_obj(int i) {
     }
     mx /= cstart[1], my /= cstart[1];
     if (w1 - w0 >= 18 && bb_y1[i] - bb_y0[i] >= 10 && my - 6 < gfx_y1 && my + 6 > gfx_y0)
-      gfx_text_center(&np_font_small, (int)mx, (int)my + 4, "TNT", HEX(0xFFFFFF), 256);
+      gfx_text_center(&np_font_small, (int)mx, (int)my + 4, T("TNT"), HEX(0xFFFFFF), 256);
   }
 }
 
@@ -486,14 +487,14 @@ void draw_hud(const char *title, const char *keys1, const char *keys2) {
   }
   if (g.grenades) {
     int x = FIELD_X0 + FIELD_W + 8, y = 30, h = 76;
-    gfx_text(&np_font_small, x, y - 6, "Power", COL_MUTED, 256);
+    gfx_text(&np_font_small, x, y - 6, T("Power"), COL_MUTED, 256);
     gfx_rrect(x, y, 12, h, 3, COL_PANEL_LIGHT, 256);
     int f = (int)(g.power * (h - 4));
     gfx_rrect(x + 2, y + h - 2 - f, 8, f, 2, COL_FOCUS, 256);
   }
   /* the keys: each one's name, then what it does */
   int rx = FIELD_X0 + FIELD_W + 6;
-  static const char *const lines[8] = {"Up Down", "aim", "", "", "OK", "fire", "Back", "pause"};
+  static const char *const lines[8] = {T("Up Down"), T("aim"), "", "", "OK", T("fire"), T("Back"), T("pause")};
   for (int i = 0; i < 8; i++) {
     const char *t = i == 2 ? keys1 : i == 3 ? keys2 : lines[i];
     int y = 128 + i * 13 + (i / 2) * 3;

@@ -22,7 +22,11 @@ REF ?=
 HOT = src/draw.c
 COLD = src/main.c src/ui.c src/game.c src/res.c src/save.c src/inflate.c $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c
 COLD_OBJ = $(patsubst %.c,$(BUILD_DIR)/cold/%.o,$(notdir $(COLD)))
-HEADERS = $(wildcard src/*.h) $(L)/gfx.h $(L)/font.h $(L)/np.h ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h
+# (in another language, the 12-pixel font's letters of its own texts: lang/xfont.h, tools/lang.py)
+XFONT = $(wildcard lang/xfont.h)
+XFONT_FLAG = $(if $(XFONT),-DNP_XFONT='"$(CURDIR)/$(XFONT)"')
+HEADERS = $(wildcard src/*.h) $(L)/gfx.h $(L)/font.h $(L)/np.h ../common/epsilon_app.h ../common/epsilon_files.h \
+  ../common/np_text.h $(XFONT) ../common/np_saves.h
 BOX2D = $(wildcard src/box2d/Box2D/*/*.cpp src/box2d/Box2D/*/*/*.cpp)
 BOX2D_H = $(wildcard src/box2d/Box2D/*/*.h src/box2d/Box2D/*/*/*.h)
 PHYS = src/world.cpp $(BOX2D)
@@ -31,7 +35,7 @@ PHYS_OBJ = $(patsubst src/%.cpp,$(BUILD_DIR)/phys/%.o,$(PHYS))
 CFLAGS = -std=gnu11 $(shell $(NWLINK) eadk-cflags-device) -DEPSILON_XL=1 -I$(L) -Isrc
 CFLAGS += -Wall -Wextra -Wno-unused-parameter -fno-math-errno -fsingle-precision-constant
 CFLAGS += -fno-tree-loop-distribute-patterns -flto -fno-fat-lto-objects -fwhole-program -fvisibility=internal
-CFLAGS += -ffunction-sections -fdata-sections $(EXTRA)
+CFLAGS += -ffunction-sections -fdata-sections $(EXTRA) $(XFONT_FLAG)
 CXXFLAGS = $(filter-out -std=gnu11,$(CFLAGS)) -std=gnu++11 -O2 -fno-exceptions -fno-rtti -fno-threadsafe-statics
 CXXFLAGS += -fno-use-cxa-atexit -DNDEBUG -Isrc/box2d -Wno-unused-but-set-variable -Wno-class-memaccess -fno-strict-aliasing
 CXXFLAGS += -Wno-unused-variable
@@ -81,7 +85,7 @@ $(BUILD_DIR):
 
 # on a computer: tests/play.c checks the physics, solves the first levels, plays every level with random keys, and
 # saves pictures
-HOST_FLAGS = -std=gnu11 -O2 -g -Wall -Wextra -Wno-unused-parameter -ffp-contract=off -Isrc -I$(L) -DHOST
+HOST_FLAGS = -std=gnu11 -O2 -g -Wall -Wextra -Wno-unused-parameter -ffp-contract=off -Isrc -I$(L) -DHOST $(XFONT_FLAG)
 HOST_CXXFLAGS = -std=gnu++11 -O2 -g -Wall -Wno-unused-parameter -Wno-unused-variable -Wno-unused-but-set-variable \
   -Wno-unused-private-field -ffp-contract=off -Isrc -Isrc/box2d -DHOST -DNDEBUG -fno-exceptions -fno-rtti
 HOST_SAN = -fsanitize=address,undefined -fno-sanitize-recover=undefined

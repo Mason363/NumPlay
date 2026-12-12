@@ -167,3 +167,6 @@ Based on Hill Climb Racing by Fingersoft	改编自 Fingersoft 的 Hill Climb Rac
 Rider	Rider
 Ride, flip, land on both wheels	骑行、空翻、双轮着地
 Inspired by Rider by Ketchapp	灵感来自 Ketchapp 的 Rider
+Mr Bullet	Mr Bullet
+Bounce the bullets, get the spies	让子弹反弹，干掉间谍
+Based on Mr Bullet by Lion Studios	改编自 Lion Studios 的 Mr Bullet

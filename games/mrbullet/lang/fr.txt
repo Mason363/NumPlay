@@ -1,0 +1,52 @@
+# Mr Bullet in French: the English text as in the source, a tab, the translation (see tools/lang.py).
+# The game's own words where it has them (its i18n/fr.json: the modes, the praise, Plus de balles !), with tu
+Classic	Classique
+Grenades	Grenades
+Hostages	Otages
+Friendly Fire	Tir ami
+Good!	Bien !
+Well done!	Bien joué !
+Awesome!	Génial !
+Fantastic!	Fantastique !
+Play	Jouer
+How to play	Comment jouer
+Quit	Quitter
+Up Down choose  -  OK select  -  Home quit	Haut Bas choisir  -  OK valider  -  Accueil quitter
+Modes	Modes
+Up Down choose  -  OK open  -  Back title	Haut Bas choisir  -  OK ouvrir  -  Retour titre
+%s  -  Chapter %u of %u	%s  -  Chapitre %u sur %u
+Arrows choose  -  OK play  -  Back modes	Flèches choisir  -  OK jouer  -  Retour modes
+Level %u	Niveau %u
+Left Right	Flèches G D
+power	puissance
+turn	tourner
+Resume	Reprendre
+Restart	Recommencer
+Levels	Niveaux
+Quit game	Quitter le jeu
+Don't kill the hostages!	Ne tue pas les otages !
+Don't shoot yourself!	Ne te tire pas dessus !
+No bullets!	Plus de balles !
+Next level	Niveau suivant
+Replay	Rejouer
+Shoot every enemy in the level.	Abats tous les ennemis du niveau.
+Bullets bounce off walls: aim at them	Les balles rebondissent sur les murs : vise-les
+to reach enemies you can't see.	pour toucher les ennemis que tu ne vois pas.
+Fewer bullets, more stars.	Moins de balles, plus d'étoiles.
+Glass breaks, red boxes explode,	Le verre casse, les caisses rouges explosent,
+a coloured switch moves its blocks.	un interrupteur coloré bouge ses blocs.
+Grenades go off after 2.5 seconds.	Les grenades explosent après 2,5 secondes.
+Don't hit hostages, or yourself in	Ne touche pas les otages, ni toi-même
+Friendly Fire.	en Tir ami.
+Up Down aim, Left Right turn	Haut Bas : viser, Gauche Droite : tourner
+(grenades: Left Right power), OK fire.	(grenades : Gauche Droite puissance), OK tirer.
+OK or Back  continue	OK ou Retour  continuer
+Quit Mr Bullet?	Quitter Mr Bullet ?
+Stay	Rester
+TNT	TNT
+Power	Puissance
+Up Down	Haut Bas
+aim	viser
+fire	tirer
+Back	Retour
+pause	pause

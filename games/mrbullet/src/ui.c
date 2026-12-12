@@ -8,6 +8,7 @@
 #include "res.h"
 #include "save.h"
 #include "ui.h"
+#include "../../common/np_text.h"
 
 enum { S_TITLE, S_MODES, S_LEVELS, S_PLAY, S_PAUSE, S_RESULT, S_HOWTO, S_QUIT, S_COUNT };
 
@@ -19,9 +20,9 @@ static uint8_t *level_mem;
 static uint32_t held, edge, last_ms, acc_ms, hold_ms;
 static int result_stars, result_new;
 
-static const char *const MODE_NAME[MODE_COUNT] = {"Classic", "Grenades", "Hostages", "Friendly Fire"};
+static const char *const MODE_NAME[MODE_COUNT] = {T("Classic"), T("Grenades"), T("Hostages"), T("Friendly Fire")};
 static const int MODE_STARS[MODE_COUNT] = {0, 50, 120, 200};   /* stars that open it */
-static const char *const PRAISE[4] = {"Good!", "Well done!", "Awesome!", "Fantastic!"};
+static const char *const PRAISE[4] = {T("Good!"), T("Well done!"), T("Awesome!"), T("Fantastic!")};
 
 /* ------------------------------------------------------------------ text */
 static char *put(char *p, const char *s) {
@@ -36,6 +37,15 @@ static char *num(char *p, uint32_t v) {
   while (n) *p++ = t[--n];
   *p = 0;
   return p;
+}
+/* f with its %s and its %u (in turn) put in */
+static void fill(char *p, const char *f, const char *s, uint32_t a, uint32_t b) {
+  int k = 0;
+  for (; *f; f++)
+    if (f[0] == '%' && f[1] == 's') p = put(p, s), f++;
+    else if (f[0] == '%' && f[1] == 'u') p = num(p, k++ ? b : a), f++;
+    else *p++ = *f;
+  *p = 0;
 }
 
 /* ------------------------------------------------------------------ progress */
@@ -262,15 +272,15 @@ static void scene_title(void *ctx) {
   (void)ctx;
   backdrop();
   draw_pic(PIC_TITLE, (SCREEN_W - res_pic(PIC_TITLE)->w) / 2, 22);
-  static const char *const items[3] = {"Play", "How to play", "Quit"};
+  static const char *const items[3] = {T("Play"), T("How to play"), T("Quit")};
   for (int i = 0; i < 3; i++) button(100, 104 + i * 36, 120, 28, items[i], sel == i, false);
-  key_line("Up Down choose  -  OK select  -  Home quit");
+  key_line(T("Up Down choose  -  OK select  -  Home quit"));
 }
 
 static void scene_modes(void *ctx) {
   (void)ctx;
   backdrop();
-  gfx_text_center(&np_font_title, SCREEN_W / 2, 30, "Modes", COL_TEXT, 256);
+  gfx_text_center(&np_font_title, SCREEN_W / 2, 30, T("Modes"), COL_TEXT, 256);
   for (int m = 0; m < MODE_COUNT; m++) {
     int y = 44 + m * 42;
     bool open = mode_open(m);
@@ -291,7 +301,7 @@ static void scene_modes(void *ctx) {
     if (open) draw_pic(PIC_STAR, 252, y + 7);
     else draw_pic(PIC_PADLOCK, 256, y + 10);
   }
-  key_line("Up Down choose  -  OK open  -  Back title");
+  key_line(T("Up Down choose  -  OK open  -  Back title"));
 }
 
 static void scene_levels(void *ctx) {
@@ -299,12 +309,8 @@ static void scene_levels(void *ctx) {
   backdrop();
   int first = res_mode_first(mode), n = res_mode_count(mode);
   int page = sel / 16, pages = (n + 15) / 16;
-  char t[40], *p = t;
-  p = put(p, MODE_NAME[mode]);
-  p = put(p, "  -  Chapter ");
-  p = num(p, (uint32_t)page + 1);
-  p = put(p, " of ");
-  num(p, (uint32_t)pages);
+  char t[64];
+  fill(t, T("%s  -  Chapter %u of %u"), MODE_NAME[mode], (uint32_t)page + 1, (uint32_t)pages);
   gfx_text_center(&np_font_body, SCREEN_W / 2, 20, t, COL_TEXT, 256);
   for (int k = 0; k < 16; k++) {
     int i = page * 16 + k;
@@ -327,22 +333,21 @@ static void scene_levels(void *ctx) {
       draw_pic(PIC_PADLOCK, x + 24 - res_pic(PIC_PADLOCK)->w / 2, y + 14);
     }
   }
-  key_line("Arrows choose  -  OK play  -  Back modes");
+  key_line(T("Arrows choose  -  OK play  -  Back modes"));
 }
 
 static void scene_play(void *ctx) {
   (void)ctx;
   draw_world(screen == S_PLAY);
-  char t[24], *p = t;
-  p = put(p, "Level ");
-  num(p, (uint32_t)(level - res_mode_first(mode) + 1));
-  draw_hud(t, "Left Right", g.grenades ? "power" : "turn");
+  char t[32];
+  fill(t, T("Level %u"), "", (uint32_t)(level - res_mode_first(mode) + 1), 0);
+  draw_hud(t, T("Left Right"), g.grenades ? T("power") : T("turn"));
 }
 
 static void scene_pause(void *ctx) {
   scene_play(ctx);
   gfx_fill_alpha(FIELD_X0, gfx_y0, FIELD_W, gfx_y1 - gfx_y0, COL_INK, 150);
-  static const char *const items[5] = {"Resume", "Restart", "Levels", "How to play", "Quit game"};
+  static const char *const items[5] = {T("Resume"), T("Restart"), T("Levels"), T("How to play"), T("Quit game")};
   for (int i = 0; i < 5; i++) button(90, 34 + i * 36, 140, 28, items[i], sel == i, false);
 }
 
@@ -358,12 +363,12 @@ static void scene_result(void *ctx) {
       else if (y + 34 > gfx_y0 && y < gfx_y1) gfx_circle(x + 17, y + 17, 13, COL_PANEL_LIGHT, 256);
     }
   } else {
-    const char *why = g.lose == LOSE_HOSTAGE ? "Don't kill the hostages!" : g.lose == LOSE_SELF ? "Don't shoot yourself!"
-                                                                                                : "No bullets!";
+    const char *why = g.lose == LOSE_HOSTAGE ? T("Don't kill the hostages!") : g.lose == LOSE_SELF ? T("Don't shoot yourself!")
+                                                                                                : T("No bullets!");
     gfx_text_center(&np_font_body, SCREEN_W / 2, 60, why, COL_TEXT, 256);
   }
   bool more = won && level + 1 < res_mode_first(mode) + res_mode_count(mode);
-  static const char *const items[3] = {"Next level", "Replay", "Levels"};
+  static const char *const items[3] = {T("Next level"), T("Replay"), T("Levels")};
   int k = 0;
   for (int i = more ? 0 : 1; i < 3; i++, k++) button(90, 104 + k * 36, 140, 28, items[i], sel == k, false);
 }
@@ -371,33 +376,33 @@ static void scene_result(void *ctx) {
 static void scene_howto(void *ctx) {
   (void)ctx;
   backdrop();
-  gfx_text_center(&np_font_title, SCREEN_W / 2, 26, "How to play", COL_TEXT, 256);
+  gfx_text_center(&np_font_title, SCREEN_W / 2, 26, T("How to play"), COL_TEXT, 256);
   static const char *const lines[] = {
-    "Shoot every enemy in the level.",
-    "Bullets bounce off walls: aim at them",
-    "to reach enemies you can't see.",
-    "Fewer bullets, more stars.",
-    "Glass breaks, red boxes explode,",
-    "a coloured switch moves its blocks.",
-    "Grenades go off after 2.5 seconds.",
-    "Don't hit hostages, or yourself in",
-    "Friendly Fire.",
+    T("Shoot every enemy in the level."),
+    T("Bullets bounce off walls: aim at them"),
+    T("to reach enemies you can't see."),
+    T("Fewer bullets, more stars."),
+    T("Glass breaks, red boxes explode,"),
+    T("a coloured switch moves its blocks."),
+    T("Grenades go off after 2.5 seconds."),
+    T("Don't hit hostages, or yourself in"),
+    T("Friendly Fire."),
     "",
-    "Up Down aim, Left Right turn",
-    "(grenades: Left Right power), OK fire.",
+    T("Up Down aim, Left Right turn"),
+    T("(grenades: Left Right power), OK fire."),
   };
   for (unsigned i = 0; i < sizeof lines / sizeof *lines; i++)
     gfx_text_center(&np_font_small, SCREEN_W / 2, 48 + 14 * (int)i, lines[i], COL_TEXT, 256);
-  key_line("OK or Back  continue");
+  key_line(T("OK or Back  continue"));
 }
 
 static void scene_quit(void *ctx) {
   if (quit_back == S_PAUSE) scene_play(ctx);
   else backdrop();
   gfx_fill_alpha(0, gfx_y0, SCREEN_W, gfx_y1 - gfx_y0, COL_INK, 150);
-  gfx_text_center(&np_font_body, SCREEN_W / 2, 80, "Quit Mr Bullet?", COL_TEXT, 256);
-  button(110, 100, 100, 28, "Quit", sel == 0, false);
-  button(110, 136, 100, 28, "Stay", sel == 1, false);
+  gfx_text_center(&np_font_body, SCREEN_W / 2, 80, T("Quit Mr Bullet?"), COL_TEXT, 256);
+  button(110, 100, 100, 28, T("Quit"), sel == 0, false);
+  button(110, 136, 100, 28, T("Stay"), sel == 1, false);
 }
 
 static void (*const scenes[S_COUNT])(void *) = {scene_title, scene_modes, scene_levels, scene_play,
