@@ -8,11 +8,13 @@
 #include "../src/game.h"
 #include "../src/gfx.h"
 #include "../src/plat.h"
+#include "../../common/np_saves.h"
 
 extern const uint8_t fnaf4_data[];
 const uint8_t *fnaf4_bin;
 void host_shot(const char *path);
 void host_save_dir(const char *d);
+extern bool host_storage_full;
 static int fails, checks;
 #define CHECK(c, ...) (checks++, (c) ? 0 : (fails++, printf("FAIL %d: ", __LINE__), printf(__VA_ARGS__), printf("\n")))
 #define N g.n
@@ -309,6 +311,31 @@ static void saves(void) {
   g.level = 1, g.beat5 = 0;
   save_load();
   CHECK(g.level == 4 && g.beat5 == 1 && g.beat7 == 1, "the progress comes back");
+  /* a line of fnaf4_saves.py, no file; an older version's file: read, then taken in; damaged: the line read */
+  static uint8_t kept[256];
+  uint32_t n;
+  int32_t len = np_save_read("fnaf4_saves.py", "fnaf4.sav", kept, sizeof kept);
+  CHECK(len > 0 && len < (int32_t)sizeof kept && !plat_load("fnaf4.sav", &n), "a line of fnaf4_saves.py, no file");
+  g.level = 2;
+  save_progress();
+  plat_save("fnaf4.sav", kept, (uint32_t)len);
+  g.level = 1;
+  save_load();
+  CHECK(g.level == 4 && !plat_load("fnaf4.sav", &n), "an older version's file: read, taken in");
+  kept[0] ^= 1;
+  plat_save("fnaf4.sav", kept, (uint32_t)len);
+  g.level = 1;
+  save_load();
+  CHECK(g.level == 4, "a damaged file: the line read");
+  plat_remove("fnaf4.sav");
+  /* a full storage: what was there stays */
+  host_storage_full = true;
+  g.level = 2;
+  save_progress();
+  host_storage_full = false;
+  g.level = 1;
+  save_load();
+  CHECK(g.level == 4, "a full storage: what was there stays");
 }
 
 static void shot(const char *dir, const char *name) {

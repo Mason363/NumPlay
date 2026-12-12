@@ -150,7 +150,6 @@ void view_night(void);
 void view_plush(void);
 
 /* save.c */
-void save_restore_copy(void);
 void save_progress(void);
 void save_load(void);
 void save_resume(void);     /* the night as it is (Home) */
