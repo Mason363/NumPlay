@@ -432,9 +432,29 @@
     return { made: null, studio: null, calculator: null, files: out, from: name || null };
   }
 
+  // Files an install owes a calculator (Epsilon empties its files when it restarts after one; they go back once it
+  // answers again), by its serial number, in store (localStorage, or null): kept with the page closed until they are
+  // back on it, and here too (store may refuse them)
+  const OWED = 'numplay-owed', owedHere = new Map();
+  function owedAll(store) {
+    try { return JSON.parse(store.getItem(OWED) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function owed(store, serial) {
+    const o = owedAll(store)[serial];
+    if (typeof o === 'string') try { return unpack(new TextEncoder().encode(o)).files; } catch (e) { /* (damaged: the ones here) */ }
+    return owedHere.get(serial) || [];
+  }
+  // what it is owed now: files, and those owed before that aren't among them; null: nothing (they are on it)
+  function owe(store, serial, files) {
+    const all = owedAll(store);
+    if (files) files = files.concat(owed(store, serial).filter((f) => !files.some((g) => g.name === f.name)));
+    if (files && files.length) { owedHere.set(serial, files); all[serial] = pack({ made: new Date().toISOString(), files }); } else { owedHere.delete(serial); delete all[serial]; }
+    try { if (Object.keys(all).length) store.setItem(OWED, JSON.stringify(all)); else store.removeItem(OWED); } catch (e) { /* (here only) */ }
+  }
+
   const api = { MAGIC, BLOCK, COPY, OWN, EPSILON, FORMAT, VERSION, end, files, remove, write, okName, put, plan, crc32, nameCrc, cache,
     b64encode, b64decode, lzUnpack, copyLines, copySaves, forget, owners, keep, saves, holds, isGame, compare, putBack, takeOff, holding, digest,
-    pack, unpack, ext, same };
+    pack, unpack, ext, same, owed, owe };
   if (typeof module === 'object' && module.exports) module.exports = api;  // (Node, for the test)
   else root.npSaves = api;
 })(this);

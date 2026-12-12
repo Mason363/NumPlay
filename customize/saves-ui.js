@@ -158,7 +158,23 @@
     if (!u) return;
     calc = ask ? await U.ask(u) : await U.known(u);
     if (calc) await refresh();
+    if (calc) await payBack();
   });
+  // files an install owes a calculator, by its serial number, kept with the page closed too (saves.js)
+  const shelf = () => { try { return localStorage; } catch (e) { return null; } };
+  const owed = (serial) => S.owed(shelf(), serial), owe = (serial, files) => S.owe(shelf(), serial, files);
+  // (on the calculator just read: the files owed to it put back)
+  async function payBack() {
+    const due = owed(calc.serial), lacks = (list) => { const have = new Set(S.files(list).map((f) => f.name)); return due.filter((f) => !have.has(f.name) && S.okName(f.name)); };
+    if (!due.length || !state.files) return;
+    if (lacks(state.list).length) {
+      let lost = [];
+      const left = await change((list) => { lost = lacks(list); return lost.length ? [{ id: 'owed', write: lost }] : []; });
+      if (left.length) { problem = "The files from before NumPlay was installed didn't go back on it. Put them back from a backup."; return; }
+      if (lost.length) note = plural(lost.length, 'file') + ' from before NumPlay was installed put back on it.';
+    }
+    owe(calc.serial, null);
+  }
   // A change cut short (the cable pulled): the backup from before it is remembered, by its calculator, until a
   // change goes through or the calculator holds that backup's saves again, and offered when it is plugged back in
   const PENDING = 'numplay-saves-cut';
@@ -444,5 +460,5 @@
     return b;
   }
 
-  root.npSavesUi = { start, open, close, use, keep };
+  root.npSavesUi = { start, open, close, use, keep, owed, owe };
 })(this);

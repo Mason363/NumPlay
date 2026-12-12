@@ -214,10 +214,11 @@ ASSERT(SIZEOF(.rodata.eadk_app_icon) > 0, "no icon (.rodata.eadk_app_icon)");
   // to know, before anything is written, and null once it is all written: noted gives it back to the next install),
   // also (files an install before didn't get to put back), progress({ phase, done, total }) (phase check: what is
   // there; write and verify: done of total bytes; leave), usb and wait (navigator.usb, and how long to wait for the
-  // calculator to come back, in ms) }.
+  // calculator to come back, in ms: Infinity, the page's; Epsilon comes back with its files back to its defaults, and
+  // answers USB only once it is plugged in again or back on its home screen) }.
   // Resolves, once NumPlay is on the calculator and DFU left, to { at, size, name, kept, replaced, files, back }:
-  // files, the ones to put back; back resolves when the calculator is back, to { saves: 'kept' | 'put back' |
-  // 'unknown', put: [names] }.
+  // files, the ones to put back; back resolves when the calculator is back (at once with none to put back), to
+  // { saves: 'kept' | 'put back' | 'unknown', put: [names] }.
   async function install(calc, nwa, opt) {
     opt = opt || {};
     const progress = opt.progress || (() => {});
@@ -321,7 +322,7 @@ ASSERT(SIZEOF(.rodata.eadk_app_icon) > 0, "no icon (.rodata.eadk_app_icon)");
     const back = before.concat((opt.also || []).filter((f) => !before.some((g) => g.name === f.name)));
     return {
       at: p.at, size: n, name, kept: p.keep.map((a) => a.name), replaced: p.gone.map((a) => a.name), files: back,
-      back: opt.usb ? afterwards(opt.usb, serial, back, opt.wait || 120000) : Promise.resolve({ saves: 'unknown', put: [] }),
+      back: opt.usb && back.length ? afterwards(opt.usb, serial, back, opt.wait || 120000) : Promise.resolve({ saves: back.length ? 'unknown' : 'kept', put: [] }),
     };
   }
   // Upsilon's archive of other apps (a tar file at 0x90200000, apps/external/archive.cpp's isSane)
@@ -357,23 +358,28 @@ ASSERT(SIZEOF(.rodata.eadk_app_icon) > 0, "no icon (.rodata.eadk_app_icon)");
     if (!device) return null;
     try {
       calc = await U.open(device);
-      const st = await calc.files();
-      if (!st.files) return { saves: 'unknown', put: [] };
-      const have = new Set(st.files.map((f) => f.name));
-      const lost = before.filter((f) => !have.has(f.name) && S.okName(f.name));
-      if (!lost.length) return { saves: 'kept', put: [] };
-      const res = S.put(st.list, [{ write: lost }]);
-      if (res.failed.length) return { saves: 'unknown', put: [] };
-      await calc.change(st.list, res.after);
-      return { saves: 'put back', put: lost.map((f) => f.name) };
+      return await putBack(calc, before);
     } catch (e) {
       return e.code === 'gone' || e.code === 'busy' || e.code === 'refused' ? null : { saves: 'unknown', put: [], error: e };
     } finally {
       if (calc) await calc.close().catch(() => {});
     }
   }
+  // files (as saves.js keeps them) put back on an open calculator: those it lacks only, never over one it has.
+  // { saves: 'kept' (none lacking) | 'put back' | 'unknown' (its files can't be read, or there's no room), put: [names] }
+  async function putBack(calc, files) {
+    const st = await calc.files();
+    if (!st.files) return { saves: 'unknown', put: [] };
+    const have = new Set(st.files.map((f) => f.name));
+    const lost = files.filter((f) => !have.has(f.name) && S.okName(f.name));
+    if (!lost.length) return { saves: 'kept', put: [] };
+    const res = S.put(st.list, [{ write: lost }]);
+    if (res.failed.length) return { saves: 'unknown', put: [] };
+    await calc.change(st.list, res.after);
+    return { saves: 'put back', put: lost.map((f) => f.name) };
+  }
 
-  const api = { NAMES, SCRIPT, SECTOR, sectors, area, apps, plan, link, nameOf, install, afterwards };
+  const api = { NAMES, SCRIPT, SECTOR, sectors, area, apps, plan, link, nameOf, install, afterwards, putBack };
   if (node) module.exports = api;  // (Node, for the test)
   else root.npInstall = api;
 })(this);

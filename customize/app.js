@@ -1807,29 +1807,38 @@
   // does (install.js, over usb.js). The browser's list of devices opens at once, NumPlay is made meanwhile, and the
   // calculator's screen asks for it; then the space above Install is what's written, and NumPlay's blocks come on the
   // screen one by one as their bytes go; at the end the screen is the calculator's home with NumPlay picked. Its
-  // files are backed up first (Saves keeps them) and put back once it has restarted. Elsewhere, Install downloads.
+  // files are backed up first (Saves keeps them) and owed to it (saves.js's owe: kept with the page closed too): the
+  // restart empties them, and Epsilon answers USB again only once plugged in again or back on its home screen, which
+  // the screen and Install then ask for, with no time limit; they go back as soon as it answers. Elsewhere, Install
+  // downloads.
   const usbOk = () => !!(navigator.usb && window.isSecureContext);
   const NOTE = 'numplay-install-cut', NAMED = 'numplay-installed';
-  let installing = null;   // the install under way: { blocks: [{ e, at, bg }] the screen's, shown once at of the bytes are written }
-  let putting = null;      // the calculator's files going back after one
-  const owed = new Map();  // files a calculator didn't get back, by its serial number: the next install puts them back
+  let installing = null;  // the install under way: { blocks: [{ e, at, bg }] the screen's, shown once at of the bytes are written, again: its files wait for it to be plugged in again }
+  const waitTill = () => (installing && installing.again ? 'Unplug the calculator and plug it back in first' : 'Wait till NumPlay is on your calculator');
   let installer = null;
   const loadInstaller = () => installer || (installer = Promise.all([saves().then(() => script('install.js')), fetchBytes('ld/eadk.o'), loadTools()])
     .catch((e) => { installer = null; throw e; }));
   const TICK = '<svg class="tick" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.6 3.6 7.4-8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  function instButtons(state) {  // busy: Installing, dimmed; done: On your calculator (the dock: Installed), with a check
+  // busy: Installing, dimmed; again: what gets its files back, dimmed; done: On your calculator (the dock: Installed),
+  // with a check
+  function instButtons(state) {
     for (const b of [$('#install'), $('#dock-install')]) {
-      b.classList.toggle('busy', state === 'busy');
+      b.classList.toggle('busy', state === 'busy' || state === 'again');
       if (state === 'busy') b.textContent = 'Installing';
+      else if (state === 'again') b.textContent = b.id === 'install' ? 'Unplug it, plug it back in' : 'Plug it back in';
       else if (state === 'done') b.innerHTML = TICK + (b.id === 'install' ? 'On your calculator' : 'Installed');
     }
     if (!state) $('#install').textContent = 'Install on my calculator';
   }
-  // the screen: 'plug' (it asks for the calculator), 'fill' (NumPlay's blocks, none in yet), 'home' (the calculator's
-  // home, with the app picked: { name, icon }), or '' (the space, as it is)
+  // the screen: 'plug' (it asks for the calculator), 'fill' (NumPlay's blocks, none in yet), 'again' (it asks for the
+  // calculator plugged in again), 'home' (the calculator's home, with the app picked: { name, icon }), or '' (the
+  // space, as it is)
   function usbScreen(mode, app) {
     const u = $('#usb'), map = $('#usb-map');
+    $('#usb-say').textContent = mode === 'again' ? 'Unplug it, plug it back in' : 'Plug in your calculator';
+    $('#usb-sub').textContent = mode === 'again' ? 'or go to its home screen, for your saves' : '';
     u.className = 'usb' + (mode ? ' ' + mode : '');
+    if (mode === 'again') return;
     map.textContent = '';
     if (mode === 'fill') {  // (a copy of the space as it is, every block of NumPlay's free, in the order they're written)
       const keyOf = new Map([...tiles].map(([k, e]) => [e, k])), copy = new Map(), all = items();
@@ -1889,7 +1898,7 @@
     ordered().every((id) => byId[id].upsilon) && (!st.roms.length || !!rg.upsilon) && (!st.carts.length || !!pk.upsilon) && !st.apps.length);
   const named = () => (store(NAMED) || '').split('\n').filter(Boolean);
   async function installUsb(btn) {
-    if (installing) return;
+    if (installing) { if (installing.again) toast(waitTill()); return; }
     // (the list of devices, in the press: the browser shows it only then)
     let ask;
     try { ask = navigator.usb.requestDevice({ filters: [{ vendorId: 0x0483, productId: 0xA291 }] }); } catch (e) { ask = Promise.reject(e); }
@@ -1911,37 +1920,44 @@
         throw Object.assign(e || new Error('USB'), { code: 'busy' });
       }
       const out = await made, [, eadk, t] = await ready;
-      if (putting) await putting;  // (an install before still putting its files back)
       usbScreen('fill');
       const calc = await npUsb.open(device);
       let res;
       try {
+        // (the files an install before owes it go back first: then they are among its files, kept and owed again)
+        const due = npSavesUi.owed(calc.serial);
+        if (due.length && (await npInstall.putBack(calc, due)).saves !== 'unknown') npSavesUi.owe(calc.serial, null);
         let noted = null;
         try { noted = JSON.parse(store(NOTE) || 'null'); } catch (e) { /* (none) */ }
         res = await npInstall.install(calc, out.bytes, {
           run: (tool, args, files) => run(tool === 'ld' ? t.ld : t.oc, args, files).then((r) => ({ code: r.code, log: r.log, file: (n) => r.m.FS.readFile(n) })),
           eadk, upsilon: upsilonOk(), replace: one || rgAlone() ? [] : npInstall.NAMES.concat(named()),
-          files: (before, c) => npSavesUi.keep(c, before),
+          files: (before, c) => { npSavesUi.owe(c.serial, before); return npSavesUi.keep(c, before); },
           note: (rec) => store(NOTE, rec ? JSON.stringify(rec) : ''), noted,
-          also: owed.get(calc.serial) || [],
+          also: npSavesUi.owed(calc.serial),
           progress: (p) => { if (p.phase === 'write') written(p.done, p.total); },
-          usb: navigator.usb,
+          usb: navigator.usb, wait: Infinity,
         });
       } catch (e) {
         await calc.close().catch(() => {});
         throw e;
       }
-      // on it: the calculator's home, NumPlay picked; its files go back once it's back
+      // on it; its files back once it answers again: at once if it comes back by itself, else once it's plugged in
+      // again or back on its home screen, which the screen and Install ask for meanwhile
       written(res.size, res.size);
       if (!one && !rgAlone()) store(NAMED, [res.name].concat(named().filter((n) => n !== res.name)).slice(0, 8).join('\n'));
-      owed.delete(calc.serial);
+      let back = await Promise.race([res.back, wait(3000).then(() => null)]);
+      if (!back) {
+        installing.again = true;
+        usbScreen('again');
+        instButtons('again');
+        back = await res.back;
+      }
+      if (back.saves !== 'unknown') npSavesUi.owe(calc.serial, null);
       usbScreen('home', { name: res.name, icon: one ? KIT + 'icons/' + one + '.png' : rgAlone() ? KIT + 'icons/' + rg.id + '.png' : iconUrl() });
       instButtons('done');
-      putting = res.back.then((b) => {
-        if (b.saves !== 'unknown' || !res.files.length) return;
-        owed.set(calc.serial, res.files);
-        toast("The calculator's saves didn't go back on it. Saves has them");
-      }).catch(() => {}).then(() => { putting = null; });
+      if (back.saves === 'put back') toast('Your saves are back on it');
+      if (back.saves === 'unknown') toast("Its saves didn't go back on it. Saves puts them back when it's plugged in");
       await wait(2600);
     } catch (e) {
       if (!e || !e.code) console.error(e);  // (not one install.js and usb.js tell)
@@ -2200,7 +2216,7 @@
       b.addEventListener('click', () => {
         closePops();
         if (id === st.calc) return;
-        if (installing) return toast('Wait till NumPlay is on your calculator');
+        if (installing) return toast(waitTill());
         setCalc(id);
         store('numplay-calc', id);
         try {  // (the address names it, so it can be shared)
@@ -2974,7 +2990,7 @@
   };
   function showTab(name) {
     if (name === 'saves' && other()) name = 'games';  // (Saves talks to the NumWorks: the others keep their saves their own way)
-    if (name === 'saves' && (installing || putting)) return toast('Wait till NumPlay is on your calculator');  // (one calculator, one at a time)
+    if (name === 'saves' && installing) return toast(waitTill());  // (one calculator, one at a time)
     const was = tab;
     stopArrival();
     tab = name;

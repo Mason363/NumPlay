@@ -19,6 +19,16 @@ This page is for whoever works on NumPlay. It says what Saves does, why a new ga
 
 A save that is only in its copy (`numplay_saves.py`, or a big game's own `<game>_saves.py`) counts as there, since the game brings it back when it opens. So right after an update, nothing looks missing and nothing old is offered in its place.
 
+## Install
+
+Studio's **Install** puts NumPlay on the calculator over WebUSB (`install.js`, over `usb.js`). Saves keeps its files through it.
+
+- **Before writing**, it backs up the calculator's files in Saves and keeps them as owed to it, by its serial number, in the browser's localStorage (`saves.js`, `owe`).
+- **Leaving USB restarts the calculator.** Epsilon 26.4.1 on an N0120 came back with its files back to its defaults (its settings and four example scripts), and didn't answer USB again by itself, only once on its home screen.
+- **So the page asks for it to be unplugged and plugged back in, or taken to its home screen**, on the calculator's screen and on the button, and waits with no time limit. As soon as it answers, the files it lacks go back.
+- **Closed before that**, the page puts them back the next time that calculator connects, for Install (first thing) or Saves.
+- **Only files it lacks go back**, never over one it has. A game played meanwhile keeps its newer save, and an example script changed by hand comes back as Epsilon's. Epsilon's own records aren't kept, as in a backup.
+
 ## Why every new game is covered
 
 One list feeds everything. A game names its files in `games/games.json` (`"records"`), as it already must for NumPlay's reset and its copy of the saves.
@@ -105,6 +115,8 @@ It needs Node and a C compiler. CI runs it with the other tests (`tests/ci.py`),
 | What must be refused | Exam mode, a software whose memory can't be found, files that changed since they were read, a write that did nothing |
 | The launcher agrees | In the emulator. A save the page deleted stays deleted when NumPlay opens. Everything the page put back after a reset is there, and NumPlay's copy follows |
 
+Install has its own test, `tests/test_install.py`, on the same fake calculator. It restarts as Epsilon 26.4.1 does: its files back to its defaults, and no USB until it is plugged in again.
+
 The fake calculator is strict where a real one is silent. A write outside the files, a write to RAM through the flash setting, a read of memory that isn't there, an erase, a restart are each a crash there, and the test fails.
 
 ## Try it without a calculator
@@ -141,7 +153,21 @@ Run it on each model, and again when a new Epsilon comes out.
 | N0115 | | not yet | not yet | |
 | N0110 | | not yet | not yet | |
 
-What the script can't see is the calculator's own screen. After a run, and the first time Saves is used from the page on a model:
+Install has its own:
+
+```bash
+node tests/install/calculator.js --write
+```
+
+It runs `install.js` with the page's own linker. Without `--write` it says what an install would write where. With it, the app area and the files are kept in `build/calculator/` first, NumPlay is written, and it asks for the calculator plugged in again, with no time limit. Then the files go back and everything is read again, byte for byte. Files a stopped run didn't put back stay in `build/calculator/owed SERIAL.json`, and the next `--write` puts them back first.
+
+| Model | Epsilon | Install (`tests/install/calculator.js --write`) | By |
+| --- | --- | --- | --- |
+| N0120 | 26.4.1 | written and read back, NumPlay runs, 2026-12-12. The restart emptied its files, put back by hand. Not yet run since the page and the script ask for it to be plugged in again | Mason's calculator |
+| N0115 | | not yet | |
+| N0110 | | not yet | |
+
+What the scripts can't see is the calculator's own screen. After a run, and the first time Saves is used from the page on a model:
 
 1. Unplug the calculator. It works as usual, and its Python scripts open.
 2. In Studio, connect and take off the save of a small game. Unplug, open NumPlay. That game starts fresh and the others kept their saves.
@@ -166,6 +192,7 @@ If a step fails, the browser's console has the request that failed. Open an issu
 | File | What it is |
 | --- | --- |
 | `customize/saves.js`, `usb.js`, `saves-ui.js` | Saves |
+| `customize/install.js` | Install |
 | `tools/kit.py` | Writes `kit.json`'s `"saves"` from `games.json` |
 | `tests/test_saves.py` | The test |
 | `tests/saves/files.c` | The games' file code and packer, built for the computer |
@@ -173,4 +200,5 @@ If a step fails, the browser's console has the request that failed. Open an issu
 | `tests/saves/fake_calculator.js` | A calculator that answers as Epsilon does |
 | `tests/saves/apply.js` | Changes a list as the page does, for the emulator |
 | `tests/saves/try.js` | The fake calculator in the page |
+| `tests/install/check.js`, `calculator.js` | Install's checks, on fake calculators and on a real one |
 | `tests/saves/calculator.js` | The check on a real calculator |

@@ -1,7 +1,9 @@
 /* NumPlay Studio's install straight to the calculator (customize/install.js), on fake calculators
  * (tests/saves/fake_calculator.js with a real flash): on each kind of calculator and software, with other apps before
  * and after NumPlay's place, the cable pulled at every moment of an install (then plugged back in and the install
- * done again), and what can't be done safely refused with nothing written.
+ * done again), and what can't be done safely refused with nothing written. Epsilon restarts with its files back to
+ * its defaults and answers USB only once plugged in again: its files are waited for with no time limit, and kept
+ * owed (saves.js) when the page is closed first, then put back, the ones it lacks, when it connects again.
  * Usage: node check.js DIR   (DIR: the test apps tests/test_install.py makes: small.nwa, big.nwa, Matrices.nwa) */
 'use strict';
 const fs = require('fs');
@@ -37,6 +39,15 @@ const FILES = [{ name: 'numdash.sav', data: new Uint8Array(300).map((_, i) => i 
   { name: 'numplay.set', data: Uint8Array.of(1, 2, 3, 4) }];
 const fileNames = (fake) => (fake.files() || []).map((f) => f.name).sort().join();
 const SAVED = FILES.map((f) => f.name).sort().join();
+const S = require('../../customize/saves.js'), DEFAULTS = FakeCalculator.DEFAULTS.map((f) => f.name);
+// every file it had back, byte for byte, beside Epsilon's own it starts with: '' or what isn't
+function filesBack(fake) {
+  const now = fake.files() || [];
+  const lost = FILES.filter((f) => !now.some((g) => g.name === f.name && same(g.data, f.data))).map((f) => f.name);
+  const more = now.filter((g) => !FILES.some((f) => f.name === g.name) && !DEFAULTS.includes(g.name)).map((g) => g.name);
+  return (lost.length ? 'lost ' + lost.join(' ') : '') + (more.length ? ' more ' + more.join(' ') : '');
+}
+const later = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // The app as it should be in the flash at `at` (size: its header's), linked the way install.js does
 async function expected(fake, nwa, at, limit, size) {
@@ -68,7 +79,7 @@ function whole(fake, want, label) {
 // One install, and what is there after. o: the fake's options; then nwa (default small), more (install's options),
 // apps: the names the software should list after, in order, and where NumPlay goes (at), its size in its header
 async function check(label, o, t) {
-  const fake = new FakeCalculator(Object.assign({ flash: true, files: FILES }, o));
+  const fake = new FakeCalculator(Object.assign({ flash: true, files: FILES, replug: 50 }, o));  // (plugged in again soon after)
   if (t.prepare) t.prepare(fake);
   const nwa = NWA(t.nwa || 'small');
   const before = {};
@@ -99,7 +110,7 @@ async function check(label, o, t) {
   const back = await res.back;
   const saves = t.saves || 'put back';
   if (back.saves !== saves) bad(label + ': saves ' + back.saves + ', not ' + saves);
-  if (saves !== 'unknown' && fileNames(fake) !== SAVED) bad(label + ': files ' + fileNames(fake));
+  if (saves !== 'unknown' && filesBack(fake)) bad(label + ': files ' + filesBack(fake));
   return { fake, res, back };
 }
 
@@ -111,7 +122,7 @@ async function cable(label, o, t) {
   const nwa = NWA(t.nwa || 'small');
   let moments = 0;
   for (let n = 0; n < 6000; n++) {
-    const fake = new FakeCalculator(Object.assign({ flash: true, files: FILES }, o));
+    const fake = new FakeCalculator(Object.assign({ flash: true, files: FILES, replug: 30 }, o));
     const want = {};
     for (const a of fake.apps()) want[a.at] = fake.flashAt(a.at, a.size);
     want[t.at] = [await expected(fake, nwa, t.at, t.limit || fake.appsEnd, t.size)].concat(want[t.at] || []);  // (or its copy, still there)
@@ -143,7 +154,7 @@ async function cable(label, o, t) {
     if (again.at !== t.at) bad(at + ', then again: NumPlay at ' + hex(again.at));
     whole(fake, want, at + ', then again');
     if (!same(fake.flashAt(t.at, want[t.at][0].length), want[t.at][0])) bad(at + ', then again: not the new NumPlay');
-    if (fileNames(fake) !== SAVED) bad(at + ', then again: files ' + fileNames(fake));
+    if (filesBack(fake)) bad(at + ', then again: files ' + filesBack(fake));
     if (n === 5999) bad(label + ': never went through');
   }
   return moments;
@@ -174,7 +185,9 @@ async function cable(label, o, t) {
   await kind('Upsilon in slot A, its archive of apps', { model: 'N0110', software: 'upsilon', appsStart: 0x90160000, archive: true }, { apps: ['NumPlay'], at: 0x90160000, saves: 'kept' });
   await kind('Upsilon in slot B', { model: 'N0115', software: 'upsilon', running: 'B', slots: 2, appsStart: 0x90560000 }, { apps: ['NumPlay'], at: 0x90560000, saves: 'kept' });
   await kind('back with its files', { leave: 'keep' }, { apps: ['NumPlay'], saves: 'kept' });
-  await kind("not back", { leave: 'stay' }, { apps: ['NumPlay'], saves: 'unknown', more: { wait: 300 } });
+  await kind('back with none', { leave: 'reset' }, { apps: ['NumPlay'] });
+  await kind("not back", { leave: 'stay', replug: undefined }, { apps: ['NumPlay'], saves: 'unknown', more: { wait: 300 } });
+  await kind('not plugged in again, a time limit', { replug: undefined }, { apps: ['NumPlay'], saves: 'unknown', more: { wait: 300 } });
   console.log('  installed on ' + kinds + ' kinds of calculator, software and apps: the apps before kept untouched, those after when it fits, the files put back');
 
   // refused, nothing written
@@ -206,6 +219,43 @@ async function cable(label, o, t) {
   }
   console.log('  ' + refusals + " things that can't be done safely refused, nothing written");
 
+  // Epsilon's restart: its files back to its defaults, on USB again only once plugged in again
+  {
+    // waited for with no time limit, then every file put back
+    let fake = new FakeCalculator({ flash: true, files: FILES });
+    let res = await install(fake, NWA('small'), { wait: Infinity }), done = false;
+    res.back.then(() => { done = true; });
+    await later(1500);
+    if (done) bad('the restart: back before it was plugged in again');
+    if (fileNames(fake) !== DEFAULTS.slice().sort().join()) bad('the restart: its files are ' + fileNames(fake) + ", not Epsilon's own");
+    fake.plug();
+    const b = await res.back;
+    if (b.saves !== 'put back' || filesBack(fake)) bad('the restart, plugged in again: ' + b.saves + ' ' + filesBack(fake));
+    // none to put back: not waited for
+    fake = new FakeCalculator({ flash: true, files: [] });
+    res = await install(fake, NWA('small'), { wait: Infinity });
+    if ((await Promise.race([res.back, later(100).then(() => ({ saves: 'waited for' }))])).saves !== 'kept') bad('the restart, no files: waited for');
+    // the page closed before it is plugged in again: its files owed (saves.js, in the page's storage), put back the
+    // next time it connects (as Install and Saves do), the ones it lacks only, never over one it has
+    const shelf = new Map(), store = { getItem: (k) => (shelf.has(k) ? shelf.get(k) : null), setItem: (k, v) => shelf.set(k, String(v)), removeItem: (k) => shelf.delete(k) };
+    fake = new FakeCalculator({ flash: true, files: FILES });
+    res = await install(fake, NWA('small'), { wait: 300, files: (before, c) => S.owe(store, c.serial, before) });
+    if ((await res.back).saves !== 'unknown') bad('the page closed: its files went back');
+    fake.plug();
+    await later(0);
+    const calc = await U.known(fake.usb), newer = { name: 'numdash.sav', data: Uint8Array.of(9, 9, 9) };
+    try {
+      const st = await calc.files();
+      await calc.change(st.list, S.put(st.list, [{ write: [newer] }]).after);  // (one played meanwhile)
+      const p = await I.putBack(calc, S.owed(store, calc.serial));
+      if (p.saves === 'put back') S.owe(store, calc.serial, null);
+      const now = fake.files(), got = (n) => (now.find((f) => f.name === n) || {}).data;
+      if (p.put.join() !== 'notes.py,numplay.set' || !same(got('numdash.sav'), newer.data) || !same(got('notes.py'), FILES[1].data) || !same(got('numplay.set'), FILES[2].data)) bad('the page closed, then connected: ' + p.saves + ' ' + p.put.join());
+      if (shelf.size) bad('the page closed, then connected: still owed');
+    } finally { await calc.close().catch(() => {}); }
+    console.log("  Epsilon's restart: its files waited for with no time limit, and kept owed with the page closed, then put back, the ones it lacks");
+  }
+
   // the cable pulled at every moment
   let moments = 0;
   moments += await cable('nothing installed', {}, { apps: ['NumPlay'], at: 0x90200000 });
@@ -213,15 +263,20 @@ async function cable(label, o, t) {
     { apps: ['Pong', 'NumPlay', 'Tetris'], at: 0x90210000, size: up(200000), limit: 0x90210000 + up(200000) });
   console.log('  the cable pulled at ' + moments + ' moments: every app listed is whole, the files stay, and the install again keeps the other apps');
 
-  // tests/install/calculator.js, the check on a real calculator, on fake ones
+  // tests/install/calculator.js, the check on a real calculator, on fake ones: each time it asks for the calculator
+  // plugged in again, it is
   {
     const C = require('./calculator.js'), os = require('os'), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'npcalc-'));
-    const o = { dir: tmp, wait: 3000, say: () => {} }, app = path.join(DIR, 'small.nwa'), note = path.join(tmp, 'install note.json');
+    let fake = null, said = [];
+    const o = { dir: tmp, say: (l) => { said.push(l); if (/^Now unplug it and plug it back in/.test(l)) { fake.unplug(); fake.plug(); } } };
+    const app = path.join(DIR, 'small.nwa'), note = path.join(tmp, 'install note.json');
     const three = { apps: [{ name: 'Pong', size: 30000 }, { name: 'NumPlay', size: 200000 }, { name: 'Tetris', size: 20000 }] };
     const fresh = (more) => { const f = new FakeCalculator(Object.assign({ flash: true, files: FILES }, three, more)); f.authorise(); return f; };
-    const names = (fake) => fake.apps().map((a) => a.name).join();
+    const names = (f) => f.apps().map((a) => a.name).join();
+    const owedFiles = () => fs.readdirSync(tmp).filter((f) => /^owed /.test(f));
     try {
-      let fake = new FakeCalculator(Object.assign({ flash: true, files: FILES }, three)), e = null;
+      fake = new FakeCalculator(Object.assign({ flash: true, files: FILES }, three));
+      let e = null;
       try { await C.main(fake.usb, [app], o); } catch (x) { e = x; }
       if (!e || e.exit !== 2) bad("calculator.js: a calculator that isn't on its connected screen not refused");
       fake = fresh();
@@ -229,18 +284,33 @@ async function cable(label, o, t) {
       const r = await C.main(fake.usb, [app], o);
       if (!r.plan || r.plan.at !== 0x90210000 || r.plan.keep.map((a) => a.name).join() !== 'Pong,Tetris') bad('calculator.js: the plan read');
       if (!same(fake.flashAt(fake.appsStart, area.length), area) || fs.readdirSync(tmp).length) bad('calculator.js: reads only, but something was written');
+      said = [];
       const w = await C.main(fake.usb, [app, '--write'], o);
-      if (fake.crashed || names(fake) !== 'Pong,NumPlay,Tetris' || fileNames(fake) !== SAVED || w.back.saves !== 'put back') bad('calculator.js --write: ' + (fake.crashed || names(fake) + ', ' + fileNames(fake)));
-      if (fs.readdirSync(tmp).filter((f) => /^(app area|files|NumPlay saves) /.test(f)).length !== 3 || fs.existsSync(note)) bad('calculator.js --write: what it keeps');
+      if (fake.crashed || names(fake) !== 'Pong,NumPlay,Tetris' || filesBack(fake) || w.back.saves !== 'put back') bad('calculator.js --write: ' + (fake.crashed || names(fake) + ', ' + filesBack(fake)));
+      if (!said.some((l) => /^Now unplug it/.test(l))) bad("calculator.js --write: it didn't ask for the calculator plugged in again");
+      if (fs.readdirSync(tmp).filter((f) => /^(app area|files|NumPlay saves) /.test(f)).length !== 3 || fs.existsSync(note) || owedFiles().length) bad('calculator.js --write: what it keeps');
+      // the cable pulled while writing: the note kept, then the install done again
       fake = fresh();
       e = null;
       try { await C.main(fake.usb, [app, '--write'], Object.assign({}, o, { say: (l) => { if (/write 50%/.test(l)) fake.unplug(); } })); } catch (x) { e = x; }
       if (!e || e.code !== 'gone' || !fs.existsSync(note)) bad('calculator.js --write, the cable pulled: ' + (e ? e.code : 'not stopped'));
       fake.plug();
       await C.main(fake.usb, [app, '--write'], o);
-      if (fake.crashed || names(fake) !== 'Pong,NumPlay,Tetris' || fileNames(fake) !== SAVED || fs.existsSync(note)) bad('calculator.js --write again: ' + (fake.crashed || names(fake)));
+      if (fake.crashed || names(fake) !== 'Pong,NumPlay,Tetris' || filesBack(fake) || fs.existsSync(note) || owedFiles().length) bad('calculator.js --write again: ' + (fake.crashed || names(fake) + ' ' + filesBack(fake)));
+      // stopped before it is plugged in again: its files owed in tmp, put back first by the next run
+      fake = fresh();
+      e = null;
+      try { await C.main(fake.usb, [app, '--write'], Object.assign({}, o, { wait: 300 })); } catch (x) { e = x; }
+      if (!e || owedFiles().length !== 1 || fileNames(fake) !== DEFAULTS.slice().sort().join()) bad('calculator.js --write, not plugged in again: ' + (e ? owedFiles().join() : 'not stopped'));
+      fake.plug();
+      said = [];
+      await C.main(fake.usb, [app], o);
+      if (!said.some((l) => /files owed to it by a run that stopped/.test(l)) || owedFiles().length !== 1) bad('calculator.js, reads only: the files owed not told, or not kept');
+      said = [];
+      await C.main(fake.usb, [app, '--write'], o);
+      if (!said.some((l) => /^ok {2}the files a run before owed it: put back/.test(l)) || filesBack(fake) || owedFiles().length) bad('calculator.js --write after: the files owed ' + filesBack(fake));
     } catch (x) { bad('calculator.js: ' + x.message); } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
-    console.log('  tests/install/calculator.js on fake calculators: reads only, installs and reads back, stops when the cable is pulled');
+    console.log('  tests/install/calculator.js on fake calculators: reads only, installs and reads back, waits till it is plugged in again, stops when the cable is pulled, puts back what a run that stopped owes');
   }
 
   if (failures) { console.log(failures + ' failures'); process.exit(1); }

@@ -31,9 +31,12 @@
  * from), appsStart, appsEnd (its header's app area), flashName (the flash's setting's name), apps: [{ name, size,
  * extra, at }] (installed apps, one after the other from the app area's start: a header, the name, then bytes up to
  * size, then extra bytes past it, as .data's first values are), raw: [{ at, bytes }] (anything else in the flash),
- * archive: true (Upsilon's archive of other apps at 0x90200000), leave: 'reset' (after leaving, it restarts: its
- * files are gone, its apps stay, and it is back on USB), 'keep' (back on USB, files kept) or 'stay' (gone until
- * plug()). .apps() lists the apps as Epsilon (or Upsilon) finds them; .flashAt(address, n) reads the flash. */
+ * archive: true (Upsilon's archive of other apps at 0x90200000), leave: 'defaults' (Epsilon's, seen on an N0120 with
+ * 26.4.1: after leaving, it restarts with its files back to its defaults, DEFAULTS, its apps kept, and answers USB
+ * only once plugged in again, plug()), 'reset' (it restarts with no files and is back on USB by itself), 'keep'
+ * (Upsilon's: back on USB, files kept) or 'stay' (files kept, gone until plug()); replug: ms, after 'defaults' or
+ * 'stay', the person unplugs it and plugs it back in that long after. .apps() lists the apps as Epsilon (or Upsilon)
+ * finds them; .flashAt(address, n) reads the flash. */
 'use strict';
 (function (root) {
   const S = typeof module === 'object' && module.exports ? require('../../customize/saves.js') : root.npSaves;
@@ -44,6 +47,10 @@
   const cat = (...parts) => { const b = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let o = 0; for (const p of parts) { b.set(p, o); o += p.length; } return b; };
   const str = (s, n) => { const b = new Uint8Array(n); for (let i = 0; i < s.length && i < n; i++) b[i] = s.charCodeAt(i); return b; };
   const error = (name, message) => Object.assign(new Error(message), { name });
+  // Epsilon's files when it starts afresh: its settings and its four example scripts (only their names are Epsilon's)
+  const script = (s) => Uint8Array.from('\x01' + s + '\n\0', (c) => c.charCodeAt(0));
+  const DEFAULTS = [{ name: 'gp.sys', data: new Uint8Array(24).fill(1) }, { name: 'squares.py', data: script('# squares') },
+    { name: 'parabola.py', data: script('# parabola') }, { name: 'mandelbrot.py', data: script('# mandelbrot') }, { name: 'polynomial.py', data: script('# polynomial') }];
 
   function FakeCalculator(opt) {
     opt = Object.assign({ model: 'N0120', software: 'epsilon', version: null, serial: '0123456789ABCDEF', files: [], remembers: null,
@@ -229,10 +236,14 @@
       self.left = { at: pointer };
       attached = false; device.opened = false; iface.claimed = false;
       setTimeout(() => fire('disconnect'), 0);
-      const how = opt.leave || (upsilon ? 'keep' : 'reset');
-      if (how === 'stay') return;
+      const how = opt.leave || (upsilon ? 'keep' : 'defaults');
+      if (how === 'defaults') boot(DEFAULTS, null);  // (a software reset: its files as it makes them, the apps stay)
+      if (how === 'stay' || how === 'defaults') {
+        if (opt.replug !== undefined) setTimeout(() => { if (cable && !attached) self.plug(); }, opt.replug);
+        return;
+      }
       setTimeout(() => {
-        if (how === 'reset') boot([], null);  // (a software reset: the files are gone, the apps stay)
+        if (how === 'reset') boot([], null);
         if (cable) self.plug();
       }, 30);
     }
@@ -353,6 +364,7 @@
       state = ST.idle; status = 0; pointer = 0; potential = WAITING; alt = 0; held = null;  // (a new DFUInterface each time)
       if (authorised) setTimeout(() => fire('connect'), 0);
     };
+    Object.defineProperty(this, 'attached', { get: () => attached });  // (whether it answers USB)
     this.unplug = () => { attached = cable = false; device.opened = false; iface.claimed = false; setTimeout(() => fire('disconnect'), 0); };
     this.usb = {
       async requestDevice() {
@@ -367,6 +379,7 @@
     this.authorise = () => { authorised = true; };
   }
 
+  FakeCalculator.DEFAULTS = DEFAULTS;
   if (typeof module === 'object' && module.exports) module.exports = { FakeCalculator };
   else root.FakeCalculator = FakeCalculator;
 })(this);

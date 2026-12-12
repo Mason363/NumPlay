@@ -8,9 +8,12 @@
  *   --upsilon: APP runs on Upsilon's RAM (the page knows it from the games; without it, Upsilon is refused)
  *
  * The calculator is on, plugged in, on its "connected" screen (it answers USB only there: anything else is refused),
- * and nothing else has it (close NumWorks' website). After --write it restarts and comes back on USB with its files
- * put back; it is read again: the app byte for byte where the plan said, the rest of the app area as it was, the
- * files as they were. It stops at the first thing that isn't right, and says what.
+ * and nothing else has it (close NumWorks' website). After --write it restarts, its files back to Epsilon's defaults,
+ * and answers USB again only once unplugged and plugged back in (or back on its home screen): it is waited for, with
+ * no time limit, and its files put back, the ones it lacks; then it is read again: the app byte for byte where the
+ * plan said, the rest of the app area as it was, the files as they were. Files a run that stopped didn't get to put
+ * back are kept in build/calculator/ (owed SERIAL.json) and put back first by the next --write. It stops at the first
+ * thing that isn't right, and says what.
  *
  * Needs the "usb" package, as tests/saves/calculator.js does. Not run by CI: it needs the calculator
  * (tests/install/check.js runs it on a fake one). */
@@ -59,6 +62,17 @@ async function main(usb, args, o = {}) {
   try {
     const fw = calc.firmware, read = calc.flash.read;
     say(`${calc.model}, ${calc.upsilon ? 'Upsilon' : 'Epsilon'} ${calc.software}${calc.omega ? ' (Omega)' : ''}; its flash ${calc.layout}`);
+    // files a run before owes it: put back first (the ones it lacks)
+    const owedFile = path.join(dir, `owed ${calc.serial || 'calculator'}.json`);
+    let due = [];
+    try { due = S.unpack(new Uint8Array(fs.readFileSync(owedFile)), 'owed').files; } catch (e) { /* (none) */ }
+    if (due.length && !write) say(`  ${due.length} files owed to it by a run that stopped (${shown(owedFile)}): --write puts them back first`);
+    if (due.length && write) {
+      const b = await I.putBack(calc, due);
+      if (b.saves === 'unknown') throw stop(`The ${due.length} files owed to it (${shown(owedFile)}) don't go back on it: put them back with Studio's Saves`);
+      fs.rmSync(owedFile, { force: true });
+      say(`ok  the files a run before owed it: ${b.saves === 'kept' ? 'on it already' : 'put back: ' + b.put.join(' ')}`);
+    }
     if (fw) say(`  apps from ${hex(fw.apps.start)} to ${hex(fw.apps.end)} (its header at ${hex(fw.at)}), their RAM ${hex(fw.ram.start)} to ${hex(fw.ram.end)}, the trampoline at ${hex(fw.trampoline)}`);
     else say('  no app area in its header');
     const there = fw ? await I.apps(read, fw) : [];
@@ -105,18 +119,25 @@ async function main(usb, args, o = {}) {
       planned: (q) => { if (q.at !== p.at || q.size !== p.size || !S.same(q.bytes, p.bytes)) throw stop('The plan changed since it was read. Nothing was written.'); },
       files: (b) => {
         before = b;
-        fs.writeFileSync(savesFile, S.pack({ made: new Date().toISOString(), studio: 'calculator.js', calculator: { model: calc.model, software: calc.software, id: calc.serial.slice(-4) }, files: b }));
+        const pack = (files) => S.pack({ made: new Date().toISOString(), studio: 'calculator.js', calculator: { model: calc.model, software: calc.software, id: calc.serial.slice(-4) }, files });
+        fs.writeFileSync(savesFile, pack(b));
+        if (b.length) fs.writeFileSync(owedFile, pack(b));  // (owed until they are back on it)
       },
       note: (rec) => { if (rec) fs.writeFileSync(noteFile, JSON.stringify(rec)); else fs.rmSync(noteFile, { force: true }); },
       progress: (q) => {
         const line = q.phase + (q.phase === 'write' || q.phase === 'verify' ? ' ' + Math.floor(4 * q.done / q.total) * 25 + '%' : '');
         if (line !== phase) { phase = line; say('  ' + line); }
       },
-      usb, wait: o.wait || 120000,
+      usb, wait: o.wait || Infinity,
     }));
-    say(`ok  ${res.name} written at ${hex(res.at)} and read back; DFU left: the calculator restarts. Leave it plugged in: if it doesn't show "connected" again, go to its home screen`);
+    say(`ok  ${res.name} written at ${hex(res.at)} and read back; DFU left: the calculator restarts`);
+    let timer;
+    const soon = await Promise.race([res.back, new Promise((r) => { timer = setTimeout(r, 3000, null); })]);
+    clearTimeout(timer);
+    if (!soon) say(`Now unplug it and plug it back in (or go to its home screen): its ${before.length} files go back on it then. Waiting...`);
     const back = await res.back;
-    if (back.saves === 'unknown') throw stop(`It didn't come back with its files: they are in ${shown(savesFile)} (Studio's Saves puts them back)`);
+    if (back.saves === 'unknown') throw stop(`Its files didn't go back on it: the next --write puts them back first (${shown(owedFile)}), or Studio's Saves`);
+    fs.rmSync(owedFile, { force: true });
     say(`ok  back on USB, its files ${back.saves === 'kept' ? 'still there' : 'put back: ' + back.put.join(' ')}`);
 
     // all of it read again
@@ -142,10 +163,11 @@ async function main(usb, args, o = {}) {
         if (!g || !S.same(g.data, f.data)) throw stop(`${f.name} ${g ? 'changed' : 'is gone'}`);
       }
       const kept = new Set(before.map((f) => f.name)), was = new Set(st.files.map((f) => f.name));
-      const extra = got.files.filter((f) => !kept.has(f.name) && S.okName(f.name) && !was.has(f.name));
-      if (extra.length) throw stop(`Files that weren't there: ${extra.map((f) => f.name).join(' ')}`);
+      const extra = got.files.filter((f) => !kept.has(f.name) && S.okName(f.name) && !was.has(f.name)), made = extra.filter((f) => /\.py$/.test(f.name));
+      if (extra.length > made.length) throw stop(`Files that weren't there: ${extra.filter((f) => !made.includes(f)).map((f) => f.name).join(' ')}`);
       const lost = st.files.filter((f) => !kept.has(f.name) && !got.files.some((g) => g.name === f.name)).map((f) => f.name);
-      say(`ok  its ${before.length} files as they were` + (lost.length ? `; Epsilon's own records went with the restart, as with NumWorks' installer: ${lost.join(' ')}` : ''));
+      say(`ok  its ${before.length} files as they were` + (lost.length ? `; Epsilon's own records went with the restart, as with NumWorks' installer: ${lost.join(' ')}` : '') +
+        (made.length ? `; scripts it made at the restart: ${made.map((f) => f.name).join(' ')}` : ''));
       const others = p.keep.map(named), py = before.some((f) => /\.py$/.test(f.name));
       say(`\n${calc.model}, ${calc.upsilon ? 'Upsilon' : 'Epsilon'} ${calc.software}: ${p.name} installed and read back. Now on the calculator:`);
       say(`its home lists ${list.map(named).join(', ')} (${p.name} with its icon); open ${p.name}, play a game, leave with Home` +

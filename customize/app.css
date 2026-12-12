@@ -319,13 +319,15 @@ body.dragging .veil { display: flex; }
 /* NumPlay installed straight on the calculator (app.js, installUsb): its screen asks for it, then NumPlay's blocks come
    on it as their bytes are written, then it is the calculator's home with NumPlay picked */
 .usb { position: absolute; left: 0; right: 0; top: 7.5%; bottom: 0; z-index: 2; display: none; background: #0c0d10; }
-.usb.plug, .usb.fill, .usb.home { display: block; }
+.usb.plug, .usb.fill, .usb.home, .usb.again { display: block; }
 .usb > * { display: none !important; }
-.usb.fill .map, .usb.plug .usb-plug, .usb.home .usb-home { display: flex !important; }
+.usb.fill .map, .usb.plug .usb-plug, .usb.again .usb-plug, .usb.home .usb-home { display: flex !important; }
 .usb .map { top: 0; }
 .usb-plug, .usb-home { position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: center; }
 .usb-plug { gap: 4cqh; font-size: 6.4cqh; font-weight: 800; }
 .usb-plug svg { width: 22cqh; height: 22cqh; }
+.usb-plug small { margin-top: -2.4cqh; font-size: 5cqh; font-weight: 600; opacity: 0.7; }
+.usb-plug small:empty { display: none; }
 .usb.home { background: #ffffff; }
 .usb-home { gap: 3.4cqh; }
 .usb-home img { width: auto; height: 23.4cqh; aspect-ratio: 55 / 56; border-radius: 22%; image-rendering: pixelated; }

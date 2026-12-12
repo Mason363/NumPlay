@@ -2,8 +2,11 @@
 """NumPlay Studio's install straight to the calculator (customize/install.js, over usb.js).
 
 - tests/install/check.js, with tests/saves/fake_calculator.js (its flash real, answering as Epsilon's and Upsilon's
-  DFU code does): installs on every model and software, beside other apps, refusals that write nothing, and the
-  cable pulled at every transfer, each time every app listed whole and the install done again keeping the others;
+  DFU code does, and restarting as Epsilon 26.4.1 does: its files back to its defaults, on USB again only once
+  plugged in again): installs on every model and software, beside other apps, refusals that write nothing, the
+  cable pulled at every transfer, each time every app listed whole and the install done again keeping the others,
+  the files waited for with no time limit, owed when the page is closed first and put back the next time, and
+  tests/install/calculator.js on fake calculators;
 - customize/ld/eadk.o is customize/ld/eadk.s assembled (tools/eadk.sh);
 - with nwlink (NumWorks' linker, NWLINK): install.js's link script with nwlink's own eadk.o links NumPlay.nwa to
   the byte as `nwlink nwa-bin` does, and our eadk.o has the symbols nwlink's has;
