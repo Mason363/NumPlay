@@ -1,0 +1,196 @@
+# Five Nights at Freddy's in French: the English text as in the source, a tab, the translation (see tools/lang.py)
+New Game	Nouvelle partie
+Continue	Continuer
+6th Night	6e nuit
+Custom Night	Nuit personnalisée
+Night %d	Nuit %d
+How to survive	Comment survivre
+In the office	Dans le bureau
+look left and right	regarder à gauche et à droite
+left door, left light	porte gauche, lumière gauche
+right door, right light	porte droite, lumière droite
+the monitor up and down	lever et baisser le moniteur
+mute the call	couper l'appel
+On the monitor	Sur le moniteur
+1 to 7	1 à 7
+a camera (again: 1B, 1C...)	une caméra (encore : 1B, 1C...)
+arrows	flèches
+around the map	parcourir la carte
+Back	Retour
+pause	pause
+Watch the power: every door, light and	Surveille l'énergie : chaque porte, lumière et
+camera drains it. Survive until 6 AM.	caméra en consomme. Tiens jusqu'à 6 AM.
+1st Night	1re nuit
+2nd Night	2e nuit
+3rd Night	3e nuit
+4th Night	4e nuit
+5th Night	5e nuit
+7th Night	7e nuit
+Quit this night?	Quitter cette nuit ?
+It starts over next time.	Elle recommencera du début.
+No	Non
+Yes	Oui
+Paused	Pause
+Resume	Reprendre
+How to play	Comment jouer
+Quit night	Quitter la nuit
+*chimes*	*carillon*
+*children cheering*	*des enfants applaudissent*
+Game Over	Game Over
+Customize Night	Nuit personnalisée
+A.I. Level	Niveau d'IA
+< > pick   up down: level	< > choisir   haut bas : niveau
+Ready	Prêt
+Power left: 	Énergie restante : 
+Usage: 	Charge : 
+MUTE CALL	COUPER L'APPEL
+Show Stage	Scène
+Dining Area	Salle à manger
+Pirate Cove	Pirate Cove
+West Hall	Couloir ouest
+W. Hall Corner	Coin couloir ouest
+Supply Closet	Réserve
+East Hall	Couloir est
+E. Hall Corner	Coin couloir est
+Backstage	Coulisses
+Kitchen	Cuisine
+Restrooms	Toilettes
+CAMERA DISABLED	CAMÉRA COUPÉE
+-AUDIO ONLY-	-AUDIO SEUL-
+IT'S ME	C'EST MOI
+*the power goes out*	*le courant est coupé*
+*click* ...it won't work	*clic* ...ça ne marche pas
+*honk*	*pouet*
+*faint footsteps*	*des pas, au loin*
+*footsteps*	*des pas*
+*footsteps, close by*	*des pas, tout près*
+*something is breathing*	*quelque chose respire*
+*a deep laugh, far away*	*un rire grave, au loin*
+*a deep laugh*	*un rire grave*
+*a deep laugh, close by*	*un rire grave, tout près*
+*a music box plays*	*une boîte à musique joue*
+*BANG BANG BANG*	*BANG BANG BANG*
+*running footsteps*	*des pas de course*
+*a little girl giggles*	*une petite fille rit*
+*pots and pans clatter*	*des casseroles s'entrechoquent*
+*pots and pans, far away*	*des casseroles, au loin*
+*circus music, far away*	*une musique de cirque, au loin*
+*humming from Pirate Cove*	*un fredonnement, depuis Pirate Cove*
+*a garbled voice*	*une voix brouillée*
+*a music box: the Toreador March*	*une boîte à musique : la marche du Toréador*
+*silence*	*silence*
+# the phone calls, as said
+*phone ringing*	*le téléphone sonne*
+Hello? Hello, hello?	Allô ? Allô, allô ?
+Uh, I wanted to record a message for you	Euh, je voulais t'enregistrer un message
+to help you get settled in on your first night.	pour t'aider à t'installer pour ta première nuit.
+Um, I actually worked in that office before you.	Hum, en fait, je travaillais dans ce bureau avant toi.
+I'm finishing up my last week now, as a matter of fact.	D'ailleurs, je termine ma dernière semaine.
+So, I know it can be a bit overwhelming,	Bon, je sais que ça peut être un peu impressionnant,
+but I'm here to tell you there's nothing to worry about.	mais je suis là pour te dire qu'il n'y a pas de quoi s'inquiéter.
+Uh, you'll do fine.	Euh, tout ira bien.
+So, let's just focus on getting you through your first week.	Alors, concentrons-nous pour que tu passes ta première semaine.
+Okay?	D'accord ?
+Uh, let's see, first there's an introductory greeting	Euh, voyons, il y a d'abord un message d'accueil
+from the company that I'm supposed to read.	de la société que je suis censé lire.
+Uh, it's kind of a legal thing, you know.	Euh, c'est une obligation légale, tu vois.
+Um, \"Welcome to Freddy Fazbear's Pizza.	Hum, « Bienvenue chez Freddy Fazbear's Pizza.
+A magical place for kids and grown-ups alike,	Un lieu magique pour les petits comme pour les grands,
+where fantasy and fun come to life.	où l'imaginaire et l'amusement prennent vie.
+Fazbear Entertainment is not responsible for damage to property or person.	Fazbear Entertainment n'est pas responsable des dommages matériels ou corporels.
+Upon discovering that damage or death has occurred,	S'il est constaté qu'un dommage ou un décès s'est produit,
+a missing person report will be filed within 90 days,	un avis de disparition sera déposé sous 90 jours,
+or as soon property and premises have been thoroughly cleaned and bleached,	ou dès que les biens et les locaux auront été entièrement nettoyés et javellisés,
+and the carpets have been replaced.\" Blah blah blah.	et les moquettes remplacées. » Bla-bla-bla.
+Now that might sound bad, I know,	Bon, ça peut paraître inquiétant, je sais,
+but there's really nothing to worry about.	mais il n'y a vraiment pas de quoi s'inquiéter.
+Uh, the animatronic characters here do get a bit quirky at night,	Euh, les personnages animatroniques d'ici deviennent un peu bizarres la nuit,
+but do I blame them? No.	mais est-ce que je leur en veux ? Non.
+If I were forced to sing those same stupid songs for twenty years	Si on m'obligeait à chanter les mêmes chansons idiotes pendant vingt ans
+and I never got a bath?	sans jamais prendre de bain ?
+I'd probably be a bit irritable at night too.	Je serais sûrement un peu à cran la nuit, moi aussi.
+So, remember, these characters hold a special place in the hearts of children	Alors n'oublie pas, ces personnages ont une place à part dans le cœur des enfants
+and we need to show them a little respect, right? Okay.	et nous devons leur montrer un peu de respect, d'accord ? Bon.
+So, just be aware, the characters do tend to wander a bit.	Alors sache juste que les personnages ont tendance à se balader un peu.
+Uh, they're left in some kind of free roaming mode at night.	Euh, la nuit, on les laisse dans une sorte de mode libre.
+Uh... Something about their servos locking up	Euh... Une histoire de servomoteurs qui se bloquent
+if they get turned off for too long.	s'ils restent éteints trop longtemps.
+Uh, they used to be allowed to walk around during the day too.	Euh, avant, ils avaient aussi le droit de se promener pendant la journée.
+But then there was The Bite of '87. Yeah.	Mais il y a eu la Morsure de 87. Ouais.
+I-It's amazing that the human body can live without the frontal lobe,	C-C'est fou que le corps humain puisse vivre sans le lobe frontal,
+you know?	tu vois ?
+Uh, now concerning your safety, the only real risk to you as a night watchman here,	Euh, maintenant, pour ta sécurité, le seul vrai risque pour toi, gardien de nuit ici,
+if any, is the fact that these characters, uh, if they happen to see you after hours	s'il y en a un, c'est que ces personnages, euh, s'ils te voient après la fermeture,
+probably won't recognize you as a person.	ne te reconnaîtront sûrement pas comme une personne.
+They'll p-most likely see you as a metal endoskeleton without its costume on.	Ils te p-prendront sûrement pour un endosquelette en métal sans son costume.
+Now since that's against the rules here at Freddy Fazbear's Pizza,	Et comme c'est contraire au règlement ici, chez Freddy Fazbear's Pizza,
+they'll probably try to... forcefully stuff you inside a Freddy Fazbear suit.	ils vont sûrement essayer de... te fourrer de force dans un costume de Freddy Fazbear.
+Um, now, that wouldn't be so bad if the suits themselves weren't filled with	Hum, bon, ce ne serait pas si grave si les costumes n'étaient pas remplis de
+crossbeams, wires, and animatronic devices, especially around the facial area.	traverses, de câbles et de mécanismes animatroniques, surtout au niveau du visage.
+So, you could imagine how having your head forcefully pressed inside one of those	Alors, tu imagines bien qu'avoir la tête enfoncée de force dans l'un d'eux
+could cause a bit of discomfort... and death.	pourrait causer un peu d'inconfort... et la mort.
+Uh, the only parts of you that would likely see the light of day again	Euh, les seules parties de toi qui reverraient sûrement la lumière du jour
+would be your eyeballs and teeth when they pop out the front of the mask, heh.	seraient tes yeux et tes dents, quand ils sortiraient par l'avant du masque, hé.
+Y-Yeah, they don't tell you these things when you sign up.	O-Ouais, on ne te dit pas ce genre de choses quand tu signes.
+But hey, first day should be a breeze.	Mais bon, le premier jour devrait être tranquille.
+I'll chat with you tomorrow.	On se reparle demain.
+Uh, check those cameras, and remember to close the doors only if absolutely necessary.	Euh, surveille les caméras, et n'oublie pas : ne ferme les portes qu'en cas d'absolue nécessité.
+Gotta conserve power.	Il faut économiser l'énergie.
+Alright, good night.	Bon, bonne nuit.
+Uhh, hello, hello?	Euh, allô, allô ?
+Uh, well if you're hearing this and you made it to day two, uh, congrats!	Euh, eh bien, si tu entends ça et que tu as tenu jusqu'au deuxième jour, euh, bravo !
+I-I won't talk quite as long this time	J-Je ne vais pas parler aussi longtemps cette fois
+since Freddy and his friends tend to become more active as the week progresses.	puisque Freddy et ses amis deviennent plus actifs au fil de la semaine.
+Uhh, it might be a good idea to peek at those cameras while I talk	Euh, ce serait peut-être une bonne idée de jeter un œil aux caméras pendant que je parle
+just to make sure everyone's in their proper place, you know.	juste pour vérifier que tout le monde est à sa place, tu vois.
+Uh, interestingly enough, Freddy himself doesn't come off stage very often.	Euh, chose curieuse, Freddy lui-même ne quitte pas souvent la scène.
+I heard he becomes a lot more active in the dark, though,	Mais il paraît qu'il devient beaucoup plus actif dans le noir,
+so, hey, I guess that's one more reason not to run out of power, right?	alors, hé, c'est une raison de plus de ne pas tomber en panne de courant, hein ?
+I-I also want to emphasize the importance of using your door lights.	J-Je veux aussi insister sur l'importance des lumières des portes.
+There are blind spots in your camera views,	Tes caméras ont des angles morts,
+and those blind spots happen to be right outside of your doors.	et ces angles morts se trouvent juste devant tes portes.
+So if-if you can't find something, or someone, on your cameras,	Alors si-si tu ne trouves pas quelque chose, ou quelqu'un, sur tes caméras,
+be sure to check the door lights.	pense à vérifier les lumières des portes.
+Uh, you might only have a few seconds to react...	Euh, tu n'auras peut-être que quelques secondes pour réagir...
+Uh, not that you would be in any danger, of course. I'm not implying that.	Euh, non pas que tu sois en danger, bien sûr. Ce n'est pas ce que je veux dire.
+Also, check on the curtain in Pirate Cove from time to time.	Jette aussi un œil au rideau de Pirate Cove de temps en temps.
+The character in there seems unique in that he becomes more active	Le personnage qui s'y trouve a une particularité : il devient plus actif
+if the cameras remain off for long periods of time.	si les caméras restent éteintes longtemps.
+I guess he doesn't like being watched. I don't know.	J'imagine qu'il n'aime pas qu'on le regarde. Je ne sais pas.
+Anyway, I'm sure you have everything under control.	Bref, je suis sûr que tu maîtrises la situation.
+Uh, talk to you soon.	Euh, à bientôt.
+Hello, hello?	Allô, allô ?
+Hey, you're doing great! Most people don't last this long.	Hé, tu t'en sors très bien ! La plupart des gens ne tiennent pas aussi longtemps.
+I mean, you know, they usually move on to other things by now.	Enfin, tu vois, d'habitude ils sont déjà passés à autre chose.
+I'm not implying that they died. Th-That's not what I meant.	Je ne dis pas qu'ils sont morts. C-Ce n'est pas ce que je voulais dire.
+Uh anyway, I better not take up too much of your time.	Euh bref, je ferais mieux de ne pas te prendre trop de temps.
+Things start getting real tonight.	Ça commence à devenir sérieux ce soir.
+Uh, hey, listen, I had an idea:	Euh, hé, écoute, j'ai eu une idée :
+if you happen to get caught and want to avoid getting stuffed into a Freddy Fazbear suit,	si jamais tu te fais attraper et que tu veux éviter d'être fourré dans un costume de Freddy Fazbear,
+uh, try playing dead! You know, go limp.	euh, fais le mort ! Tu vois, reste tout mou.
+Then there's a chance that, uh, maybe they'll think that you're an empty costume instead.	Il y a alors une chance que, euh, ils te prennent plutôt pour un costume vide.
+Then again if they think you're an empty costume,	Mais bon, s'ils te prennent pour un costume vide,
+they-they might try to... stuff a metal endoskeleton through you.	ils-ils pourraient essayer de... t'enfoncer un endosquelette en métal.
+Wonder how that would work.	Je me demande comment ça marcherait.
+Uh, yeah, never mind, scratch that. It's best just not to get caught.	Euh, ouais, laisse tomber, oublie ça. Le mieux, c'est de ne pas se faire attraper.
+Uh, okay, I'll leave you to it.	Euh, bon, je te laisse.
+See you on the flip side.	À la prochaine.
+Hello, hello? Hey!	Allô, allô ? Hé !
+Hey, wow, day four. I knew you could do it.	Hé, waouh, quatrième jour. Je savais que tu y arriverais.
+Uh, hey, listen, I may not be around to send you a message tomorrow.	Euh, hé, écoute, je ne serai peut-être pas là pour te laisser un message demain.
+*banging* It's been a bad night here for me.	*des coups* La nuit a été dure pour moi.
+Um, I-I'm kinda glad that I recorded my messages for you, uh, when I did.	Hum, j-je suis plutôt content d'avoir enregistré mes messages pour toi, euh, à temps.
+Uh, hey, do me a favor. Maybe sometime, uh,	Euh, hé, rends-moi un service. Un de ces jours, euh,
+you could check inside those suits in the back room?	tu pourrais regarder à l'intérieur des costumes, dans l'arrière-salle ?
+I'm gonna try to hold out until someone checks. Maybe it won't be so bad.	Je vais essayer de tenir jusqu'à ce que quelqu'un vérifie. Ce ne sera peut-être pas si terrible.
+Uh, I-I-I always wondered what was in all those empty heads back there. You know...	Euh, j-j-je me suis toujours demandé ce qu'il y avait dans toutes ces têtes vides, là-bas. Tu sais...
+*a music box* Oh, no...	*une boîte à musique* Oh, non...
+*moaning*	*des gémissements*
+Oh, no...	Oh, non...
+*banging*	*des coups*
+*an animatronic screams*	*un animatronique hurle*
+*static*	*grésillements*
+*the line goes dead*	*la ligne est coupée*
+*garbled, deep voices*	*des voix graves, brouillées*
+*a scream*	*un cri*
+*a high scream*	*un cri aigu*

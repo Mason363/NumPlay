@@ -1,0 +1,196 @@
+# Five Nights at Freddy's in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py)
+New Game	新游戏
+Continue	继续
+6th Night	第六夜
+Custom Night	自定义之夜
+Night %d	第 %d 夜
+How to survive	生存指南
+In the office	在办公室里
+look left and right	向左、向右看
+left door, left light	左门、左灯
+right door, right light	右门、右灯
+the monitor up and down	拿起、放下监视器
+mute the call	让电话静音
+On the monitor	在监视器上
+1 to 7	1 到 7
+a camera (again: 1B, 1C...)	摄像头（再按：1B、1C……）
+arrows	方向键
+around the map	在地图上移动
+Back	返回
+pause	暂停
+Watch the power: every door, light and	注意电量：每扇门、每盏灯和每个
+camera drains it. Survive until 6 AM.	摄像头都会耗电。坚持到早上 6 点。
+1st Night	第一夜
+2nd Night	第二夜
+3rd Night	第三夜
+4th Night	第四夜
+5th Night	第五夜
+7th Night	第七夜
+Quit this night?	退出这一夜？
+It starts over next time.	下次会从头开始。
+No	否
+Yes	是
+Paused	暂停
+Resume	继续
+How to play	玩法
+Quit night	退出这一夜
+*chimes*	*钟声*
+*children cheering*	*孩子们在欢呼*
+Game Over	游戏结束
+Customize Night	自定义之夜
+A.I. Level	AI 等级
+< > pick   up down: level	< > 选择   上下：等级
+Ready	开始
+Power left: 	剩余电量：
+Usage: 	用电量：
+MUTE CALL	静音电话
+Show Stage	表演舞台
+Dining Area	用餐区
+Pirate Cove	海盗湾
+West Hall	西走廊
+W. Hall Corner	西走廊拐角
+Supply Closet	储藏室
+East Hall	东走廊
+E. Hall Corner	东走廊拐角
+Backstage	后台
+Kitchen	厨房
+Restrooms	洗手间
+CAMERA DISABLED	摄像头已停用
+-AUDIO ONLY-	-仅有声音-
+IT'S ME	是我
+*the power goes out*	*停电了*
+*click* ...it won't work	*咔哒* ……没反应
+*honk*	*嘟*
+*faint footsteps*	*微弱的脚步声*
+*footsteps*	*脚步声*
+*footsteps, close by*	*脚步声，很近*
+*something is breathing*	*有什么在呼吸*
+*a deep laugh, far away*	*低沉的笑声，很远*
+*a deep laugh*	*低沉的笑声*
+*a deep laugh, close by*	*低沉的笑声，很近*
+*a music box plays*	*八音盒在响*
+*BANG BANG BANG*	*砰 砰 砰*
+*running footsteps*	*奔跑的脚步声*
+*a little girl giggles*	*小女孩在咯咯笑*
+*pots and pans clatter*	*锅碗瓢盆叮当作响*
+*pots and pans, far away*	*锅碗瓢盆声，很远*
+*circus music, far away*	*马戏团音乐，很远*
+*humming from Pirate Cove*	*海盗湾传来哼唱声*
+*a garbled voice*	*含糊的声音*
+*a music box: the Toreador March*	*八音盒：《斗牛士进行曲》*
+*silence*	*寂静*
+# the phone calls, as said
+*phone ringing*	*电话铃响*
+Hello? Hello, hello?	喂？喂，喂？
+Uh, I wanted to record a message for you	呃，我想给你录一段留言，
+to help you get settled in on your first night.	帮你适应一下第一晚的工作。
+Um, I actually worked in that office before you.	嗯，其实在你之前，我就在那间办公室工作。
+I'm finishing up my last week now, as a matter of fact.	说实话，我现在正在干最后一周。
+So, I know it can be a bit overwhelming,	所以，我知道这可能会让人有点不知所措，
+but I'm here to tell you there's nothing to worry about.	但我要告诉你，没什么好担心的。
+Uh, you'll do fine.	呃，你会做得很好的。
+So, let's just focus on getting you through your first week.	那么，我们就专心让你撑过第一周吧。
+Okay?	好吗？
+Uh, let's see, first there's an introductory greeting	呃，我看看，首先有一段欢迎词，
+from the company that I'm supposed to read.	是公司让我念给你听的。
+Uh, it's kind of a legal thing, you know.	呃，算是法律上的要求吧，你懂的。
+Um, \"Welcome to Freddy Fazbear's Pizza.	嗯，“欢迎来到 Freddy Fazbear's Pizza。
+A magical place for kids and grown-ups alike,	一个属于孩子和大人的神奇地方，
+where fantasy and fun come to life.	在这里，幻想与欢乐都会成真。
+Fazbear Entertainment is not responsible for damage to property or person.	Fazbear Entertainment 对财产或人身损害概不负责。
+Upon discovering that damage or death has occurred,	一旦发现发生了损伤或死亡，
+a missing person report will be filed within 90 days,	我们会在 90 天内提交失踪人口报告，
+or as soon property and premises have been thoroughly cleaned and bleached,	或在财产和场所被彻底清洁、漂白，
+and the carpets have been replaced.\" Blah blah blah.	地毯也已更换之后尽快提交。”等等等等。
+Now that might sound bad, I know,	我知道，这听起来可能挺吓人的，
+but there's really nothing to worry about.	但真的没什么好担心的。
+Uh, the animatronic characters here do get a bit quirky at night,	呃，这里的电子玩偶到了晚上确实会有点古怪，
+but do I blame them? No.	但我会怪它们吗？不会。
+If I were forced to sing those same stupid songs for twenty years	要是我被逼着把同样的蠢歌唱上二十年，
+and I never got a bath?	还从来没洗过澡？
+I'd probably be a bit irritable at night too.	我晚上大概也会有点暴躁。
+So, remember, these characters hold a special place in the hearts of children	所以记住，这些角色在孩子们心中有着特殊的地位，
+and we need to show them a little respect, right? Okay.	我们要对它们放尊重点，对吧？好。
+So, just be aware, the characters do tend to wander a bit.	所以你要注意，这些角色确实会到处走动。
+Uh, they're left in some kind of free roaming mode at night.	呃，晚上它们处于某种自由活动模式。
+Uh... Something about their servos locking up	呃……好像是说它们的伺服电机会卡住，
+if they get turned off for too long.	如果关机太久的话。
+Uh, they used to be allowed to walk around during the day too.	呃，以前白天也允许它们四处走动。
+But then there was The Bite of '87. Yeah.	但后来发生了 87 年的咬人事件。是啊。
+I-It's amazing that the human body can live without the frontal lobe,	人、人体没有额叶居然还能活，真神奇，
+you know?	你知道吗？
+Uh, now concerning your safety, the only real risk to you as a night watchman here,	呃，说到安全，作为夜班保安，你唯一真正的风险，
+if any, is the fact that these characters, uh, if they happen to see you after hours	如果有的话，就是这些角色，呃，如果在打烊后看到你，
+probably won't recognize you as a person.	大概认不出你是个人。
+They'll p-most likely see you as a metal endoskeleton without its costume on.	它们很、很可能会把你当成没穿外壳的金属骨架。
+Now since that's against the rules here at Freddy Fazbear's Pizza,	而这在 Freddy Fazbear's Pizza 是违反规定的，
+they'll probably try to... forcefully stuff you inside a Freddy Fazbear suit.	它们大概会……把你硬塞进 Freddy Fazbear 玩偶服。
+Um, now, that wouldn't be so bad if the suits themselves weren't filled with	嗯，要是玩偶服里面没有塞满
+crossbeams, wires, and animatronic devices, especially around the facial area.	横梁、电线和电子装置，尤其是脸部周围，那倒也还好。
+So, you could imagine how having your head forcefully pressed inside one of those	所以你可以想象，脑袋被硬塞进其中一套里面，
+could cause a bit of discomfort... and death.	会造成一点不适……还有死亡。
+Uh, the only parts of you that would likely see the light of day again	呃，你身上唯一可能重见天日的部分，
+would be your eyeballs and teeth when they pop out the front of the mask, heh.	就是从面具前面蹦出来的眼珠和牙齿，嘿。
+Y-Yeah, they don't tell you these things when you sign up.	是、是啊，签合同的时候他们可不会告诉你这些。
+But hey, first day should be a breeze.	不过嘿，第一天应该很轻松。
+I'll chat with you tomorrow.	我们明天再聊。
+Uh, check those cameras, and remember to close the doors only if absolutely necessary.	呃，看好那些摄像头，记住只有在万不得已时才关门。
+Gotta conserve power.	得省着点电。
+Alright, good night.	好了，晚安。
+Uhh, hello, hello?	呃，喂，喂？
+Uh, well if you're hearing this and you made it to day two, uh, congrats!	呃，如果你听到这段话，说明你撑到了第二天，恭喜！
+I-I won't talk quite as long this time	我、我这次不会讲那么久了，
+since Freddy and his friends tend to become more active as the week progresses.	因为 Freddy 和他的朋友们会随着这一周越来越活跃。
+Uhh, it might be a good idea to peek at those cameras while I talk	呃，在我讲话的时候，你最好看看那些摄像头，
+just to make sure everyone's in their proper place, you know.	确认一下大家都待在该待的地方，你懂的。
+Uh, interestingly enough, Freddy himself doesn't come off stage very often.	呃，有意思的是，Freddy 自己不常离开舞台。
+I heard he becomes a lot more active in the dark, though,	不过我听说他在黑暗中会活跃得多，
+so, hey, I guess that's one more reason not to run out of power, right?	所以，嘿，这又多了一个别把电用光的理由，对吧？
+I-I also want to emphasize the importance of using your door lights.	我、我还想强调一下门灯的重要性。
+There are blind spots in your camera views,	你的摄像头画面里有盲区，
+and those blind spots happen to be right outside of your doors.	而这些盲区恰好就在你的门外。
+So if-if you can't find something, or someone, on your cameras,	所以如、如果你在摄像头上找不到某样东西或某个人，
+be sure to check the door lights.	一定要开门灯看看。
+Uh, you might only have a few seconds to react...	呃，你可能只有几秒钟的时间反应……
+Uh, not that you would be in any danger, of course. I'm not implying that.	呃，当然，不是说你会有什么危险。我可没这么暗示。
+Also, check on the curtain in Pirate Cove from time to time.	另外，时不时看一下海盗湾的帘子。
+The character in there seems unique in that he becomes more active	里面那个角色好像很特别，他会变得更活跃，
+if the cameras remain off for long periods of time.	如果摄像头长时间关着的话。
+I guess he doesn't like being watched. I don't know.	我猜他不喜欢被人盯着看。我也不知道。
+Anyway, I'm sure you have everything under control.	总之，我相信你一切都能搞定。
+Uh, talk to you soon.	呃，回头再聊。
+Hello, hello?	喂，喂？
+Hey, you're doing great! Most people don't last this long.	嘿，你干得不错！大多数人都撑不了这么久。
+I mean, you know, they usually move on to other things by now.	我是说，你懂的，他们一般这时候就去干别的了。
+I'm not implying that they died. Th-That's not what I meant.	我不是说他们死了。我、我不是那个意思。
+Uh anyway, I better not take up too much of your time.	呃，总之，我最好别占用你太多时间。
+Things start getting real tonight.	今晚开始要动真格的了。
+Uh, hey, listen, I had an idea:	呃，嘿，听着，我有个主意：
+if you happen to get caught and want to avoid getting stuffed into a Freddy Fazbear suit,	如果你被抓了，又不想被塞进 Freddy Fazbear 玩偶服，
+uh, try playing dead! You know, go limp.	呃，那就装死！你懂的，全身瘫软。
+Then there's a chance that, uh, maybe they'll think that you're an empty costume instead.	这样的话，呃，它们也许会以为你只是一套空玩偶服。
+Then again if they think you're an empty costume,	不过话说回来，如果它们以为你是空玩偶服，
+they-they might try to... stuff a metal endoskeleton through you.	它、它们可能会试着……把金属骨架塞进你身体里。
+Wonder how that would work.	不知道那会是什么情况。
+Uh, yeah, never mind, scratch that. It's best just not to get caught.	呃，算了，当我没说。最好还是别被抓住。
+Uh, okay, I'll leave you to it.	呃，好吧，不打扰你了。
+See you on the flip side.	回头见。
+Hello, hello? Hey!	喂，喂？嘿！
+Hey, wow, day four. I knew you could do it.	嘿，哇，第四天了。我就知道你能行。
+Uh, hey, listen, I may not be around to send you a message tomorrow.	呃，嘿，听着，明天我可能没法给你留言了。
+*banging* It's been a bad night here for me.	*撞击声* 我这边今晚很不好过。
+Um, I-I'm kinda glad that I recorded my messages for you, uh, when I did.	嗯，我、我还挺庆幸早早给你录好了这些留言。
+Uh, hey, do me a favor. Maybe sometime, uh,	呃，嘿，帮我个忙。也许什么时候，呃，
+you could check inside those suits in the back room?	你可以看看后台房间里那些玩偶服的里面？
+I'm gonna try to hold out until someone checks. Maybe it won't be so bad.	我会试着撑到有人来查看。也许不会那么糟。
+Uh, I-I-I always wondered what was in all those empty heads back there. You know...	呃，我、我、我一直很好奇后面那些空头套里有什么。你知道的……
+*a music box* Oh, no...	*八音盒声* 哦，不……
+*moaning*	*呻吟声*
+Oh, no...	哦，不……
+*banging*	*撞击声*
+*an animatronic screams*	*电子玩偶在尖叫*
+*static*	*杂音*
+*the line goes dead*	*电话断了*
+*garbled, deep voices*	*含糊低沉的声音*
+*a scream*	*一声尖叫*
+*a high scream*	*一声尖锐的尖叫*

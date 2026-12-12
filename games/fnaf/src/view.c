@@ -3,6 +3,7 @@
  * and the captions of what can be heard. */
 #include <stddef.h>
 #include "game.h"
+#include "../../common/np_text.h"
 #include "gfx.h"
 #include "res.h"
 
@@ -55,6 +56,39 @@ static void tiny_text(int x, int y, const char *s, uint16_t c) {
 }
 
 /* wraps s to lines of at most w pixels: the start and length of line k, false past the last */
+#if NP_TEXT_EXTRA
+/* (in letters, not bytes, as gfx_text_n counts them: French and Chinese ones are 2 or 3 bytes; a line may also end
+   before a Chinese letter, but not before a closing mark or after an opening one) */
+static bool cjk_mark(const char *p, const char *marks) {
+  uint32_t c = np_utf8(&p);
+  for (const char *m = marks; *m;)
+    if (np_utf8(&m) == c) return true;
+  return false;
+}
+static bool wrap(int font, const char *s, int w, int k, const char **start, int *len) {
+  for (;;) {
+    while (*s == ' ') s++;
+    if (!*s) return false;
+    int n = 0, b = 0, cut_n = -1, cut_b = 0, prev = 0;
+    while (s[b]) {
+      if (gfx_text_wn(font, s, n + 1) > w) break;
+      if (s[b] == ' ') cut_n = n, cut_b = b;
+      else if ((uint8_t)s[b] >= 0xE0 && n && !cjk_mark(s + b, "、。，！？；：）》」』…”’")
+               && !cjk_mark(s + prev, "（《「『“‘"))
+        cut_n = n, cut_b = b;
+      const char *p = s + b;
+      np_utf8(&p);
+      prev = b, b = (int)(p - s), n++;
+    }
+    if (s[b] && cut_n > 0) n = cut_n, b = cut_b;
+    if (!k--) {
+      *start = s, *len = n;
+      return true;
+    }
+    s += b;
+  }
+}
+#else
 static bool wrap(int font, const char *s, int w, int k, const char **start, int *len) {
   for (;;) {
     while (*s == ' ') s++;
@@ -72,6 +106,7 @@ static bool wrap(int font, const char *s, int w, int k, const char **start, int 
     s += n;
   }
 }
+#endif
 
 /* ------------------------------------------------------------------ around the view */
 static void clock_and_night(void) {
@@ -80,17 +115,25 @@ static void clock_and_night(void) {
   int x = 310 - gfx_text_w(FONT_BIG, " AM") - gfx_text_w(FONT_CLOCK, h);
   x += gfx_text(FONT_CLOCK, x, 6, h, WHITE);
   gfx_text(FONT_BIG, x, 8, " AM", WHITE);
-  int nx = 310 - gfx_text_w(FONT_HUD, "Night ") - gfx_text_w(FONT_PIXEL, "0");
-  nx += gfx_text(FONT_HUD, nx, 31, "Night ", WHITE);
+  /* (the words round the number in the HUD's font, the number in the clock's) */
+  const char *night = T("Night %d");
+  char before[24];
+  int k = 0;
+  while (night[k] && (night[k] != '%' || night[k + 1] != 'd') && k < (int)sizeof before - 1) before[k] = night[k], k++;
+  before[k] = 0;
+  const char *after = night[k] == '%' ? night + k + 2 : "";
+  int nx = 310 - gfx_text_w(FONT_HUD, before) - gfx_text_w(FONT_PIXEL, "0") - gfx_text_w(FONT_HUD, after);
+  nx += gfx_text(FONT_HUD, nx, 31, before, WHITE);
   small_digits(FONT_PIXEL, nx, 30, N.night, WHITE);
+  gfx_text(FONT_HUD, nx + gfx_text_w(FONT_PIXEL, "0"), 31, after, WHITE);
 }
 
 static void power_hud(void) {
-  int x = 8 + gfx_text(FONT_HUD, 8, 206, "Power left: ", WHITE);
+  int x = 8 + gfx_text(FONT_HUD, 8, 206, T("Power left: "), WHITE);
   int p = N.power / 10;
   small_digits(FONT_PIXEL, x, 205, p, WHITE);
   gfx_text(FONT_HUD, x + gfx_text_w(FONT_PIXEL, p >= 10 ? "00" : "0") + 1, 206, "%", WHITE);
-  x = 8 + gfx_text(FONT_HUD, 8, 222, "Usage: ", WHITE);
+  x = 8 + gfx_text(FONT_HUD, 8, 222, T("Usage: "), WHITE);
   static const uint32_t bars[5] = {0x00C000, 0x00C000, 0xE6E600, 0xE00000, 0xE00000};
   for (int i = 0; i < N.usage && i < 5; i++) {
     gfx_fill(x + 9 * i, 222, 7, 12, RGB(bars[i]));
@@ -101,10 +144,13 @@ static void power_hud(void) {
 static void call_hud(void) {
   if (N.night > 5 || N.call_muted || N.t >= call_end(N.night)) return;
   if (N.t > 3) {
-    gfx_blend(6, 6, 74, 15, RGB(0x202020), 22);
-    gfx_frame_rect(6, 6, 74, 15, GREY);
-    gfx_text(FONT_HUD, 12, 8, "MUTE CALL", WHITE);
-    gfx_text(FONT_TEXT, 84, 8, "0", RGB(0x909090));
+    const char *mute = T("MUTE CALL");
+    int w = gfx_text_w(FONT_HUD, mute) + 11;
+    w = w < 74 ? 74 : w;
+    gfx_blend(6, 6, w, 15, RGB(0x202020), 22);
+    gfx_frame_rect(6, 6, w, 15, GREY);
+    gfx_text(FONT_HUD, 12, 8, mute, WHITE);
+    gfx_text(FONT_TEXT, 10 + w, 8, "0", RGB(0x909090));
   }
   const char *s = call_line(N.night, N.t);
   if (!s) return;
@@ -170,9 +216,9 @@ static void office(void) {
 }
 
 /* ------------------------------------------------------------------ the cameras */
-static const char *const cam_names[CAM_COUNT] = {"Show Stage", "Dining Area", "Pirate Cove", "West Hall",
-                                                 "W. Hall Corner", "Supply Closet", "East Hall", "E. Hall Corner",
-                                                 "Backstage", "Kitchen", "Restrooms"};
+static const char *const cam_names[CAM_COUNT] = {T("Show Stage"), T("Dining Area"), T("Pirate Cove"), T("West Hall"),
+                                                 T("W. Hall Corner"), T("Supply Closet"), T("East Hall"), T("E. Hall Corner"),
+                                                 T("Backstage"), T("Kitchen"), T("Restrooms")};
 static const char *const cam_labels[CAM_COUNT] = {"1A", "1B", "1C", "2A", "2B", "3", "4A", "4B", "5", "6", "7"};
 
 static bool here(int who, int cam) { return N.pos[who] == cam; }
@@ -230,8 +276,8 @@ static void cameras(void) {
   } else if (N.cam == CAM_6) {
     gfx_fill(0, gfx_y0, SCREEN_W, BAND_H, BLACK);
     gfx_static(0, gfx_y0, SCREEN_W, BAND_H, 7, f.seed);
-    gfx_text_c(FONT_BIG, 100, 64, "CAMERA DISABLED", WHITE);
-    gfx_text_c(FONT_BIG, 100, 86, "-AUDIO ONLY-", WHITE);
+    gfx_text_c(FONT_BIG, 100, 64, T("CAMERA DISABLED"), WHITE);
+    gfx_text_c(FONT_BIG, 100, 86, T("-AUDIO ONLY-"), WHITE);
   } else if (N.cam == CAM_2A && N.foxy_run >= 0 && N.foxy_run < 35) {
     pic_draw(PIC_FOXYRUN0 + (int)(N.foxy_run / 35 * FOXYRUN_N), 0, 0);
     gfx_static(0, gfx_y0, SCREEN_W, BAND_H, f.noise, f.seed);
@@ -255,7 +301,7 @@ static void hallucination(void) {
   else if (f.halluc == 2) pic_draw(PIC_TITLE3, 0, 0);
   else {
     gfx_fill(0, gfx_y0, SCREEN_W, BAND_H, BLACK);
-    gfx_text_c(FONT_HUGE, 160, 104, "IT'S ME", WHITE);
+    gfx_text_c(FONT_HUGE, 160, 104, T("IT'S ME"), WHITE);
   }
 }
 

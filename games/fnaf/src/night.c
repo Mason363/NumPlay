@@ -11,6 +11,7 @@
  * gone, the doors open, the lights die, and Freddy comes. */
 #include <string.h>
 #include "game.h"
+#include "../../common/np_text.h"
 #include "plat.h"
 
 #define N g.n
@@ -79,7 +80,7 @@ static void power_out(void) {
   N.light = 0;
   N.monitor = 0;
   N.want = -1;
-  caption("*the power goes out*");
+  caption(T("*the power goes out*"));
 }
 
 
@@ -89,7 +90,7 @@ static bool side_in_view(int side) { return side == LEFT ? N.pan <= 24 : N.pan >
 /* a door or light button: k 0 the door, 1 the light */
 static void button(int side, int k) {
   if (N.pos[side == LEFT ? BONNIE : CHICA] == IN_OFFICE) {
-    caption("*click* ...it won't work");
+    caption(T("*click* ...it won't work"));
     return;
   }
   if (k == 0) {
@@ -127,7 +128,7 @@ static void office_keys(void) {
   N.pan += N.pan_v * DT;
   if (N.pan < 0) N.pan = 0, N.pan_v = 0;
   if (N.pan > OFFICE_PAN) N.pan = OFFICE_PAN, N.pan_v = 0;
-  if (pressed(K_DIGIT(5)) && N.pan > 40 && N.pan < 190) caption("*honk*");   /* Freddy's nose, on the poster */
+  if (pressed(K_DIGIT(5)) && N.pan > 40 && N.pan < 190) caption(T("*honk*"));   /* Freddy's nose, on the poster */
 }
 
 static void monitor_keys(void) {
@@ -234,7 +235,7 @@ static void footsteps(int to, int who) {
     {[CAM_1B] = 1, [CAM_2A] = 2, [CAM_2B] = 3, [CAM_3] = 2},
     {[CAM_7] = 1, [CAM_6] = 1, [CAM_4A] = 2, [CAM_4B] = 2}};
   int l = to < CAM_COUNT ? loud[who - BONNIE][to] : 3;
-  static const char *const say[4] = {NULL, "*faint footsteps*", "*footsteps*", "*footsteps, close by*"};
+  static const char *const say[4] = {NULL, T("*faint footsteps*"), T("*footsteps*"), T("*footsteps, close by*")};
   if (say[l]) caption(say[l]);
 }
 
@@ -260,7 +261,7 @@ static void wanderer(int who) {
   int from = *pos, to;
   if (from == AT_DOOR) {
     to = N.door[side] ? (who == BONNIE ? CAM_1B : CAM_4A) : IN_OFFICE;
-    if (to == IN_OFFICE && watching()) caption("*something is breathing*");
+    if (to == IN_OFFICE && watching()) caption(T("*something is breathing*"));
   } else
     to = (who == BONNIE ? BONNIE_GOES : CHICA_GOES)[from][rnd() & 1];
   *pos = (uint8_t)to;
@@ -310,14 +311,14 @@ static void freddy(void) {
   if (to == AT_DOOR) to = N.door[RIGHT] ? CAM_4A : IN_OFFICE;
   N.freddy_state = 0;
   *pos = (uint8_t)to;
-  static const char *const laugh[] = {"*a deep laugh, far away*", "*a deep laugh*", "*a deep laugh, close by*"};
+  static const char *const laugh[] = {T("*a deep laugh, far away*"), T("*a deep laugh*"), T("*a deep laugh, close by*")};
   caption(laugh[to == CAM_1B || to == CAM_7 ? 0 : to == CAM_6 || to == CAM_4A ? 1 : 2]);
-  if (to == CAM_6) caption("*a music box plays*");
+  if (to == CAM_6) caption(T("*a music box plays*"));
 }
 
 static void foxy_reaches_door(void) {
   if (N.door[LEFT]) {
-    caption("*BANG BANG BANG*");
+    caption(T("*BANG BANG BANG*"));
     drain(10 + 50 * N.foxy_pounds);
     if (N.foxy_pounds < 40) N.foxy_pounds++;
     N.foxy = (uint8_t)(rnd() & 1);
@@ -335,7 +336,7 @@ static void foxy(void) {
   if (N.foxy == 3) {
     if (watching() && N.cam == CAM_2A && N.foxy_run < 0) {
       N.foxy_run = 0;
-      caption("*running footsteps*");
+      caption(T("*running footsteps*"));
     }
     if (N.foxy_run >= 0) {
       N.foxy_run += 1;
@@ -344,7 +345,7 @@ static void foxy(void) {
     }
     N.foxy_wait += 1;
     if (N.foxy_wait >= 1500) {
-      caption("*running footsteps*");
+      caption(T("*running footsteps*"));
       foxy_reaches_door();
     }
     return;
@@ -369,7 +370,7 @@ static void golden(void) {
   case 1:
     if (watching() && N.cam == CAM_2B && N.pos[BONNIE] != CAM_2B) {
       N.gold = 2;
-      caption("*a little girl giggles*");
+      caption(T("*a little girl giggles*"));
     }
     break;
   case 3:
@@ -392,22 +393,22 @@ static void sounds(void) {
   if (N.kitchen_t >= 4) {
     N.kitchen_t -= 4;
     bool near = watching() && N.cam == CAM_6;
-    if (N.pos[CHICA] == CAM_6 && rnd() % 10 < 5) caption(near ? "*pots and pans clatter*" : "*pots and pans, far away*");
-    if (N.pos[FREDDY] == CAM_6 && near) caption("*a music box plays*");
+    if (N.pos[CHICA] == CAM_6 && rnd() % 10 < 5) caption(near ? T("*pots and pans clatter*") : T("*pots and pans, far away*"));
+    if (N.pos[FREDDY] == CAM_6 && near) caption(T("*a music box plays*"));
   }
   N.circus_t += DT;
   if (N.circus_t >= 5) {
     N.circus_t -= 5;
-    if (rnd() % 30 == 0) caption("*circus music, far away*");
+    if (rnd() % 30 == 0) caption(T("*circus music, far away*"));
   }
   N.hum_t += DT;
   if (N.hum_t >= 4) {
     N.hum_t -= 4;
-    if (N.foxy == 0 && rnd() % 30 == 0) caption("*humming from Pirate Cove*");
+    if (N.foxy == 0 && rnd() % 30 == 0) caption(T("*humming from Pirate Cove*"));
     /* from the fourth night: voices on the corners' cameras */
     if (N.night >= 4 && watching() && ((N.cam == CAM_2B && N.pos[BONNIE] == CAM_2B) ||
                                        (N.cam == CAM_4B && N.pos[CHICA] == CAM_4B)))
-      caption("*a garbled voice*");
+      caption(T("*a garbled voice*"));
   }
   if (N.halluc > 0) N.halluc -= DT;
   else if ((int)(N.t * 60) % 60 == 0 && rnd() % 1000 == 0) N.halluc = 1.66f;
@@ -428,14 +429,14 @@ static void dark(void) {
     if ((N.dark_step >= 5 && (N.dark_step -= 5, rnd() % 5 == 0)) || N.dark_t >= 20) {
       N.dark = 2;
       N.dark_t = N.dark_step = 0;
-      caption("*a music box: the Toreador March*");
+      caption(T("*a music box: the Toreador March*"));
     }
     break;
   case 2:
     if ((N.dark_step >= 5 && (N.dark_step -= 5, rnd() % 5 == 0)) || N.dark_t >= 20) {
       N.dark = 3;
       N.dark_t = N.dark_step = 0;
-      caption("*silence*");
+      caption(T("*silence*"));
     }
     break;
   case 3:

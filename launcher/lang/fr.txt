@@ -223,3 +223,5 @@ Five Nights at Freddy's 4	Five Nights at Freddy's 4
 Survive the bedroom	Survis dans la chambre
 Five Nights at Freddy's 2	Five Nights at Freddy's 2
 Survive the new pizzeria	Survis dans la nouvelle pizzeria
+Five Nights at Freddy's	Five Nights at Freddy's
+Survive five nights	Survis cinq nuits

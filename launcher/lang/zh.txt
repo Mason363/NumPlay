@@ -222,3 +222,5 @@ Five Nights at Freddy's 4	Five Nights at Freddy's 4
 Survive the bedroom	在卧室里活下来
 Five Nights at Freddy's 2	Five Nights at Freddy's 2
 Survive the new pizzeria	在新披萨店里活下来
+Five Nights at Freddy's	Five Nights at Freddy's
+Survive five nights	熬过五个夜晚
