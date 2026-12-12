@@ -7,6 +7,7 @@
 #include "gfx.h"
 #include "phys.h"
 #include "plat.h"
+#include "../../common/np_text.h"
 
 #include "levels.h"
 

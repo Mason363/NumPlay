@@ -1,0 +1,33 @@
+# circloO in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py); # breaks a line
+Hard mode	困难模式
+Normal#mode	普通#模式
+How to play	玩法
+Credits	制作人员
+Continue	继续
+Retry level	重玩本关
+Main menu	主菜单
+Next level	下一关
+Hard Mode	困难模式
+Game paused	游戏暂停
+Level complete!	关卡完成！
+Choose a game mode	选择游戏模式
+Choose a level to play	选择要玩的关卡
+Use the up and down arrow keys to choose a level, or the left and right arrow keys to select another option. OK to confirm.	用上下方向键选择关卡，或用左右方向键选择其他选项。按 OK 确认。
+Use the left and right arrow keys to select an option. Press OK to change game mode.	用左右方向键选择选项。按 OK 切换游戏模式。
+Use the left and right arrow keys to select an option. Press OK to confirm.	用左右方向键选择选项。按 OK 确认。
+Level complete#Best %s	关卡完成#最佳 %s
+Level complete	关卡完成
+%d/7 circles collected	已收集 %d/7 个圆圈
+%s, a new best	%s，新纪录
+%s (best %s)	%s（最佳 %s）
+You unlocked hard mode! Activate it from the main menu.	你解锁了困难模式！可以在主菜单中开启。
+Left and right roll the ball.	左右键让小球滚动。
+Collect seven circles to complete a level. Each one makes it grow.	收集七个圆圈即可完成关卡。每收集一个，关卡都会变大。
+A circle with a dot is taken by another ball, not yours.	带点的圆圈要用另一个球来收集，不能用你的球。
+Back pauses. Home saves and quits.	返回键暂停。主页键保存并退出。
+OK or Back to go back	按 OK 或返回键返回
+A game by Florian van Strien##This version made#as part of NumPlay.#Not affiliated with#Florian van Strien.	Florian van Strien 的游戏##此版本是#NumPlay 的一部分。#与 Florian van Strien#无关。
+Use the left and right arrow keys to move. Collect seven circles to complete the level.	用左右方向键移动。收集七个圆圈即可完成关卡。
+Press Back to pause.	按返回键暂停。
+You cannot take this circle yourself. Use another ball instead.	你不能自己收集这个圆圈，请用另一个球。
+This is hard mode. Good luck!	这是困难模式。祝你好运！

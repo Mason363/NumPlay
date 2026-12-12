@@ -309,7 +309,7 @@ def emit(levels, path):
         f.write("static const uint16_t level_start[%d] = {%s};\n" % (len(offsets), ",".join(map(str, offsets))))
         f.write("static const char *const level_texts[%d] = {\n" % len(texts))
         for s in texts:
-            f.write("  %s,\n" % json.dumps(s))
+            f.write("  T(%s),\n" % json.dumps(s))   # (a text players read: tools/lang.py)
         f.write("};\n")
     for key, c in stats:
         print(key, c)

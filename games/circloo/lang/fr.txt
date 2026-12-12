@@ -1,0 +1,33 @@
+# circloO in French: the English text as in the source, a tab, the translation (see tools/lang.py); # breaks a line
+Hard mode	Mode difficile
+Normal#mode	Mode#normal
+How to play	Comment jouer
+Credits	Crédits
+Continue	Continuer
+Retry level	Rejouer
+Main menu	Menu principal
+Next level	Niveau suivant
+Hard Mode	Mode difficile
+Game paused	Jeu en pause
+Level complete!	Niveau terminé !
+Choose a game mode	Choisis un mode de jeu
+Choose a level to play	Choisis un niveau
+Use the up and down arrow keys to choose a level, or the left and right arrow keys to select another option. OK to confirm.	Haut et bas choisissent un niveau, gauche et droite une autre option. OK pour valider.
+Use the left and right arrow keys to select an option. Press OK to change game mode.	Utilise les flèches gauche et droite pour choisir une option. Appuie sur OK pour changer de mode.
+Use the left and right arrow keys to select an option. Press OK to confirm.	Utilise les flèches gauche et droite pour choisir une option. Appuie sur OK pour valider.
+Level complete#Best %s	Niveau terminé#Record : %s
+Level complete	Niveau terminé
+%d/7 circles collected	%d/7 cercles récupérés
+%s, a new best	%s, nouveau record
+%s (best %s)	%s (record : %s)
+You unlocked hard mode! Activate it from the main menu.	Tu as débloqué le mode difficile ! Active-le depuis le menu principal.
+Left and right roll the ball.	Gauche et droite font rouler la balle.
+Collect seven circles to complete a level. Each one makes it grow.	Récupère sept cercles pour finir un niveau. Chacun l'agrandit.
+A circle with a dot is taken by another ball, not yours.	Un cercle avec un point se prend avec une autre balle, pas la tienne.
+Back pauses. Home saves and quits.	Retour met en pause. Accueil enregistre et quitte.
+OK or Back to go back	OK ou Retour pour revenir
+A game by Florian van Strien##This version made#as part of NumPlay.#Not affiliated with#Florian van Strien.	Un jeu de Florian van Strien##Cette version fait#partie de NumPlay.#Sans lien avec#Florian van Strien.
+Use the left and right arrow keys to move. Collect seven circles to complete the level.	Utilise les flèches gauche et droite pour bouger. Récupère sept cercles pour finir le niveau.
+Press Back to pause.	Appuie sur Retour pour mettre en pause.
+You cannot take this circle yourself. Use another ball instead.	Tu ne peux pas prendre ce cercle toi-même. Utilise plutôt une autre balle.
+This is hard mode. Good luck!	C'est le mode difficile. Bonne chance !

@@ -4,6 +4,7 @@
 #include <stdbool.h>
 #include <string.h>
 #include <stdint.h>
+#include "../../common/np_text.h"
 #include "font.h"
 #include "gfx.h"
 #include "plat.h"
@@ -141,7 +142,36 @@ void gfx_line(float x1, float y1, float x2, float y2, float w, uint16_t c, int a
 
 int gfx_font_h(int font) { return fonts[font]->height; }
 
+#if NP_TEXT_EXTRA
+/* a letter beyond ASCII: French's accented ones are the font's own (font.h), Chinese the 12-pixel font's, at the
+ * font's size */
+static const uint8_t XSCALE[4] = {1, 1, 2, 3};
+typedef struct { const Glyph *g; const uint8_t *bits; uint32_t cp; int adv, len; } Letter;
+static Letter letter_at(int font, const char *s) {
+  const Font *f = fonts[font];
+  const char *p = s;
+  Letter L = {NULL, NULL, np_utf8(&p), 0, 0};
+  L.len = (int)(p - s);
+  uint32_t c = L.cp == 0xA0 ? ' ' : L.cp;   /* (a no-break space) */
+  if (c >= 32 && c <= 126) L.g = &f->g[c - 32], L.bits = f->bits;
+  else
+    for (int k = 0; k < FONT_NX; k++)
+      if (font_xcodes[k] == c) L.g = &font_extra[font].g[k], L.bits = font_extra[font].bits;
+  if (L.g) L.adv = L.g->adv;
+  else if (np_xglyph(c)) L.adv = np_xadvance(c, XSCALE[font]);
+  return L;
+}
+#endif
+
 int gfx_text_w(int font, const char *s, int n) {
+#if NP_TEXT_EXTRA
+  int w = 0;
+  for (int i = 0; i < n && s[i];) {
+    Letter L = letter_at(font, s + i);
+    w += L.adv, i += L.len;
+  }
+  return w;
+#else
   const Font *f = fonts[font];
   int w = 0;
   for (int i = 0; i < n && s[i]; i++) {
@@ -149,7 +179,23 @@ int gfx_text_w(int font, const char *s, int n) {
     if (ch >= 32 && ch <= 126) w += f->g[ch - 32].adv;
   }
   return w;
+#endif
 }
+
+#if NP_TEXT_EXTRA
+typedef struct { uint16_t c; int alpha; } Plot;
+static void plot(int x, int y, void *ctx) {
+  const Plot *p = ctx;
+  if (x < 0 || x >= SCREEN_W || y < by0 || y >= by0 + BAND || y >= SCREEN_H) return;
+  uint16_t *q = fb + (y - by0) * SCREEN_W + x;
+  *q = p->alpha < 256 ? mix(*q, p->c, p->alpha) : p->c;
+}
+/* Chinese punctuation that doesn't start a line */
+static bool closing(uint32_t c) {
+  return c == 0xFF0C || c == 0x3002 || c == 0x3001 || c == 0xFF01 || c == 0xFF1F || c == 0xFF1A || c == 0xFF1B ||
+         c == 0xFF09 || c == 0x300D || c == 0x300B || c == 0x2026;
+}
+#endif
 
 void gfx_text(int font, float x, float y, const char *s, int n, uint16_t c, int alpha, int align) {
   const Font *f = fonts[font];
@@ -157,10 +203,27 @@ void gfx_text(int font, float x, float y, const char *s, int n, uint16_t c, int 
   if (py > by0 + BAND || py + f->height < by0 || alpha <= 0) return;
   if (align == AL_CENTER) px -= gfx_text_w(font, s, n) / 2;
   else if (align == AL_RIGHT) px -= gfx_text_w(font, s, n);
+#if NP_TEXT_EXTRA
+  for (int i = 0; i < n && s[i];) {
+    Letter L = letter_at(font, s + i);
+    i += L.len;
+    if (!L.g) {
+      if (L.adv) {
+        Plot pl = {c, alpha};
+        np_xdraw(L.cp, px, py + (f->height - 12 * XSCALE[font]) / 2, XSCALE[font], plot, &pl);
+      }
+      px += L.adv;
+      continue;
+    }
+    const Glyph *g = L.g;
+    const uint8_t *bits = L.bits;
+#else
+  const uint8_t *bits = f->bits;
   for (int i = 0; i < n && s[i]; i++) {
     unsigned ch = (unsigned char)s[i];
     if (ch < 32 || ch > 126) continue;
     const Glyph *g = &f->g[ch - 32];
+#endif
     for (int gy = 0; gy < g->h; gy++) {
       int yy = py + g->y + gy;
       if (yy < by0 || yy >= by0 + BAND || yy >= SCREEN_H) continue;
@@ -168,7 +231,7 @@ void gfx_text(int font, float x, float y, const char *s, int n, uint16_t c, int 
       for (int gx = 0; gx < g->w; gx++) {
         int xx = px + g->x + gx;
         if (xx < 0 || xx >= SCREEN_W) continue;
-        int k = gy * g->w + gx, v = f->bits[g->off + (k >> 1)];
+        int k = gy * g->w + gx, v = bits[g->off + (k >> 1)];
         v = k & 1 ? v >> 4 : v & 15;
         if (!v) continue;
         int a = v * 17 + (v >> 1);
@@ -184,11 +247,22 @@ int gfx_wrap(int font, float x, float y, const char *s, int w, uint16_t c, int a
   int lines = 0, h = fonts[font]->height;
   while (*s) {
     int n = 0, last = -1;
+#if NP_TEXT_EXTRA
+    while (s[n] && s[n] != '#') {   /* (a line breaks at a space, or before a Chinese letter) */
+      const char *p = s + n;
+      uint32_t ch = np_utf8(&p);
+      int l = (int)(p - (s + n));
+      if (ch == ' ' || (ch >= 0x2E80 && n > 0 && !closing(ch))) last = n;
+      if (gfx_text_w(font, s, n + l) > w && last > 0) break;
+      n += l;
+    }
+#else
     while (s[n] && s[n] != '#') {
       if (s[n] == ' ') last = n;
       if (gfx_text_w(font, s, n + 1) > w && last > 0) break;
       n++;
     }
+#endif
     int len = s[n] && s[n] != '#' ? last : n;
     if (draw) gfx_text(font, x, y + lines * h, s, len, c, alpha, align);
     lines++;

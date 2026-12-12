@@ -203,3 +203,6 @@ Inspired by Bad Time Simulator by jcw87 and Undertale by Toby Fox	灵感来自 j
 Famidash	Famidash
 Geometry Dash for the NES: 173 levels	NES 版 Geometry Dash：173 个关卡
 Based on Famidash by TFDSoft	改编自 TFDSoft 的 Famidash
+circloO	circloO
+Roll the ball, grow the circle	滚动小球，让圆圈变大
+Based on circloO by Florian van Strien	改编自 Florian van Strien 的 circloO

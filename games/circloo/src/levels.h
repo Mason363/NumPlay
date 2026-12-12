@@ -610,8 +610,8 @@ static const int16_t level_data[9650] = {
 };
 static const uint16_t level_start[20] = {0,151,324,561,686,989,1630,2107,2577,4786,4876,5373,5895,6579,7266,7484,7648,8138,8415,8939};
 static const char *const level_texts[4] = {
-  "Use the left and right arrow keys to move. Collect seven circles to complete the level.",
-  "Press Back to pause.",
-  "You cannot take this circle yourself. Use another ball instead.",
-  "This is hard mode. Good luck!",
+  T("Use the left and right arrow keys to move. Collect seven circles to complete the level."),
+  T("Press Back to pause."),
+  T("You cannot take this circle yourself. Use another ball instead."),
+  T("This is hard mode. Good luck!"),
 };

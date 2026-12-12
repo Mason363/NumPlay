@@ -9,6 +9,7 @@
 #include "phys.h"
 #include "plat.h"
 #include "../../common/np_saves.h"
+#include "../../common/np_text.h"
 
 Game g;
 Save save;
@@ -226,14 +227,14 @@ void game_tick(uint32_t keys) {
 
 static const char *label(int item, char *buf) {
   switch (item) {
-  case IT_MODE: return save.hard ? "Hard mode" : "Normal#mode";
+  case IT_MODE: return save.hard ? T("Hard mode") : T("Normal#mode");
   case IT_LEVEL: snprintf(buf, 8, "%d", g.pick[save.hard]); return buf;
-  case IT_HELP: return "How to play";
-  case IT_CREDITS: return "Credits";
-  case IT_CONTINUE: return "Continue";
-  case IT_RETRY: return "Retry level";
-  case IT_MAIN: return "Main menu";
-  default: return L.level < levels_in(L.hard) ? "Next level" : L.hard ? "Credits" : "Hard Mode";
+  case IT_HELP: return T("How to play");
+  case IT_CREDITS: return T("Credits");
+  case IT_CONTINUE: return T("Continue");
+  case IT_RETRY: return T("Retry level");
+  case IT_MAIN: return T("Main menu");
+  default: return L.level < levels_in(L.hard) ? T("Next level") : L.hard ? T("Credits") : T("Hard Mode");
   }
 }
 
@@ -243,17 +244,16 @@ static void time_text(char *buf, int frames) {
 }
 
 static const char *title(int item) {
-  if (g.state == S_PAUSE) return "Game paused";
-  if (g.state == S_DONE) return "Level complete!";
-  return item == IT_MODE ? "Choose a game mode" : item == IT_LEVEL ? "Choose a level to play" : "circloO";
+  if (g.state == S_PAUSE) return T("Game paused");
+  if (g.state == S_DONE) return T("Level complete!");
+  return item == IT_MODE ? T("Choose a game mode") : item == IT_LEVEL ? T("Choose a level to play") : "circloO";
 }
 
 static const char *hint(int item) {
   if (item == IT_LEVEL)
-    return "Use the up and down arrow keys to choose a level, or the left and right arrow keys to select another option. "
-           "OK to confirm.";
-  if (item == IT_MODE) return "Use the left and right arrow keys to select an option. Press OK to change game mode.";
-  return "Use the left and right arrow keys to select an option. Press OK to confirm.";
+    return T("Use the up and down arrow keys to choose a level, or the left and right arrow keys to select another option. OK to confirm.");
+  if (item == IT_MODE) return T("Use the left and right arrow keys to select an option. Press OK to change game mode.");
+  return T("Use the left and right arrow keys to select an option. Press OK to confirm.");
 }
 
 /* the widest word of a label */
@@ -289,15 +289,15 @@ static void draw_menu(void) {
     int n0 = gfx_wrap(font, 0, 0, s, (int)(r * 1.8f), 0, 0, AL_CENTER, 0);
     if (word_w(font, s) > r * 1.9f || n0 * gfx_font_h(font) > r * 1.7f) continue;   /* (too small a circle for it) */
     int w = (int)(r * 1.8f), n = gfx_wrap(font, 0, 0, s, w, 0, 0, AL_CENTER, 0), h = gfx_font_h(font);
-    char sub[48] = "";
+    char sub[96] = "";
     if (id > 0.7f) {
       int item = g.items[i], m = save.hard;
       if (item == IT_LEVEL && save.done[m][g.pick[m]]) {
         char tb[24];
         time_text(tb, save.best[m][g.pick[m]]);
-        snprintf(sub, sizeof sub, save.best[m][g.pick[m]] ? "Level complete#Best %s" : "Level complete", tb);
+        snprintf(sub, sizeof sub, save.best[m][g.pick[m]] ? T("Level complete#Best %s") : T("Level complete"), tb);
       } else if (item == IT_CONTINUE) {
-        snprintf(sub, sizeof sub, "%d/7 circles collected", L.taken);
+        snprintf(sub, sizeof sub, T("%d/7 circles collected"), L.taken);
       }
     }
     int sn = sub[0] ? gfx_wrap(F_SMALL, 0, 0, sub, (int)(r * 1.6f), 0, 0, AL_CENTER, 0) : 0;
@@ -321,17 +321,17 @@ static void draw_menu(void) {
   int item = g.items[g.sel];
   gfx_text(F_MEDIUM, SCREEN_W / 2, 3, title(item), 99, B, 256, AL_CENTER);
   if (g.state == S_DONE) {
-    char tb[24], line[64];
+    char tb[24], line[96];
     time_text(tb, g.last_time);
-    if (g.new_best) snprintf(line, sizeof line, "%s, a new best", tb);
+    if (g.new_best) snprintf(line, sizeof line, T("%s, a new best"), tb);
     else {
       char bb[24];
       time_text(bb, save.best[L.hard][L.level]);
-      snprintf(line, sizeof line, "%s (best %s)", tb, bb);
+      snprintf(line, sizeof line, T("%s (best %s)"), tb, bb);
     }
     gfx_text(F_SMALL, SCREEN_W / 2, 24, line, 99, B, 256, AL_CENTER);
     if (g.msg && g.msg_t < 60 * 6)
-      gfx_wrap(F_SMALL, SCREEN_W / 2, 40, "You unlocked hard mode! Activate it from the main menu.", 300, B, 256, AL_CENTER, 1);
+      gfx_wrap(F_SMALL, SCREEN_W / 2, 40, T("You unlocked hard mode! Activate it from the main menu."), 300, B, 256, AL_CENTER, 1);
   }
   const char *h = hint(item);
   int n = gfx_wrap(F_SMALL, 0, 0, h, SCREEN_W - 12, 0, 0, AL_CENTER, 0);
@@ -343,15 +343,15 @@ static void draw_help(void) {
   uint16_t A = g.hue_a, B = g.hue_b;
   gfx_fill(A);
   gfx_disc(SCREEN_W / 2, -150, 210, B, 256);
-  gfx_text(F_LARGE, SCREEN_W / 2, 12, "How to play", 99, A, 256, AL_CENTER);
+  gfx_text(F_LARGE, SCREEN_W / 2, 12, T("How to play"), 99, A, 256, AL_CENTER);
   gfx_disc(42, 88, 13, B, 256), gfx_disc(42, 88, 10, mix(A, 0, 51), 256);
   gfx_disc(42, 128, 6.4f, B, 256), gfx_disc(42, 128, 5.1f, A, 256);
   gfx_disc(42, 168, 6.4f, B, 256), gfx_disc(42, 168, 5.1f, A, 256), gfx_disc(42, 168, 3.2f, B, 256);
-  gfx_wrap(F_SMALL, 64, 80, "Left and right roll the ball.", 240, B, 256, AL_LEFT, 1);
-  gfx_wrap(F_SMALL, 64, 113, "Collect seven circles to complete a level. Each one makes it grow.", 240, B, 256, AL_LEFT, 1);
-  gfx_wrap(F_SMALL, 64, 153, "A circle with a dot is taken by another ball, not yours.", 240, B, 256, AL_LEFT, 1);
-  gfx_wrap(F_SMALL, SCREEN_W / 2, 200, "Back pauses. Home saves and quits.", 300, B, 256, AL_CENTER, 1);
-  gfx_wrap(F_SMALL, SCREEN_W / 2, SCREEN_H - 18, "OK or Back to go back", 300, mix(B, 0xFFFF, 64), 256, AL_CENTER, 1);
+  gfx_wrap(F_SMALL, 64, 80, T("Left and right roll the ball."), 240, B, 256, AL_LEFT, 1);
+  gfx_wrap(F_SMALL, 64, 113, T("Collect seven circles to complete a level. Each one makes it grow."), 240, B, 256, AL_LEFT, 1);
+  gfx_wrap(F_SMALL, 64, 153, T("A circle with a dot is taken by another ball, not yours."), 240, B, 256, AL_LEFT, 1);
+  gfx_wrap(F_SMALL, SCREEN_W / 2, 200, T("Back pauses. Home saves and quits."), 300, B, 256, AL_CENTER, 1);
+  gfx_wrap(F_SMALL, SCREEN_W / 2, SCREEN_H - 18, T("OK or Back to go back"), 300, mix(B, 0xFFFF, 64), 256, AL_CENTER, 1);
 }
 
 static void draw_credits(void) {
@@ -360,10 +360,9 @@ static void draw_credits(void) {
   gfx_disc(SCREEN_W / 2, 112, 92, B, 256);
   gfx_text(F_BIG, SCREEN_W / 2, 40, "circloO", 99, A, 256, AL_CENTER);
   gfx_wrap(F_SMALL, SCREEN_W / 2, 86,
-           "A game by Florian van Strien#"
-           "#This version made#as part of NumPlay.#Not affiliated with#Florian van Strien.",
+           T("A game by Florian van Strien##This version made#as part of NumPlay.#Not affiliated with#Florian van Strien."),
            170, A, 256, AL_CENTER, 1);
-  gfx_wrap(F_SMALL, SCREEN_W / 2, SCREEN_H - 18, "OK or Back to go back", 300, mix(B, 0xFFFF, 64), 256, AL_CENTER, 1);
+  gfx_wrap(F_SMALL, SCREEN_W / 2, SCREEN_H - 18, T("OK or Back to go back"), 300, mix(B, 0xFFFF, 64), 256, AL_CENTER, 1);
 }
 
 void game_draw(void) {

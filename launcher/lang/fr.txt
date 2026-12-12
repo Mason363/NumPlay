@@ -204,3 +204,6 @@ Inspired by Bad Time Simulator by jcw87 and Undertale by Toby Fox	Inspiré de Ba
 Famidash	Famidash
 Geometry Dash for the NES: 173 levels	Geometry Dash pour la NES : 173 niveaux
 Based on Famidash by TFDSoft	D'après Famidash de TFDSoft
+circloO	circloO
+Roll the ball, grow the circle	Fais rouler la balle, agrandis le cercle
+Based on circloO by Florian van Strien	D'après circloO de Florian van Strien
