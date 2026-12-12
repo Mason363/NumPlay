@@ -55,9 +55,23 @@ const uint8_t *plat_load(const char *name, uint32_t *len) {
     if (files[i].on && !strcmp(files[i].name, name)) return *len = files[i].len, files[i].data;
   return 0;
 }
-static void forget(const char *name) {
+bool plat_remove(const char *name) {
   for (int i = 0; i < 4; i++)
     if (files[i].on && !strcmp(files[i].name, name)) files[i].on = false;
+  return true;
+}
+#define forget plat_remove
+#define NP_SAVES_IMPL
+#define NP_SAVES_PLAT
+#include "../../common/np_saves.h"
+/* a save as the game wrote it (a line of its script), in a buffer of the test's */
+static uint8_t *save_data(const char *script, const char *name, uint32_t *len) {
+  static uint8_t buf[2][16384];
+  static int turn;
+  int32_t n = np_save_read(script, name, buf[turn ^= 1], sizeof buf[0]);
+  if (n < 0 || n > (int32_t)sizeof buf[0]) return 0;
+  *len = (uint32_t)n;
+  return buf[turn];
 }
 static uint8_t *file_data(const char *name, uint32_t *len) {
   for (int i = 0; i < 4; i++)
@@ -425,38 +439,34 @@ static void saves(void) {
   CHECK(save_write(&p), "written");
   CHECK(save_load(&q) && !memcmp(&p, &q, sizeof p), "read back exactly");
   uint32_t n, nc;
-  uint8_t *f = file_data(MM_SAVE_NAME, &n), *c = file_data(MM_COPY_NAME, &nc);
-  CHECK(f && n == sizeof(mm_file) && c && nc > 400, "the files: %u, %u bytes", n, nc);
-  static uint8_t good[sizeof(mm_file)], goodc[1024];
-  memcpy(good, f, n), memcpy(goodc, c, nc);
-  /* damaged: from the copy (and put back); both damaged: a new game, never a crash */
-  for (uint32_t i = 0; i < n; i++) {
-    f[i] ^= (uint8_t)(1 + i % 255);
-    CHECK(save_load(&q) && !memcmp(&p, &q, sizeof p), "byte %u damaged: from the copy", i);
-    CHECK(!memcmp(file_data(MM_SAVE_NAME, &n), good, n), "put back");
+  CHECK(!file_data(MM_SAVE_NAME, &n) && file_data(MM_COPY_NAME, &nc), "a line of monkeymart_saves.py, %u bytes", nc);
+  /* an older version's file (its copy in the script): read, then taken in */
+  mm_progress o = saved[0];
+  static mm_file old, bad;
+  memset(&old, 0, sizeof old);
+  old.magic = MM_MAGIC, old.version = MM_VERSION, old.size = sizeof old, old.p = o;
+  old.sum = mm_sum(&old, offsetof(mm_file, sum));
+  plat_save(MM_SAVE_NAME, &old, sizeof old);
+  CHECK(save_load(&q) && !memcmp(&o, &q, sizeof o) && !file_data(MM_SAVE_NAME, &n), "an older version's file: read, taken in");
+  /* a file of its own damaged (each byte), cut short, or with impossible numbers: refused, the line read */
+  for (uint32_t i = 0; i < sizeof old + 3; i++) {
+    bad = old;
+    if (i < sizeof old) ((uint8_t *)&bad)[i] ^= (uint8_t)(1 + i % 255);
+    if (i == sizeof old + 1) bad.p.hat = 6, bad.sum = mm_sum(&bad, offsetof(mm_file, sum));   /* a hat not owned */
+    if (i == sizeof old + 2) bad.p.paid[0][5] = 999, bad.sum = mm_sum(&bad, offsetof(mm_file, sum));   /* paid more than the price */
+    plat_save(MM_SAVE_NAME, &bad, i == sizeof old ? sizeof bad - 3 : sizeof bad);
+    CHECK(save_load(&q) && !memcmp(&o, &q, sizeof o), "a bad file of its own (%u): the line read", i);
   }
-  for (uint32_t i = 0; i < n; i += 7) {
-    memcpy(f, good, n), memcpy(c, goodc, nc);
-    uint32_t at = (uint32_t)(strstr((char *)goodc + 1, "#>") - (char *)goodc) + 20;
-    f[i] ^= 0x55, c[at + i % (nc - at - 2)] ^= 0x21;
-    bool ok = save_load(&q);
-    CHECK(!ok && q.coins == 35, "both damaged at %u", i);
-  }
-  memcpy(c, goodc, nc);
-  files[0].len = n - 3;
-  for (int i = 0; i < 4; i++) if (files[i].on && !strcmp(files[i].name, MM_SAVE_NAME)) files[i].len = n - 3;
-  CHECK(save_load(&q) && !memcmp(&p, &q, sizeof p), "cut short: from the copy");
   forget(MM_SAVE_NAME);
-  CHECK(save_load(&q) && !memcmp(&p, &q, sizeof p) && file_data(MM_SAVE_NAME, &n), "only the copy left (a reinstall)");
-  /* a valid file with impossible numbers: refused */
-  mm_file bad;
-  memcpy(&bad, good, sizeof bad);
-  bad.p.hat = 6;   /* a hat not owned */
-  bad.sum = mm_sum(&bad, offsetof(mm_file, sum));
+  /* the storage full: not written, what was there stays */
+  storage_full = true;
+  CHECK(!save_write(&p), "full: not written");
+  storage_full = false;
+  CHECK(save_load(&q) && !memcmp(&o, &q, sizeof o), "full: what was there stays");
+  /* a damaged line: a new game, never a crash */
+  CHECK(np_save_damage(MM_COPY_NAME, MM_SAVE_NAME) && !save_load(&q) && q.coins == 35, "a damaged line: a new game");
+  /* impossible numbers, no line: refused */
   forget(MM_COPY_NAME);
-  plat_save(MM_SAVE_NAME, &bad, sizeof bad);
-  CHECK(!save_load(&q), "a hat not owned");
-  bad.p.hat = 0, bad.p.paid[0][5] = 999, bad.sum = mm_sum(&bad, offsetof(mm_file, sum));
   plat_save(MM_SAVE_NAME, &bad, sizeof bad);
   CHECK(!save_load(&q), "paid more than the price");
   memset(files, 0, sizeof files);
@@ -488,7 +498,7 @@ static void fuzz(unsigned sessions) {
     storage_full = false;
     mm_progress p;
     uint32_t n;
-    bool any = file_data(MM_SAVE_NAME, &n) != 0;
+    bool any = save_data(MM_COPY_NAME, MM_SAVE_NAME, &n) != 0;
     CHECK(!any || save_load(&p), "session %u left a bad save", s);
     CHECK(!mm_clipped, "session %u: text off the screen: %s", s, mm_clipped_text);
   }
@@ -627,7 +637,7 @@ int main(int argc, char **argv) {
     memset(files, 0, sizeof files);
     save_write(&B.p);
     uint32_t n;
-    uint8_t *d = file_data(MM_SAVE_NAME, &n);
+    uint8_t *d = save_data(MM_COPY_NAME, MM_SAVE_NAME, &n);
     char p[300];
     snprintf(p, sizeof p, "%s/monkeymart.sav", outdir);
     FILE *o = fopen(p, "wb");
