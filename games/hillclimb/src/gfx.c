@@ -2,6 +2,7 @@
 #include <math.h>
 #include <string.h>
 #include "gfx.h"
+#include "../../common/np_text.h"
 
 enum { C_FILL, C_RRECT, C_VGRAD, C_ROWS, C_IMAGE, C_BLIT, C_TEXT, C_CIRCLE, C_RING, C_TUBE, C_GROUND, C_LIQUID };
 
@@ -163,6 +164,37 @@ void gfx_image_box(int id, int x, int y, int w, int h, int alpha) {
   k->image.v0 = (int32_t)((sy * (0.5f - y) - 0.5f) * 65536);
 }
 
+#if NP_TEXT_EXTRA
+/* Other languages (games/common/np_text.h): French letters are each font's own (src/data_x.c), another accented one its
+   letter; Chinese the 12-pixel font's, as big as the capitals (once, twice...), with the same outline */
+extern const Font *const hc_xfonts[FONT_COUNT];
+extern const uint16_t hc_xcp[];
+static const Glyph *glyph_of(int fid, uint32_t cp, const Font **pf) {
+  const Font *f = font(fid);
+  if (cp >= f->first && cp < (uint32_t)f->first + f->count) return *pf = f, &font_glyphs(f)[cp - f->first];
+  f = hc_xfonts[fid];
+  for (int i = 0; i < f->count; i++)
+    if (hc_xcp[i] == cp) return *pf = f, &font_glyphs(f)[i];
+  char b = 0, b2 = 0;
+  np_latin(cp, &b, &b2);
+  return cp > 127 && b ? glyph_of(fid, (uint8_t)b, pf) : 0;
+}
+static const Glyph *cap_of(int fid) { const Font *f; return glyph_of(fid, 'H', &f); }
+static int xscale(int fid) { int s = (cap_of(fid)->h + 4) / 12; return s > 1 ? s : 1; }
+static bool chinese(uint32_t cp) { return cp > 127 && np_xglyph(cp); }
+
+int gfx_text_width(int fid, const char *s) {
+  int w = 0;
+  while (*s) {
+    uint32_t cp = np_utf8(&s);
+    const Font *f;
+    const Glyph *g = glyph_of(fid, cp, &f);
+    if (g) w += g->adv;
+    else if (chinese(cp)) w += np_xadvance(cp, xscale(fid)) + 1;
+  }
+  return w;
+}
+#else
 int gfx_text_width(int fid, const char *s) {
   const Font *f = font(fid);
   const Glyph *g = font_glyphs(f);
@@ -173,6 +205,7 @@ int gfx_text_width(int fid, const char *s) {
   }
   return w;
 }
+#endif
 
 int gfx_text(int fid, int x, int y, const char *s, uint16_t color, uint16_t outline, int align) {
   const Font *f = font(fid);
@@ -180,7 +213,11 @@ int gfx_text(int fid, int x, int y, const char *s, uint16_t color, uint16_t outl
   if (align == 1) x -= w / 2;
   else if (align == 2) x -= w;
   if (npool + n + 1 > GFX_TEXT_POOL) return w;
+#if NP_TEXT_EXTRA
+  Cmd *k = add(C_TEXT, x - 4, y - f->ascent * 4 / 3 - 4, x + w + 6, y + f->height - f->ascent + 4, 255);   /* (É's accent) */
+#else
   Cmd *k = add(C_TEXT, x - 4, y - f->ascent - 4, x + w + 6, y + f->height - f->ascent + 4, 255);
+#endif
   if (!k) return w;
   memcpy(pool + npool, s, (size_t)n + 1);
   k->text.s = pool + npool;
@@ -639,6 +676,38 @@ __attribute__((noinline)) static void paint_blit_tiled(const Cmd *k, int y0, int
   }
 }
 
+#if NP_TEXT_EXTRA
+typedef struct { uint16_t c; int y0, y1; } xpen_t;
+static void xpen(int x, int y, void *ctx) {
+  const xpen_t *p = ctx;
+  if ((unsigned)x < SCREEN_W && y >= p->y0 && y < p->y1) band[(y - by0) * SCREEN_W + x] = p->c;
+}
+static void paint_glyph(const Glyph *g, const uint8_t *bits, int gx, int gy, const Cmd *k, int y0, int y1);
+__attribute__((noinline)) static void paint_text(const Cmd *k, int y0, int y1) {
+  int pen = k->text.x, fid = k->text.font;
+  for (const char *s = k->text.s; *s;) {
+    uint32_t cp = np_utf8(&s);
+    const Font *f;
+    const Glyph *g = glyph_of(fid, cp, &f);
+    if (g) {
+      paint_glyph(g, font_bits(f), pen + g->x, k->text.y + g->y, k, y0, y1);
+      pen += g->adv;
+    } else if (chinese(cp)) {
+      const Glyph *h = cap_of(fid);
+      int sc = xscale(fid), top = k->text.y + h->y + h->h / 2 - 6 * sc;
+      xpen_t o = {k->text.oc, y0, y1}, c = {k->text.c, y0, y1};
+      for (int d = 0; d < 8; d++) {
+        static const int8_t dx[8] = {-1, 0, 1, -1, 1, -1, 0, 1}, dy[8] = {-1, -1, -1, 0, 0, 1, 1, 1};
+        np_xdraw(cp, pen + 1 + dx[d], top + dy[d], sc, xpen, &o);
+      }
+      np_xdraw(cp, pen + 1, top, sc, xpen, &c);
+      pen += np_xadvance(cp, sc) + 1;
+    }
+  }
+}
+static void paint_glyph(const Glyph *g, const uint8_t *bits, int gx, int gy, const Cmd *k, int y0, int y1) {
+  {
+#else
 __attribute__((noinline)) static void paint_text(const Cmd *k, int y0, int y1) {
   const Font *f = font(k->text.font);
   const Glyph *gl = font_glyphs(f);
@@ -650,6 +719,7 @@ __attribute__((noinline)) static void paint_text(const Cmd *k, int y0, int y1) {
     const Glyph *g = &gl[c];
     int gx = pen + g->x, gy = k->text.y + g->y;
     pen += g->adv;
+#endif
     int ya = gy > y0 ? gy : y0, yb = gy + g->h < y1 ? gy + g->h : y1;
     for (int y = ya; y < yb; y++) {
       if (g->packed) {

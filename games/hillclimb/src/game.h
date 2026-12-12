@@ -100,5 +100,6 @@ bool save_write(void);
 
 /* drawing helpers shared by the screens */
 void draw_coins_counter(int x, int y, uint32_t n, int align);
+void end_title(int y, const char *s, uint16_t c);
 void format_number(char *out, uint32_t n);   /* 1,234,567 */
 #endif

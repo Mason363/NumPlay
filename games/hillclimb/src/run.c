@@ -6,6 +6,7 @@
 #include "art.h"
 #include "game.h"
 #include "gfx.h"
+#include "../../common/np_text.h"
 
 Run run;
 
@@ -33,8 +34,8 @@ static void popup(const char *text, uint32_t value, int big) { popup_later(text,
 /* the same popup again (air time going up): its value and its time renewed */
 static void popup_update(const char *text, uint32_t value, int big) {
   for (int i = 0; i < NPOPUPS; i++)
-    if (run.pop[i].text[0] && (!strcmp(run.pop[i].text, "AIR TIME") || !strcmp(run.pop[i].text, "BIG AIR TIME") ||
-                               !strcmp(run.pop[i].text, "INSANE AIR TIME"))) {
+    if (run.pop[i].text[0] && (!strcmp(run.pop[i].text, T("AIR TIME")) || !strcmp(run.pop[i].text, T("BIG AIR TIME")) ||
+                               !strcmp(run.pop[i].text, T("INSANE AIR TIME")))) {
       snprintf(run.pop[i].text, sizeof run.pop[i].text, "%s", text);
       run.pop[i].value = value, run.pop[i].big = (uint8_t)big;
       if (run.pop[i].t > 8) run.pop[i].t = 8;
@@ -72,7 +73,7 @@ void run_start(int vehicle, int stg) {
   /* the stage's level goes on from the last run (StageInfo's level), and the run opens with its goal */
   run.level = sv.stage_level[stg];
   char t[32];
-  snprintf(t, sizeof t, "LEVEL %d: REACH %um", run.level + 1, (unsigned)stage_level_goal(run.level));
+  snprintf(t, sizeof t, T("LEVEL %d: REACH %um"), run.level + 1, (unsigned)stage_level_goal(run.level));
   popup(t, 0, 0);
 }
 
@@ -105,10 +106,10 @@ static void tricks(void) {
   if (c->flip == FLIP_FRONT || c->flip == FLIP_BACK) {
     run.flips++;
     run.bonus += 1000;
-    popup(c->flip == FLIP_BACK ? "BACK FLIP" : "FLIP", 1000, 1);
+    popup(c->flip == FLIP_BACK ? T("BACK FLIP") : T("FLIP"), 1000, 1);
   } else if (c->flip == FLIP_NECK) {
     run.bonus += 2500;
-    popup("NECK FLIP", 2500, 1);
+    popup(T("NECK FLIP"), 2500, 1);
   }
   /* air time counts from 0.75 s up, a step every 0.2 s: 25 each up to the 4th, 100 to the 8th, then 500;
    * not in the run's first 3 seconds */
@@ -129,7 +130,7 @@ static void tricks(void) {
   run.bonus += v;
   run.air_value += v;
   run.air_step = n;
-  popup_update(n > 8 ? "INSANE AIR TIME" : n > 4 ? "BIG AIR TIME" : "AIR TIME", run.air_value, n > 4);
+  popup_update(n > 8 ? T("INSANE AIR TIME") : n > 4 ? T("BIG AIR TIME") : T("AIR TIME"), run.air_value, n > 4);
 }
 
 /* coins and fuel cans are picked up by touching them (GameContentLayer::PreSolve) */
@@ -160,7 +161,7 @@ static void pickups(void) {
     if (car_touches_box(c, fx, fy, half)) {
       run.fuel_got[k >> 3] |= (uint8_t)(1 << (k & 7));
       run.fuel = 100;
-      popup("FUEL", 0, 0);
+      popup(T("FUEL"), 0, 0);
     }
   }
 }
@@ -201,12 +202,12 @@ void run_frame(uint32_t keys) {
     run.bonus += r;
     run.levels_done++;
     char t[32];
-    snprintf(t, sizeof t, "LEVEL %d COMPLETE", run.level + 1);
+    snprintf(t, sizeof t, T("LEVEL %d COMPLETE"), run.level + 1);
     popup(t, 0, 1);
-    popup_later("LEVEL BONUS", r, 1, 60);   /* (the game's: a second later, then the next goal) */
+    popup_later(T("LEVEL BONUS"), r, 1, 60);   /* (the game's: a second later, then the next goal) */
     run.level++;
     sv.stage_level[run.stage] = (uint8_t)run.level;
-    snprintf(t, sizeof t, "LEVEL %d: REACH %um", run.level + 1, (unsigned)stage_level_goal(run.level));
+    snprintf(t, sizeof t, T("LEVEL %d: REACH %um"), run.level + 1, (unsigned)stage_level_goal(run.level));
     popup_later(t, 0, 0, 120);
   }
   if (!run.over) {
@@ -600,6 +601,10 @@ void format_number(char *out, uint32_t n) {
   }
   out[j] = 0;
 }
+/* "DRIVER DOWN" or "OUT OF FUEL", big (smaller where a language's words are too long) */
+void end_title(int y, const char *s, uint16_t c) {
+  gfx_text(gfx_text_width(FONT_XL, s) <= 310 ? FONT_XL : FONT_L, 160, y, s, c, C_BLACK, 1);
+}
 void draw_coins_counter(int x, int y, uint32_t n, int align) {
   char t[20];
   format_number(t, n);
@@ -634,10 +639,10 @@ static void draw_hud(void) {
   float p = (run.dist - l0) / (l1 - l0);
   gfx_rrect(122, 30, 76, 6, 3, C_BLACK, 170);
   if (p > 0) gfx_rrect(123, 31, (int)(74 * (p > 1 ? 1 : p)), 4, 2, rgb565(0xFFC21A), 255);
-  snprintf(t, sizeof t, "LEVEL %d", run.level + 1);
+  snprintf(t, sizeof t, T("LEVEL %d"), run.level + 1);
   gfx_text(FONT_S, 160, 46, t, C_WHITE, C_BLACK, 1);
   if (run.best > 1) {
-    snprintf(t, sizeof t, "BEST %dm", (int)run.best);
+    snprintf(t, sizeof t, T("BEST %dm"), (int)run.best);
     gfx_text(FONT_S, 312, 14, t, rgb565(0xDDE6EE), C_BLACK, 2);
   }
   /* the meters and the pedals */
@@ -677,8 +682,8 @@ static void draw_hud(void) {
     gfx_text(f, 160, y - (q->t < 8 ? 8 - q->t : 0), t, q->big ? rgb565(0xFFE14A) : C_WHITE, C_BLACK, 1);
     y += 5;
   }
-  if (c->dead && !run.over) gfx_text(FONT_XL, 160, 150, "DRIVER DOWN", rgb565(0xFF5A3C), C_BLACK, 1);
-  else if (run.fuel <= 0 && !run.over) gfx_text(FONT_XL, 160, 150, "OUT OF FUEL", rgb565(0xFFC21A), C_BLACK, 1);
+  if (c->dead && !run.over) end_title(150, T("DRIVER DOWN"), rgb565(0xFF5A3C));
+  else if (run.fuel <= 0 && !run.over) end_title(150, T("OUT OF FUEL"), rgb565(0xFFC21A));
 }
 
 /* the pits' mud or lava, over the car as in the game (Pit::draw comes after the car's pictures) */

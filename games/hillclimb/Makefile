@@ -21,7 +21,7 @@ REF ?=
 HOT = src/gfx.c src/stage.c
 COLD = $(filter-out $(HOT) src/plat_host.c src/plat_eadk.c,$(wildcard src/*.c))
 COLD_OBJ = $(patsubst src/%.c,$(BUILD_DIR)/cold/%.o,$(COLD))
-HEADERS = $(wildcard src/*.h) ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h
+HEADERS = $(wildcard src/*.h) ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_text.h ../common/np_saves.h
 # the physics: the game's vehicles (car.cpp) on Box2D 2.2.1, in C++ (no exceptions, no RTTI, no runtime)
 BOX2D = $(wildcard src/box2d/Box2D/*/*.cpp src/box2d/Box2D/*/*/*.cpp)
 BOX2D_H = $(wildcard src/box2d/Box2D/*/*.h src/box2d/Box2D/*/*/*.h)
@@ -58,13 +58,20 @@ $(BUILD_DIR)/cold/%.o: src/%.c $(HEADERS)
 	@mkdir -p $(@D)
 	$(Q) $(CC) $(CFLAGS) -Os -c $< -o $@
 
+# (in another language, the 12-pixel font's letters of its own texts: lang/xfont.h, tools/lang.py)
+XFONT = $(wildcard lang/xfont.h)
+XFONT_FLAG = $(if $(XFONT),-DNP_XFONT='"$(CURDIR)/$(XFONT)"')
+$(BUILD_DIR)/cold/xfont.o: ../../launcher/src/xfont.c ../../launcher/src/np_xfont.h $(XFONT) $(HEADERS)
+	@mkdir -p $(@D)
+	$(Q) $(CC) $(CFLAGS) -Os $(XFONT_FLAG) -c $< -o $@
+
 $(BUILD_DIR)/phys/%.o: src/%.cpp $(HEADERS) $(BOX2D_H)
 	@mkdir -p $(@D)
 	$(Q) $(CXX) $(CXXFLAGS) -c $< -o $@
 
-$(BUILD_DIR)/hillclimb.nwa: $(HOT) src/plat_eadk.c $(COLD_OBJ) $(PHYS_OBJ) $(HEADERS) $(BUILD_DIR)/icon.o $(BUILD_DIR)/data.o
+$(BUILD_DIR)/hillclimb.nwa: $(HOT) src/plat_eadk.c $(COLD_OBJ) $(BUILD_DIR)/cold/xfont.o $(PHYS_OBJ) $(HEADERS) $(BUILD_DIR)/icon.o $(BUILD_DIR)/data.o
 	@echo "LD      $@"
-	$(Q) $(CC) $(CFLAGS) $(LDFLAGS) $(HOT) src/plat_eadk.c $(COLD_OBJ) $(PHYS_OBJ) $(BUILD_DIR)/data.o $(BUILD_DIR)/icon.o -lm -o $@
+	$(Q) $(CC) $(CFLAGS) $(LDFLAGS) $(HOT) src/plat_eadk.c $(COLD_OBJ) $(BUILD_DIR)/cold/xfont.o $(PHYS_OBJ) $(BUILD_DIR)/data.o $(BUILD_DIR)/icon.o -lm -o $@
 	$(Q) $(STRIP) $@
 	$(Q) $(SIZE) $@
 
@@ -76,16 +83,16 @@ $(BUILD_DIR):
 	$(Q) mkdir -p $@
 
 # on a computer: tests/play.c plays it with scripted keys and saves screenshots
-HOST_FLAGS = -std=gnu11 -O1 -g -Wall -Wextra -Wno-unused-parameter -Isrc -DHOST -DDATA_BIN='"src/data.bin"'
+HOST_FLAGS = -std=gnu11 -O1 -g -Wall -Wextra -Wno-unused-parameter -Isrc -DHOST -DDATA_BIN='"src/data.bin"' $(XFONT_FLAG)
 HOST_CXXFLAGS = -std=gnu++11 -O2 -g -Wall -Wno-unused-parameter -Isrc -Isrc/box2d -DHOST -fno-exceptions -fno-rtti
 HOST_SAN = -fsanitize=address,undefined -fno-sanitize-recover=undefined
-HOST_SRC = $(filter-out src/plat_eadk.c src/main.c,$(wildcard src/*.c))
+HOST_SRC = $(filter-out src/plat_eadk.c src/main.c,$(wildcard src/*.c)) ../../launcher/src/xfont.c
 HOST_PHYS = $(patsubst src/%.cpp,build/host/%.o,$(PHYS))
 host: build/play
 build/host/%.o: src/%.cpp $(HEADERS) $(BOX2D_H)
 	$(Q) mkdir -p $(@D)
 	$(Q) c++ $(HOST_CXXFLAGS) $(HOST_SAN) -c $< -o $@
-build/play: $(HOST_SRC) tests/play.c src/data.S src/data.bin $(HEADERS) $(HOST_PHYS)
+build/play: $(HOST_SRC) tests/play.c src/data.S src/data.bin $(HEADERS) $(XFONT) $(HOST_PHYS)
 	$(Q) mkdir -p $(dir $@)
 	$(Q) cc $(HOST_FLAGS) $(HOST_SAN) -c $(HOST_SRC) tests/play.c src/data.S
 	$(Q) mv *.o build/host/

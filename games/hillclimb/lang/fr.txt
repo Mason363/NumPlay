@@ -1,0 +1,109 @@
+# Hill Climb Racing in French: the English text as in the source, a tab, the translation (see tools/lang.py).
+# The game's own words where it has them (its french.po: coins are JETONS, the stages, vehicles, upgrades, tricks and
+# the vehicles' descriptions), names in lower case as the source has them
+RESUME	REPRENDRE
+RESTART	REDÉMARRER
+GARAGE	GARAGE
+QUIT GAME	QUITTER
+PAUSED	EN PAUSE
+Quit the game?	Quitter le jeu ?
+BACK	RETOUR
+DRIVER DOWN	PILOTE BLESSÉ
+OUT OF FUEL	PANNE DE CARBURANT
+NEW RECORD!	NOUVEAU RECORD !
+Best %dm	Record %d m
+Coins	Jetons
+Tricks and levels	Figures et niveaux
+Total	Total
+OK: Retry	Rejouer
+Back: Garage	Garage
+Buy %s?	Acheter %s ?
+OK: BUY	ACHETER
+PRESS OK TO PLAY	APPUIE SUR OK
+Up: how to drive	Haut : comment conduire
+Back: quit	Retour : quitter
+HOW TO DRIVE	CONDUITE
+Left or 4	Gauche, 4
+brake, reverse	frein, recul
+Right or OK	Droite, OK
+gas	accélérateur
+In the air:	En l'air :
+gas tilts you back,	accélérer : vers l'arrière,
+brake tilts you forward	freiner : vers l'avant
+Pick up fuel cans before the tank runs dry.	Ramasse les bidons avant que le réservoir soit vide.
+Bill's neck can't take a landing on his head!	Le cou de Bill ne supporte pas d'atterrir sur la tête !
+Air time and flips earn coins. Back: pause.	Envols et sauts rapportent des jetons. Retour : pause.
+OK: DRIVE!	OK : EN ROUTE !
+VEHICLE	VÉHICULE
+STAGE	ÉTAPE
+Not enough coins yet	Pas encore assez de jetons
+OK: buy    Left Right: choose    Back: title	OK : acheter   Flèches : choisir   Retour : titre
+Left Right: choose    Back: title	Flèches : choisir   Retour : titre
+MAX	MAX
+OK: stages    Down: upgrades    Left Right: choose	OK : étapes   Bas : améliorations   Flèches : choisir
+Not enough coins!	Pas assez de jetons !
+OK: upgrade    Left Right: choose    Up: back	OK : améliorer   Flèches : choisir   Haut : retour
+Best with the %s: %dm	Record (%s) : %d m
+OK: drive    Left Right: choose    Back: vehicle	OK : conduire   Flèches : choisir   Retour : véhicule
+OK: buy    Left Right: choose    Back: vehicle	OK : acheter   Flèches : choisir   Retour : véhicule
+Left Right: choose    Back: vehicle	Flèches : choisir   Retour : véhicule
+AIR TIME	TEMPS D'ENVOL
+BIG AIR TIME	BONUS TEMPS D'ENVOL
+INSANE AIR TIME	ENVOL TOTALEMENT FOU
+BACK FLIP	SAUT ARRIÈRE
+FLIP	SAUT
+NECK FLIP	CAPOTAGE
+FUEL	CARBURANT
+LEVEL %d COMPLETE	NIVEAU %d TERMINÉ
+LEVEL BONUS	BONUS DE NIVEAU
+LEVEL %d: REACH %um	NIVEAU %d : %u m
+LEVEL %d	NIVEAU %d
+BEST %dm	RECORD %d m
+Countryside	Campagne
+Desert	Désert
+Arctic	Arctique
+Highway	Autoroute
+Cave	Caverne
+Moon	Lune
+Mars	Mars
+Alien Planet	Planète étrangère
+Arctic Cave	Caverne arctique
+Forest	Forêt
+Mountain	Montagne
+Mudpool	Piscine de boue
+Volcano	Volcan
+Engine	Moteur
+Suspension	Suspension
+Tires	Pneus
+4WD	4 RM
+Air Control	Rotation
+Downforce	Appui aéro
+Fuel	Carburant
+Tracks	Chenilles
+Stability	Stabilité
+Hill Climber	Jeep
+Bill's trusty jeep. Upgrade its 4WD to climb anything.	La fidèle jeep de Bill. Améliore ses 4 RM pour grimper partout.
+Motocross Bike	Motocross
+Race the hills with this impressive turboed motocross bike.	Survole les collines avec cet impressionnant motocross turbo.
+Monster Truck	Camion géant
+With large wheels and a supercharged engine this car really gives a new experience for Hill Climbing!	Avec de larges roues et un moteur surpuissant, ce véhicule offre vraiment une nouvelle expérience lors des ascensions de collines !
+Quad Bike	Quad
+4x4 quad bike with almost the same agility as the bike offers you a different ride.	Un quad 4x4 avec la même agilité, ou presque, que la moto t'offre une conduite différente.
+Race Car	Voiture de course
+High power and aerodynamic ultimate hill climbing vehicle. Upgrade downforce to make this car follow the road like a magnet.	L'ultime véhicule d'ascension, aérodynamique et surpuissant. Améliore son appui aérodynamique et il collera à la route comme un aimant.
+Rally Car	Voiture de rallye
+Powerful engine and downforce upgraded provide the most ultimate combination for hill climbing.	Un moteur puissant combiné à l'amélioration de l'appui au sol offre l'ultime combinaison pour l'ascension des pentes.
+Dune Buggy	Dune buggy
+Quick, good traction and a handy hill climbing vehicle!	Rapide, avec une bonne traction, un véhicule très pratique pour l'ascension des pentes !
+Tank	Char d'assaut
+It's a tank!	C'est un char d'assaut !
+Tractor	Tracteur
+The tractor is slow and heavy but has great traction and plenty of torque (and a tendency to roll over in steep terrain). Not recommended for caves.	Le tracteur est lourd et lent mais offre une grande traction et du couple (et tend à basculer sur les pentes raides). Déconseillé dans les cavernes.
+Tourist Bus	Autocar de touristes
+Bill decided to take a shower and give people a ride while climbing hills! Not suitable for cave levels!	Bill décide de prendre une douche et de transporter des gens alors qu'il grimpe les montagnes ! Pas recommandé pour les niveaux des cavernes !
+Super Diesel 4x4	4x4 super diesel
+Ready for the super turbo whistle and black smoke? With powerful engine and large wheelbase this really is an unique experience!	Prêt pour le super son du turbo et la fumée noire ? Avec un puissant moteur et un long empattement, une expérience hors du commun !
+Snow Mobile	Scooter des neiges
+Great traction in the ice and snow. Fully upgraded it becomes a fun vehicle for other levels too!	Une excellente traction sur la neige et la glace. Avec tous les ajouts, il devient aussi un véhicule amusant pour les autres niveaux !
+Truck	Camion
+Weight, power, turbo whistle and attitude! And upgradeable very large fuel tank!	Poids, puissance, la sonorité du turbo et du caractère ! Et un très grand réservoir de carburant qu'il est possible d'améliorer !

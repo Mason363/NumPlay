@@ -3,6 +3,7 @@
 #include <string.h>
 #include "game.h"
 #include "gfx.h"
+#include "../../common/np_text.h"
 
 static int row;            /* the garage: 0 the vehicle, 1 its upgrades */
 static int up_sel;         /* the upgrade chosen */
@@ -178,47 +179,93 @@ static void price_tag(int x, int y, uint32_t price, bool can) {
 static void ask_box(const char *what, uint32_t price) {
   char t2[48], n[20];
   gfx_fill(0, 0, SCREEN_W, SCREEN_H, C_BLACK, 140);
-  gfx_rrect(56, 70, 208, 104, 10, rgb565(0x2A2D33), 245);
-  snprintf(t2, sizeof t2, "Buy %s?", what);
-  gfx_text(FONT_L, 160, 100, t2, C_WHITE, C_BLACK, 1);
+  snprintf(t2, sizeof t2, T("Buy %s?"), what);
+  /* (the box as wide as the question, which goes smaller if it is too long) */
+  int f = gfx_text_width(FONT_L, t2) <= 290 ? FONT_L : FONT_M, w = gfx_text_width(f, t2) + 28;
+  w = w < 208 ? 208 : w > 316 ? 316 : w;
+  gfx_rrect(160 - w / 2, 70, w, 104, 10, rgb565(0x2A2D33), 245);
+  gfx_text(f, 160, 100, t2, C_WHITE, C_BLACK, 1);
   format_number(n, price);
   price_tag(160, 126, price, true);
   (void)n;
   gfx_rrect(76, 138, 80, 26, 6, rgb565(0x3DAA3D), 255);
   gfx_rrect(164, 138, 80, 26, 6, rgb565(0x8A2E2E), 255);
-  gfx_text(FONT_M, 116, 157, "OK: BUY", C_WHITE, C_BLACK, 1);
-  gfx_text(FONT_M, 204, 157, "BACK", C_WHITE, C_BLACK, 1);
+  gfx_text(FONT_M, 116, 157, T("OK: BUY"), C_WHITE, C_BLACK, 1);
+  gfx_text(FONT_M, 204, 157, T("BACK"), C_WHITE, C_BLACK, 1);
 }
 
 static void title_draw(void) {
   gfx_image_box(IMG_MENU_BG, 0, 0, SCREEN_W, SCREEN_H, 255);
   gfx_image(IMG_LOGO, 160, 62, 1, 0, 255);
   gfx_image(IMG_ICON_JEEP, 160, 146, 1.1f, 0, 255);
-  if ((t / 25) % 2 == 0) gfx_text(FONT_L, 160, 212, "PRESS OK TO PLAY", C_WHITE, C_BLACK, 1);
-  gfx_text(FONT_S, 6, 234, "Up: how to drive", rgb565(0xB8C0C8), C_BLACK, 0);
-  gfx_text(FONT_S, 314, 234, "Back: quit", rgb565(0xB8C0C8), C_BLACK, 2);
+  if ((t / 25) % 2 == 0) gfx_text(FONT_L, 160, 212, T("PRESS OK TO PLAY"), C_WHITE, C_BLACK, 1);
+  gfx_text(FONT_S, 6, 234, T("Up: how to drive"), rgb565(0xB8C0C8), C_BLACK, 0);
+  gfx_text(FONT_S, 314, 234, T("Back: quit"), rgb565(0xB8C0C8), C_BLACK, 2);
   draw_coins_counter(312, 20, sv.coins, 2);
 }
 
 static void help_draw(void) {
-  backdrop("HOW TO DRIVE");
+  backdrop(T("HOW TO DRIVE"));
   gfx_rrect(10, 40, 300, 192, 10, rgb565(0x23262B), 225);
   gfx_image(IMG_PEDAL_BRAKE, 48, 86, 1, 0, 255);
   gfx_image(IMG_PEDAL_GAS, 272, 86, 1, 0, 255);
-  gfx_text(FONT_M, 48, 132, "Left or 4", C_WHITE, C_BLACK, 1);
-  gfx_text(FONT_S, 48, 146, "brake, reverse", rgb565(0xC8CDD4), C_BLACK, 1);
-  gfx_text(FONT_M, 272, 132, "Right or OK", C_WHITE, C_BLACK, 1);
-  gfx_text(FONT_S, 272, 146, "gas", rgb565(0xC8CDD4), C_BLACK, 1);
-  gfx_text(FONT_M, 160, 70, "In the air:", rgb565(0xFFE14A), C_BLACK, 1);
-  gfx_text(FONT_S, 160, 86, "gas tilts you back,", C_WHITE, C_BLACK, 1);
-  gfx_text(FONT_S, 160, 100, "brake tilts you forward", C_WHITE, C_BLACK, 1);
-  gfx_text(FONT_S, 160, 172, "Pick up fuel cans before the tank runs dry.", C_WHITE, C_BLACK, 1);
-  gfx_text(FONT_S, 160, 186, "Bill's neck can't take a landing on his head!", C_WHITE, C_BLACK, 1);
-  gfx_text(FONT_S, 160, 200, "Air time and flips earn coins. Back: pause.", C_WHITE, C_BLACK, 1);
-  if ((t / 25) % 2 == 0) gfx_text(FONT_M, 160, 224, sv.seen_help ? "OK" : "OK: DRIVE!", rgb565(0xFFE14A), C_BLACK, 1);
+#if NP_TEXT_EXTRA
+  /* (under the pedals, but kept in the panel) */
+  const char *l = T("Left or 4"), *r = T("Right or OK");
+  int lx = 48, rx = 272, lw = gfx_text_width(FONT_M, l) / 2 + 4, rw = gfx_text_width(FONT_M, r) / 2 + 4;
+  if (lx < 10 + lw) lx = 10 + lw;
+  if (rx > 310 - rw) rx = 310 - rw;
+  gfx_text(FONT_M, lx, 132, l, C_WHITE, C_BLACK, 1);
+  gfx_text(FONT_S, lx, 146, T("brake, reverse"), rgb565(0xC8CDD4), C_BLACK, 1);
+  gfx_text(FONT_M, rx, 132, r, C_WHITE, C_BLACK, 1);
+  gfx_text(FONT_S, rx, 146, T("gas"), rgb565(0xC8CDD4), C_BLACK, 1);
+#else
+  gfx_text(FONT_M, 48, 132, T("Left or 4"), C_WHITE, C_BLACK, 1);
+  gfx_text(FONT_S, 48, 146, T("brake, reverse"), rgb565(0xC8CDD4), C_BLACK, 1);
+  gfx_text(FONT_M, 272, 132, T("Right or OK"), C_WHITE, C_BLACK, 1);
+  gfx_text(FONT_S, 272, 146, T("gas"), rgb565(0xC8CDD4), C_BLACK, 1);
+#endif
+  gfx_text(FONT_M, 160, 70, T("In the air:"), rgb565(0xFFE14A), C_BLACK, 1);
+  gfx_text(FONT_S, 160, 86, T("gas tilts you back,"), C_WHITE, C_BLACK, 1);
+  gfx_text(FONT_S, 160, 100, T("brake tilts you forward"), C_WHITE, C_BLACK, 1);
+  gfx_text(FONT_S, 160, 172, T("Pick up fuel cans before the tank runs dry."), C_WHITE, C_BLACK, 1);
+  gfx_text(FONT_S, 160, 186, T("Bill's neck can't take a landing on his head!"), C_WHITE, C_BLACK, 1);
+  gfx_text(FONT_S, 160, 200, T("Air time and flips earn coins. Back: pause."), C_WHITE, C_BLACK, 1);
+  if ((t / 25) % 2 == 0) gfx_text(FONT_M, 160, 224, sv.seen_help ? "OK" : T("OK: DRIVE!"), rgb565(0xFFE14A), C_BLACK, 1);
 }
 
 /* a text in lines of at most width pixels, centred on cx, 12 pixels apart */
+#if NP_TEXT_EXTRA
+/* (Chinese breaks after any letter, but not before its punctuation) */
+static bool no_start(const char *p) {
+  uint32_t c = np_utf8(&p);
+  return c == 0xFF0C || c == 0x3002 || c == 0xFF01 || c == 0xFF1F || c == 0x3001 || c == 0xFF1A || c == 0xFF1B || c == 0xFF09;
+}
+static void wrapped(int cx, int y, int width, const char *s) {
+  char line[96];
+  while (*s) {
+    int e = 0, fit = 0;
+    while (s[e]) {
+      const char *q = s + e;
+      uint32_t cp = np_utf8(&q);
+      int e2 = (int)(q - s);
+      if (e2 >= (int)sizeof line) break;
+      if (!s[e2] || s[e2] == ' ' || (cp >= 0x2E80 && !no_start(s + e2))) {
+        memcpy(line, s, (size_t)e2), line[e2] = 0;
+        if (gfx_text_width(FONT_S, line) > width && fit) break;
+        fit = e2;
+      }
+      e = e2;
+    }
+    if (!fit) fit = e;
+    memcpy(line, s, (size_t)fit), line[fit] = 0;
+    gfx_text(FONT_S, cx, y, line, rgb565(0xC8CDD4), C_BLACK, 1);
+    s += fit;
+    while (*s == ' ') s++;
+    y += 12;
+  }
+}
+#else
 static void wrapped(int cx, int y, int width, const char *s) {
   char line[96];
   while (*s) {
@@ -239,6 +286,7 @@ static void wrapped(int cx, int y, int width, const char *s) {
     y += 12;
   }
 }
+#endif
 
 static void level_bar(int x, int y, int w, int level, int max) {
   gfx_rrect(x, y, w, 7, 3, C_BLACK, 200);
@@ -247,7 +295,7 @@ static void level_bar(int x, int y, int w, int level, int max) {
 }
 
 static void garage_draw(void) {
-  backdrop("VEHICLE");
+  backdrop(T("VEHICLE"));
   const VehDef *v = &vehicles[shown];
   bool owned = sv.vehicles >> shown & 1;
   strip(NVEHICLES, IMG_THUMB_V0, vehicle_order, shown, sv.vehicles);
@@ -263,8 +311,8 @@ static void garage_draw(void) {
   if (!owned) {
     price_tag(160, 174, v->price, sv.coins >= v->price);
     wrapped(160, 188, 308, v->about);
-    keys(flash ? "Not enough coins yet" : sv.coins >= v->price ? "OK: buy    Left Right: choose    Back: title"
-                                                                : "Left Right: choose    Back: title", flash);
+    keys(flash ? T("Not enough coins yet") : sv.coins >= v->price ? T("OK: buy    Left Right: choose    Back: title")
+                                                                : T("Left Right: choose    Back: title"), flash);
     return;
   }
   /* its four upgrades */
@@ -278,7 +326,7 @@ static void garage_draw(void) {
     gfx_text(FONT_S, x + 70, y + 13, tx, on ? C_BLACK : C_WHITE, on ? rgb565(0xF2B531) : C_BLACK, 2);
     gfx_text(FONT_S, x + 37, y + 44, upgrade_names[v->up[u]], on ? C_BLACK : C_WHITE, on ? rgb565(0xF2B531) : C_BLACK, 1);
     level_bar(x + 6, y + 47, 62, lv, max);
-    if (lv >= max) gfx_text(FONT_S, x + 37, y + 62, "MAX", rgb565(0x7FD63A), C_BLACK, 1);
+    if (lv >= max) gfx_text(FONT_S, x + 37, y + 62, T("MAX"), rgb565(0x7FD63A), C_BLACK, 1);
     else {
       char n[20];
       format_number(n, upgrade_cost(shown, u, lv + 1));
@@ -287,12 +335,12 @@ static void garage_draw(void) {
                on ? rgb565(0xF2B531) : C_BLACK, 1);
     }
   }
-  if (row == 0) keys("OK: stages    Down: upgrades    Left Right: choose", false);
-  else keys(flash ? "Not enough coins!" : "OK: upgrade    Left Right: choose    Up: back", flash);
+  if (row == 0) keys(T("OK: stages    Down: upgrades    Left Right: choose"), false);
+  else keys(flash ? T("Not enough coins!") : T("OK: upgrade    Left Right: choose    Up: back"), flash);
 }
 
 static void stages_draw(void) {
-  backdrop("STAGE");
+  backdrop(T("STAGE"));
   const Stage *s = &stages[shown];
   bool owned = sv.stages >> shown & 1;
   strip(NSTAGES, IMG_THUMB_S0, NULL, shown, sv.stages);
@@ -305,13 +353,13 @@ static void stages_draw(void) {
   arrows(126);
   gfx_text(FONT_L, 160, 194, s->name, rgb565(0xFFE14A), C_BLACK, 1);
   if (owned) {
-    snprintf(tx, sizeof tx, "Best with the %s: %dm", vehicles[sv.vehicle].name, sv.best[shown][sv.vehicle]);
+    snprintf(tx, sizeof tx, T("Best with the %s: %dm"), vehicles[sv.vehicle].name, sv.best[shown][sv.vehicle]);
     gfx_text(FONT_S, 160, 213, tx, rgb565(0xC8CDD4), C_BLACK, 1);
-    keys("OK: drive    Left Right: choose    Back: vehicle", false);
+    keys(T("OK: drive    Left Right: choose    Back: vehicle"), false);
   } else {
     price_tag(160, 214, s->price, sv.coins >= s->price);
-    keys(flash ? "Not enough coins yet" : sv.coins >= s->price ? "OK: buy    Left Right: choose    Back: vehicle"
-                                                                : "Left Right: choose    Back: vehicle", flash);
+    keys(flash ? T("Not enough coins yet") : sv.coins >= s->price ? T("OK: buy    Left Right: choose    Back: vehicle")
+                                                                : T("Left Right: choose    Back: vehicle"), flash);
   }
 }
 

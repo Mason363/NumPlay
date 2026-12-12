@@ -1,0 +1,108 @@
+# Hill Climb Racing in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py).
+# The game's own words where it has them (its chinese.po: the stages, vehicles, upgrades, tricks and descriptions)
+RESUME	继续游戏
+RESTART	重新开始
+GARAGE	车库
+QUIT GAME	退出游戏
+PAUSED	暂停
+Quit the game?	退出游戏？
+BACK	返回
+DRIVER DOWN	司机倒地
+OUT OF FUEL	燃油耗尽
+NEW RECORD!	新纪录！
+Best %dm	最佳 %d 米
+Coins	金币
+Tricks and levels	特技和关卡
+Total	总计
+OK: Retry	OK：重试
+Back: Garage	返回：车库
+Buy %s?	购买%s？
+OK: BUY	OK：购买
+PRESS OK TO PLAY	按 OK 开始游戏
+Up: how to drive	上：驾驶方法
+Back: quit	返回：退出
+HOW TO DRIVE	驾驶方法
+Left or 4	左键或 4
+brake, reverse	刹车、倒车
+Right or OK	右键或 OK
+gas	油门
+In the air:	在空中：
+gas tilts you back,	油门让你向后仰，
+brake tilts you forward	刹车让你向前倾
+Pick up fuel cans before the tank runs dry.	在油箱耗尽前捡起油桶。
+Bill's neck can't take a landing on his head!	Bill 的脖子可经不起头着地！
+Air time and flips earn coins. Back: pause.	飞跃和空翻可以赚金币。返回：暂停。
+OK: DRIVE!	OK：出发！
+VEHICLE	车辆
+STAGE	关卡
+Not enough coins yet	金币还不够
+OK: buy    Left Right: choose    Back: title	OK：购买    左右：选择    返回：标题
+Left Right: choose    Back: title	左右：选择    返回：标题
+MAX	满级
+OK: stages    Down: upgrades    Left Right: choose	OK：关卡    下：升级    左右：选择
+Not enough coins!	金币不够！
+OK: upgrade    Left Right: choose    Up: back	OK：升级    左右：选择    上：返回
+Best with the %s: %dm	%s 最佳：%d 米
+OK: drive    Left Right: choose    Back: vehicle	OK：驾驶    左右：选择    返回：车辆
+OK: buy    Left Right: choose    Back: vehicle	OK：购买    左右：选择    返回：车辆
+Left Right: choose    Back: vehicle	左右：选择    返回：车辆
+AIR TIME	飞跃
+BIG AIR TIME	长时飞跃
+INSANE AIR TIME	疯狂飞跃
+BACK FLIP	后空翻
+FLIP	空翻
+NECK FLIP	折颈翻
+FUEL	燃料
+LEVEL %d COMPLETE	第%d关完成
+LEVEL BONUS	等级奖励
+LEVEL %d: REACH %um	第%d关：%u米
+LEVEL %d	第%d关
+BEST %dm	最佳 %d 米
+Countryside	田园
+Desert	沙漠
+Arctic	北极圈
+Highway	高速公路
+Cave	山洞
+Moon	月球
+Mars	火星
+Alien Planet	外太空星球
+Arctic Cave	北极洞穴
+Forest	森林
+Mountain	山
+Mudpool	泥潭
+Volcano	火山
+Engine	引擎
+Suspension	悬挂
+Tires	轮胎
+4WD	4WD
+Air Control	半空控制
+Downforce	下压力
+Fuel	燃料
+Tracks	履带
+Stability	稳定性
+Hill Climber	吉普
+Bill's trusty jeep. Upgrade its 4WD to climb anything.	Bill 的老伙计吉普车。升级四驱，什么坡都能爬。
+Motocross Bike	越野摩托车
+Race the hills with this impressive turboed motocross bike.	用这辆炫酷的涡轮增压越野摩托车登山吧。
+Monster Truck	怪物卡车
+With large wheels and a supercharged engine this car really gives a new experience for Hill Climbing!	大轮子与超强版引擎将带给您全新的登山体验！
+Quad Bike	四轮摩托车
+4x4 quad bike with almost the same agility as the bike offers you a different ride.	四轮摩托车的敏捷性和摩托车几乎一样，但能带给您不同的驾驶体验。
+Race Car	赛车
+High power and aerodynamic ultimate hill climbing vehicle. Upgrade downforce to make this car follow the road like a magnet.	拥有超强动力和良好的空气动力套件。升级下压力后可以让汽车像磁铁一样完全贴在地面前行。
+Rally Car	拉力赛车
+Powerful engine and downforce upgraded provide the most ultimate combination for hill climbing.	强大的引擎动力和下压力是爬坡最好的组合。
+Dune Buggy	沙丘越野车
+Quick, good traction and a handy hill climbing vehicle!	拥有又快又好的牵引力，是一辆适合爬山的好车！
+Tank	坦克
+It's a tank!	这是一辆坦克！
+Tractor	拖拉机
+The tractor is slow and heavy but has great traction and plenty of torque (and a tendency to roll over in steep terrain). Not recommended for caves.	拖拉机又慢又重，但具有很强大的牵引力和充足的扭力（在陡峭的地面上容易翻车）。不适用于洞穴。
+Tourist Bus	观光巴士
+Bill decided to take a shower and give people a ride while climbing hills! Not suitable for cave levels!	比尔决定先洗个澡，并且爬上山时顺便带上其他人！不适用于山洞关卡！
+Super Diesel 4x4	超级柴油四驱车
+Ready for the super turbo whistle and black smoke? With powerful engine and large wheelbase this really is an unique experience!	准备好面对黑烟与超级吵的噪音？强力引擎与大型车轮让您拥有独特体验！
+Snow Mobile	雪地摩托
+Great traction in the ice and snow. Fully upgraded it becomes a fun vehicle for other levels too!	具有良好的牵引力，非常适合在冰雪地驾驶。全面升级后在其它关卡驾驶也很有趣！
+Truck	卡车
+Weight, power, turbo whistle and attitude! And upgradeable very large fuel tank!	重量、力量、涡轮声和勇气！还可升级大油箱！
