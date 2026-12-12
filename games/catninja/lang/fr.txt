@@ -1,0 +1,113 @@
+# Cat Ninja in French: the English text as in the source, a tab, the translation (see tools/lang.py).
+# tools/data.py reads it too, for the game's own texts (TV screens, messages, titles): run it again after changing them.
+Resume	Reprendre
+Retry	Recommencer
+Title	Titre
+How to play	Comment jouer
+Quit game	Quitter le jeu
+Collect the energy crystals and get to the end.	Récupère les cristaux d'énergie et va jusqu'au bout.
+Left / Right: run	Gauche / Droite : courir
+Up, OK or EXE: jump (again in the air: double jump)	Haut, OK ou EXE : sauter (encore en l'air : double saut)
+Jump against a wall: wall jump	Saute contre un mur : saut mural
+Down: roll (hold it and run); in the air: slam	Bas : rouler (garde-le et cours) ; en l'air : écraser
+A slam breaks glass and presses red buttons.	Écraser brise le verre et presse les boutons rouges.
+Shift: jetpack on or off (once you have one)	Shift : jetpack allumé ou éteint (une fois trouvé)
+Backspace: back to the last checkpoint	Effacer : retour au dernier point de reprise
+Back: pause    Home: save and quit	Retour : pause    Accueil : sauver et quitter
+OK or Back: close	OK ou Retour : fermer
+Paused	Pause
+Sure? OK quits	Sûr ? OK quitte
+Up Down: choose   OK: go   Back: resume	Haut Bas : choisir   OK : valider   Retour : reprendre
+Left Right: run   Up: jump   Down: roll   Back: pause	Flèches : courir, sauter, rouler   Retour : pause
+Shift: jetpack on or off   Up Down: fly	Shift : jetpack allumé ou éteint   Haut Bas : voler
+Deaths: 	Morts : 
+Crystals Collected: 	Cristaux récoltés : 
+<font color='#E473EE' size='80'>Cat </font><font color='#1C6FD5' size='80'>Ninja:</font><br><font color='#B95BEC' size='25'> The search for the </font><br><font color='#12DFF5' size='50'>magical</font><font color='#3696E4' size='50'> energy </font><font color='#DB05E0' size='50'>crystals</font>	<font color='#E473EE' size='80'>Cat </font><font color='#1C6FD5' size='80'>Ninja:</font><br><font color='#B95BEC' size='25'> À la recherche des </font><br><font color='#12DFF5' size='50'>cristaux</font><font color='#3696E4' size='50'> d'énergie </font><font color='#DB05E0' size='50'>magiques</font>
+<font color='#1E84EA' size='35'> Programming </font><font color='#FFFFFF' size='25'> and </font><font color='#2FC5F0' size='35'> Artwork </font><font color='#FFFFFF' size='25'> by </font><br><font color='#BD55F4' size='40'>Richman Stewart</font>	<font color='#1E84EA' size='35'> Programmation </font><font color='#FFFFFF' size='25'> et </font><font color='#2FC5F0' size='35'> graphismes </font><font color='#FFFFFF' size='25'> par </font><br><font color='#BD55F4' size='40'>Richman Stewart</font>
+<font color='#FFFFFF' size='25'>  In association with </font>	<font color='#FFFFFF' size='25'>  En association avec </font>
+<font color='#CE4DCB' size='35'> Music </font><font color='#FFFFFF' size='25'> by </font><font color='#D579F2' size='45'> BunnyMajs </font><font color='#FFFFFF' size='25'> and </font><font color='#3379E3' size='45'> Eric Skiff </font>	<font color='#CE4DCB' size='35'> Musique </font><font color='#FFFFFF' size='25'> de </font><font color='#D579F2' size='45'> BunnyMajs </font><font color='#FFFFFF' size='25'> et </font><font color='#3379E3' size='45'> Eric Skiff </font>
+It's a shame you feel pain	Dommage que tu ressentes la douleur
+How did you die to that?	Comment t'as pu mourir comme ça ?
+You are bad and you should feel bad	T'es nul et tu devrais avoir honte
+That must have hurt	Ça a dû faire mal
+Where did your paws go?<br>Oh, found them.	Où sont passées tes pattes ?<br>Ah, les voilà.
+Wow, you are a really bad kitty	Waouh, t'es vraiment un mauvais minou
+Come on, you really suck at this game.	Allez, t'es vraiment nul à ce jeu.
+Stupid kitty.	Minou idiot.
+Silly kitty.	Minou bêta.
+HEY. Don't leave me	HÉ. Ne me laisse pas
+Where did you go?	Où es-tu passé ?
+Don't you dare leave me.	Ne t'avise pas de me laisser.
+Help, don't leave me!	À l'aide, ne me laisse pas !
+Kitty must die!	Le minou doit mourir !
+Goob job Catninja!	Bien joué, Catninja !
+You collected enough crystals to save the world... or something!	Tu as récolté assez de cristaux pour sauver le monde... ou un truc du genre !
+Unfortunately you did not collect enough crystals<br>to save the world or something. You must try again!	Hélas, tu n'as pas récolté assez de cristaux<br>pour sauver le monde ou un truc du genre. Recommence !
+colour[#DB05E0|Thanks to:] colour[#2FC5F0|Kitties]	colour[#DB05E0|Merci à :] colour[#2FC5F0|les chatons]
+colour[#CE4DCB|Song:] colour[#7597E8|Underclocked] by colour[#3379E3|Eric Skiff]	colour[#CE4DCB|Musique :] colour[#7597E8|Underclocked] de colour[#3379E3|Eric Skiff]
+colour[#3696E4|Song:] colour[#7597E8|Split Persona] by colour[#D579F2|BunnyMajs]	colour[#3696E4|Musique :] colour[#7597E8|Split Persona] de colour[#D579F2|BunnyMajs]
+colour[#7597E8|Song:] colour[#7597E8|3rd base] by colour[#3379E3|BunnyMajs]	colour[#7597E8|Musique :] colour[#7597E8|3rd base] de colour[#3379E3|BunnyMajs]
+In association with colour[#BD55F4|Trackmill]	En association avec colour[#BD55F4|Trackmill]
+colour[#1E84EA|Programming] and colour[#2FC5F0|art] by colour[#BD55F4|Richman Stewart]	colour[#1E84EA|Code] et colour[#2FC5F0|dessins] de colour[#BD55F4|Richman Stewart]
+colour[#126BAD|size[25|Credits]]	colour[#126BAD|size[25|Crédits]]
+Use the colour[#971CC6|arrow keys] to move.	Utilise les colour[#971CC6|flèches] pour bouger.
+Move colour[#126BAD|forward] to colour[#35B423|save the world!]	Avance colour[#126BAD|tout droit] pour colour[#35B423|sauver le monde !]
+size[40|HEY!]	size[40|HÉ !]
+I destroyed the colour[#DB05E0|massive energy crystal] colour[#ff0000|muahaha]	J'ai détruit le colour[#DB05E0|cristal d'énergie géant] colour[#ff0000|mouahaha]
+Its parts have been colour[#35B423|scattered around this world!]	Ses morceaux sont colour[#35B423|éparpillés dans ce monde !]
+You must colour[#0000ff|retrieve] all of its parts!	Tu dois colour[#0000ff|récupérer] tous ses morceaux !
+If you do not, the world colour[#ff0000|could explode]... size[8|or something]	Sinon, le monde colour[#ff0000|pourrait exploser]... size[8|ou un truc du genre]
+colour[#1489B6|size[25|WALL JUMP]]	colour[#1489B6|size[25|SAUT MURAL]]
+colour[#ff0000|size[18|Spikes]] are harmless.	Les colour[#ff0000|size[18|pics]] sont inoffensifs.
+This is a colour[#1489B6|size[18|continue point]]	Ceci est un colour[#1489B6|size[18|point de reprise]]
+Collect these colour[#259FDA|crystals] to colour[#35B423|save the world] size[8|...probably]	Prends ces colour[#259FDA|cristaux], colour[#35B423|sauve le monde] size[8|...sans doute]
+double tap up to colour[#0E60B1|double jump]	appuie deux fois sur haut pour un colour[#0E60B1|double saut]
+you cannot wall jump on these colour[#35B423|sticky walls]	pas de saut mural sur ces colour[#35B423|murs collants]
+hold down and move to colour[#0E60B1|roll]	garde bas et avance pour colour[#0E60B1|rouler]
+hold down while in the air to colour[#0E60B1|SLAM]	garde bas en l'air pour colour[#0E60B1|ÉCRASER]
+Go down because you doesn't afraid of anything.	Descends parce que toi pas avoir peur de rien.
+Do NOT press this button. SERIOUS BUSINESS	N'appuie PAS sur ce bouton. C'EST SÉRIEUX
+You can colour[#0E60B1|slam] on colour[#8F8F8F|glass] to break through it.	Tu peux colour[#0E60B1|écraser] le colour[#8F8F8F|verre] pour le traverser.
+Don't you colour[#ff0000|dare] press that button.	Ne t'colour[#ff0000|avise] pas d'appuyer sur ce bouton.
+You silly billy you	Espèce de petit bêta
+This button doesn't even do anything you colour[#ff0000|fool]	Ce bouton ne sert même à rien, colour[#ff0000|nigaud]
+Stop it, you're making me dizzy	Arrête, tu me donnes le tournis
+Pressing colour[#53C5FB|backspace] saves the day.	colour[#53C5FB|Effacer] te sauve la mise.
+Welcome to the glass ride of colour[#ff0000|size[15|DEATH]]	Voici le manège de verre de la colour[#ff0000|size[15|MORT]]
+5 DOLLARS PER RIDE BY THE WAY	AU FAIT C'EST 5 DOLLARS LE TOUR
+You owe me 5 dollars for the ride	Tu me dois 5 dollars pour le tour
+I set mine's to go off slowly so you can just walk past	Mes mines sautent lentement : tu peux passer
+Press shift to toggle the jetpack	Appuie sur shift pour le jetpack
+The following room is full of teddy bears	La salle suivante est pleine de nounours
+I lied. There were no teddy bears.	J'ai menti. Il n'y avait pas de nounours.
+Keep on running!	Continue de courir !
+colour[#ff0000|size[25|dead end]]	colour[#ff0000|size[25|impasse]]
+This might get a little weird.	Ça risque d'être un peu bizarre.
+I promise you the right teleporter won't kill you.	Promis, le téléporteur de droite ne te tuera pas.
+When have I ever lied to you?	Je t'ai déjà menti, moi ?
+size[15|See, you can trust me.]	size[15|Tu vois, tu peux me croire.]
+size[15|Should've trusted me]	size[15|Fallait me croire]
+Quick! You're on a timer!	Vite ! Tu es chronométré !
+There's actually no timer. :}	En fait, il n'y a pas de chrono. :}
+colour[#ff0000|size[20|IT'S A TRAP!]]	colour[#ff0000|size[20|C'EST UN PIÈGE !]]
+colour[#935631|size[15|The Crossroads]]	colour[#935631|size[15|Le carrefour]]
+Trust me, this was the much better path	Crois-moi, c'était de loin le meilleur chemin
+Oh, hang on a second... this was the wrong path	Oh, attends une seconde... c'était le mauvais chemin
+Sorry about that.&[newline]colour[#0E60B1|Backspace] might come in handy now.	Désolé.&[newline]colour[#0E60B1|Effacer] pourrait servir, là.
+Weeeeeeeee	Youhouuuuu
+I hope you're good at colour[#22B3EA|jumping]	J'espère que tu sais bien colour[#22B3EA|sauter]
+May cause slight... side effects	Peut causer de légers... effets secondaires
+Come on, just press the button already	Allez, appuie donc sur ce bouton
+Pfft, too easy.	Pfff, trop facile.
+Double the dose colour[#ff0000|:}]	Dose doublée colour[#ff0000|:}]
+Already come this far? Hmm...	Déjà arrivé jusqu'ici ? Hmm...
+Pfft, this room is ez. Stop dying.	Pfff, salle fastoche. Arrête de mourir.
+You've colour[#ff0000|died] a lot so far!	T'es déjà colour[#ff0000|mort] plein de fois !
+size[25|Smart kitty.]	size[25|Minou malin.]
+How did you colour[#C230E7|fall] for that?	Comment t'as pu colour[#C230E7|tomber] dans le panneau ?
+Getting closer...	On se rapproche...
+colour[#D90000|size[15|There is no escape.]]	colour[#D90000|size[15|Tu ne peux pas fuir.]]
+colour[#780101|Dude, you like didn't have to mess with me.]	colour[#780101|Mec, t'étais pas obligé de me chercher.]
+colour[#780101|Could've just chilled at home.]	colour[#780101|T'aurais pu rester tranquille chez toi.]
+colour[#780101|You are just going to die again.]	colour[#780101|Tu vas juste mourir encore.]
+colour[#780101|size[15|Why do you even try.]]	colour[#780101|size[15|Pourquoi tu essaies encore.]]

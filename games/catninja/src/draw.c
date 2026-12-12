@@ -10,6 +10,7 @@
 #include <string.h>
 #include "cn.h"
 #include "gfx.h"
+#include "../../common/np_text.h"
 
 static color_t pal_plain[256], pal_map[256], pal_cat[256];
 static uint8_t pal_a[256];
@@ -319,6 +320,36 @@ static const np_glyph_t *glyph_of(const np_font_t *f, unsigned char ch) {
   if (ch < f->first || ch >= f->first + f->count) return 0;
   return &f->glyphs[ch - f->first];
 }
+#if NP_TEXT_EXTRA
+/* the translations' letters (UTF-8): ASCII from the font's table, the rest (accents, Chinese) from its extra
+   letters (tools/data.py) */
+static uint32_t text_cp(const char *s, int *i) {
+  const char *p = s + *i;
+  uint32_t c = np_utf8(&p);
+  *i = (int)(p - s);
+  return c;
+}
+static const np_glyph_t *glyph_cp(int font, uint32_t cp) {
+  if (cp < 128) return glyph_of(&cn_fonts[font], (unsigned char)cp);
+  const cn_xfont_t *x = &cn_xfonts[font];
+  int lo = 0, hi = x->n - 1;
+  while (lo <= hi) {
+    int m = (lo + hi) / 2;
+    if (x->cp[m] == cp) return &x->glyphs[m];
+    if (x->cp[m] < cp) lo = m + 1;
+    else hi = m - 1;
+  }
+  return 0;
+}
+static bool cjk_start(uint32_t cp) { /* a line can start with this Chinese letter (not with a closing mark) */
+  static const uint16_t closing[] = {0x3001, 0x3002, 0x3009, 0x300B, 0x300D, 0x300F, 0xFF01, 0xFF09, 0xFF0C, 0xFF1A, 0xFF1B,
+                                     0xFF1F, 0xFF5E};
+  if (cp < 0x2E80) return false;
+  for (unsigned k = 0; k < sizeof closing / sizeof closing[0]; k++)
+    if (cp == closing[k]) return false;
+  return true;
+}
+#endif
 typedef struct {
   int at, end, w, asc, desc, font, colour;
 } tline_t;
@@ -346,7 +377,14 @@ static int text_lines(const char *s, int width, tline_t *lines, int max) {
       }
       const np_font_t *f = &cn_fonts[font];
       l->asc = imax(l->asc, f->ascent), l->desc = imax(l->desc, f->descent);
+#if NP_TEXT_EXTRA
+      int j = i;
+      uint32_t cp = text_cp(s, &j);
+      const np_glyph_t *g = glyph_cp(font, cp >= 'a' && cp <= 'z' && !glyph_cp(font, cp) ? cp - 32 : cp);
+      if (cjk_start(cp) && i > l->at) brk = i, brk_w = w, brk_font = font, brk_colour = colour; /* (or before it) */
+#else
       const np_glyph_t *g = glyph_of(f, ch >= 'a' && ch <= 'z' && !glyph_of(f, ch) ? ch - 32 : ch);
+#endif
       int adv = g ? g->advance : 0;
       if (width && w + adv > width && brk > l->at && ch != ' ') { /* back to the last space */
         l->end = brk, l->w = brk_w;
@@ -354,7 +392,11 @@ static int text_lines(const char *s, int width, tline_t *lines, int max) {
         while (s[i] == ' ') i++;
         break;
       }
+#if NP_TEXT_EXTRA
+      w += adv, i = j;
+#else
       w += adv, i++;
+#endif
       if (ch == ' ') brk = i, brk_w = w - adv, brk_font = font, brk_colour = colour;
     }
     if (!l->asc) l->asc = cn_fonts[font].ascent, l->desc = cn_fonts[font].descent;
@@ -396,8 +438,16 @@ static void text_draw(int text, double cx, double top, int width, int rot, int a
         continue;
       }
       const np_font_t *f = &cn_fonts[font];
+#if NP_TEXT_EXTRA
+      int j = i;
+      uint32_t cp = text_cp(s, &j);
+      i = j - 1;
+      const np_glyph_t *g = glyph_cp(font, cp);
+      if (!g || (!g->w && !g->advance)) g = glyph_cp(font, cp >= 'a' && cp <= 'z' ? cp - 32 : cp);
+#else
       const np_glyph_t *g = glyph_of(f, ch);
       if (!g || (!g->w && !g->advance)) g = glyph_of(f, ch >= 'a' && ch <= 'z' ? ch - 32 : ch);
+#endif
       if (!g) continue;
       int px = icx + lx * ux[r] - ly * uy[r], py = itop + lx * uy[r] + ly * ux[r];
       if (g->w) {
@@ -629,9 +679,16 @@ static void draw_stage(void) {
 static void hud_draw_line(const char *s, int x, int base) {
   const np_font_t *f = &cn_fonts[FONT_HUD];
   color_t c = HEX(0xFFFFFF);
+#if NP_TEXT_EXTRA
+  while (*s) {
+    uint32_t cp = np_utf8(&s);
+    const np_glyph_t *g = glyph_cp(FONT_HUD, cp);
+    if (!g) g = glyph_cp(FONT_HUD, cp >= 'a' && cp <= 'z' ? cp - 32 : cp);
+#else
   for (; *s; s++) {
     const np_glyph_t *g = glyph_of(f, (unsigned char)*s);
     if (!g) g = glyph_of(f, (unsigned char)(*s >= 'a' && *s <= 'z' ? *s - 32 : *s));
+#endif
     if (!g) continue;
     if (g->w) {
       for (int dd = 0; dd < 8; dd++) {
@@ -655,9 +712,9 @@ static void hud_draw(void) { /* tools/text/Info: the deaths and the crystals, at
   const np_font_t *f = &cn_fonts[FONT_HUD];
   if (gfx_y0 > 4 + 2 * (f->ascent + f->descent)) return;
   char b[40];
-  hud_number(b, "Deaths: ", hud_deaths);
+  hud_number(b, T("Deaths: "), hud_deaths);
   hud_draw_line(b, 3, 2 + f->ascent);
-  hud_number(b, "Crystals Collected: ", hud_collected);
+  hud_number(b, T("Crystals Collected: "), hud_collected);
   hud_draw_line(b, 3, 3 + f->ascent * 2 + f->descent);
 }
 

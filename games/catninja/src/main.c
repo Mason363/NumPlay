@@ -10,6 +10,7 @@
 #include <string.h>
 #include "cn.h"
 #include "gfx.h"
+#include "../../common/np_text.h"
 #include "plat.h"
 #include "../../common/np_saves.h"
 
@@ -87,7 +88,7 @@ static void start_game(void) {
 enum { OV_NONE, OV_PAUSE, OV_QUIT, OV_HELP };
 static int ov = OV_NONE, sel, help_back;
 #define N_ITEMS 5
-static const char *const items[N_ITEMS] = {"Resume", "Retry", "Title", "How to play", "Quit game"};
+static const char *const items[N_ITEMS] = {T("Resume"), T("Retry"), T("Title"), T("How to play"), T("Quit game")};
 static bool item_on(int i) { return i != 2 || game_can_exit(); }
 
 /* ---------------------------------------------------------------- drawing */
@@ -107,39 +108,39 @@ static void button(int x, int y, int w, int h, const char *s, bool on, bool can)
   text_c(&np_font_body, x + w / 2, y + h / 2 + 5, s, on ? HEX(0x101010) : can ? HEX(0xFFFFFF) : HEX(0x6A6078));
 }
 static const char *const help[] = {
-    "Collect the energy crystals and get to the end.",
-    "Left / Right: run",
-    "Up, OK or EXE: jump (again in the air: double jump)",
-    "Jump against a wall: wall jump",
-    "Down: roll (hold it and run); in the air: slam",
-    "A slam breaks glass and presses red buttons.",
-    "Shift: jetpack on or off (once you have one)",
-    "Backspace: back to the last checkpoint",
-    "Back: pause    Home: save and quit",
+    T("Collect the energy crystals and get to the end."),
+    T("Left / Right: run"),
+    T("Up, OK or EXE: jump (again in the air: double jump)"),
+    T("Jump against a wall: wall jump"),
+    T("Down: roll (hold it and run); in the air: slam"),
+    T("A slam breaks glass and presses red buttons."),
+    T("Shift: jetpack on or off (once you have one)"),
+    T("Backspace: back to the last checkpoint"),
+    T("Back: pause    Home: save and quit"),
 };
 static void scene(void *ctx) {
   (void)ctx;
   if (ov == OV_HELP) {
     gfx_vgrad(0, 0, 320, 240, 0x2A1450, 0x0C0618);
-    text_c(&np_font_title, 160, 34, "How to play", HEX(0xE473EE));
+    text_c(&np_font_title, 160, 34, T("How to play"), HEX(0xE473EE));
     for (int i = 0; i < (int)(sizeof help / sizeof help[0]); i++)
       text_c(&np_font_small, 160, 62 + i * 18 + (i > 0) * 6, help[i], i ? HEX(0xFFFFFF) : HEX(0x12DFF5));
-    keyline("OK or Back: close");
+    keyline(T("OK or Back: close"));
     return;
   }
   draw_world();
   if (ov == OV_PAUSE || ov == OV_QUIT) {
     gfx_fill_alpha(0, gfx_y0, 320, gfx_y1 - gfx_y0, 0, 102);
     box(80, 36, 160, 168);
-    text_c(&np_font_title, 160, 62, "Paused", HEX(0xFFFFFF));
+    text_c(&np_font_title, 160, 62, T("Paused"), HEX(0xFFFFFF));
     for (int i = 0; i < N_ITEMS; i++)
-      button(96, 72 + i * 25, 128, 21, i == N_ITEMS - 1 && ov == OV_QUIT ? "Sure? OK quits" : items[i], sel == i,
+      button(96, 72 + i * 25, 128, 21, i == N_ITEMS - 1 && ov == OV_QUIT ? T("Sure? OK quits") : items[i], sel == i,
              item_on(i));
-    keyline("Up Down: choose   OK: go   Back: resume");
+    keyline(T("Up Down: choose   OK: go   Back: resume"));
     return;
   }
-  if (level == -1) keyline("Left Right: run   Up: jump   Down: roll   Back: pause");
-  else if (key_hint_frames > 0 && P.hasJetPack) keyline("Shift: jetpack on or off   Up Down: fly");
+  if (level == -1) keyline(T("Left Right: run   Up: jump   Down: roll   Back: pause"));
+  else if (key_hint_frames > 0 && P.hasJetPack) keyline(T("Shift: jetpack on or off   Up Down: fly"));
 }
 
 /* ---------------------------------------------------------------- the loop */

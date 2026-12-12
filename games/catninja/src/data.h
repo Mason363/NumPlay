@@ -3,6 +3,7 @@
 #define CN_DATA_H
 #include <stdint.h>
 #include "font.h"
+#include "../../common/np_text.h"
 #define CN_ALPHA 8
 extern const uint32_t cn_pal[256]; /* 0xAARRGGBB, AA: 0 to CN_ALPHA */
 #define CN_TILE_PX 100 /* 10 x 10 */
@@ -155,8 +156,8 @@ extern const int16_t cn_scripts[1125];
 #define CN_CRYSTALS 49
 extern const uint8_t cn_crystals[CN_CRYSTALS][3]; /* level, x, y */
 #define CN_TEXTS 90
-extern const uint16_t cn_text_at[CN_TEXTS]; /* runs: 1 font, 2 colour, \n, letters */
-extern const char cn_text_data[3711];
+extern const uint16_t cn_text_at[CN_TEXTS]; /* runs: 1 font, 2 colour, \n, letters (UTF-8 past ASCII) */
+extern const char cn_text_data[];
 #define TX_SPEC1 0
 #define TX_SPEC2 1
 #define TX_SPEC3 2
@@ -174,4 +175,12 @@ extern const uint32_t cn_colours[CN_COLOURS];
 #define FONT_HUD 9
 #define COLOUR_WHITE 1
 extern const np_font_t cn_fonts[CN_FONTS];
+#if NP_TEXT_EXTRA
+typedef struct {
+  uint16_t n;
+  const uint16_t *cp;
+  const np_glyph_t *glyphs;
+} cn_xfont_t;
+extern const cn_xfont_t cn_xfonts[CN_FONTS]; /* each font's letters past ASCII, by code point */
+#endif
 #endif

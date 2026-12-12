@@ -19,12 +19,16 @@ GAMESRC ?= $(HOME)/Documents/Assets/gamesrc/catninja
 SRC = src/main.c src/game.c src/env.c src/draw.c src/data.c src/plat_eadk.c $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c \
   $(L)/inflate.c
 HEADERS = src/cn.h src/data.h src/plat.h $(L)/gfx.h $(L)/font.h $(L)/np.h $(L)/inflate.h ../common/epsilon_app.h \
-  ../common/epsilon_files.h ../common/np_saves.h
+  ../common/epsilon_files.h ../common/np_text.h
+# (in French or Chinese, tools/lang.py's letters for the texts drawn with NumPlay's fonts)
+XFONT = $(wildcard lang/xfont.h)
+XFONT_FLAG = $(if $(XFONT),-DNP_XFONT='"$(CURDIR)/$(XFONT)"')
+HEADERS += $(XFONT)
 
 CFLAGS = -std=gnu11 $(shell $(NWLINK) eadk-cflags-device) -DPLATFORM_DEVICE=1 -DEPSILON_XL=1 -I$(L) -Isrc
 CFLAGS += -Os -Wall -Wextra -Wno-unused-parameter -fno-math-errno
 CFLAGS += -fno-tree-loop-distribute-patterns -flto -fno-fat-lto-objects -fwhole-program -fvisibility=internal
-CFLAGS += -ffunction-sections -fdata-sections
+CFLAGS += -ffunction-sections -fdata-sections $(XFONT_FLAG)
 CFLAGS += $(if $(PERF_LEVEL),-DPERF_LEVEL=$(PERF_LEVEL)) # (make perf PERF_LEVEL=n: that level straight away)
 CFLAGS += $(if $(PERF_TP),-DPERF_TP=$(PERF_TP)) # (PERF_TP=k: the cat on its teleporter k)
 LDFLAGS = -Wl,--relocatable -nostartfiles --specs=nano.specs
@@ -79,7 +83,7 @@ perf: $(BUILD_DIR)/perf.nwa
 
 # on a computer: tests/play.c checks the game and saves pictures
 HOST_FLAGS = -std=gnu11 -O1 -g -Wall -Wextra -Wno-unused-parameter -DHOST -I$(L) -Isrc \
-  -fsanitize=address,undefined -fno-sanitize-recover=undefined
+  -fsanitize=address,undefined -fno-sanitize-recover=undefined $(XFONT_FLAG)
 HOST_SRC = src/game.c src/env.c src/draw.c src/data.c $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c $(L)/inflate.c
 host: build/play
 build/play: tests/play.c src/main.c $(HOST_SRC) $(HEADERS)

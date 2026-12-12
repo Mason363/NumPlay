@@ -13,11 +13,15 @@ What it writes:
   and flipped as Textures.initiate() does; the TV screen at 0.8 and the big crystal at a quarter;
 - the 31 maps, their tiles packed with DEFLATE, and their scripts turned into numbered steps;
 - every text: the TV screens', the messages, the title cards, in runs of one font, size and colour;
-- the two fonts ("square" and "cubic") at the sizes those texts use, only the letters they use.
+- the two fonts ("square" and "cubic") at the sizes those texts use, only the letters they use;
+- the same texts and fonts in French and Chinese (#if NP_TEXT_FR, NP_TEXT_ZH), from lang/fr.txt and lang/zh.txt:
+  their accented letters past ASCII and Chinese ones (Fusion Pixel 12px, assets/fonts) as each font's extra letters.
+  Run it again after changing those.
 """
 import os
 import re
 import sys
+import unicodedata
 import zlib
 
 import numpy as np
@@ -28,6 +32,9 @@ OUT = sys.argv[2] if len(sys.argv) > 2 else 'src'
 IMG = os.path.join(SRC, 'ex/loader/image')
 FONTS = os.path.join(SRC, 'ex/loader/font')
 LEVELS = os.path.join(SRC, 'levels')
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, '..', '..', '..')
+LANGS = ('fr', 'zh')
 
 
 # ---------------------------------------------------------------- pictures
@@ -250,8 +257,9 @@ def colour_id(c):
     return COLOURS.index(c)
 
 
-def runs_of_html(html, face, scale, size=12, colour=0x000000):
+def runs_of_html(html, face, scale, size=12, colour=0x000000, used=None, enc='latin-1'):
     """The text's runs (font, colour, text) and line breaks, from Flash's htmlText (font tags, <br>)."""
+    used = used_chars if used is None else used
     out = []
     stack = [(size, colour)]
     pos = 0
@@ -292,16 +300,18 @@ def runs_of_html(html, face, scale, size=12, colour=0x000000):
         if key != cur:
             data += bytes([1, key[0], 2, key[1]])
             cur = key
-        used_chars.setdefault(f, set()).update(t)
-        data += t.encode('latin-1')
+        used.setdefault(f, set()).update(t)
+        data += t.encode(enc)
     return bytes(data)
 
 
 TEXTS = []  # (name, bytes)
+TEXT_SRC = []  # (keys, make, face, scale, size, colour): the English to translate, and the html from its translation
 
 
-def text(name, html, face, scale, size=12, colour=0x000000):
+def text(name, html, face, scale, size=12, colour=0x000000, keys=None, make=None):
     TEXTS.append((name, runs_of_html(html, face, scale, size, colour)))
+    TEXT_SRC.append((keys or (html,), make or (lambda h: h), face, scale, size, colour))
     return len(TEXTS) - 1
 
 
@@ -357,18 +367,31 @@ RESPAWN = ["It's a shame you feel pain", 'How did you die to that?', 'You are ba
            'That must have hurt', 'Where did your paws go?<br>Oh, found them.', 'Wow, you are a really bad kitty',
            'Come on, you really suck at this game.', 'Stupid kitty.', 'Silly kitty.']
 IDLE = ["HEY. Don't leave me", 'Where did you go?', "Don't you dare leave me.", "Help, don't leave me!"]
-RESPAWN_IDS = [text('die%d' % i, "<font color='#FF0000' size='25'>" + s + '</font>', 'square', UI_SCALE)
-               for i, s in enumerate(RESPAWN)]
-IDLE_IDS = [text('idle%d' % i, "<font color='#2D95EA' size='40'>" + s + '</font>', 'square', UI_SCALE)
-            for i, s in enumerate(IDLE)]
-BOSS_ID = text('boss', "<font size='60' color='#ff0000'>Kitty must die!</font>", 'cubic', UI_SCALE)
-END_GOOD = text('endgood', "<font size='40' color='#00ff00'>Goob job Catninja!</font><br>"
-                "<font size='20' color='#99FB97'>You collected enough crystals to save the world... or something!</font>",
-                'square', UI_SCALE)
-END_BAD = text('endbad', "<font size='40' color='#00ff00'>Goob job Catninja!</font><br>"
-               "<font size='20' color='#99FB97'>Unfortunately you did not collect enough crystals<br>"
-               "to save the world or something. You must try again!</font>", 'square', UI_SCALE)
+def die_html(s):
+    return "<font color='#FF0000' size='25'>" + s + '</font>'
+
+
+def idle_html(s):
+    return "<font color='#2D95EA' size='40'>" + s + '</font>'
+
+
+def boss_html(s):
+    return "<font size='60' color='#ff0000'>" + s + '</font>'
+
+
+def end_html(a, b):
+    return "<font size='40' color='#00ff00'>" + a + "</font><br><font size='20' color='#99FB97'>" + b + '</font>'
+
+
+RESPAWN_IDS = [text('die%d' % i, die_html(s), 'square', UI_SCALE, keys=(s,), make=die_html) for i, s in enumerate(RESPAWN)]
+IDLE_IDS = [text('idle%d' % i, idle_html(s), 'square', UI_SCALE, keys=(s,), make=idle_html) for i, s in enumerate(IDLE)]
+BOSS_ID = text('boss', boss_html('Kitty must die!'), 'cubic', UI_SCALE, keys=('Kitty must die!',), make=boss_html)
+END_KEYS = ('Goob job Catninja!', 'You collected enough crystals to save the world... or something!',
+            'Unfortunately you did not collect enough crystals<br>to save the world or something. You must try again!')
+END_GOOD = text('endgood', end_html(*END_KEYS[:2]), 'square', UI_SCALE, keys=END_KEYS[:2], make=end_html)
+END_BAD = text('endbad', end_html(END_KEYS[0], END_KEYS[2]), 'square', UI_SCALE, keys=END_KEYS[::2], make=end_html)
 HUD_FONT = font_id('square', 8)  # (Info: 15 pixels, at 0.4 too small: the smallest that reads)
+HUD_WORDS = ('Deaths: ', 'Crystals Collected: ')  # (src/draw.c's)
 used_chars.setdefault(HUD_FONT, set()).update('Deaths: Crystals Collected0123456789')
 HUD_COLOUR = colour_id(0xFFFFFF)
 
@@ -474,7 +497,9 @@ def compile_line(s):
             for a, b in KEY_WORDS.items():
                 if a in t:
                     t = t.replace(a, b)
-            tid = text('tv', screen_html(t), 'square', TV_SCALE)
+            key = t.strip()
+            a, b = t[:len(t) - len(t.lstrip())], t[len(t.rstrip()):]
+            tid = text('tv', screen_html(t), 'square', TV_SCALE, keys=(key,), make=lambda x, a=a, b=b: screen_html(a + x + b))
             op, args = 'UPDATESCREEN', [as_int(p[0]), tid, as_int(p[2]) if len(p) >= 3 else 0]
     elif st('resetlevel'):
         op = 'RESETLEVEL'
@@ -594,42 +619,103 @@ for li, (w, h, tiles, *_ ) in enumerate(MAPS):
 GLYPHS = []  # per font: (first, count, ascent, descent, glyphs, data)
 
 
+FUSION = []
+ACCENTS = {'\u0300': ((0, 0), (1, 1)), '\u0301': ((0, 1), (1, 0)), '\u0302': ((0, 1), (0.5, 0), (1, 1))}  # (strokes)
+
+
+def fusion():
+    """Fusion Pixel 12px's letters (tools/xfont.py): code point -> (advance, x, y from the top, w, h, rows)"""
+    if not FUSION:
+        sys.path.insert(0, os.path.join(ROOT, 'tools'))
+        import xfont
+        FUSION.append(xfont.load(os.path.join(ROOT, 'assets/fonts/fusion-pixel-12px.bin')))
+    return FUSION[0]
+
+
 def make_font(face, px, chars):
-    f = ImageFont.truetype(os.path.join(FONTS, FONT_FILES[face]), px)
+    path = os.path.join(FONTS, FONT_FILES[face])
+    f = ImageFont.truetype(path, px)
     asc, desc = f.getmetrics()
+    extra = sorted(set(c for c in chars if ord(c) >= 128))
     chars = sorted(set(c for c in chars if 32 <= ord(c) < 127) | {' '})
     first, last = ord(chars[0]), ord(chars[-1])
     glyphs, data = [], bytearray()
     seen = {}
-    for code in range(first, last + 1):
-        c = chr(code)
-        if c not in chars:
-            glyphs.append((0, 0, 0, 0, 0, 0))
-            continue
-        adv = int(round(f.getlength(c)))
-        pad = px * 2
+    pad = px * 2
+
+    def drawn(c, mirror=False):  # the letter on a canvas (its pen at (pad, pad * 2)), and its box
         canvas = Image.new('L', (pad * 3, pad * 3), 0)
         ImageDraw.Draw(canvas).text((pad, pad * 2), c, font=f, fill=255, anchor='ls')
-        box = canvas.getbbox()
-        if not box:
-            glyphs.append((0, 0, 0, 0, adv, 0))
-            continue
-        mask = canvas.crop(box)
-        off = (box[0] - pad, box[1] - pad * 2)
-        w, h = mask.size
-        px4 = [min(15, (int(v) * 15 + 127) // 255) for v in np.asarray(mask).reshape(-1)]
+        if mirror:
+            box = canvas.getbbox()
+            part = canvas.crop(box).transpose(Image.FLIP_LEFT_RIGHT)
+            canvas = Image.new('L', canvas.size, 0)
+            canvas.paste(part, box[:2])
+        return canvas, canvas.getbbox()
+
+    def put(levels, w, h, x, y, adv):  # a glyph from its 0..15 levels
         blob = bytearray()
-        for i in range(0, len(px4), 2):
-            blob.append(px4[i] | ((px4[i + 1] if i + 1 < len(px4) else 0) << 4))
+        for i in range(0, len(levels), 2):
+            blob.append(levels[i] | ((levels[i + 1] if i + 1 < len(levels) else 0) << 4))
         key = bytes(blob) + bytes([w, h])
         if key in seen:
             o = seen[key]
         else:
             o = len(data)
             seen[key] = o
-            data += blob
-        glyphs.append((w, h, off[0], off[1], adv, o))
-    return first, last - first + 1, asc, desc, glyphs, bytes(data)
+            data.extend(blob)
+        return (w, h, x, y, adv, o)
+
+    def of_canvas(canvas, box, adv):
+        if not box:
+            return (0, 0, 0, 0, adv, 0)
+        mask = canvas.crop(box)
+        w, h = mask.size
+        px4 = [min(15, (int(v) * 15 + 127) // 255) for v in np.asarray(mask).reshape(-1)]
+        return put(px4, w, h, box[0] - pad, box[1] - pad * 2, adv)
+
+    for code in range(first, last + 1):
+        c = chr(code)
+        if c not in chars:
+            glyphs.append((0, 0, 0, 0, 0, 0))
+            continue
+        glyphs.append(of_canvas(*drawn(c), int(round(f.getlength(c)))))
+    # past ASCII: the font's own letters, else its letter with its accent over it, else Fusion Pixel's (Chinese)
+    from fontTools.ttLib import TTFont
+    cmap = TTFont(path).getBestCmap()
+    xs = []
+    for c in extra:
+        cp, parts = ord(c), unicodedata.normalize('NFD', c)
+        if cp in cmap:
+            g = of_canvas(*drawn(c), int(round(f.getlength(c))))
+        elif c in '\u00a0\u202f':  # (no-break spaces: before French ! ? : ;)
+            g = (0, 0, 0, 0, int(round(f.getlength(' ') / (1 if c == '\u00a0' else 2))), 0)
+        elif len(parts) == 2 and parts[1] in ACCENTS and ord(parts[0]) in cmap:
+            # (a font without accents, the cubic one: the letter, and its accent drawn over it, a stroke as thick as
+            # the font's)
+            canvas, box = drawn(parts[0])
+            aw, ah, k = max(3, round(px * 0.25)), max(2, round(px * 0.15)), 8
+            big = Image.new('L', (aw * k, ah * k), 0)
+            pts = [(x * (aw - 1) * k + k // 2, y * (ah - 1) * k + k // 2) for x, y in ACCENTS[parts[1]]]
+            ImageDraw.Draw(big).line(pts, fill=255, width=max(k, round(px * k / 9)), joint='curve')
+            part = big.resize((aw, ah), Image.BOX)
+            gap = max(1, px // 10)
+            ax, ay = (box[0] + box[2]) // 2 - aw // 2 + (1 if px >= 16 else 0), box[1] - gap - ah
+            canvas.paste(Image.composite(part, canvas.crop((ax, ay, ax + aw, ay + ah)), part), (ax, ay))
+            g = of_canvas(canvas, canvas.getbbox(), int(round(f.getlength(parts[0]))))
+        elif cp >= 0x2000 and cp in fusion():
+            adv, x, y, w, h, rows = fusion()[cp]
+            k = 2 if px >= 20 else 1  # (12 pixels, or 24 for the big fonts)
+            stride = (w + 7) // 8
+            lv = [15 if rows[(j // k) * stride + (i // k) // 8] >> ((i // k) % 8) & 1 else 0
+                  for j in range(h * k) for i in range(w * k)]
+            g = put(lv, w * k, h * k, x * k, (y - 10) * k, adv * k) if w else (0, 0, 0, 0, adv * k, 0)
+        else:
+            raise SystemExit('%s %d pixels: no letter %r (U+%04X)' % (face, px, c, cp))
+        if g[0]:
+            asc, desc = max(asc, -g[3]), max(desc, g[3] + g[1])
+        xs.append((cp, g))
+    return first, last - first + 1, asc, desc, glyphs, bytes(data), xs
 
 
 # ---------------------------------------------------------------- writing it out
@@ -647,11 +733,44 @@ def c_ints(b, per=16):
     return '\n'.join(s)
 
 
+def lang_table(code):
+    """lang/<code>.txt: the English, a tab, its translation (as tools/lang.py reads it)"""
+    table = {}
+    p = os.path.join(HERE, '..', 'lang', code + '.txt')
+    if os.path.exists(p):
+        for line in open(p, encoding='utf-8'):
+            line = line.rstrip('\n')
+            if line and not line.startswith('#') and '\t' in line:
+                en, tr = line.split('\t', 1)
+                table[en] = tr
+    return table
+
+
+def translated():
+    """[(code, texts, the letters of each font)]: the texts in each language, English where one has none"""
+    out = []
+    fonts, colours = len(FONT_SIZES), len(COLOURS)
+    for code in LANGS:
+        table, used, texts, missing = lang_table(code), {}, [], 0
+        for (name, _), (keys, make, face, scale, size, colour) in zip(TEXTS, TEXT_SRC):
+            tr = [table.get(k) for k in keys]
+            missing += tr.count(None)
+            html = make(*[k if t is None else t for k, t in zip(keys, tr)])
+            texts.append((name, runs_of_html(html, face, scale, size, colour, used, 'utf-8')))
+        if len(FONT_SIZES) != fonts or len(COLOURS) != colours:
+            raise SystemExit('lang/%s.txt: a size or colour the English texts don\'t have' % code)
+        used.setdefault(HUD_FONT, set()).update(''.join(table.get(w, w) for w in HUD_WORDS) + '0123456789')
+        if missing:
+            print('%s: %d texts still English' % (code, missing))
+        out.append((code, texts, used))
+    return out
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     h, c = [], []
     h.append('/* Made by tools/data.py from the game\'s own files: do not edit. */')
-    h.append('#ifndef CN_DATA_H\n#define CN_DATA_H\n#include <stdint.h>\n#include "font.h"')
+    h.append('#ifndef CN_DATA_H\n#define CN_DATA_H\n#include <stdint.h>\n#include "font.h"\n#include "../../common/np_text.h"')
     c.append('/* Made by tools/data.py from Cat Ninja\'s own files (CatNinja.swf): do not edit. */')
     c.append('#include "data.h"')
     # palette
@@ -737,16 +856,9 @@ def main():
     c.append('const uint8_t cn_crystals[CN_CRYSTALS][3] = {%s};' % ', '.join('{%d, %d, %d}' % (l & 255, x, y)
                                                                          for l, x, y in CRYSTALS))
     # texts
-    tdata = bytearray()
-    starts = []
-    for name, b in TEXTS:
-        starts.append(len(tdata))
-        tdata += b + b'\0'
     h.append('#define CN_TEXTS %d' % len(TEXTS))
-    h.append('extern const uint16_t cn_text_at[CN_TEXTS]; /* runs: 1 font, 2 colour, \\n, letters */')
-    h.append('extern const char cn_text_data[%d];' % len(tdata))
-    c.append('const uint16_t cn_text_at[CN_TEXTS] = {\n%s\n};' % c_ints(starts))
-    c.append('const char cn_text_data[%d] = {\n%s\n};' % (len(tdata), c_bytes(tdata)))
+    h.append('extern const uint16_t cn_text_at[CN_TEXTS]; /* runs: 1 font, 2 colour, \\n, letters (UTF-8 past ASCII) */')
+    h.append('extern const char cn_text_data[];')
     ids = {'SPEC1': SPEC_IDS['spec1'], 'SPEC2': SPEC_IDS['spec2'], 'SPEC3': SPEC_IDS['spec3'], 'SPEC4': SPEC_IDS['spec4'],
            'DIE0': RESPAWN_IDS[0], 'IDLE0': IDLE_IDS[0], 'BOSS': BOSS_ID, 'ENDGOOD': END_GOOD, 'ENDBAD': END_BAD}
     for k, v in ids.items():
@@ -758,22 +870,47 @@ def main():
     # fonts
     h.append('#define CN_FONTS %d\n#define FONT_HUD %d\n#define COLOUR_WHITE %d' % (len(FONT_SIZES), HUD_FONT, HUD_COLOUR))
     h.append('extern const np_font_t cn_fonts[CN_FONTS];')
-    fdefs = []
-    for i, (face, px) in enumerate(FONT_SIZES):
-        first, count, asc, desc, glyphs, data = make_font(face, px, used_chars.get(i, set()) | set(' '))
-        c.append('/* %s, %d pixels */' % (face, px))
-        c.append('static const uint8_t font%d_data[%d] = {\n%s\n};' % (i, max(1, len(data)), c_bytes(data or b'\0')))
-        c.append('static const np_glyph_t font%d_glyphs[%d] = {' % (i, count))
-        for g in glyphs:
-            c.append('  {%d, %d, %d, %d, %d, %d},' % g)
-        c.append('};')
-        fdefs.append('  {%d, %d, %d, %d, font%d_glyphs, font%d_data},' % (first, count, asc, desc, i, i))
-    c.append('const np_font_t cn_fonts[CN_FONTS] = {\n%s\n};' % '\n'.join(fdefs))
+    h.append('#if NP_TEXT_EXTRA\ntypedef struct {\n  uint16_t n;\n  const uint16_t *cp;\n  const np_glyph_t *glyphs;\n'
+             '} cn_xfont_t;\nextern const cn_xfont_t cn_xfonts[CN_FONTS]; /* each font\'s letters past ASCII, by code point */'
+             '\n#endif')
+    # (the texts and fonts in each language)
+    langs = translated()
+    tsizes = {}
+    for k, (code, texts, used) in enumerate(langs + [('en', TEXTS, used_chars)]):
+        c.append('#if NP_TEXT_FR' if code == 'fr' else '#elif NP_TEXT_ZH' if code == 'zh' else '#else')
+        tdata = bytearray()
+        starts = []
+        for name, b in texts:
+            starts.append(len(tdata))
+            tdata += b + b'\0'
+        tsizes[code] = len(tdata)
+        c.append('const uint16_t cn_text_at[CN_TEXTS] = {\n%s\n};' % c_ints(starts))
+        c.append('const char cn_text_data[%d] = {\n%s\n};' % (len(tdata), c_bytes(tdata)))
+        fdefs, xdefs = [], []
+        for i, (face, px) in enumerate(FONT_SIZES):
+            first, count, asc, desc, glyphs, data, xs = make_font(face, px, used.get(i, set()) | set(' '))
+            c.append('/* %s, %d pixels */' % (face, px))
+            c.append('static const uint8_t font%d_data[%d] = {\n%s\n};' % (i, max(1, len(data)), c_bytes(data or b'\0')))
+            c.append('static const np_glyph_t font%d_glyphs[%d] = {' % (i, count))
+            for g in glyphs:
+                c.append('  {%d, %d, %d, %d, %d, %d},' % g)
+            c.append('};')
+            fdefs.append('  {%d, %d, %d, %d, font%d_glyphs, font%d_data},' % (first, count, asc, desc, i, i))
+            if code != 'en':
+                c.append('static const uint16_t font%d_xcp[%d] = {%s};' % (i, max(1, len(xs)),
+                                                                         ', '.join(str(cp) for cp, g in xs) or '0'))
+                c.append('static const np_glyph_t font%d_xglyphs[%d] = {%s};' % (
+                    i, max(1, len(xs)), ', '.join('{%d, %d, %d, %d, %d, %d}' % g for cp, g in xs) or '{0}'))
+                xdefs.append('  {%d, font%d_xcp, font%d_xglyphs},' % (len(xs), i, i))
+        c.append('const np_font_t cn_fonts[CN_FONTS] = {\n%s\n};' % '\n'.join(fdefs))
+        if code != 'en':
+            c.append('const cn_xfont_t cn_xfonts[CN_FONTS] = {\n%s\n};' % '\n'.join(xdefs))
+    c.append('#endif')
     h.append('#endif')
     open(os.path.join(OUT, 'data.h'), 'w').write('\n'.join(h) + '\n')
     open(os.path.join(OUT, 'data.c'), 'w').write('\n'.join(c) + '\n')
-    print('palette %d colours, tiles %d B, sprites %d B, maps %d B, scripts %d steps, texts %d B, fonts %s'
-          % (len(PAL), len(pix), len(spx), len(blobs), len(script), len(tdata), FONT_SIZES))
+    print('palette %d colours, tiles %d B, sprites %d B, maps %d B, scripts %d steps, texts %s B, fonts %s'
+          % (len(PAL), len(pix), len(spx), len(blobs), len(script), tsizes, FONT_SIZES))
 
 
 main()

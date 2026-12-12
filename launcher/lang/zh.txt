@@ -170,3 +170,6 @@ Inspired by Rider by Ketchapp	灵感来自 Ketchapp 的 Rider
 Mr Bullet	Mr Bullet
 Bounce the bullets, get the spies	让子弹反弹，干掉间谍
 Based on Mr Bullet by Lion Studios	改编自 Lion Studios 的 Mr Bullet
+Cat Ninja	Cat Ninja
+Wall jumps, traps and 50 crystals	蹬墙跳、陷阱和50颗水晶
+Based on Cat Ninja by Richman Stewart	改编自 Richman Stewart 的 Cat Ninja

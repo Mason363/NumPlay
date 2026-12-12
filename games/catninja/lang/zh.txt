@@ -1,0 +1,113 @@
+# Cat Ninja in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py).
+# tools/data.py reads it too, for the game's own texts (TV screens, messages, titles): run it again after changing them.
+Resume	继续
+Retry	重试
+Title	标题画面
+How to play	玩法
+Quit game	退出游戏
+Collect the energy crystals and get to the end.	收集能量水晶，抵达终点。
+Left / Right: run	左 / 右：跑
+Up, OK or EXE: jump (again in the air: double jump)	上、OK 或 EXE：跳（空中再按：二段跳）
+Jump against a wall: wall jump	贴着墙跳：蹬墙跳
+Down: roll (hold it and run); in the air: slam	下：翻滚（按住并跑）；空中：下砸
+A slam breaks glass and presses red buttons.	下砸能打破玻璃，按下红色按钮。
+Shift: jetpack on or off (once you have one)	Shift：开关喷气背包（拿到之后）
+Backspace: back to the last checkpoint	退格：回到上一个存档点
+Back: pause    Home: save and quit	返回：暂停    主页：保存并退出
+OK or Back: close	OK 或返回：关闭
+Paused	暂停
+Sure? OK quits	确定？OK 退出
+Up Down: choose   OK: go   Back: resume	上下：选择   OK：确定   返回：继续
+Left Right: run   Up: jump   Down: roll   Back: pause	左右：跑   上：跳   下：翻滚   返回：暂停
+Shift: jetpack on or off   Up Down: fly	Shift：开关喷气背包   上下：飞
+Deaths: 	死亡：
+Crystals Collected: 	已收集水晶：
+<font color='#E473EE' size='80'>Cat </font><font color='#1C6FD5' size='80'>Ninja:</font><br><font color='#B95BEC' size='25'> The search for the </font><br><font color='#12DFF5' size='50'>magical</font><font color='#3696E4' size='50'> energy </font><font color='#DB05E0' size='50'>crystals</font>	<font color='#E473EE' size='80'>Cat </font><font color='#1C6FD5' size='80'>Ninja:</font><br><font color='#B95BEC' size='25'> 寻找 </font><br><font color='#12DFF5' size='50'>神奇的</font><font color='#3696E4' size='50'>能量</font><font color='#DB05E0' size='50'>水晶</font>
+<font color='#1E84EA' size='35'> Programming </font><font color='#FFFFFF' size='25'> and </font><font color='#2FC5F0' size='35'> Artwork </font><font color='#FFFFFF' size='25'> by </font><br><font color='#BD55F4' size='40'>Richman Stewart</font>	<font color='#1E84EA' size='35'> 程序 </font><font color='#FFFFFF' size='25'> 和 </font><font color='#2FC5F0' size='35'> 美术 </font><font color='#FFFFFF' size='25'> 制作 </font><br><font color='#BD55F4' size='40'>Richman Stewart</font>
+<font color='#FFFFFF' size='25'>  In association with </font>	<font color='#FFFFFF' size='25'>  合作伙伴 </font>
+<font color='#CE4DCB' size='35'> Music </font><font color='#FFFFFF' size='25'> by </font><font color='#D579F2' size='45'> BunnyMajs </font><font color='#FFFFFF' size='25'> and </font><font color='#3379E3' size='45'> Eric Skiff </font>	<font color='#CE4DCB' size='35'> 音乐：</font><font color='#D579F2' size='45'> BunnyMajs </font><font color='#FFFFFF' size='25'> 和 </font><font color='#3379E3' size='45'> Eric Skiff </font>
+It's a shame you feel pain	可惜你会感到疼痛
+How did you die to that?	这样你也能死？
+You are bad and you should feel bad	你太菜了，你该感到羞愧
+That must have hurt	那一定很疼
+Where did your paws go?<br>Oh, found them.	你的爪子去哪了？<br>哦，找到了。
+Wow, you are a really bad kitty	哇，你真是只差劲的小猫
+Come on, you really suck at this game.	拜托，你玩这游戏真的太烂了。
+Stupid kitty.	笨猫。
+Silly kitty.	傻猫。
+HEY. Don't leave me	喂。别丢下我
+Where did you go?	你去哪了？
+Don't you dare leave me.	你敢丢下我试试。
+Help, don't leave me!	救命，别丢下我！
+Kitty must die!	小猫必须死！
+Goob job Catninja!	干得好，Catninja！
+You collected enough crystals to save the world... or something!	你收集了足够的水晶，拯救了世界……大概吧！
+Unfortunately you did not collect enough crystals<br>to save the world or something. You must try again!	可惜你没有收集到足够的水晶<br>来拯救世界什么的。你得再试一次！
+colour[#DB05E0|Thanks to:] colour[#2FC5F0|Kitties]	colour[#DB05E0|感谢：]colour[#2FC5F0|小猫们]
+colour[#CE4DCB|Song:] colour[#7597E8|Underclocked] by colour[#3379E3|Eric Skiff]	colour[#CE4DCB|歌曲：] colour[#7597E8|Underclocked]&[newline]colour[#3379E3|Eric Skiff]
+colour[#3696E4|Song:] colour[#7597E8|Split Persona] by colour[#D579F2|BunnyMajs]	colour[#3696E4|歌曲：] colour[#7597E8|Split Persona]&[newline]colour[#D579F2|BunnyMajs]
+colour[#7597E8|Song:] colour[#7597E8|3rd base] by colour[#3379E3|BunnyMajs]	colour[#7597E8|歌曲：] colour[#7597E8|3rd base]&[newline]colour[#3379E3|BunnyMajs]
+In association with colour[#BD55F4|Trackmill]	合作伙伴： colour[#BD55F4|Trackmill]
+colour[#1E84EA|Programming] and colour[#2FC5F0|art] by colour[#BD55F4|Richman Stewart]	colour[#1E84EA|程序]和colour[#2FC5F0|美术]： colour[#BD55F4|Richman Stewart]
+colour[#126BAD|size[25|Credits]]	colour[#126BAD|size[25|鸣谢]]
+Use the colour[#971CC6|arrow keys] to move.	用colour[#971CC6|方向键]移动。
+Move colour[#126BAD|forward] to colour[#35B423|save the world!]	colour[#126BAD|前进]colour[#35B423|拯救世界！]
+size[40|HEY!]	size[40|喂！]
+I destroyed the colour[#DB05E0|massive energy crystal] colour[#ff0000|muahaha]	我摧毁了colour[#DB05E0|巨大的能量水晶]colour[#ff0000|哇哈哈]
+Its parts have been colour[#35B423|scattered around this world!]	它的碎片colour[#35B423|散落在这个世界各处！]
+You must colour[#0000ff|retrieve] all of its parts!	你必须colour[#0000ff|找回]所有碎片！
+If you do not, the world colour[#ff0000|could explode]... size[8|or something]	不然世界colour[#ff0000|可能会爆炸]……size[8|大概吧]
+colour[#1489B6|size[25|WALL JUMP]]	colour[#1489B6|size[25|蹬墙跳]]
+colour[#ff0000|size[18|Spikes]] are harmless.	colour[#ff0000|size[18|尖刺]]是无害的。
+This is a colour[#1489B6|size[18|continue point]]	这是colour[#1489B6|size[18|存档点]]
+Collect these colour[#259FDA|crystals] to colour[#35B423|save the world] size[8|...probably]	收集这些colour[#259FDA|水晶]来colour[#35B423|拯救世界]size[8|……大概]
+double tap up to colour[#0E60B1|double jump]	连按上键colour[#0E60B1|二段跳]
+you cannot wall jump on these colour[#35B423|sticky walls]	这些colour[#35B423|黏墙]上不能蹬墙跳
+hold down and move to colour[#0E60B1|roll]	按住下键并移动来colour[#0E60B1|翻滚]
+hold down while in the air to colour[#0E60B1|SLAM]	在空中按住下键来colour[#0E60B1|下砸]
+Go down because you doesn't afraid of anything.	下去吧，因为你啥都不怕。
+Do NOT press this button. SERIOUS BUSINESS	别按这个按钮。我是认真的
+You can colour[#0E60B1|slam] on colour[#8F8F8F|glass] to break through it.	你可以colour[#0E60B1|下砸]colour[#8F8F8F|玻璃]来打破它。
+Don't you colour[#ff0000|dare] press that button.	你colour[#ff0000|敢]按那个按钮试试。
+You silly billy you	你这个小傻瓜
+This button doesn't even do anything you colour[#ff0000|fool]	这按钮没啥用，你这个colour[#ff0000|笨蛋]
+Stop it, you're making me dizzy	别转了，我晕了
+Pressing colour[#53C5FB|backspace] saves the day.	按colour[#53C5FB|退格]就有救。
+Welcome to the glass ride of colour[#ff0000|size[15|DEATH]]	欢迎乘坐&[newline]玻璃colour[#ff0000|size[15|死亡]]之旅
+5 DOLLARS PER RIDE BY THE WAY	顺便说一句，&[newline]每趟5美元
+You owe me 5 dollars for the ride	欠我5美元车费
+I set mine's to go off slowly so you can just walk past	地雷我调慢了，你直接走过去
+Press shift to toggle the jetpack	按 shift&[newline]开关喷气背包
+The following room is full of teddy bears	下一个房间全是泰迪熊
+I lied. There were no teddy bears.	我骗你的。根本没有泰迪熊。
+Keep on running!	继续跑！
+colour[#ff0000|size[25|dead end]]	colour[#ff0000|size[25|死路]]
+This might get a little weird.	接下来有点怪。
+I promise you the right teleporter won't kill you.	我发誓：右边的传送门不杀你。
+When have I ever lied to you?	我哪次骗过你？
+size[15|See, you can trust me.]	size[15|看，你能信我。]
+size[15|Should've trusted me]	size[15|早该信我的]
+Quick! You're on a timer!	快！在计时了！
+There's actually no timer. :}	其实没计时 :}
+colour[#ff0000|size[20|IT'S A TRAP!]]	colour[#ff0000|size[20|是陷阱！]]
+colour[#935631|size[15|The Crossroads]]	colour[#935631|size[15|十字路口]]
+Trust me, this was the much better path	相信我，这条路好多了
+Oh, hang on a second... this was the wrong path	哦，等一下……&[newline]这条路走错了
+Sorry about that.&[newline]colour[#0E60B1|Backspace] might come in handy now.	抱歉。&[newline]这下colour[#0E60B1|退格]有用了
+Weeeeeeeee	呜呼呼呼呼
+I hope you're good at colour[#22B3EA|jumping]	希望你很会colour[#22B3EA|跳]
+May cause slight... side effects	可能会引起轻微的……副作用
+Come on, just press the button already	拜托，快按那个按钮吧
+Pfft, too easy.	切，太简单了。
+Double the dose colour[#ff0000|:}]	双倍剂量colour[#ff0000|:}]
+Already come this far? Hmm...	都走这么远了？嗯……
+Pfft, this room is ez. Stop dying.	切，小菜一碟。别再死了。
+You've colour[#ff0000|died] a lot so far!	你colour[#ff0000|死]了好多次！
+size[25|Smart kitty.]	size[25|聪明猫]
+How did you colour[#C230E7|fall] for that?	这也能colour[#C230E7|上当]？
+Getting closer...	越来越近了……
+colour[#D90000|size[15|There is no escape.]]	colour[#D90000|size[15|无路可逃。]]
+colour[#780101|Dude, you like didn't have to mess with me.]	colour[#780101|老兄，你真没必要招惹我。]
+colour[#780101|Could've just chilled at home.]	colour[#780101|在家歇着多好。]
+colour[#780101|You are just going to die again.]	colour[#780101|你只会再死一次]
+colour[#780101|size[15|Why do you even try.]]	colour[#780101|size[15|何必还要尝试。]]

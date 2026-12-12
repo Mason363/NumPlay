@@ -171,3 +171,6 @@ Inspired by Rider by Ketchapp	Inspiré de Rider de Ketchapp
 Mr Bullet	Mr Bullet
 Bounce the bullets, get the spies	Fais rebondir les balles, abats les espions
 Based on Mr Bullet by Lion Studios	D'après Mr Bullet de Lion Studios
+Cat Ninja	Cat Ninja
+Wall jumps, traps and 50 crystals	Sauts muraux, pièges et 50 cristaux
+Based on Cat Ninja by Richman Stewart	D'après Cat Ninja de Richman Stewart
