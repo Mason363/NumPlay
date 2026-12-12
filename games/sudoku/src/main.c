@@ -262,7 +262,10 @@ static void hint(void) {
 }
 
 /* ------------------------------------------------------------ drawing */
-static int cell_at(int i) { return 7 + 25 * i + i / 3; } /* the left (or top) of column (or row) i */
+static int cell_at(int i) { /* the left (or top) of column (or row) i: 7 + 25 * i + i / 3 */
+  static const uint8_t at[9] = {7, 32, 57, 83, 108, 133, 159, 184, 209};
+  return at[i];
+}
 
 static char *num(char *o, uint32_t v) { /* v in o; the end of it */
   char t[10];
@@ -338,13 +341,14 @@ static void scene(void *ctx) {
   /* the grid: thin lines, the thick ones around the boxes, then the cells */
   gfx_fill(5, 5, 230, 230, LINE);
   for (int i = 0; i < 4; i++) gfx_fill(5 + 76 * i, 5, 2, 230, NAVY), gfx_fill(5, 5 + 76 * i, 230, 2, NAVY);
-  for (int c = 0; c < 81; c++) {
-    int x = cell_at(c % 9), y = cell_at(c / 9), v = sv.val[c] & 15;
+  for (int c = 0, i = 0, j = 0; c < 81; c++, ++i == 9 ? i = 0, j++ : 0) { /* (column i, row j: no division) */
+    int x = cell_at(i), y = cell_at(j), v = sv.val[c] & 15;
     placed[v]++;
     gfx_fill(x, y, 24, 24, c == sel ? PICK : pick && v == pick ? SAME : sees(c, sel) ? PALE : WHITE);
     if (v) say_digit(&np_font_title, x + 12, y + 20, v, sv.val[c] > 15 ? NAVY : v != sv.sol[c] && !(sv.flags & 4) ? RED : BLUE);
-    for (int d = 0; d < 9; d++)
-      if (sv.notes[c] >> (d + 1) & 1) say_digit(&np_font_small, x + 4 + d % 3 * 8, y + 8 + d / 3 * 8, d + 1, GREY);
+    if (sv.notes[c])
+      for (int d = 0; d < 9; d++)
+        if (sv.notes[c] >> (d + 1) & 1) say_digit(&np_font_small, x + 4 + d % 3 * 8, y + 8 + d / 3 * 8, d + 1, GREY);
   }
   /* the panel: the level, the clock and the mistakes; the digits laid out as on the keypad, faded once
      all nine are placed; the keys, OK's lit while it writes notes */
