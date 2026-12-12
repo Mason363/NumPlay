@@ -73,6 +73,8 @@ EADK_SIM_CFLAGS := $(shell $(NWLINK) eadk-cflags-simulator)
 $(B)/games.mk: games/games.json tools/games_mk.py | $(B)
 	$(PY) tools/games_mk.py $< > $@
 -include $(B)/games.mk
+# a language's tree (make lang): its language and its big games in it (tools/lang.py writes lang.mk there)
+-include lang.mk
 
 LAUNCHER_SRC = $(wildcard launcher/src/*.c)
 LAUNCHER_H = $(wildcard launcher/src/*.h games/common/*.h)
@@ -83,7 +85,7 @@ ARM_CFLAGS = -std=gnu11 $(EADK_CFLAGS) -DNP_VERSION='"$(VERSION)"' -Os -Wall -We
 ARM_LINK = -nostartfiles --specs=nano.specs -Wl,--relocatable -Wl,--gc-sections -Wl,-e,main \
   -Wl,-u,eadk_app_name -Wl,-u,eadk_app_icon -Wl,-u,eadk_api_level
 
-.PHONY: all nwa apps check sim emu clean lang kit kit-langs FORCE tetris-app
+.PHONY: all nwa apps check sim emu clean lang lang-apps kit kit-langs FORCE tetris-app
 all: nwa apps
 nwa: $(foreach v,$(VARIANTS),$(B)/$(v).nwa) $(B)/NumPlay-Upsilon.nwa
 
@@ -129,8 +131,9 @@ $(B)/modules/%.o: FORCE | $(B)
 
 # A language's tree (make kit-langs) takes the big games' modules from the English build (XL_FROM) as they are:
 # they're in English, and call nothing of NumPlay's but the launcher (KIT_API)
+# (but those in the language, LANG_GAMES, which it builds)
 ifneq ($(XL_FROM),)
-$(foreach g,$(XL_GAMES),$(B)/modules/$(g).o): $(B)/modules/%.o: $(XL_FROM)/$(B)/modules/%.o | $(B)
+$(foreach g,$(filter-out $(LANG_GAMES),$(XL_GAMES)),$(B)/modules/$(g).o): $(B)/modules/%.o: $(XL_FROM)/$(B)/modules/%.o | $(B)
 	cp $< $@
 	cp $(XL_FROM)/$(B)/modules/$*.json $(B)/modules/$*.json
 endif
@@ -223,13 +226,14 @@ kit: $(KIT)/base.o $(B)/arm/arena.o $(KIT_GAMES) $(B)/NumPlay.nwa \
 	$(PY) tools/kit.py games/games.json $(B) $(B)/site-kit --version $(VERSION) --variants "$(VARIANTS)" \
 	  --default "$(GAMES)" --upsilon "$(UPSILON_GAMES)" --app-space $(APP_SPACE) --xl-app-space $(XL_APP_SPACE) \
 	  --spaces "$(SPACES)" --ram $(CUSTOM_RAM) --ram-limit $(RAM_LIMIT) --upsilon-ram $(UPSILON_RAM) --nwlink "$(NWLINK)" \
-	  --langs "$(LANGS)" --alone "$(foreach g,$(XL_GAMES),$(g)=$(if $(XL_FROM),$(XL_FROM)/)$(APP_$(g)))" \
+	  --langs "$(LANGS)" --alone "$(foreach g,$(XL_GAMES),$(g)=$(if $(filter $(g),$(LANG_GAMES)),$(call LANG_APP,$(g)),$(if $(XL_FROM),$(XL_FROM)/)$(APP_$(g))))" \
 	  $(if $(XL_FROM),--english "$(XL_FROM)/$(B)/site-kit")
 	[ -n "$(XL_FROM)" ] || { cp games/retrogo/output/retrogo-app.o $(B)/retrogo-app.o && $(PY) tools/onoff.py $(B)/retrogo-app.o && gzip -9n < $(B)/retrogo-app.o > $(B)/site-kit/apps/RetroGo-app.o.gz; }  # (Retro-Go on its own, Studio; not in a language's tree, which builds no app of it)
 	[ -n "$(XL_FROM)" ] || for k in 1 2 3 4 5 6 7; do cp games/numview/output/numview-$$k-app.o $(B)/numview-$$k-app.o && $(PY) tools/onoff.py $(B)/numview-$$k-app.o && gzip -9n < $(B)/numview-$$k-app.o > $(B)/site-kit/apps/NumView-$$k-app.o.gz || exit 1; done  # (NumView's viewers, Studio: your files linked with the one for their kinds, 1 pictures, 2 video, 4 books)
 
-# ...and in French and Chinese, from each language's tree (make lang), in site-kit/<code>. The big games stay in
-# English: their modules come from this build (XL_FROM), their names, taglines and screenshots from the tree
+# ...and in French and Chinese, from each language's tree (make lang), in site-kit/<code>. The big games not in the
+# language stay in English: their modules come from this build (XL_FROM), their names, taglines and screenshots
+# from the tree; those in it (LANG_GAMES) are built there, their own apps in site-kit/<code>/apps
 kit-langs: kit
 	@for l in $(LANGS); do \
 	  [ -d $(B)/lang/$$l ] || $(PY) tools/lang.py tree $$l $(B)/lang/$$l || exit 1; \
@@ -238,7 +242,7 @@ kit-langs: kit
 	  rm -rf $(B)/site-kit/$$l && mkdir -p $(B)/site-kit/$$l && \
 	  cp -R $(B)/lang/$$l/$(B)/site-kit/kit.json $(B)/lang/$$l/$(B)/site-kit/base.o.gz \
 	    $(B)/lang/$$l/$(B)/site-kit/arena.o.gz $(B)/lang/$$l/$(B)/site-kit/games $(B)/site-kit/$$l/ || exit 1; \
-	  cp $(B)/lang/$$l/$(B)/site-kit/apps/* $(B)/site-kit/apps/ 2>/dev/null; \
+	  if [ -n "$$(ls $(B)/lang/$$l/$(B)/site-kit/apps)" ]; then cp -R $(B)/lang/$$l/$(B)/site-kit/apps $(B)/site-kit/$$l/; fi; \
 	done
 
 check: nwa apps
@@ -290,6 +294,22 @@ $(foreach l,$(LANGS),$(B)/NumPlay-$(LANG_$(l)).nwa): $(B)/NumPlay-%.nwa: FORCE |
 	@n=$$(wc -c < $(B)/lang/$(L)/build/data/NumPlay.bin); echo "NumPlay-$*.nwa installs as $$n bytes ($$(( $(APP_SPACE) - n )) to spare)"; \
 	  [ $$n -le $(APP_SPACE) ] || { echo "NumPlay-$*.nwa is bigger than the calculator's app space"; exit 1; }
 	cp $(B)/lang/$(L)/build/data/NumPlay.nwa $@
+	$(MAKE) -C $(B)/lang/$(L) lang-apps NWLINK="$(NWLINK)"
+	for f in $(B)/lang/$(L)/$(B)/apps/*-$*.nwa; do [ ! -e "$$f" ] || cp "$$f" $(B)/apps/ || exit 1; done
+
+# In a language's tree: its big games, each on its own, $(B)/apps/<App>-<Language>.nwa (APP_<game>'s name). Each
+# must still fit the calculator's app space and RAM.
+LANG_APP = $(word 1,$(subst :, ,$(APP_$(1)))):$(basename $(word 2,$(subst :, ,$(APP_$(1)))))-$(LANG_NAME).nwa
+lang-apps: | $(B)
+	@for x in $(foreach g,$(LANG_GAMES),$(g):$(call LANG_APP,$(g))); do \
+	  g=$${x%%:*}; r=$${x#*:}; src=$${r%%:*}; out=$(B)/apps/$${r#*:}; \
+	  $(MAKE) --no-print-directory -C games/$$g build NWLINK="$(NWLINK)" BUILD_DIR=../../$(B)/games/$$g || exit 1; \
+	  cp $$src $$out && $(PY) tools/onoff.py $$out && $(PY) tools/nwa_data.py $$out || exit 1; \
+	  $(NWLINK) nwa-bin --ram-length $(CUSTOM_RAM) $$out $${out%.nwa}.bin >/dev/null || \
+	    { echo "$${out##*/} needs more RAM than custom builds of 25.2 give apps ($(CUSTOM_RAM) bytes)"; exit 1; }; \
+	  n=$$(wc -c < $${out%.nwa}.bin | tr -d " "); echo "$${out##*/} installs as $$n bytes ($$(( $(APP_SPACE) - n )) to spare)"; \
+	  [ $$n -le $(APP_SPACE) ] || { echo "$${out##*/} is bigger than the calculator's app space"; exit 1; }; \
+	done
 
 # ------------------------------------------------------------------ games on their own
 APP_numdash = games/numdash/build/numdash.nwa:NumDash.nwa

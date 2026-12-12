@@ -293,10 +293,6 @@ def main():
             sys.exit(f"kit: {name} doesn't fit the app area even on its own")
         gz(src, os.path.join(O, "apps", g["id"] + ".nwa.gz"))
         g["alone"] = {"file": name, "size": os.path.getsize(b)}
-        # (a language's kit: the website hands out the same app from the English kit, make kit-langs puts it there)
-        theirs = os.path.join(a.english or O, "apps", g["id"] + ".nwa.gz")
-        if os.path.exists(theirs) and gzip.open(theirs).read() != open(src, "rb").read():
-            sys.exit(f"kit: {g['id']} goes on its own here, but {theirs} isn't its app")
     # NumPlay's own RAM before the arena (the installer's few bytes too), as the calculator lays it out
     elf = os.path.join(tmp, "custom.elf")
     subprocess.run([a.nwlink, "nwa-elf", nwa, elf, "--ram-start", "0x20000000", "--ram-length", str(ram)],
@@ -339,13 +335,22 @@ def main():
               f"installs as {n} bytes, up to {sp['start'] + n:#x}")
         spaces.append(sp)
 
-    # a language's kit: a game whose object is the English kit's (the big games, in English) comes from there
+    # a language's kit: a game whose object is the English kit's (a big game not in the language) comes from there,
+    # and so does its own app; one in the language has its own app here (make kit-langs puts it in site-kit/<code>)
     if a.english:
         for g in games:
             mine, theirs = (os.path.join(d, "games", g["id"] + ".o.gz") for d in (O, a.english))
             if os.path.exists(theirs) and gzip.open(mine).read() == gzip.open(theirs).read():
                 os.remove(mine)
                 g["en"] = True
+            if g.get("alone"):
+                mine, theirs = (os.path.join(d, "apps", g["id"] + ".nwa.gz") for d in (O, a.english))
+                same = os.path.exists(theirs) and gzip.open(mine).read() == gzip.open(theirs).read()
+                if same != bool(g.get("en")):
+                    sys.exit(f"kit: {g['id']}'s own app is {'' if same else 'not '}{theirs}, but its object is "
+                             f"{'' if g.get('en') else 'not '}the English kit's")
+                if same:
+                    os.remove(mine)
     # every game's files (games.json "records", a name ending with "*" for every file starting with the rest), in
     # the launcher's order, whether or not the game is in the kit: the website's Saves (customize/saves.js) tells
     # by them whose save a file on the calculator is

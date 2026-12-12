@@ -784,7 +784,7 @@
       bump(b, 'pop-on');
       if (!quiet) {
         toast(byId[id].title + ' fills the whole calculator, so it goes on its own. Pick it again to get your games back');
-        fetchBytes(KIT + 'apps/' + id + '.nwa.gz').catch(() => {});
+        loadKit(st.lang).then(() => fetchBytes(KIT + appPath(id) + '.gz')).catch(() => {});
       }
     } else {
       if (s) { if (!quiet) { bump(b, 'shake'); toast(byId[s].title + ' takes the whole calculator. Pick it again to take it out'); } return; }
@@ -1515,6 +1515,8 @@
     const g = st.lang !== 'en' && kits[st.lang] && kits[st.lang].byId[id];
     return (g && !g.en ? st.lang + '/' : '') + 'games/' + id + '.o';
   };
+  // ...and a big game's own app (kit.json "alone"), the same way
+  const appPath = (id) => objPath(id).replace(/games\/[^/]+\.o$/, 'apps/' + id + '.nwa');
   async function loadKit(lang) {
     if (lang === 'en' || kits[lang]) return;
     const k = await fetch(KIT + lang + '/kit.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
@@ -1702,9 +1704,9 @@
 
   async function build() {
     if (rgAlone()) return buildRetroGo();
-    const one = solo();
-    if (one) return { bytes: await fetchBytes(KIT + 'apps/' + one + '.nwa.gz'), file: game(one).alone.file };
     await loadKit(st.lang);
+    const one = solo();
+    if (one) return { bytes: await fetchBytes(KIT + appPath(one) + '.gz'), file: game(one).alone.file };
     const k = langKit();
     const sel = ordered();
     const roms = rg && st.roms.length, carts = pk && st.carts.length;
@@ -1791,7 +1793,7 @@
   function prefetch() {
     if (other()) return;
     if (usbOk()) loadInstaller().catch(() => {});
-    if (solo()) { fetchBytes(KIT + 'apps/' + solo() + '.nwa.gz').catch(() => {}); return; }
+    if (solo()) { const one = solo(); loadKit(st.lang).then(() => fetchBytes(KIT + appPath(one) + '.gz')).catch(() => {}); return; }
     loadTools().catch(() => {});
     loadKit(st.lang).then(() => {
       const lang = st.lang === 'en' ? '' : st.lang + '/';

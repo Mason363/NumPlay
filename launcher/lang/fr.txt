@@ -137,3 +137,10 @@ Games missing: install NumPlay again	Jeux manquants : réinstallez NumPlay
 Sokoban	Sokoban
 Push every box home	Pousse chaque caisse à sa place
 Levels: Microban by David W. Skinner	Niveaux : Microban de David W. Skinner
+Tower Blocks	Tower Blocks
+Stack the blocks as high as you can	Empile les blocs le plus haut possible
+Based on Tower Blocks by Steve Gardner	D'après Tower Blocks de Steve Gardner
+# the other games (NumPlay Studio adds them)
+Meowdoku	Meowdoku
+One cat per row, column and color	Un chat par ligne, colonne et couleur
+Based on Meowdoku by Oakever Games	D'après Meowdoku d'Oakever Games

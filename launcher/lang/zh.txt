@@ -136,3 +136,10 @@ Games missing: install NumPlay again	游戏缺失：请重新安装 NumPlay
 Sokoban	推箱子
 Push every box home	把每个箱子推到位
 Levels: Microban by David W. Skinner	关卡：David W. Skinner 的 Microban
+Tower Blocks	Tower Blocks
+Stack the blocks as high as you can	把方块堆得越高越好
+Based on Tower Blocks by Steve Gardner	改编自 Steve Gardner 的 Tower Blocks
+# the other games (NumPlay Studio adds them)
+Meowdoku	Meowdoku
+One cat per row, column and color	每行、每列、每种颜色各一只猫
+Based on Meowdoku by Oakever Games	改编自 Oakever Games 的 Meowdoku

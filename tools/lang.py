@@ -9,12 +9,18 @@ same escapes: \\n, \\"; UTF-8):
     launcher/lang/<code>.txt      the launcher, and the games' names, taglines and credits (games/games.json)
     games/<game>/lang/<code>.txt  a game
 
+NumPlay's games are in NumPlay-<Language>.nwa. The others, once every text has its translations, are in each
+language's kit for NumPlay Studio, and a big game also on its own, <App>-<Language>.nwa (make lang), with only its
+own texts' letters (built with NP_XFONT, games/<game>/lang/xfont.h: see launcher/src/xfont.c).
+
   lang.py strings [PART]        every marked text of a part (or all), for translating
   lang.py check CODE            the texts still missing a translation, part by part
   lang.py tree CODE OUT         copies what builds NumPlay to OUT with the translations in place
                                 (a missing one stays English), NP_TEXT_EXTRA on, the launcher's
                                 accented letters (tools/fontgen.py) and the 12-pixel font's letters
-                                (tools/xfont.py) for the texts there
+                                (tools/xfont.py) for the texts there: NumPlay's in launcher/src/np_xfont.h,
+                                each big game's in games/<game>/lang/xfont.h; and OUT/lang.mk, the
+                                language and its big games for the Makefile
 """
 import json
 import os
@@ -31,12 +37,28 @@ CODE_EXT = (".c", ".h", ".rs")
 SKIP = re.compile(r"\.(gif|mp4|mov)$")
 
 
+_parts = None
+
+
 def parts():
-    out = {"launcher": [os.path.join(ROOT, "launcher")]}
-    for g in json.load(open(os.path.join(ROOT, "games", "games.json"))):
-        if g.get("default", True):  # (the kit's games are not in the language builds)
-            out[g["id"]] = [os.path.join(ROOT, "games", g["id"])]
-    return out
+    """NumPlay's games, and the others whose marked texts all have their translations (games/<game>/lang): one
+    left half done stays English"""
+    global _parts
+    if _parts is None:
+        _parts = {"launcher": [os.path.join(ROOT, "launcher")]}
+        for g in json.load(open(os.path.join(ROOT, "games", "games.json"))):
+            d = os.path.join(ROOT, "games", g["id"])
+            if not g.get("default", True):
+                texts = {t for f in code_files([d]) for t in marked(f)}
+                if not texts or not all(texts <= set(load_table(g["id"], c)) for c in LANGS):
+                    continue
+            _parts[g["id"]] = [d]
+    return _parts
+
+
+def big():
+    """the big games ("xl": true): each its own app, with its own letters"""
+    return {g["id"] for g in json.load(open(os.path.join(ROOT, "games", "games.json"))) if g.get("xl")}
 
 
 def code_files(dirs):
@@ -64,7 +86,7 @@ def strings(part):
                 found.append(s)
     if part == "launcher":
         for g in json.load(open(os.path.join(ROOT, "games", "games.json"))):
-            if not g.get("default", True):
+            if g["id"] not in parts():
                 continue
             for k in ("title", "tagline", "credit"):
                 if not g.get(k):
@@ -98,11 +120,16 @@ def load_table(part, code):
 
 def check(code):
     missing = 0
-    for part in parts():
+    # (and the other games begun, which stay English until done)
+    begun = [g for g in sorted(os.listdir(os.path.join(ROOT, "games")))
+             if g not in parts() and os.path.isdir(os.path.join(ROOT, "games", g, "lang"))]
+    for part in list(parts()) + begun:
         t = load_table(part, code)
-        todo = [s for s in strings(part) if s not in t]
+        found = strings(part) if part in parts() else \
+            list(dict.fromkeys(m for f in code_files([os.path.join(ROOT, "games", part)]) for m in marked(f)))
+        todo = [s for s in found if s not in t]
         if todo:
-            print(f"{part}: {len(todo)} missing")
+            print(f"{part}: {len(todo)} missing" + ("" if part in parts() else ", English until done"))
             for s in todo:
                 print(f"    {s}")
         missing += len(todo)
@@ -123,7 +150,8 @@ def tree(code, out):
     for part, dirs in parts().items():
         for d in dirs:
             owner[os.path.relpath(d, ROOT)] = part
-    used = []  # every translated text, for the fonts
+    used = []  # every translated text of NumPlay, for its fonts
+    xl = {p: [] for p in parts() if p in big()}  # ...and of each big game, which has its own letters
     for f in keep:
         src, dst = os.path.join(ROOT, f), os.path.join(out, f)
         if not os.path.exists(src):
@@ -138,7 +166,7 @@ def tree(code, out):
                 tr = t.get(m.group(2))
                 if tr is None:
                     return m.group(0)
-                used.append(tr)
+                (xl[part] if part in xl else used).append(tr)
                 return f'T{m.group(1)}("{tr}")'
             text = MARK.sub(put, text)
             if f == "games/common/np_text.h":
@@ -171,21 +199,32 @@ def tree(code, out):
     for nm in ("games/numdash/node_modules",):
         if os.path.isdir(os.path.join(ROOT, nm)):
             os.symlink(os.path.join(ROOT, nm), os.path.join(out, nm))
-    # fonts: the launcher's accented letters, and the 12-pixel font for the rest
-    text = "\n".join(used) + "\n" + "".join(chr(c) for c in range(0x21, 0x7F))
-    latin = sorted({ord(c) for c in text if 0x80 <= ord(c) < 0x180})
+    # fonts: the launcher's accented letters (for the big games that write with its font too), and the 12-pixel
+    # font for the rest: NumPlay's, and each big game's own
+    ascii_ = "".join(chr(c) for c in range(0x21, 0x7F))
+    text = "\n".join(used) + "\n" + ascii_
+    latin = sorted({ord(c) for c in text + "".join(t for v in xl.values() for t in v) if 0x80 <= ord(c) < 0x180})
     # the launcher's own texts get Nunito's letters; the games draw theirs with accents (np_latin)
     if os.path.isdir(os.path.join(ROOT, "tools/.fonts")):
         shutil.copytree(os.path.join(ROOT, "tools/.fonts"), os.path.join(out, "tools/.fonts"), dirs_exist_ok=True)
     subprocess.run([sys.executable, os.path.join(out, "tools/fontgen.py"), os.path.join(out, "launcher/src/font_data.c"),
                     "--extra", ",".join(str(c) for c in latin)], check=True, cwd=ROOT)
-    all_text = os.path.join(out, "build-lang-texts.txt")
-    open(all_text, "w", encoding="utf-8").write(text)
-    subprocess.run([sys.executable, os.path.join(ROOT, "tools/xfont.py"), "table",
-                    os.path.join(ROOT, "assets/fonts/fusion-pixel-12px.bin"),
-                    os.path.join(out, "launcher/src/np_xfont.h"), all_text], check=True)
+    tables_ = [(text, "launcher/src/np_xfont.h", "build-lang-texts.txt")]
+    tables_ += [("\n".join(xl[g]) + "\n" + ascii_, f"games/{g}/lang/xfont.h", f"games/{g}/lang/texts.txt")
+                for g in sorted(xl) if xl[g]]
+    for t, h, f in tables_:
+        open(os.path.join(out, f), "w", encoding="utf-8").write(t)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools/xfont.py"), "table",
+                        os.path.join(ROOT, "assets/fonts/fusion-pixel-12px.bin"), os.path.join(out, h),
+                        os.path.join(out, f)], check=True)
+    # the Makefile's: this language, and its big games (make lang builds each on its own, make kit-langs puts it in
+    # the kit)
+    open(os.path.join(out, "lang.mk"), "w").write(
+        f"# Made by tools/lang.py: NumPlay in {LANGS.get(code, code)}\nLANG_CODE = {code}\n"
+        f"LANG_NAME = {LANGS.get(code, code)}\nLANG_GAMES = {' '.join(g for g in sorted(xl) if xl[g])}\n")
     missing = sum(1 for part in parts() for s in strings(part) if s not in tables[part])
-    print(f"{out}: {LANGS.get(code, code)}, {len(used)} texts translated, {missing} still English")
+    n = len(used) + sum(len(v) for v in xl.values())
+    print(f"{out}: {LANGS.get(code, code)}, {n} texts translated, {missing} still English")
 
 
 def main():

@@ -925,6 +925,17 @@ CHECKS = {
 GAMES["paperclips-fr"] = ("UniversalPaperclips-French.nwa",) + GAMES["paperclips"][1:]
 COPIES["paperclips-fr"], CHECKS["paperclips-fr"] = COPIES["paperclips"], CHECKS["paperclips"]
 
+# the big games in French and Chinese (make lang, tools/lang.py): the same games, the same keys and saves
+import lang  # noqa: E402
+for _g in sorted(lang.big() & set(lang.parts()) & set(GAMES)):
+    for _code, _name in lang.LANGS.items():
+        if lang.load_table(_g, _code):
+            _k = f"{_g}-{_code}"
+            GAMES[_k] = (GAMES[_g][0][:-4] + f"-{_name}.nwa",) + GAMES[_g][1:]
+            for _d in (SEEDS, COPIES, CHECKS):
+                if _g in _d:
+                    _d[_k] = _d[_g]
+
 def records(buf):
     out, p = [], 0
     while p + 2 <= len(buf):

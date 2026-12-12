@@ -92,8 +92,21 @@ LANGUAGES = [
     ("NumPlay-French.nwa", "NumPlay en français : tous les jeux, en français"),
     ("NumPlay-Chinese.nwa", "NumPlay 中文版：所有游戏，简体中文"),
 ]
-# big games in another language (in build/compiled/games)
+# big games in another language (in build/compiled/games): Universal Paperclips' French, and each one translated with
+# tools/lang.py (games/<game>/lang/<code>.txt), which make lang builds
 ALONE_LANGUAGES = [("UniversalPaperclips-French.nwa", "Universal Paperclips en français")]
+IN_LANGUAGE = {"fr": "{} en français", "zh": "{} 中文版"}
+
+
+def alone_languages(apps):
+    import lang
+    out = list(ALONE_LANGUAGES)
+    for gid in ALONE:
+        if gid in apps and gid in lang.big() and gid in lang.parts():
+            for code, name in lang.LANGS.items():
+                if lang.load_table(gid, code):
+                    out.append((apps[gid][:-4] + f"-{name}.nwa", IN_LANGUAGE[code].format(ALONE[gid][0])))
+    return out
 CALCULATORS = (  # (the zip, the calculators, their page in docs/calculators, the target in games.json "ports")
     ("NumPlay-TI84CE.zip", "TI-84 Plus CE and TI-83 Premium CE", "ti-84-plus-ce.md", "ti84ce"),
     ("NumPlay-Nspire.zip", "TI-Nspire CX and CX II, with Ndless", "ti-nspire.md", "nspire"),
@@ -179,7 +192,7 @@ def main():
     for name, what in LANGUAGES:
         files.append((os.path.join(a.build, name), f"{name} · {what}"))
         notes.append(f"| {link(name)} | {what} |")
-    for name, what in ALONE_LANGUAGES:
+    for name, what in alone_languages(apps):
         files.append((os.path.join(a.build, "games", name), f"{name} · {what}"))
         notes.append(f"| {link(name)} | {what} |")
     # the games too big to share the calculator with NumPlay, each its own app
