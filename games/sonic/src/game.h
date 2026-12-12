@@ -18,7 +18,6 @@ void MoveSonicInDemo(void);
 void pause_overlay_draw(void);
 
 /* saves (save.c) */
-void save_restore_copy(void);
 void game_save_on_quit(void);
 void save_progress(void);
 bool save_load_progress(void);

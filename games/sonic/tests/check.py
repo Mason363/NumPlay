@@ -15,6 +15,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))
+import np_saves  # noqa: E402
+
 PLAY = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else "build/play"
 QUICK = "--quick" in sys.argv
 ENV = dict(os.environ, ASAN_OPTIONS="detect_leaks=0", UBSAN_OPTIONS="halt_on_error=1:print_stacktrace=1")
@@ -50,10 +53,10 @@ def frames_of(lines):
 
 
 def save(d):
-    p = os.path.join(d, "sonic.sav")
-    if not os.path.exists(p):
+    """sonic.sav: a line of sonic_saves.py, no file"""
+    v = np_saves.lines(os.path.join(d, "sonic_saves.py")).get("sonic.sav")
+    if v is None or os.path.exists(os.path.join(d, "sonic.sav")):
         return None
-    v = open(p, "rb").read()
     return {"ok": v[:4] == b"S1SV", "has_game": v[6], "zone": v[7], "act": v[8], "lives": v[9],
             "frames": struct.unpack_from("<I", v, 28)[0]}
 
@@ -70,7 +73,6 @@ f = frames_of(lines)
 check(any(m == 0x0C and z == 0 for _, m, z, a, _ in f), f"the new game did not start Green Hill Zone: {last}")
 s = save(d)
 check(s and s["ok"] and s["has_game"] == 1 and s["zone"] == 0 and s["frames"] > 0, f"Home did not save the game: {s}")
-check(os.path.exists(os.path.join(d, "sonic_saves.py")), "no copy of the save in sonic_saves.py")
 t0 = s["frames"] if s else 0
 
 # next time: no keys screen, the title offers Continue, which goes back to the act
@@ -81,11 +83,13 @@ check(any(m == 0x0C and z == 0 for _, m, z, a, _ in f), f"Continue did not go ba
 s = save(d)
 check(s and s["frames"] > t0, f"the time played did not go on: {s} (before {t0})")
 
-# the copy in the Python script brings the save back when the file is gone
-os.remove(os.path.join(d, "sonic.sav"))
-run(10, saves=d, what="the save from its copy")
+# an older version's file: read, then taken into the script
+v = np_saves.lines(os.path.join(d, "sonic_saves.py")).get("sonic.sav", b"")
+os.remove(os.path.join(d, "sonic_saves.py"))
+open(os.path.join(d, "sonic.sav"), "wb").write(v)
+run(10, saves=d, what="an older version's file")
 s = save(d)
-check(s and s["has_game"] == 1, f"the save did not come back from sonic_saves.py: {s}")
+check(s and s["has_game"] == 1, f"an older version's file not read, or not taken in: {s}")
 shutil.rmtree(d, ignore_errors=True)
 
 # the attract demos (Green Hill, Marble, Spring Yard, the Special Stage): the recorded buttons replayed,

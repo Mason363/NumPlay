@@ -169,7 +169,6 @@ int main(void) {
   frame_ms60 = 1000;   /* 1/60 s, in ms * 60 */
   next_frame = plat_millis() * 60;
   vdp_clear_planes();
-  save_restore_copy();
   if (!__builtin_setjmp(quit_jump)) {
     game_init();
     for (;;) {
