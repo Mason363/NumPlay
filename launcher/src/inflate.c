@@ -136,7 +136,9 @@ int np_inflate(uint8_t *out, uint32_t cap, const uint8_t *in, uint32_t len, np_i
   do {
     last = (int)take(&z, 1);
     int type = (int)take(&z, 2);
-    if (type == 0) {
+    if (type == 0) { /* (to the next byte: the whole bytes read ahead go back) */
+      if (z.overrun) return -1;
+      z.in -= z.nbits >> 3;
       z.bits = 0;
       z.nbits = 0;
       if (z.in + 4 > z.end) return -1;
