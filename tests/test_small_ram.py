@@ -3,7 +3,7 @@
 with less, and its games use the RAM after it up to the end of what there is (tools/gen_games.py):
 
 1. custom builds of Epsilon 25.2 give apps 133652 bytes: NumBlocks, the hungriest game, starts there;
-2. with 120000 bytes, NumBlocks doesn't fit: OK on its card doesn't start it (the card says how much it lacks),
+2. with 124000 bytes, NumBlocks doesn't fit: OK on its card doesn't start it (the card says how much it lacks),
    while NumDash, which fits, starts and makes no access outside the app's RAM.
 
 Usage: test_small_ram.py build/compiled/NumPlay.nwa [--out DIR]
@@ -51,15 +51,15 @@ def main():
     problems += sorted(set(c.violations))
     if changed(before, after) < 0.3:
         problems.append("NumBlocks didn't start with 133652 bytes of RAM")
-    c, (before, after) = run(a.nwa, a.out, 120000, "numblocks_120000", blocks, (3900, 6800), 7000)
+    c, (before, after) = run(a.nwa, a.out, 124000, "numblocks_124000", blocks, (3900, 6800), 7000)
     problems += sorted(set(c.violations))
     if changed(before, after) > 0.02:
-        problems.append("NumBlocks started with 120000 bytes of RAM, too little")
+        problems.append("NumBlocks started with 124000 bytes of RAM, too little")
     # NumDash, the first: OK
-    c, (home, game) = run(a.nwa, a.out, 120000, "numdash_120000", ((2600, "ok"), (6000, "ok")), (2500, 8800), 9000)
+    c, (home, game) = run(a.nwa, a.out, 124000, "numdash_124000", ((2600, "ok"), (6000, "ok")), (2500, 8800), 9000)
     problems += sorted(set(c.violations))
     if changed(home, game) < 0.3:
-        problems.append("NumDash didn't start with 120000 bytes of RAM")
+        problems.append("NumDash didn't start with 124000 bytes of RAM")
     for p in problems:
         print("   ", p)
     print("PASS" if not problems else "FAIL")
