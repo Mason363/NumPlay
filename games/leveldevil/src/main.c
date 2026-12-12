@@ -735,6 +735,54 @@ static void blit(int id, int x, int y) { blit_rows(id, x, y, 0, SCREEN_H, 0); }
 
 /* the game's writing: y is the top of the line */
 static const glyph_t *glyph(const pfont_t *f, char c) { return &f->g[(c < 32 || c > 126 ? '?' : c) - 32]; }
+static void letter_at(const pfont_t *f, const glyph_t *g, int x, int y, int from, color_t c) { /* (rows from from) */
+  const uint8_t *b = f->bits + g->at;
+  int bw = (g->w + 7) >> 3;
+  if (y + g->y + g->h > gfx_y0 && y + g->y < gfx_y1)
+    for (int j = from; j < g->h; j++)
+      for (int i = 0; i < g->w; i++)
+        if (b[j * bw + (i >> 3)] >> (i & 7) & 1) put(x + g->x + i, y + g->y + j, c);
+}
+#if NP_TEXT_EXTRA
+/* Other languages (games/common/np_text.h): an accented letter is the font's own with its accent over it (an i
+   without its dot), a cedilla under it; a Chinese one comes from the 12-pixel font, centred on the capitals. */
+static color_t pen;
+static void pen_px(int x, int y, void *ctx) { put(x, y, pen); }
+static int letter(const pfont_t *f, const char **s, int x, int y, bool draw) {
+  uint32_t cp = np_utf8(s);
+  char b = (char)cp, b2 = 0;
+  int acc = 0;
+  if (cp >= 0x80 && (acc = np_latin(cp, &b, &b2), !b)) {
+    const glyph_t *cap = glyph(f, 'A');
+    if (draw) np_xdraw(cp, x, y + cap->y + cap->h / 2 - 6, 1, pen_px, 0);
+    return np_xadvance(cp, 1);
+  }
+  const glyph_t *g = glyph(f, b);
+  if (draw) {
+    int top = y + g->y, from = acc && b == 'i' ? glyph(f, 'x')->y - g->y : 0;
+    letter_at(f, g, x, y, from, pen);
+    np_accent(acc, x + g->x + (g->w - 5) / 2, acc == NP_ACC_CEDIL ? top + g->h : top + from - 3, 1, pen_px, 0);
+    if (b2) letter_at(f, glyph(f, b2), x + g->adv, y, 0, pen);
+  }
+  return g->adv + (b2 ? glyph(f, b2)->adv : 0);
+}
+static int text_w(const pfont_t *f, const char *s) {
+  int w = 0;
+  while (*s) w += letter(f, &s, 0, 0, false);
+  return w;
+}
+static int text(const pfont_t *f, int x, int y, const char *s, color_t c) {
+  pen = c;
+  while (*s) x += letter(f, &s, x, y, true);
+  return x;
+}
+/* a text with Chinese in it: its line is the 12-pixel font's */
+static bool wide(const char *s) {
+  while (*s)
+    if (np_utf8(&s) >= 0x2E80) return true;
+  return false;
+}
+#else
 static int text_w(const pfont_t *f, const char *s) {
   int w = 0;
   for (; *s; s++) w += glyph(f, *s)->adv;
@@ -743,16 +791,13 @@ static int text_w(const pfont_t *f, const char *s) {
 static int text(const pfont_t *f, int x, int y, const char *s, color_t c) {
   for (; *s; s++) {
     const glyph_t *g = glyph(f, *s);
-    const uint8_t *b = f->bits + g->at;
-    int bw = (g->w + 7) >> 3;
-    if (y + g->y + g->h > gfx_y0 && y + g->y < gfx_y1)
-      for (int j = 0; j < g->h; j++)
-        for (int i = 0; i < g->w; i++)
-          if (b[j * bw + (i >> 3)] >> (i & 7) & 1) put(x + g->x + i, y + g->y + j, c);
+    letter_at(f, g, x, y, 0, c);
     x += g->adv;
   }
   return x;
 }
+static bool wide(const char *s) { return false; }
+#endif
 static void text_c(const pfont_t *f, int cx, int y, const char *s, color_t c) { text(f, cx - text_w(f, s) / 2, y, s, c); }
 
 /* ---- the jaws: the game's scene change, the Devil's eyes on its upper jaw. They shut (500 ms, slow
@@ -906,9 +951,10 @@ static void play_scene(void *ctx) {
 }
 
 /* ---- the title (the game's 1 Player card) and the map of the worlds (its title, its portals on their paths) */
-static const char *const world_names[LEVELS] = {"Pits",     "Spikes", "Push",  "Coins", "Controls", "Platforms",
-                                                 "Springs",  "Warps",  "Scale", "Doors", "Saws",     "Flappy",
-                                                 "Gravity",  "Movement", "Wraparound", "Boss"};
+static const char *const world_names[LEVELS] = {T("Pits"),     T("Spikes"),   T("Push"),       T("Coins"),
+                                                 T("Controls"), T("Platforms"), T("Springs"),   T("Warps"),
+                                                 T("Scale"),    T("Doors"),     T("Saws"),      T("Flappy"),
+                                                 T("Gravity"),  T("Movement"),  T("Wraparound"), T("Boss")};
 static const int16_t portal_at[LEVELS][2] = { /* the game's (its screen's pixels: the scene's less 48) */
   {42, 109}, {85, 97},   {135, 100}, {171, 121}, {147, 158}, {160, 198}, {207, 193}, {235, 160},
   {227, 118}, {262, 100}, {295, 129}, {307, 172}, {331, 203}, {373, 207}, {390, 169}, {365, 113}};
@@ -924,7 +970,7 @@ static void title_scene(void *ctx) {
 }
 
 static void map_scene(void *ctx) {
-  char s[24];
+  char s[48], b[48];
   int i = sv.sel, f = menu_anim / 9 & 3, boss = i == LEVELS - 1;
   blit_rows(P_TITLE, -56, 0, 0, 90, 0); /* its top stays */
   blit_rows(P_TITLE, -pan, 0, 90, SCREEN_H, 0);
@@ -937,11 +983,29 @@ static void map_scene(void *ctx) {
     int x = portal_at[i][0] - pan, y = portal_at[i][1], cx = x + (boss ? 16 : 8), ty = y + (boss ? 33 : 18);
     if (boss) blit(P_HILITE_BOSS0 + f, x + 9, y - 6);
     else blit(P_HILITE0 + f, x + 2, y - 15);
-    text_c(&font_small, cx, ty, world_names[i], DARK);
-    text_c(&font_small, cx, ty + 7, T("press"), YELLOW);
-    text_c(&font_small, cx, ty + 13, T("OK"), YELLOW);
-    text(&font_small, 4, 231, label(s, T("deaths "), sv.deaths), DARK);
-    if (sv.done >> i & 1) label(s, T("best "), sv.best[i]), text(&font_small, 316 - text_w(&font_small, s), 231, s, DARK);
+    /* its name, then the key, up from the screen's bottom and in from its sides as needed (Chinese, 12 pixels
+       high: the name alone, the key at the bottom) */
+    const char *name = world_names[i];
+    int one = wide(T("press"));
+    if (wide(name)) ty += 3; /* (its letters' tops under the portal) */
+    int y1 = ty + (wide(name) ? 13 : 7), y2 = y1 + 6;
+    int w = imax(text_w(&font_small, name), one ? 0 : text_w(&font_small, T("press")));
+    int bottom = one ? ty + (wide(name) ? 9 : 7) : y2 + 7, dy = imin(0, SCREEN_H - bottom);
+    /* (down by the deaths and the best, a few pixels from them) */
+    label(s, T("deaths "), sv.deaths), label(b, T("best "), sv.best[i]);
+    int lo = 2, hi = SCREEN_W - 2;
+    if (bottom + dy > 228) lo = 10 + text_w(&font_small, s), hi = sv.done >> i & 1 ? 310 - text_w(&font_small, b) : hi;
+    cx = clampi(cx, lo + w / 2, hi - (w + 1) / 2);
+    text_c(&font_small, cx, ty + dy, name, DARK);
+    if (one) {
+      int kw = text_w(&font_small, T("press")) + 3 + text_w(&font_small, T("OK"));
+      text(&font_small, text(&font_small, 160 - kw / 2, 231, T("press"), YELLOW) + 3, 231, T("OK"), YELLOW);
+    } else {
+      text_c(&font_small, cx, y1 + dy, T("press"), YELLOW);
+      text_c(&font_small, cx, y2 + dy, T("OK"), YELLOW);
+    }
+    text(&font_small, 4, 231, s, DARK);
+    if (sv.done >> i & 1) text(&font_small, 316 - text_w(&font_small, b), 231, b, DARK);
   }
   draw_jaws();
   if (ov) overlay();
@@ -949,7 +1013,7 @@ static void map_scene(void *ctx) {
 
 /* the end: the Devil laughs, and the game's credits come up */
 static void end_scene(void *ctx) {
-  char s[24];
+  char s[48];
   gfx_fill(0, 0, SCREEN_W, SCREEN_H, ORANGE);
   blit(menu_anim / 12 & 1 ? P_EYES_LAUGH : P_EYES, 40, 20);
   blit(P_CREDITS, 20, credits_y);

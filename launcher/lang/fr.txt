@@ -144,3 +144,6 @@ Based on Tower Blocks by Steve Gardner	D'après Tower Blocks de Steve Gardner
 Meowdoku	Meowdoku
 One cat per row, column and color	Un chat par ligne, colonne et couleur
 Based on Meowdoku by Oakever Games	D'après Meowdoku d'Oakever Games
+Level Devil	Level Devil
+Run to the door	Cours jusqu'à la porte
+Based on Level Devil by Unept	D'après Level Devil d'Unept

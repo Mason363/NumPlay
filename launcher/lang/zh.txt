@@ -143,3 +143,6 @@ Based on Tower Blocks by Steve Gardner	改编自 Steve Gardner 的 Tower Blocks
 Meowdoku	Meowdoku
 One cat per row, column and color	每行、每列、每种颜色各一只猫
 Based on Meowdoku by Oakever Games	改编自 Oakever Games 的 Meowdoku
+Level Devil	Level Devil
+Run to the door	冲到门口
+Based on Level Devil by Unept	改编自 Unept 的 Level Devil

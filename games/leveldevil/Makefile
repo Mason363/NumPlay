@@ -43,8 +43,10 @@ $(BUILD_DIR)/gfx.o: ../../launcher/src/gfx.c $(HEADERS) | $(BUILD_DIR)
 	$(Q) $(CC) $(CFLAGS) -c $< -o $@
 $(BUILD_DIR)/font_data.o: ../../launcher/src/font_data.c ../../launcher/src/font.h | $(BUILD_DIR)
 	$(Q) $(CC) $(CFLAGS) -c $< -o $@
-$(BUILD_DIR)/xfont.o: ../../launcher/src/xfont.c ../../launcher/src/np_xfont.h $(HEADERS) | $(BUILD_DIR)
-	$(Q) $(CC) $(CFLAGS) -c $< -o $@
+# (in another language, the 12-pixel font's letters of its own texts: lang/xfont.h, tools/lang.py)
+XFONT = $(wildcard lang/xfont.h)
+$(BUILD_DIR)/xfont.o: ../../launcher/src/xfont.c ../../launcher/src/np_xfont.h $(XFONT) $(HEADERS) | $(BUILD_DIR)
+	$(Q) $(CC) $(CFLAGS) $(if $(XFONT),-DNP_XFONT='"$(CURDIR)/$(XFONT)"') -c $< -o $@
 
 $(BUILD_DIR)/leveldevil.nwa: $(BUILD_DIR)/main.o $(BUILD_DIR)/gfx.o $(BUILD_DIR)/font_data.o $(BUILD_DIR)/xfont.o \
   $(BUILD_DIR)/icon.o

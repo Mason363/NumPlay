@@ -1,0 +1,33 @@
+# Level Devil in French: the English text as in the source, a tab, the translation (see tools/lang.py).
+back	retour
+PRESS ANY KEY	APPUIE SUR UNE TOUCHE
+Resume	Reprendre
+Restart	Recommencer
+Levels	Niveaux
+Quit game	Quitter
+Quit game?	Quitter ?
+No	Non
+Yes	Oui
+press OK	appuie sur OK
+press	appuie
+OK	OK
+deaths 	morts 
+best 	record 
+Deaths: 	Morts : 
+# the worlds
+Pits	Trous
+Spikes	Pics
+Push	Poussée
+Coins	Pièces
+Controls	Commandes
+Platforms	Plateformes
+Springs	Ressorts
+Warps	Téléporteurs
+Scale	Taille
+Doors	Portes
+Saws	Scies
+Flappy	Flappy
+Gravity	Gravité
+Movement	Mouvement
+Wraparound	Bouclage
+Boss	Boss

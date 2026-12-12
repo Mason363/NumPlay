@@ -1,0 +1,33 @@
+# Level Devil in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py).
+back	返回
+PRESS ANY KEY	按任意键
+Resume	继续
+Restart	重新开始
+Levels	关卡
+Quit game	退出游戏
+Quit game?	退出游戏？
+No	否
+Yes	是
+press OK	按 OK
+press	按
+OK	OK
+deaths 	死亡 
+best 	最佳 
+Deaths: 	死亡次数：
+# the worlds
+Pits	坑洞
+Spikes	尖刺
+Push	推挤
+Coins	金币
+Controls	操控
+Platforms	平台
+Springs	弹簧
+Warps	传送
+Scale	缩放
+Doors	门
+Saws	锯片
+Flappy	Flappy
+Gravity	重力
+Movement	移动
+Wraparound	穿越
+Boss	Boss
