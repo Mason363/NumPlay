@@ -21,12 +21,12 @@ APK ?=
 HOT = src/gfx.c src/view.c src/sim.c
 COLD = $(filter-out $(HOT) src/plat_host.c src/plat_eadk.c,$(wildcard src/*.c))
 COLD_OBJ = $(patsubst src/%.c,$(BUILD_DIR)/cold/%.o,$(COLD)) $(BUILD_DIR)/cold/xfont.o
-HEADERS = $(wildcard src/*.h) ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_lz.h ../common/np_text.h $(wildcard src/*.h) ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_lz.h ../common/np_saves.h
+HEADERS = $(wildcard src/*.h) ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_lz.h ../common/np_text.h ../common/np_saves.h
 # (in another language, the 12-pixel font's letters of the game's own texts: lang/xfont.h, tools/lang.py)
 L = ../../launcher/src
 XFONT = $(wildcard lang/xfont.h)
 XFONT_FLAG = $(if $(XFONT),-DNP_XFONT='"$(CURDIR)/$(XFONT)"')
-HEADERS += $(XFONT) $(wildcard src/*.h) ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_lz.h ../common/np_saves.h
+HEADERS += $(XFONT)
 
 CFLAGS = -std=gnu11 $(shell $(NWLINK) eadk-cflags-device) -DEPSILON_XL=1 -DDATA_BIN='"src/data.bin"'
 CFLAGS += -O2 -Wall -Wextra -Wno-unused-parameter -fno-math-errno -fsingle-precision-constant

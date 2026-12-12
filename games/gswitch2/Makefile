@@ -26,11 +26,11 @@ CORE_SRC = \
 
 L = ../../launcher/src
 SRC = $(CORE_SRC) src/main.c
-HEADERS = $(wildcard src/*.h src/assets/*.h) ../common/epsilon_app.h ../common/epsilon_files.h $(wildcard src/*.h src/assets/*.h) ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h ../common/np_lz.h
+HEADERS = $(wildcard src/*.h src/assets/*.h) ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h ../common/np_lz.h
 # (in another language, the 12-pixel font's letters of the game's own texts: lang/xfont.h, tools/lang.py)
 XFONT = $(wildcard lang/xfont.h)
 XFONT_FLAG = $(if $(XFONT),-DNP_XFONT='"$(CURDIR)/$(XFONT)"')
-HEADERS += $(XFONT) ../common/np_text.h $(wildcard src/*.h src/assets/*.h) ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h ../common/np_lz.h
+HEADERS += $(XFONT) ../common/np_text.h
 
 CFLAGS = -std=c11 $(shell $(NWLINK) eadk-cflags-device) -DEPSILON_XL=1 -Isrc
 CFLAGS += -O2 -Wall -Wextra -Werror -ffp-contract=off -fno-math-errno -fsingle-precision-constant

@@ -5,7 +5,6 @@
  * and the scores and stats. Made as part of NumPlay. */
 #include <stddef.h>
 #include "../../common/np_saves.h"
-#include "../../common/np_lz.h"
 #include "../../common/np_text.h"
 #include "dj.h"
 #include "gfx.h"

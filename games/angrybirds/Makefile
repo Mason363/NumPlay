@@ -23,11 +23,11 @@ HOT = src/draw.c
 COLD = src/main.c src/ui.c src/game.c src/res.c src/save.c src/inflate.c src/names.c $(L)/gfx.c $(L)/font_data.c \
   $(L)/xfont.c
 COLD_OBJ = $(patsubst %.c,$(BUILD_DIR)/cold/%.o,$(notdir $(COLD)))
-HEADERS = $(wildcard src/*.h) $(L)/gfx.h $(L)/font.h $(L)/np.h ../common/epsilon_app.h ../common/epsilon_files.h $(wildcard src/*.h) $(L)/gfx.h $(L)/font.h $(L)/np.h ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h
+HEADERS = $(wildcard src/*.h) $(L)/gfx.h $(L)/font.h $(L)/np.h ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h
 # (in another language, the 12-pixel font's letters of the game's own texts: lang/xfont.h, tools/lang.py)
 XFONT = $(wildcard lang/xfont.h)
 XFONT_FLAG = $(if $(XFONT),-DNP_XFONT='"$(CURDIR)/$(XFONT)"')
-HEADERS += $(XFONT) ../common/np_text.h $(wildcard src/*.h) $(L)/gfx.h $(L)/font.h $(L)/np.h ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h
+HEADERS += $(XFONT) ../common/np_text.h
 BOX2D = $(wildcard src/box2d/Box2D/*/*.cpp src/box2d/Box2D/*/*/*.cpp)
 BOX2D_H = $(wildcard src/box2d/Box2D/*/*.h src/box2d/Box2D/*/*/*.h)
 PHYS = src/world.cpp $(BOX2D)

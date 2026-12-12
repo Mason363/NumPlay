@@ -15,12 +15,12 @@ BUILD_DIR = output
 SRC = src/main.c src/game.c src/world.c src/player.c src/things.c src/progress.c src/draw.c src/save.c src/data.c \
       src/art.c src/plat_eadk.c $(L)/xfont.c
 RULES = src/game.c src/world.c src/player.c src/things.c src/progress.c
-HEADERS = $(wildcard src/*.h) ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_lz.h ../common/np_text.h $(wildcard src/*.h) ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h ../common/np_lz.h
+HEADERS = $(wildcard src/*.h) ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_lz.h ../common/np_text.h ../common/np_saves.h
 # (in French or Chinese: np_text.h's functions, in the launcher's xfont.c, with tools/lang.py's letters)
 L = ../../launcher/src
 XFONT = $(wildcard lang/xfont.h)
 XFONT_FLAG = $(if $(XFONT),-DNP_XFONT='"$(CURDIR)/$(XFONT)"')
-HEADERS += $(XFONT) $(wildcard src/*.h) ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h ../common/np_lz.h
+HEADERS += $(XFONT)
 
 CFLAGS = -std=gnu11 $(shell $(NWLINK) eadk-cflags-device) -DPLATFORM_DEVICE=1 -DEPSILON_XL=1
 CFLAGS += -Os -Wall -Wextra -Wno-unused-parameter -fno-math-errno -fsingle-precision-constant

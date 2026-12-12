@@ -14,11 +14,11 @@ BUILD_DIR = output
 L = ../../launcher/src
 
 SRC = src/main.c src/game.c src/save.c src/levels.c src/title.c src/render.c $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c
-HEADERS = $(wildcard src/*.h) $(L)/gfx.h $(L)/font.h ../common/epsilon_app.h ../common/epsilon_files.h $(wildcard src/*.h) $(L)/gfx.h $(L)/font.h ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h ../common/np_lz.h
+HEADERS = $(wildcard src/*.h) $(L)/gfx.h $(L)/font.h ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h ../common/np_lz.h
 # (in another language, the 12-pixel font's letters of the game's own texts: lang/xfont.h, tools/lang.py)
 XFONT = $(wildcard lang/xfont.h)
 XFONT_FLAG = $(if $(XFONT),-DNP_XFONT='"$(CURDIR)/$(XFONT)"')
-HEADERS += $(XFONT) ../common/np_text.h $(wildcard src/*.h) $(L)/gfx.h $(L)/font.h ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h ../common/np_lz.h
+HEADERS += $(XFONT) ../common/np_text.h
 
 CFLAGS = -std=c11 $(shell $(NWLINK) eadk-cflags-device) -DPLATFORM_DEVICE=1 -DEPSILON_XL=1
 CFLAGS += -Os -Wall -Wextra -fno-math-errno -fno-tree-loop-distribute-patterns

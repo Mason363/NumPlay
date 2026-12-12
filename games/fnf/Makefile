@@ -21,7 +21,7 @@ L = ../../launcher/src
 SRC = src/main.c src/app.c src/game.c src/draw.c src/screens.c src/save.c src/inflate.c src/plat_eadk.c \
       $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c $(GEN)/data.c
 HEADERS = $(wildcard src/*.h) $(GEN)/ids.h $(L)/gfx.h $(L)/font.h $(L)/np.h ../common/epsilon_app.h \
-          ../common/epsilon_files.h
+          ../common/epsilon_files.h ../common/np_saves.h
 # (in another language, the 12-pixel font's letters of the game's own texts: lang/xfont.h, tools/lang.py)
 XFONT = $(wildcard lang/xfont.h)
 XFONT_FLAG = $(if $(XFONT),-DNP_XFONT='"$(CURDIR)/$(XFONT)"')

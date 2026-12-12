@@ -21,7 +21,7 @@ GAMESRC ?= $(HOME)/Documents/Assets/gamesrc/flappydunk
 HOT = src/game.c src/draw.c
 COLD = src/main.c src/data.c src/plat_eadk.c $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c $(L)/icons.c
 HEADERS = src/fd.h src/data.h src/draw.h src/plat.h $(L)/gfx.h $(L)/font.h $(L)/np.h ../common/epsilon_app.h \
-  ../common/epsilon_files.h ../common/np_text.h
+  ../common/epsilon_files.h ../common/np_text.h ../common/np_saves.h
 # (in another language, the 12-pixel font's letters of its own texts: lang/xfont.h, tools/lang.py)
 XFONT = $(wildcard lang/xfont.h)
 XFONT_FLAG = $(if $(XFONT),-DNP_XFONT='"$(CURDIR)/$(XFONT)"')

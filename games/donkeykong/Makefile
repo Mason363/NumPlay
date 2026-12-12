@@ -14,11 +14,11 @@ L = ../../launcher/src
 
 SRC = src/main.c src/sim.c src/draw.c src/save.c src/plat_eadk.c
 HEADERS = $(wildcard src/*.h) ../common/epsilon_app.h ../common/epsilon_files.h $(L)/gfx.h $(L)/np.h $(L)/font.h \
-  ../common/np_text.h $(wildcard src/*.h) ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h $(L)/gfx.h $(L)/np.h $(L)/font.h
+  ../common/np_text.h ../common/np_saves.h
 # (in French or Chinese, tools/lang.py's letters for its texts)
 XFONT = $(wildcard lang/xfont.h)
 XFONT_FLAG = $(if $(XFONT),-DNP_XFONT='"$(CURDIR)/$(XFONT)"')
-HEADERS += $(XFONT) $(wildcard src/*.h) ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h $(L)/gfx.h $(L)/np.h $(L)/font.h
+HEADERS += $(XFONT)
 
 CFLAGS = -std=gnu11 $(shell $(NWLINK) eadk-cflags-device) -DPLATFORM_DEVICE=1 -DEPSILON_XL=1
 CFLAGS += -Os -Wall -Wextra -Wno-unused-parameter -fno-math-errno

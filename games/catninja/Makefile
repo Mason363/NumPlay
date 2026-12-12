@@ -19,7 +19,7 @@ GAMESRC ?= $(HOME)/Documents/Assets/gamesrc/catninja
 SRC = src/main.c src/game.c src/env.c src/draw.c src/data.c src/plat_eadk.c $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c \
   $(L)/inflate.c
 HEADERS = src/cn.h src/data.h src/plat.h $(L)/gfx.h $(L)/font.h $(L)/np.h $(L)/inflate.h ../common/epsilon_app.h \
-  ../common/epsilon_files.h ../common/np_text.h
+  ../common/epsilon_files.h ../common/np_text.h ../common/np_saves.h
 # (in French or Chinese, tools/lang.py's letters for the texts drawn with NumPlay's fonts)
 XFONT = $(wildcard lang/xfont.h)
 XFONT_FLAG = $(if $(XFONT),-DNP_XFONT='"$(CURDIR)/$(XFONT)"')
