@@ -5,7 +5,7 @@ what happened to the flash and to the calculator's files.
 - the game's block of flash is wiped: whole sectors erased, the shared ends
   zeroed, and not one byte outside the block changed;
 - the other games are intact and still start;
-- the game's save file is gone, the other files are untouched, and Epsilon's
+- the game's saves are gone (files and lines of numplay_saves.py), the others untouched, and Epsilon's
   record lookup cache no longer points into moved data;
 - relaunching NumPlay shows the game gone and does not touch the flash again.
 
@@ -19,6 +19,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
 import emu  # noqa: E402
+from test_progress import held, records as storage_records  # noqa: E402
 
 SECTOR = 0x10000
 
@@ -167,17 +168,24 @@ def main():
     print(f"flash: {target} block {begin:#x}-{end:#x} ({(end - begin) / 1024:.1f} KB) wiped, "
           f"{erased} sectors erased, nothing else changed")
 
-    # ---- files
+    # ---- files (a save is a line of numplay_saves.py, or a file of its own)
     names = [n for n, _ in c.records()]
+    kept = held(dict(storage_records(c.storage_bytes())))
     for name in own:
-        if name in names:
+        if name in names or name in kept:
             fail(f"{name} is still there")
     for p in prefixes:
-        if any(n.startswith(p) for n in names):
+        if any(n.startswith(p) for n in names + list(kept)):
             fail(f"a file starting with {p} is still there")
     buf = c.storage_bytes()
     for name, content in records:
         if name in own or any(name.startswith(p) for p in prefixes):
+            continue
+        if not name.endswith(".py"):
+            if name not in kept:
+                fail(f"{name} disappeared")
+            elif kept[name] != content:
+                fail(f"{name} changed")
             continue
         if name not in names:
             fail(f"{name} disappeared")
