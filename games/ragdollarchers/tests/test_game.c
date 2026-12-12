@@ -32,7 +32,9 @@ void plat_push(int x, int y, int w, int h, const uint16_t *px) {
   for (int r = 0; r < h; r++)
     memcpy(&fb[(y + r) * SCREEN_W + x], px + r * w, (size_t)w * 2);
 }
+static bool store_full;
 bool plat_save(const char *name, const void *data, uint32_t len) {
+  if (store_full) return false;
   if (strcmp(name, RA_SAVE_NAME) == 0 && len <= sizeof store_sav) {
     memcpy(store_sav, data, len); store_sav_len = len; return true;
   }
@@ -46,6 +48,14 @@ const uint8_t *plat_load(const char *name, uint32_t *len) {
   if (strcmp(name, RA_COPY_NAME) == 0 && store_py_len) { *len = store_py_len; return store_py; }
   *len = 0; return NULL;
 }
+bool plat_remove(const char *name) {
+  if (strcmp(name, RA_SAVE_NAME) == 0) store_sav_len = 0;
+  if (strcmp(name, RA_COPY_NAME) == 0) store_py_len = 0;
+  return true;
+}
+#define NP_SAVES_IMPL
+#define NP_SAVES_PLAT
+#include "../../common/np_saves.h"
 void plat_begin(void) {}
 int plat_end(void) { return 0; }
 
@@ -92,27 +102,45 @@ static void test_saves(void) {
   p.equipped[1] = 19;
   p.equipped[2] = 31;
   assert(save_write(&p));
-  assert(store_sav_len == sizeof(SaveFile));
-  assert(store_py_len > 40);
+  assert(store_sav_len == 0 && store_py_len > 40);   /* a line of ragdollarchers_saves.py, no file */
 
   /* Normal load */
   memset(&q, 0, sizeof q);
   assert(save_load(&q));
   assert(q.skulls == 777 && q.high_score == 145 && q.up_armor == 3 && q.equipped[2] == 31);
 
-  /* Corrupt primary .sav -> must recover cleanly from ragdollarchers_saves.py */
-  store_sav[12] ^= 0xFF;
+  /* An older version's file: read, then taken in; damaged or cut short: the line read */
+  SaveFile good;
+  assert(np_save_read(RA_COPY_NAME, RA_SAVE_NAME, &good, sizeof good) == sizeof good);
+  p.skulls = 5;
+  assert(save_write(&p));
+  memcpy(store_sav, &good, sizeof good);
+  store_sav_len = sizeof good;
   memset(&q, 0, sizeof q);
-  assert(save_load(&q));
-  assert(q.skulls == 777 && q.high_score == 145);
+  assert(save_load(&q) && q.skulls == 777 && store_sav_len == 0);
+  for (int k = 0; k < 2; k++) {
+    memcpy(store_sav, &good, sizeof good);
+    store_sav_len = sizeof good - (uint32_t)k;
+    if (!k) store_sav[12] ^= 0xFF;
+    memset(&q, 0, sizeof q);
+    assert(save_load(&q) && q.skulls == 777);
+  }
+  store_sav_len = 0;
 
-  /* Corrupt both -> must reset cleanly without crashing */
-  store_sav[8] ^= 0xFF;
-  store_py[store_py_len - 10] ^= 0xFF;
+  /* A full storage: what was there stays */
+  p.skulls = 9;
+  store_full = true;
+  assert(!save_write(&p));
+  store_full = false;
+  assert(save_load(&q) && q.skulls == 777);
+
+  /* A damaged line: a fresh start, without crashing */
+  assert(np_save_damage(RA_COPY_NAME, RA_SAVE_NAME));
   assert(!save_load(&q));
   assert(q.skulls == 0 && q.equipped[0] == 0);
 
-  /* Version 1 saves load: blood red, green, blue, none becomes the Settings dots and the Blood toggle */
+  /* Version 1 saves load (a file of its own, from before): blood red, green, blue, none becomes the Settings dots and
+   * the Blood toggle */
   {
     SaveFile f;
     memset(&f, 0, sizeof f);
@@ -123,13 +151,16 @@ static void test_saves(void) {
     f.p.skulls = 42;
     f.p.blood_color = 3;
     f.sum = save_sum(&f, (uint32_t)offsetof(SaveFile, sum));
+    store_py_len = 0;
     memcpy(store_sav, &f, sizeof f);
     store_sav_len = sizeof f;
     assert(save_load(&q));
     assert(q.skulls == 42 && q.blood_color == BLOOD_RED && !setting_on(&q, SET_BLOOD) && setting_on(&q, SET_SHAKING));
+    assert(store_sav_len == 0 && save_load(&q) && q.skulls == 42 && q.blood_color == BLOOD_RED);   /* taken in */
     f.p.blood_color = 1;
     f.sum = save_sum(&f, (uint32_t)offsetof(SaveFile, sum));
     memcpy(store_sav, &f, sizeof f);
+    store_sav_len = sizeof f;
     assert(save_load(&q));
     assert(q.blood_color == BLOOD_GREEN && setting_on(&q, SET_BLOOD));
   }
@@ -141,7 +172,7 @@ static void test_saves(void) {
   assert(game_buy_upgrade(&q, UP_HEALTH)); /* 20 */
   assert(q.skulls == 5 && q.up_health == 2);
   assert(!game_buy_upgrade(&q, UP_HEALTH)); /* needs 40 */
-  printf("  [ok] saves, backup recovery & upgrades\n");
+  printf("  [ok] saves: a line of the script, taken in, damaged, full; upgrades\n");
 }
 
 static void test_physics_and_all_33_arrows(void) {
