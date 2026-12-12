@@ -2,6 +2,21 @@
 
 What's new in each version of NumPlay. Every file of every version is on the [downloads page](https://github.com/Mason363/NumPlay/releases).
 
+## 1.24.41: Fixes from issue #600
+
+- **Deltarune:** the school's cutscenes, the Dark World's walls and puzzles, Lancer's chase, Castle Town and the Great Door as the original's.
+- **Subway Surfers:** the original's coin and obstacle patterns, the camera stays up in tunnels, solid platforms, brighter power-ups, the jetpack's coins end with it, and it runs faster.
+- **NumDash:** Dash draws right, the heavy levels run faster, and the editor saves a level that grew.
+- **Hollow Knight:** Hornet's attacks hit where they are, and the Shade waits where the original puts it.
+- **G-Switch 2:** the ending's words on their plate.
+- **Snow Rider 3D:** Back on the title asks to quit.
+- **Ragdoll Archers:** a quick tap of OK shoots.
+- **The World's Hardest Game:** smooth moves.
+- **Level Devil:** the last Doors level can be cleared after waiting.
+- **NumPlay Studio:** your picks stay, your own apps can be reordered, Core Ball's icon in its colours.
+- **Saves:** smaller copies.
+- **TI-Nspire:** quitting a game is quicker.
+
 ## 1.24.40: Brawl Stars and fixes
 
 - **Brawl Stars:** brawl against bots with the 22 classic Brawlers, in Gem Grab, Showdown, Brawl Ball, Bounty and Heist. BrawlStars.nwa.
