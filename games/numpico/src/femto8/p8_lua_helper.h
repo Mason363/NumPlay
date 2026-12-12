@@ -50,6 +50,12 @@ static inline void clip_set(int x, int y, int w, int h);
 static inline void cursor_get(int *x, int *y);
 static inline void cursor_set(int x, int y, int col);
 static inline void pixel_set(int x, int y, int c, int fillp, int draw_type);
+static inline bool pixel_color(int c, int fillp, int draw_type, unsigned bit, uint8_t *out);
+static inline void drawn_area(int *x0, int *y0, int *x1, int *y1, int *cx, int *cy);
+static inline void fill_area(int x0, int y0, int x1, int y1, int col, int fillp);
+static inline void screen_fill_row(int x0, int x1, int y, uint8_t col);
+static inline int p8_sprite_base(void);
+static inline int p8_screen_base(void);
 static inline void draw_simple_text(const char *str, int x, int y, int col);
 static inline bool is_button_set(int index, int button, bool prev_buttons);
 static inline int map_cell_addr(int celx, int cely);
@@ -66,8 +72,11 @@ static inline void clear_screen(int color)
     color = color_get(PALTYPE_DRAW, color);
 
     for (int y = 0; y < P8_HEIGHT; y++)
-        for (int x = 0; x < P8_WIDTH; x++)
-            gfx_set(x, y, MEMORY_SCREEN, MEMORY_SCREEN_SIZE, color);
+        if (m_memory[MEMORY_RW_MASK] == 0xff)
+            screen_fill_row(0, P8_WIDTH, y, color);
+        else
+            for (int x = 0; x < P8_WIDTH; x++)
+                gfx_set(x, y, MEMORY_SCREEN, MEMORY_SCREEN_SIZE, color);
 
     clip_set(0, 0, P8_WIDTH, P8_HEIGHT);
     cursor_set(0, 0, -1);
@@ -192,14 +201,12 @@ static inline void draw_line(int x0, int y0, int x1, int y1, int col, int fillp)
 
 static inline void draw_hline(int x0, int y, int x1, int col, int fillp)
 {
-    for (int x=x0;x<=x1;x++)
-        pixel_set(x, y, col, fillp, DRAWTYPE_GRAPHIC);
+    fill_area(x0, y, x1, y, col, fillp);
 }
 
 static inline void draw_vline(int x, int y0, int y1, int col, int fillp)
 {
-    for (int y=y0;y<=y1;y++)
-        pixel_set(x, y, col, fillp, DRAWTYPE_GRAPHIC);
+    fill_area(x, y0, x, y1, col, fillp);
 }
 
 static inline void draw_ovalfill_segment(int xc, int yc, int x, int y, int r, int xr, int yr, int col, int fillp, int mask)
@@ -298,6 +305,38 @@ static inline void draw_circfill(int xc, int yc, int r, int col, int fillp)
     draw_circfill_mask(xc, yc, r, col, fillp, 0xff);
 }
 
+/* pixel_set's pixels from x0 to x1 and y0 to y1 (included), a row at a time */
+static inline void fill_area(int x0, int y0, int x1, int y1, int col, int fillp)
+{
+    int left, top, right, bottom, cx, cy;
+    drawn_area(&left, &top, &right, &bottom, &cx, &cy);
+    left = MAX(left, x0 - cx), right = MIN(right, x1 - cx + 1);
+    top = MAX(top, y0 - cy), bottom = MIN(bottom, y1 - cy + 1);
+    if (left >= right || top >= bottom)
+        return;
+    uint8_t cols[16];
+    bool drawn[16];
+    unsigned have = 0; /* (the rows of the pattern worked out) */
+    bool plain = m_memory[MEMORY_RW_MASK] == 0xff;
+    for (int y = top; y < bottom; y++) {
+        unsigned r = ((3 - y) & 3) * 4;
+        if (!(have & (1u << r))) {
+            have |= 1u << r;
+            for (unsigned b = r; b < r + 4; b++)
+                drawn[b] = pixel_color(col, fillp, DRAWTYPE_GRAPHIC, b, &cols[b]);
+        }
+        const uint8_t *c = cols + r;
+        const bool *d = drawn + r;
+        if (plain && d[0] && d[1] && d[2] && d[3] && c[0] == c[1] && c[0] == c[2] && c[0] == c[3]) {
+            screen_fill_row(left, right, y, c[0]);
+            continue;
+        }
+        for (int x = left; x < right; x++)
+            if (d[(3 - x) & 3])
+                gfx_set(x, y, MEMORY_SCREEN, MEMORY_SCREEN_SIZE, c[(3 - x) & 3]);
+    }
+}
+
 static inline void draw_rect(int x0, int y0, int x1, int y1, int col, int fillp)
 {
     if (is_bbox_offscreen(x0, y0, x1, y1)) return;
@@ -330,9 +369,7 @@ static inline void draw_rectfill(int x0, int y0, int x1, int y1, int col, int fi
         return;
     }
 
-    for (int x=x0;x<=x1;x++)
-        for(int y=y0;y<=y1;y++)
-            pixel_set(x, y, col, fillp, DRAWTYPE_GRAPHIC);
+    fill_area(x0, y0, x1, y1, col, fillp);
 }
 
 static inline bool point_in_round_rect(int x, int y, int left, int top, int right, int bottom, int r)
@@ -371,6 +408,49 @@ static inline void draw_ovalfill(int x0, int y0, int x1, int y1, int col, int fi
     draw_ovalfill_mask(x, y, xr, yr, col, fillp, 0xff);
 }
 
+/* the colour pixel_set draws where its fill pattern's bit is bit (0 to 15): false, none */
+static inline bool pixel_color(int c, int fillp, int draw_type, unsigned bit, uint8_t *out)
+{
+    bool fillp_sprites, fillp_graphics_secondary, transparency;
+    if (c & 0x1000) {
+        transparency = (c & 0x100) != 0;
+        fillp_sprites = (c & 0x200) != 0;
+        fillp_graphics_secondary = (c & 0x400) != 0;
+    } else {
+        fillp = m_memory[MEMORY_FILLP] | (m_memory[MEMORY_FILLP + 1] << 8);
+        transparency = (m_memory[MEMORY_FILLP_ATTR] & 1) != 0;
+        fillp_sprites = (m_memory[MEMORY_FILLP_ATTR] & 2) != 0;
+        fillp_graphics_secondary = (m_memory[MEMORY_FILLP_ATTR] & 4) != 0;
+    }
+    bool on = (fillp & (1 << bit)) != 0;
+    bool use_fillp = (draw_type == DRAWTYPE_GRAPHIC) || (draw_type == DRAWTYPE_SPRITE && fillp_sprites);
+    bool use_secondary_palette = (draw_type == DRAWTYPE_SPRITE  && fillp_sprites) || (draw_type == DRAWTYPE_GRAPHIC && fillp_graphics_secondary);
+    if (!use_fillp || (use_fillp && !transparency) || !on) {
+        uint8_t col;
+        if (c == -1)
+            c = pencolor_get();
+        if (use_secondary_palette) {
+            uint8_t col_draw = color_get(PALTYPE_DRAW, (uint8_t)c);
+            uint8_t col_secondary = color_get(PALTYPE_SECONDARY, col_draw);
+            if (on)
+                col = (col_secondary >> 4) & 0xf;
+            else
+                col = col_secondary & 0xf;
+        } else {
+            if (use_fillp) {
+                if (on)
+                    c = (c >> 4) & 0xf;
+                else
+                    c = c & 0xf;
+            }
+            col = color_get(PALTYPE_DRAW, c);
+        }
+        *out = col;
+        return true;
+    }
+    return false;
+}
+
 static inline void pixel_set(int x, int y, int c, int fillp, int draw_type)
 {
     int cx, cy;
@@ -382,44 +462,36 @@ static inline void pixel_set(int x, int y, int c, int fillp, int draw_type)
 
     if (x >= x0 && x < x1 && y >= y0 && y < y1)
     {
-        bool fillp_sprites, fillp_graphics_secondary, transparency;
-        if (c & 0x1000) {
-            transparency = (c & 0x100) != 0;
-            fillp_sprites = (c & 0x200) != 0;
-            fillp_graphics_secondary = (c & 0x400) != 0;
-        } else {
-            fillp = m_memory[MEMORY_FILLP] | (m_memory[MEMORY_FILLP + 1] << 8);
-            transparency = (m_memory[MEMORY_FILLP_ATTR] & 1) != 0;
-            fillp_sprites = (m_memory[MEMORY_FILLP_ATTR] & 2) != 0;
-            fillp_graphics_secondary = (m_memory[MEMORY_FILLP_ATTR] & 4) != 0;
-        }
-        unsigned bit = ((3-y) & 0x3) * 4 + ((3-x) & 0x3);
-        bool on = (fillp & (1 << bit)) != 0;
-        bool use_fillp = (draw_type == DRAWTYPE_GRAPHIC) || (draw_type == DRAWTYPE_SPRITE && fillp_sprites);
-        bool use_secondary_palette = (draw_type == DRAWTYPE_SPRITE  && fillp_sprites) || (draw_type == DRAWTYPE_GRAPHIC && fillp_graphics_secondary);
-        if (!use_fillp || (use_fillp && !transparency) || !on) {
-            uint8_t col;
-            if (c == -1)
-                c = pencolor_get();
-            if (use_secondary_palette) {
-                uint8_t col_draw = color_get(PALTYPE_DRAW, (uint8_t)c);
-                uint8_t col_secondary = color_get(PALTYPE_SECONDARY, col_draw);
-                if (on)
-                    col = (col_secondary >> 4) & 0xf;
-                else
-                    col = col_secondary & 0xf;
-            } else {
-                if (use_fillp) {
-                    if (on)
-                        c = (c >> 4) & 0xf;
-                    else
-                        c = c & 0xf;
-                }
-                col = color_get(PALTYPE_DRAW, c);
-            }
+        uint8_t col;
+        if (pixel_color(c, fillp, draw_type, ((3-y) & 0x3) * 4 + ((3-x) & 0x3), &col))
             gfx_set(x, y, MEMORY_SCREEN, MEMORY_SCREEN_SIZE, col);
-        }
     }
+}
+
+/* where pixel_set draws: the clip rectangle in the screen (x0 <= x < x1, y0 <= y < y1), and the camera */
+static inline void drawn_area(int *x0, int *y0, int *x1, int *y1, int *cx, int *cy)
+{
+    camera_get(cx, cy);
+    clip_get(x0, y0, x1, y1);
+    *x0 = MAX(*x0, 0), *y0 = MAX(*y0, 0);
+    *x1 = MIN(*x1, P8_WIDTH), *y1 = MIN(*y1, P8_HEIGHT);
+}
+
+/* the screen's pixels x0 <= x < x1 of row y, in the screen, in this colour, as gfx_set does with the write mask 0xff */
+static inline void screen_fill_row(int x0, int x1, int y, uint8_t col)
+{
+    uint8_t *row = m_memory + p8_screen_base() + y * 64;
+    col &= 0xf;
+    if (x0 & 1) {
+        row[x0 >> 1] = (row[x0 >> 1] & 0xF) | (col << 4);
+        x0++;
+    }
+    if (x1 & 1) {
+        x1--;
+        row[x1 >> 1] = (row[x1 >> 1] & 0xF0) | col;
+    }
+    if (x0 < x1)
+        memset(row + (x0 >> 1), col | (col << 4), (x1 - x0) >> 1);
 }
 
 static inline void draw_scaled_sprite(int sx, int sy, int sw, int sh, int dx, int dy, float scale_x, float scale_y, bool flip_x, bool flip_y)
@@ -447,6 +519,39 @@ static inline void draw_scaled_sprite(int sx, int sy, int sw, int sh, int dx, in
 
 static inline void draw_sprite(int n, int left, int top, bool flip_x, bool flip_y)
 {
+    if ((unsigned)n < 256 && !(m_memory[MEMORY_FILLP_ATTR] & 2)) {
+        /* (pixel_set's pixels with no fill pattern: the draw palette's colour, unless transparent) */
+        int x0, y0, x1, y1, cx, cy;
+        drawn_area(&x0, &y0, &x1, &y1, &cx, &cy);
+        left -= cx, top -= cy;
+        if (left >= x1 || left + SPRITE_WIDTH <= x0 || top >= y1 || top + SPRITE_HEIGHT <= y0)
+            return;
+        const uint8_t *pal = m_memory + MEMORY_PALETTES + PALTYPE_DRAW * 16;
+        const uint8_t *sheet = m_memory + p8_sprite_base() + (n >> 4) * SPRITE_HEIGHT * 64 + (n & 0xF) * (SPRITE_WIDTH / 2);
+        uint8_t *screen = m_memory + p8_screen_base();
+        bool plain = m_memory[MEMORY_RW_MASK] == 0xff;
+        for (int y = 0; y < SPRITE_HEIGHT; y++)
+        {
+            int py = top + (flip_y ? SPRITE_HEIGHT - y - 1 : y);
+            if (py < y0 || py >= y1)
+                continue;
+            for (int x = 0; x < SPRITE_WIDTH; x++)
+            {
+                int px = left + (flip_x ? SPRITE_WIDTH - x - 1 : x);
+                uint8_t b = sheet[y * 64 + (x >> 1)]; /* (read each time: the sheet can be the screen) */
+                uint8_t color = pal[x & 1 ? b >> 4 : b & 0xF];
+                if ((color & 0xf0) || px < x0 || px >= x1)
+                    continue;
+                if (plain) {
+                    uint8_t *d = screen + py * 64 + (px >> 1);
+                    *d = px & 1 ? (*d & 0xF) | (color << 4) : (*d & 0xF0) | color;
+                } else {
+                    gfx_set(px, py, MEMORY_SCREEN, MEMORY_SCREEN_SIZE, color);
+                }
+            }
+        }
+        return;
+    }
     int sx = (n & 0xF) * SPRITE_WIDTH;
     int sy = (n >> 4) * SPRITE_HEIGHT;
 
