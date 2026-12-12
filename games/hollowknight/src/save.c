@@ -1,8 +1,11 @@
-/* GameManager.SaveGame and LoadGame: PlayerData in a file of the calculator's, one a slot. The file: a header with a
- * checksum, PlayerData's saved part, then the objects' states by name (tools/ents.py: PHASH), so that a save keeps
- * meaning the same objects whatever the data's version. A file that does not check out is never loaded. */
+/* GameManager.SaveGame and LoadGame: PlayerData saved, one a slot, each a line of hollowknight_saves.py
+ * (games/common/np_saves.h: installing apps from the NumWorks website keeps only Python scripts), "hk1.sav" the
+ * first's. The save: a header with a checksum, PlayerData's saved part, then the objects' states by name
+ * (tools/ents.py: PHASH), so that a save keeps meaning the same objects whatever the data's version. A save that
+ * does not check out is never loaded. */
 #pragma GCC optimize("Os")   /* (its code small: not where a frame's time goes) */
 #include "game.h"
+#include "../../common/np_saves.h"
 
 #define SAVE_MAGIC 0x56534B48u   /* "HKSV" */
 #define SAVE_VERSION 3   /* (1: PlayerData up to PD_SAVED_V1, 2: up to PD_SAVED_V2, loaded with the rest cleared) */
@@ -36,8 +39,12 @@ static const uint8_t *phash(uint32_t *n) {
   return s + 4;
 }
 
-static void save_copy(void);
+#define COPY_NAME "hollowknight_saves.py"
 static const uint8_t *whole(const uint8_t *p, uint32_t len, uint32_t *count, uint32_t *pd_size);
+static bool slot_ok(const void *p, uint32_t len) {
+  uint32_t count, pd;
+  return whole(p, len, &count, &pd) != NULL;
+}
 /* the bit of an object's state by its name, or MAX_PERSIST if this app hasn't that object */
 static uint32_t persist_bit(uint32_t want) {
   uint32_t nbits;
@@ -56,7 +63,7 @@ bool save_game(void) {
   uint32_t at = sizeof h;
   memcpy(buf + at, &g_pd, PD_SAVED);
   at += PD_SAVED;
-  uint32_t nbits, count = 0, len, old_count, pd;
+  uint32_t nbits, count = 0, old_count, pd;
   const uint8_t *names = phash(&nbits);
   uint32_t count_at = at;
   at += 4;
@@ -67,10 +74,12 @@ bool save_game(void) {
     at += 4, count++;
   }
   /* the states of the other part of Hallownest's objects (the other app's: names this one hasn't), as the slot
-   * has them, so that a save here keeps its broken walls, opened gates and won battles */
+   * has them, so that a save here keeps its broken walls, opened gates and won battles (the slot's save read after
+   * these, its states moved down as they are kept: both apps' saves fit in the scratch memory twice over) */
   char name[8];
   slot_name(cur_slot, name);
-  const uint8_t *old = whole(plat_load(name, &len), len, &old_count, &pd);
+  int32_t n = np_save_load(COPY_NAME, name, buf + at, cap - at, slot_ok);
+  const uint8_t *old = n < 0 ? NULL : whole(buf + at, (uint32_t)n, &old_count, &pd);
   for (uint32_t k = 0; old && k < old_count; k++) {
     const uint8_t *q = old + pd + 4 + 4 * k;
     if (persist_bit(rd32(q)) < MAX_PERSIST) continue;
@@ -82,9 +91,7 @@ bool save_game(void) {
   h.size = at - sizeof h;
   h.crc = crc32(buf + sizeof h, h.size);
   memcpy(buf, &h, sizeof h);
-  if (!plat_save(name, buf, at)) return false;
-  save_copy();
-  return true;
+  return np_save_write(COPY_NAME, name, buf, at);
 }
 
 /* a save's bytes, checked: its PlayerData part (*pd_size long: its version's), its states' names */
@@ -102,107 +109,20 @@ static const uint8_t *whole(const uint8_t *p, uint32_t len, uint32_t *count, uin
   return p + sizeof h;
 }
 
-/* a slot's file, checked */
+/* a slot's save, read into the decoders' scratch memory and checked */
 static const uint8_t *checked(int slot, uint32_t *count, uint32_t *pd_size) {
   char name[8];
   slot_name(slot, name);
-  uint32_t len;
-  const uint8_t *p = plat_load(name, &len);
-  return whole(p, len, count, pd_size);
+  uint8_t *p = (uint8_t *)g_scratch;
+  int32_t n = np_save_load(COPY_NAME, name, p, SCRATCH_N * 2, slot_ok);
+  return n < 0 ? NULL : whole(p, (uint32_t)n, count, pd_size);
 }
-
-/* (the fx-CG50: no installer takes files away there, and its add-in's 2 MB has no room for the copy) */
-#if defined(NP_PORT) && defined(__sh__)
-static void save_copy(void) {}
-void save_restore(void) {}
-#else
-/* The copy: installing apps from the NumWorks website keeps only Python scripts, so the saves are also kept in one,
- * a comment line "#>hk1.sav:base64" a slot (the way NumPlay keeps its games' saves), and come back from it when a
- * save itself is gone. */
-#define COPY_NAME "hollowknight_saves.py"
-static const char copy_head[] = "";
-static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-
-static void save_copy(void) {
-  /* (its size first, then written in place: the files read again, as writing it may have moved them) */
-  uint32_t total = 1 + (sizeof copy_head - 1) + 1, len, count, pd;
-  char name[8];
-  for (int s = 0; s < SAVE_SLOTS; s++) {
-    slot_name(s, name);
-    if (whole(plat_load(name, &len), len, &count, &pd)) total += 2 + 7 + 1 + (len + 2) / 3 * 4 + 1;
-  }
-  uint8_t *o = plat_reserve(COPY_NAME, total), *p = o;
-  if (!o) return;
-  *p++ = 0;   /* (the script's status byte: not imported) */
-  memcpy(p, copy_head, sizeof copy_head - 1), p += sizeof copy_head - 1;
-  for (int s = 0; s < SAVE_SLOTS; s++) {
-    slot_name(s, name);
-    const uint8_t *d = plat_load(name, &len);
-    if (!whole(d, len, &count, &pd)) continue;
-    *p++ = '#', *p++ = '>';
-    memcpy(p, name, 7), p += 7;
-    *p++ = ':';
-    for (uint32_t i = 0; i < len; i += 3, p += 4) {
-      /* (written out: GCC 15.2 for the calculator got a loop over the four wrong, see NumPlay's
-       * launcher/src/storage.c) */
-      uint32_t left = len - i, v = (uint32_t)d[i] << 16 | (left > 1 ? d[i + 1] << 8 : 0) | (left > 2 ? d[i + 2] : 0);
-      p[0] = (uint8_t)b64[v >> 18 & 63];
-      p[1] = (uint8_t)b64[v >> 12 & 63];
-      p[2] = left > 1 ? (uint8_t)b64[v >> 6 & 63] : '=';
-      p[3] = left > 2 ? (uint8_t)b64[v & 63] : '=';
-    }
-    *p++ = '\n';
-  }
-  *p++ = 0;
-  plat_reserved(COPY_NAME, (uint32_t)(p - o));
-}
-
-static int b64_value(uint8_t c) {
-  for (int i = 0; i < 64; i++)
-    if ((uint8_t)b64[i] == c) return i;
-  return -1;
-}
-
-/* the saves from the copy, those gone or broken (after the app was installed again) */
-void save_restore(void) {
-  for (int s = 0; s < SAVE_SLOTS; s++) {
-    uint32_t n, count, pd;
-    if (checked(s, &count, &pd)) continue;
-    char tag[11] = "#>hk1.sav:";
-    tag[4] = (char)('1' + s);
-    const uint8_t *c = plat_load(COPY_NAME, &n), *l = NULL;
-    if (!c) return;
-    for (uint32_t i = 0; i + 10 <= n && !l; i++)
-      if (!memcmp(c + i, tag, 10)) l = c + i + 10;
-    if (!l) continue;
-    uint32_t len = 0, o = 0;
-    while (l + len < c + n && l[len] != '\n' && l[len]) len++;
-    if (!len || len % 4) continue;
-    uint32_t size = len / 4 * 3 - (l[len - 1] == '=') - (l[len - 2] == '=');
-    uint8_t *out = (uint8_t *)g_scratch;
-    if (size > SCRATCH_N * 2) continue;
-    bool ok = true;
-    for (uint32_t i = 0; i < len && ok; i += 4) {
-      int v0 = l[i] == '=' ? 0 : b64_value(l[i]), v1 = l[i + 1] == '=' ? 0 : b64_value(l[i + 1]);
-      int v2 = l[i + 2] == '=' ? 0 : b64_value(l[i + 2]), v3 = l[i + 3] == '=' ? 0 : b64_value(l[i + 3]);
-      if (v0 < 0 || v1 < 0 || v2 < 0 || v3 < 0) ok = false;
-      uint32_t w = (uint32_t)(v0 << 18 | v1 << 12 | v2 << 6 | v3);
-      if (o < size) out[o++] = (uint8_t)(w >> 16);
-      if (o < size) out[o++] = (uint8_t)(w >> 8);
-      if (o < size) out[o++] = (uint8_t)w;
-    }
-    char name[8];
-    slot_name(s, name);
-    if (ok && o == size && whole(out, size, &count, &pd)) plat_save(name, out, size);
-  }
-}
-#endif
 
 int save_stats(int slot, SaveStats *st) {
   char name[8];
   slot_name(slot, name);
-  uint32_t len, count, pd;
-  if (!plat_load(name, &len)) return 0;
+  uint32_t count, pd;
+  if (!np_save_room(COPY_NAME, name)) return 0;
   const uint8_t *p = checked(slot, &count, &pd);
   if (!p) return -1;
   /* (its PlayerData's fields, read where they are) */
@@ -217,9 +137,7 @@ int save_stats(int slot, SaveStats *st) {
 bool save_clear(int slot) {
   char name[8];
   slot_name(slot, name);
-  bool ok = plat_remove(name);
-  save_copy();
-  return ok;
+  return np_save_remove(COPY_NAME, name);
 }
 
 bool save_exists(int slot) {

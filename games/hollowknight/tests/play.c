@@ -6,6 +6,7 @@
 #include <math.h>
 #include <time.h>
 #include "../src/game.h"
+#include "../../common/np_saves.h"
 
 extern uint32_t host_keys, host_time;
 void host_shot(const char *path);
@@ -398,22 +399,24 @@ static int keep_test(void) {
   save_select(0);
   if (!save_game()) return printf("FAIL not saved\n"), 1;
   uint32_t len, count;
-  const uint8_t *f = plat_load("hk1.sav", &len);
   static uint8_t b[65536];
-  if (!f || len + 4 > sizeof b) return printf("FAIL no save\n"), 1;
-  memcpy(b, f, len);
+  int32_t n = np_save_read("hollowknight_saves.py", "hk1.sav", b, sizeof b - 4);
+  if (n < 0 || plat_load("hk1.sav", &len)) return printf("FAIL no save, a line of hollowknight_saves.py\n"), 1;
+  len = (uint32_t)n;
   memcpy(&count, b + 16 + PD_SAVED, 4), count++;
   memcpy(b + 16 + PD_SAVED, &count, 4);
   memcpy(b + len, &other, 4), len += 4;
   uint32_t size = len - 16, crc = keep_crc(b + 16, size);
   memcpy(b + 8, &size, 4), memcpy(b + 12, &crc, 4);
-  plat_save("hk1.sav", b, len);
+  plat_save("hk1.sav", b, len);   /* (a file of its own, as an older version wrote it: taken into the line) */
   memset(&g_pd, 0, sizeof g_pd);
   if (!save_load(0)) return printf("FAIL the slot with the other part's state not loaded\n"), 1;
+  if (plat_load("hk1.sav", &len)) return printf("FAIL the slot's file not taken into its line\n"), 1;
   if (!save_game()) return printf("FAIL not saved again\n"), 1;
-  f = plat_load("hk1.sav", &len);
+  n = np_save_read("hollowknight_saves.py", "hk1.sav", b, sizeof b);
   bool kept = false;
-  for (uint32_t k = 0; f && 16 + PD_SAVED + 4 + 4 * k + 4 <= len; k++) kept |= rd32(f + 16 + PD_SAVED + 4 + 4 * k) == other;
+  for (uint32_t k = 0; 16 + PD_SAVED + 4 + 4 * k + 4 <= (uint32_t)(n < 0 ? 0 : n); k++)
+    kept |= rd32(b + 16 + PD_SAVED + 4 + 4 * k) == other;
   printf("%s the other part's states kept by a save here\n", kept ? "ok  " : "FAIL");
   return kept ? 0 : 1;
 }
