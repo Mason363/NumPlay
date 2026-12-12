@@ -367,7 +367,8 @@ static void xplot(int x, int y, void *ctx) {
 }
 
 int gfx_text(const np_font_t *f, int x, int baseline, const char *s, color_t c, int a) {
-  int top = baseline - f->ascent, bottom = baseline + f->descent;
+  /* (accented capitals and Chinese letters reach a little over the ascent) */
+  int top = baseline - f->ascent - (NP_TEXT_EXTRA ? 3 * xscale(f) : 0), bottom = baseline + f->descent;
   bool visible = bottom > gfx_y0 && top < gfx_y1;
 #ifdef __TICE__
   if (gfx_listing) { /* in the strips' lists, then only its width */
@@ -434,6 +435,19 @@ void gfx_text_right(const np_font_t *f, int rx, int baseline, const char *s, col
   gfx_text(f, rx - gfx_text_width(f, s), baseline, s, c, a);
 }
 
+#if NP_TEXT_EXTRA
+/* whether the letter at p closes a phrase (a line doesn't start with it) */
+static bool closing(const char *p) {
+  static const uint16_t marks[] = {0x3001, 0x3002, 0xFF0C, 0xFF01, 0xFF1F, 0xFF1B, 0xFF1A, 0xFF09,
+                                   0x300B, 0x300D, 0x300F, 0x2026, 0x201D, 0x2019};
+  uint32_t cp = np_utf8(&p);
+  if (cp < 128) return cp && strchr("!?.,;:)", (int)cp);
+  for (unsigned k = 0; k < sizeof marks / sizeof *marks; k++)
+    if (marks[k] == cp) return true;
+  return false;
+}
+#endif
+
 int gfx_paragraph(const np_font_t *f, int cx, int baseline, int width, int line, const char *s, color_t c, int a) {
   char buf[96];
   while (*s) {
@@ -449,7 +463,9 @@ int gfx_paragraph(const np_font_t *f, int cx, int baseline, int width, int line,
         n = last_space;
         break;
       }
-      if (NP_TEXT_EXTRA && first >= 0xE0 && wpx <= width) last_space = n + len; /* (after a Chinese letter) */
+#if NP_TEXT_EXTRA
+      if (first >= 0xE0 && wpx <= width && !closing(p)) last_space = n + len; /* (after a Chinese letter) */
+#endif
       n += len;
     }
     memcpy(buf, s, (size_t)n);
