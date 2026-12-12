@@ -797,6 +797,7 @@ def write_c(marts):
     c = out.append
     c('/* Made by tools/data.py from the web game (version 2.1): see src/data.h. */')
     c('#include "data.h"')
+    c('#include "../../common/np_text.h"')
     c('#include "art.h"')
     c('')
     mart_c = []
@@ -949,7 +950,7 @@ def write_c(marts):
             shown.append('{%d, %s, %s, %s, %s}' % (o['value'] - 1, idx(o['place']), pic('ui_main:' + o['icon'] + '/75'),
                                                  pic('ui_main:' + o['icon'] + '_tint/75') if o['place'] >= 0 else 'P_NONE',
                                                  c_arr([pic(('ui_game:' + s + '/85') if s.startswith('food') else ('ui_main:' + s + '/70')) if s else 'P_NONE' for s in small])))
-            shown[-1] = shown[-1][:-1] + ', "%s"}' % upgrade_title(o['text'])
+            shown[-1] = shown[-1][:-1] + ', T("%s")}' % upgrade_title(o['text'])
         c('static const mm_upshow upshow%d[] = {%s};' % (n, ','.join(shown)))
         zp = up['places_upgrade']
         c('static const uint8_t upzavod%d[][3] = {%s};' % (n, ','.join(c_arr((g + [255, 255])[:3]) for g in zp)))

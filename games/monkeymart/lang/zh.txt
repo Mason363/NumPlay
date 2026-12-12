@@ -1,0 +1,64 @@
+# Monkey Mart in Chinese
+The tutorial is completed. Have fun!	教程完成了。玩得开心！
+Not enough money	钱不够
+MAX	满级
+Walk with the arrows. Stand by a palm, a plant, an animal or a machine to pick up food, then by its shelf to put it there.\nCustomers take what they want and wait at the cash register: stand by it to serve them and take the money.	用方向键行走。站在棕榈树、植物、动物或机器旁边拿取食物，再站到它的货架旁把食物放上去。\n顾客拿走想要的东西后会在收银台等待：站在收银台旁为他们结账并收钱。
+Stand on a pad with a price to buy what it shows: shelves, plants, animals, machines and workers.\nAnimals and machines tire: walk up to them. Tired workers sleep until you or the manager walk up.	站到标有价格的地块上，即可买下它显示的东西：货架、植物、动物、机器和员工。\n动物和机器会疲劳：走到它们旁边。疲劳的员工会睡觉，直到你或经理走近。
+A troublemaker throws food off a shelf: walk up to send him away.\nOK opens the upgrades, shift the hats. The truck takes you to the other mart. Home saves and quits.	捣乱者会把货架上的食物扔掉：走过去把他赶走。\nOK 打开升级，shift 打开帽子。卡车会带你去另一家超市。主页键保存并退出。
+UPGRADES	升级
+Stamina	体力
+Stack	堆叠
+Speed	速度
+FREE	免费
+SHOP	商店
+Wearing	佩戴中
+Yours	已拥有
+MARTS	超市
+MART 	超市 
+You are here	你在这里
+VISIT	前往
+Buy the truck	购买卡车
+PAUSED	暂停
+Resume	继续
+Marts	超市
+How to play	玩法
+Quit game	退出游戏
+Quit the game?	退出游戏？
+No	否
+Yes	是
+HOW TO PLAY	玩法
+Use the arrows to move	用方向键移动
+Go to the cash register	去收银台
+Upgrade your monkey: press OK	升级你的猴子：按 OK
+OK takes the free upgrade	OK 领取免费升级
+Back closes the window	返回键关闭窗口
+Let's get a new hat! Press shift	来顶新帽子吧！按 shift
+OK takes the free hat	OK 领取免费帽子
+OK play   back quit	OK 开始   返回 退出
+OK choose   back resume	OK 选择   返回 继续
+arrows choose   OK confirm   back no	方向键 选择   OK 确认   返回 否
+right next page   back close	右 下一页   返回 关闭
+arrows choose   OK buy   back close	方向键 选择   OK 购买   返回 关闭
+arrows choose   OK buy or wear   back close	方向键 选择   OK 购买或佩戴   返回 关闭
+OK visit	OK 前往
+arrows choose   OK visit   back close	方向键 选择   OK 前往   返回 关闭
+arrows walk   OK upgrades   back menu	方向键 行走   OK 升级   返回 菜单
+arrows walk   shift hats   back menu	方向键 行走   shift 帽子   返回 菜单
+arrows walk   back menu	方向键 行走   返回 菜单
+OK upgrades|   shift hats   back menu	OK 升级|   shift 帽子   返回 菜单
+Press OK to play	按 OK 开始
+Not saved: the storage is full	未保存：存储空间已满
+You	你
+Assistant	助手
+Farmer	农夫
+Chef	厨师
+Manager	经理
+Chicken	鸡
+Cow	奶牛
+Microwave	微波炉
+Yogurt maker	酸奶机
+Grinder	磨豆机
+Coffee maker	咖啡机
+Peanut maker	花生酱机
+Chocolate maker	巧克力机
+Chocolate bar maker	巧克力棒机

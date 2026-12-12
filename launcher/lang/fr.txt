@@ -230,3 +230,6 @@ Battle through the world	Bats-toi à travers le monde
 Among Us	Among Us
 Find the Impostor, or be one	Trouve l'imposteur, ou sois-le
 Based on Among Us by Innersloth	D'après Among Us d'Innersloth
+Monkey Mart	Monkey Mart
+Run a grocery mart as a monkey	Tiens une épicerie dans la peau d'un singe
+Based on Monkey Mart by TinyDobbins	D'après Monkey Mart de TinyDobbins

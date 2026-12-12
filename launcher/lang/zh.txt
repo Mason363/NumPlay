@@ -229,3 +229,6 @@ Battle through the world	一路战斗，穿越世界
 Among Us	Among Us
 Find the Impostor, or be one	找出内鬼，或成为内鬼
 Based on Among Us by Innersloth	改编自 Innersloth 的 Among Us
+Monkey Mart	Monkey Mart
+Run a grocery mart as a monkey	当一只猴子，经营一家超市
+Based on Monkey Mart by TinyDobbins	改编自 TinyDobbins 的 Monkey Mart

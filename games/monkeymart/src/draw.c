@@ -6,6 +6,7 @@
 #include <string.h>
 #include "draw.h"
 #include "art.h"
+#include "../../common/np_text.h"
 
 #define BAND 16
 #define RGB(r, g, b) (uint16_t)((((r) >> 3) << 11) | (((g) >> 2) << 5) | ((b) >> 3))
@@ -97,6 +98,90 @@ static void pic(unsigned id, int x, int y, bool flip) {
 }
 
 /* ------------------------------------------------------------------ text (Riffic, the game's font) */
+static void glyph_px(const mm_glyph *g, const uint8_t *px, int x, int y, uint16_t col) {
+  if (!g->w) return;
+  int x0 = x + g->x, y0 = y + g->y;
+  for (int j = 0; j < g->h; j++) {
+    int yy = y0 + j;
+    if (yy < band || yy >= band + BAND) continue;
+    for (int i = 0; i < g->w; i++) {
+      int xx = x0 + i;
+      if ((unsigned)xx >= 320) continue;
+      unsigned k = (unsigned)(j * g->w + i), v = px[g->off + (k >> 1)];
+      v = k & 1 ? v & 15 : v >> 4;
+      if (v) {
+        uint16_t *o = &strip[(yy - band) * 320 + xx];
+        *o = v == 15 ? col : mix(col, *o, v);
+      }
+    }
+  }
+}
+#if NP_TEXT_EXTRA
+/* In another language: a letter at a time (UTF-8), French ones, the apostrophe and the hyphen from src/fontx.h
+ * (tools/fontx.py), Chinese ones from the 12-pixel font. */
+#include "fontx.h"
+/* s's next letter: its glyph and pixels (NULL for a Chinese one, *cp its code) */
+static const mm_glyph *letter(const mm_font *f, const char **s, uint32_t *cp, const uint8_t **px) {
+  uint32_t c = np_utf8(s);
+  if (c == 0xA0) c = ' ';   /* (no-break space) */
+  *cp = c;
+  if (c >= 32 && c <= 126 && c != '\'' && c != '-') return *px = f->px, &f->g[c - 32];
+  for (int k = 0; k < FX_N; k++)
+    if (fx_codes[k] == c) return f == &mm_font_big ? (*px = fx_big_px, &fx_big_g[k]) : (*px = fx_small_px, &fx_small_g[k]);
+  if (np_xglyph(c)) return 0;
+  return *px = f->px, &f->g['?' - 32];
+}
+static int text_w(const mm_font *f, const char *s) {
+  int w = 0;
+  while (*s) {
+    uint32_t cp;
+    const uint8_t *px;
+    const mm_glyph *g = letter(f, &s, &cp, &px);
+    w += g ? g->adv : np_xadvance(cp, 1);
+  }
+  return w;
+}
+static void xpen(int x, int y, void *ctx) {
+  if ((unsigned)x < 320 && y >= band && y < band + BAND) strip[(y - band) * 320 + x] = *(uint16_t *)ctx;
+}
+/* (a Chinese letter: its 12 rows centred on the capitals, in *cjk, twice a pixel apart if bold; none if no cjk) */
+static void letters(const mm_font *f, const char *s, int x, int y, uint16_t col, const uint16_t *cjk, bool bold) {
+  while (*s) {
+    uint32_t cp;
+    const uint8_t *px;
+    const mm_glyph *g = letter(f, &s, &cp, &px);
+    if (g) {
+      glyph_px(g, px, x, y, col), x += g->adv;
+      continue;
+    }
+    uint16_t c = cjk ? *cjk : 0;
+    if (cjk && bold) np_xdraw(cp, x + 1, y + f->cap / 2 - 6, 1, xpen, &c);
+    x += cjk ? np_xdraw(cp, x, y + f->cap / 2 - 6, 1, xpen, &c) : np_xadvance(cp, 1);
+  }
+}
+static void clip_check(const mm_font *f, const char *s, int x, int y) {
+#ifdef HOST
+  if (band == 0 && !in_world && (x < 0 || x + text_w(f, s) > 320 || y < 0 || y + f->cap > 240)) mm_clipped++, mm_clipped_text = s;
+#endif
+}
+/* y: the top of the capitals */
+static int text(const mm_font *f, const char *s, int x, int y, uint16_t col) {
+  clip_check(f, s, x, y);
+  letters(f, s, x, y, col, &col, f == &mm_font_big);   /* (bold in the big font, as Riffic) */
+  return x + text_w(f, s);
+}
+static void text_c(const mm_font *f, const char *s, int cx, int y, uint16_t col) { text(f, s, cx - text_w(f, s) / 2, y, col); }
+/* outlined, as the game's labels (Chinese letters, too thin for an outline: bold, in the outline's colour) */
+static void text_o(const mm_font *f, const char *s, int x, int y, uint16_t col, uint16_t edge) {
+  static const int8_t d[8][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {-1, -1}, {1, -1}, {-1, 1}, {1, 1}};
+  clip_check(f, s, x, y);
+  for (int k = 0; k < 8; k++) letters(f, s, x + d[k][0], y + d[k][1], edge, 0, false);
+  letters(f, s, x, y, col, &edge, true);
+}
+static void text_oc(const mm_font *f, const char *s, int cx, int y, uint16_t col, uint16_t edge) {
+  text_o(f, s, cx - text_w(f, s) / 2, y, col, edge);
+}
+#else
 static int text_w(const mm_font *f, const char *s) {
   int w = 0;
   for (; *s; s++) {
@@ -106,25 +191,6 @@ static int text_w(const mm_font *f, const char *s) {
   }
   return w;
 }
-static void glyph(const mm_font *f, unsigned c, int x, int y, uint16_t col) {
-  const mm_glyph *g = &f->g[c - 32];
-  if (!g->w) return;
-  int x0 = x + g->x, y0 = y + g->y;
-  for (int j = 0; j < g->h; j++) {
-    int yy = y0 + j;
-    if (yy < band || yy >= band + BAND) continue;
-    for (int i = 0; i < g->w; i++) {
-      int xx = x0 + i;
-      if ((unsigned)xx >= 320) continue;
-      unsigned k = (unsigned)(j * g->w + i), v = f->px[g->off + (k >> 1)];
-      v = k & 1 ? v & 15 : v >> 4;
-      if (v) {
-        uint16_t *o = &strip[(yy - band) * 320 + xx];
-        *o = v == 15 ? col : mix(col, *o, v);
-      }
-    }
-  }
-}
 /* y: the top of the capitals */
 static int text(const mm_font *f, const char *s, int x, int y, uint16_t col) {
 #ifdef HOST
@@ -133,7 +199,7 @@ static int text(const mm_font *f, const char *s, int x, int y, uint16_t col) {
   for (; *s; s++) {
     unsigned c = (unsigned char)*s;
     if (c < 32 || c > 126) c = '?';
-    glyph(f, c, x, y, col);
+    glyph_px(&f->g[c - 32], f->px, x, y, col);
     x += f->g[c - 32].adv;
   }
   return x;
@@ -147,7 +213,7 @@ static void text_o(const mm_font *f, const char *s, int x, int y, uint16_t col, 
     for (const char *p = s; *p; p++) {
       unsigned c = (unsigned char)*p;
       if (c < 32 || c > 126) c = '?';
-      glyph(f, c, xx, y + d[k][1], edge);
+      glyph_px(&f->g[c - 32], f->px, xx, y + d[k][1], edge);
       xx += f->g[c - 32].adv;
     }
   }
@@ -156,6 +222,7 @@ static void text_o(const mm_font *f, const char *s, int x, int y, uint16_t col, 
 static void text_oc(const mm_font *f, const char *s, int cx, int y, uint16_t col, uint16_t edge) {
   text_o(f, s, cx - text_w(f, s) / 2, y, col, edge);
 }
+#endif
 static char *num(char *b, uint32_t v) {     /* into b, returns its end */
   char t[12];
   int n = 0;
@@ -165,6 +232,51 @@ static char *num(char *b, uint32_t v) {     /* into b, returns its end */
   return b;
 }
 /* words wrapped to width w; returns the next line's top */
+#if NP_TEXT_EXTRA
+/* (a line may end before a Chinese letter too, but not before a closing mark or after an opening one) */
+static bool mark_in(const char *p, const char *marks) {
+  uint32_t c = np_utf8(&p);
+  for (const char *m = marks; *m;)
+    if (np_utf8(&m) == c) return true;
+  return false;
+}
+static int para(const mm_font *f, const char *s, int x, int y, int w, uint16_t col) {
+  char line[160];
+  int step = f->line;
+  for (const char *c = s; *c; c++)
+    if ((uint8_t)*c >= 0xE3) step = f->line + 2;   /* (Chinese letters, taller) */
+  while (*s) {
+    int len = 0, fit = 0, prev = 0;
+    while (s[len] && s[len] != '\n') {
+      bool brk = s[len] == ' ' ||
+                 ((uint8_t)s[len] >= 0xE0 && !mark_in(s + len, "、。，！？；：）》」』…”’") && !mark_in(s + prev, "（《「『“‘"));
+      if (len && brk) {
+        memcpy(line, s, (size_t)len);
+        line[len] = 0;
+        if (text_w(f, line) > w && fit) break;
+        fit = len;
+      }
+      const char *p = s + len;
+      np_utf8(&p);
+      if (p - s >= (int)sizeof line) break;
+      prev = len, len = (int)(p - s);
+    }
+    if (!s[len] || s[len] == '\n') {   /* (the rest, if it fits) */
+      memcpy(line, s, (size_t)len);
+      line[len] = 0;
+      if (!fit || text_w(f, line) <= w) fit = len;
+    }
+    if (!fit) fit = len;
+    memcpy(line, s, (size_t)fit);
+    line[fit] = 0;
+    text(f, line, x, y, col);
+    y += step;
+    s += fit;
+    while (*s == ' ' || *s == '\n') s++;
+  }
+  return y;
+}
+#else
 static int para(const mm_font *f, const char *s, int x, int y, int w, uint16_t col) {
   char line[96];
   while (*s) {
@@ -185,6 +297,7 @@ static int para(const mm_font *f, const char *s, int x, int y, int w, uint16_t c
   }
   return y;
 }
+#endif
 
 /* ------------------------------------------------------------------ the floor */
 static void floor_band(const mm_game *g) {
@@ -439,7 +552,7 @@ static void world_list(const mm_game *g, const mm_ui *v) {
     put_actor(g, a, i);
     put_cloud(g, a);
     if (a->role != R_BUYER && a->nfood >= a->max_food) {   /* text_max */
-      put_text(KEY_TOP + 1500, a->x, a->y + 44 + 27 * a->nfood, "MAX", true);
+      put_text(KEY_TOP + 1500, a->x, a->y + 44 + 27 * a->nfood, T("MAX"), true);
     }
   }
   /* sleeping animals and broken machines; the feeders' panels */
@@ -517,7 +630,7 @@ static void world_band(void) {
 /* the keys, in words; "|" leaves room for the "!" (the game's icon_attention on its upgrades button) */
 static void key_line(const char *s, bool badge) {
   shade(0, 226, 320, 14, INK, 12);
-  char part[64];
+  char part[NP_TEXT_EXTRA ? 160 : 64];
   int x = 6;
   while (*s) {
     unsigned n = 0;
@@ -569,13 +682,9 @@ static void button(int x, int y, int w, int h, uint16_t c, uint16_t edge, bool s
 }
 
 static const char *const help[MM_HELP_PAGES] = {
-  "Walk with the arrows. Stand by a palm, a plant, an animal or a machine to pick up food, then by its shelf "
-  "to put it there.\nCustomers take what they want and wait at the cash register: stand by it to serve them and "
-  "take the money.",
-  "Stand on a pad with a price to buy what it shows: shelves, plants, animals, machines and workers.\n"
-  "Animals and machines tire: walk up to them. Tired workers sleep until you or the manager walk up.",
-  "A troublemaker throws food off a shelf: walk up to send him away.\nOK opens the upgrades, shift the hats. "
-  "The truck takes you to the other mart. Home saves and quits.",
+  T("Walk with the arrows. Stand by a palm, a plant, an animal or a machine to pick up food, then by its shelf to put it there.\nCustomers take what they want and wait at the cash register: stand by it to serve them and take the money."),
+  T("Stand on a pad with a price to buy what it shows: shelves, plants, animals, machines and workers.\nAnimals and machines tire: walk up to them. Tired workers sleep until you or the manager walk up."),
+  T("A troublemaker throws food off a shelf: walk up to send him away.\nOK opens the upgrades, shift the hats. The truck takes you to the other mart. Home saves and quits."),
 };
 
 unsigned mm_hat_count(void) {
@@ -590,8 +699,8 @@ unsigned mm_hat_at(unsigned k) {
 }
 
 static void upgrades_window(const mm_game *g, const mm_ui *v) {
-  window(6, 4, 308, 220, "UPGRADES");
-  static const char *const name[3] = {"Stamina", "Stack", "Speed"};
+  window(6, 4, 308, 220, T("UPGRADES"));
+  static const char *const name[3] = {T("Stamina"), T("Stack"), T("Speed")};
   const mm_mart *m = g->m;
   for (unsigned r = 0; r < 3; r++) {
     unsigned s = v->up_top + r;
@@ -621,8 +730,8 @@ static void upgrades_window(const mm_game *g, const mm_ui *v) {
       button(bx, y + 17, 70, 36, price < 0 ? DULL : can ? BUY : DULL, price < 0 ? DULL_EDGE : can ? BUY_EDGE : DULL_EDGE, sel);
       text_c(&mm_font_small, t, bx + 35, y + 21, INK);
       char p[12];
-      if (price < 0) text_c(&mm_font_big, "MAX", bx + 35, y + 34, INK);
-      else if (price == 0) text_c(&mm_font_big, "FREE", bx + 35, y + 34, INK);
+      if (price < 0) text_c(&mm_font_big, T("MAX"), bx + 35, y + 34, INK);
+      else if (price == 0) text_c(&mm_font_big, T("FREE"), bx + 35, y + 34, INK);
       else {
         num(p, (uint32_t)price);
         int w2 = text_w(&mm_font_big, p) + 16;
@@ -640,7 +749,7 @@ static void upgrades_window(const mm_game *g, const mm_ui *v) {
 }
 
 static void hats_window(const mm_game *g, const mm_ui *v) {
-  window(6, 4, 308, 220, "SHOP");
+  window(6, 4, 308, 220, T("SHOP"));
   unsigned n = mm_hat_count();
   for (unsigned r = 0; r < 3; r++)
     for (unsigned c = 0; c < 3; c++) {
@@ -655,9 +764,9 @@ static void hats_window(const mm_game *g, const mm_ui *v) {
       unsigned id = h ? P_UI_MAIN_HAT11 + (h - 1) : icon0;
       pic(id, x + 46, y + 22, false);
       char b[12];
-      if (on) text_c(&mm_font_small, "Wearing", x + 46, y + 44, INK);
-      else if (own) text_c(&mm_font_small, "Yours", x + 46, y + 44, INK);
-      else if (mm_hats[h].kind == HAT_FREE) text_c(&mm_font_small, "FREE", x + 46, y + 44, INK);
+      if (on) text_c(&mm_font_small, T("Wearing"), x + 46, y + 44, INK);
+      else if (own) text_c(&mm_font_small, T("Yours"), x + 46, y + 44, INK);
+      else if (mm_hats[h].kind == HAT_FREE) text_c(&mm_font_small, T("FREE"), x + 46, y + 44, INK);
       else {
         num(b, mm_hats[h].price);
         int w = text_w(&mm_font_small, b) + 12;
@@ -674,30 +783,31 @@ static void hats_window(const mm_game *g, const mm_ui *v) {
 }
 
 static void marts_window(const mm_game *g, const mm_ui *v) {
-  window(30, 30, 260, 170, "MARTS");
+  window(30, 30, 260, 170, T("MARTS"));
   for (unsigned i = 0; i < MM_MARTS; i++) {
     int x = 44 + (int)i * 120, y = 66;
     bool here = g->mi == i, open = mm_mart_open(g, i), sel = v->mart_sel == i;
     if (sel && open && !here) focus(x, y, 112, 116);
     box(x, y, 112, 116, 8, here ? GREEN : PALE, here ? GREEN_EDGE : DULL_EDGE, 2);
-    char t[8] = "MART ";
-    t[5] = (char)('1' + i), t[6] = 0;
+    char t[24];
+    size_t n = strlen(strcpy(t, T("MART ")));
+    t[n] = (char)('1' + i), t[n + 1] = 0;
     text_oc(&mm_font_big, t, x + 56, y + 8, WHITE, INK);
     pic(P_UI_MAIN_ICON_MARTS_SIZE100, x + 56, y + 52, false);
-    if (here) text_c(&mm_font_small, "You are here", x + 56, y + 92, INK);
+    if (here) text_c(&mm_font_small, T("You are here"), x + 56, y + 92, INK);
     else if (open) {
       button(x + 16, y + 84, 80, 24, BUY, BUY_EDGE, false);
-      text_c(&mm_font_big, "VISIT", x + 56, y + 90, INK);
+      text_c(&mm_font_big, T("VISIT"), x + 56, y + 90, INK);
     } else {
-      text_c(&mm_font_small, "Buy the truck", x + 56, y + 92, INK);
+      text_c(&mm_font_small, T("Buy the truck"), x + 56, y + 92, INK);
     }
   }
 }
 
 static void pause_window(const mm_game *g, const mm_ui *v) {
   int h = 44 + 30 * v->nitems;
-  window(70, 120 - h / 2, 180, h, "PAUSED");
-  static const char *const label[4] = {"Resume", "Marts", "How to play", "Quit game"};
+  window(70, 120 - h / 2, 180, h, T("PAUSED"));
+  static const char *const label[4] = {T("Resume"), T("Marts"), T("How to play"), T("Quit game")};
   for (unsigned i = 0; i < v->nitems; i++) {
     int y = 120 - h / 2 + 34 + (int)i * 30;
     button(90, y, 140, 24, v->sel == i ? BUY : PALE, v->sel == i ? BUY_EDGE : DULL_EDGE, v->sel == i);
@@ -708,8 +818,8 @@ static void pause_window(const mm_game *g, const mm_ui *v) {
 
 static void quit_window(const mm_ui *v) {
   window(50, 77, 220, 86, 0);
-  text_c(&mm_font_big, "Quit the game?", 160, 91, INK);
-  static const char *const yn[2] = {"No", "Yes"};
+  text_c(&mm_font_big, T("Quit the game?"), 160, 91, INK);
+  static const char *const yn[2] = {T("No"), T("Yes")};
   for (int i = 0; i < 2; i++) {
     int x = 80 + i * 90;
     button(x, 119, 70, 26, v->sel == i ? BUY : PALE, v->sel == i ? BUY_EDGE : DULL_EDGE, v->sel == i);
@@ -718,7 +828,7 @@ static void quit_window(const mm_ui *v) {
 }
 
 static void help_window(const mm_ui *v) {
-  window(10, 14, 300, 202, "HOW TO PLAY");
+  window(10, 14, 300, 202, T("HOW TO PLAY"));
   para(&mm_font_small, help[v->page], 22, 44, 276, INK);
   char b[8], *e = num(b, v->page + 1u);
   *e++ = '/', *e++ = (char)('0' + MM_HELP_PAGES), *e = 0;
@@ -729,14 +839,14 @@ static void help_window(const mm_ui *v) {
 static void guide(const mm_game *g, const mm_ui *v) {
   const char *s = 0;
   switch (g->step) {
-    case 0: s = "Use the arrows to move"; break;
-    case 4: s = "Go to the cash register"; break;
-    case 5: s = "Upgrade your monkey: press OK"; break;
-    case 6: s = "OK takes the free upgrade"; break;
-    case 7: s = "Back closes the window"; break;
-    case 8: s = "Let's get a new hat! Press shift"; break;
-    case 9: s = "OK takes the free hat"; break;
-    case 10: s = "Back closes the window"; break;
+    case 0: s = T("Use the arrows to move"); break;
+    case 4: s = T("Go to the cash register"); break;
+    case 5: s = T("Upgrade your monkey: press OK"); break;
+    case 6: s = T("OK takes the free upgrade"); break;
+    case 7: s = T("Back closes the window"); break;
+    case 8: s = T("Let's get a new hat! Press shift"); break;
+    case 9: s = T("OK takes the free hat"); break;
+    case 10: s = T("Back closes the window"); break;
   }
   if (!s) return;
   if ((g->step == 6 || g->step == 7) && v->screen != V_UPGRADES) return;
@@ -751,21 +861,21 @@ static void guide(const mm_game *g, const mm_ui *v) {
 static const char *keys_for(const mm_game *g, const mm_ui *v, bool *badge) {
   *badge = false;
   switch (v->screen) {
-    case V_TITLE: return "OK play   back quit";
-    case V_PAUSE: return "OK choose   back resume";
-    case V_QUIT: return "arrows choose   OK confirm   back no";
-    case V_HELP: return "right next page   back close";
-    case V_UPGRADES: return "arrows choose   OK buy   back close";
-    case V_HATS: return "arrows choose   OK buy or wear   back close";
-    case V_MARTS: return g->force_marts ? "OK visit" : "arrows choose   OK visit   back close";
+    case V_TITLE: return T("OK play   back quit");
+    case V_PAUSE: return T("OK choose   back resume");
+    case V_QUIT: return T("arrows choose   OK confirm   back no");
+    case V_HELP: return T("right next page   back close");
+    case V_UPGRADES: return T("arrows choose   OK buy   back close");
+    case V_HATS: return T("arrows choose   OK buy or wear   back close");
+    case V_MARTS: return g->force_marts ? T("OK visit") : T("arrows choose   OK visit   back close");
   }
   if (g->tutorial) {
-    if (g->step >= 5 && g->step <= 7) return "arrows walk   OK upgrades   back menu";
-    if (g->step >= 8) return "arrows walk   shift hats   back menu";
-    return "arrows walk   back menu";
+    if (g->step >= 5 && g->step <= 7) return T("arrows walk   OK upgrades   back menu");
+    if (g->step >= 8) return T("arrows walk   shift hats   back menu");
+    return T("arrows walk   back menu");
   }
   *badge = g->badge;
-  return "OK upgrades|   shift hats   back menu";
+  return T("OK upgrades|   shift hats   back menu");
 }
 
 void mm_draw(const mm_game *g, const mm_ui *v, mm_push_fn push) {
@@ -786,7 +896,7 @@ void mm_draw(const mm_game *g, const mm_ui *v, mm_push_fn push) {
       shade(0, 0, 320, 240, RGB(255, 240, 200), 4);
       pic(P_LOGO, 160, 78, false);
       box(84, 176, 152, 28, 10, PALE, INK, 2);
-      text_c(&mm_font_big, "Press OK to play", 160, 184, INK);
+      text_c(&mm_font_big, T("Press OK to play"), 160, 184, INK);
     } else {
       hud(g);
     }
@@ -807,7 +917,7 @@ void mm_draw(const mm_game *g, const mm_ui *v, mm_push_fn push) {
     }
     if (v->save_failed) {
       box(60, 200, 200, 22, 8, PALE, INK, 2);
-      text_c(&mm_font_small, "Not saved: the storage is full", 160, 206, INK);
+      text_c(&mm_font_small, T("Not saved: the storage is full"), 160, 206, INK);
     }
     key_line(keys, badge);
     push(0, band, 320, BAND, strip);

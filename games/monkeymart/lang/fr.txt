@@ -1,0 +1,64 @@
+# Monkey Mart in French
+The tutorial is completed. Have fun!	Tutoriel terminé. Amuse-toi bien !
+Not enough money	Pas assez d'argent
+MAX	MAX
+Walk with the arrows. Stand by a palm, a plant, an animal or a machine to pick up food, then by its shelf to put it there.\nCustomers take what they want and wait at the cash register: stand by it to serve them and take the money.	Marche avec les flèches. Reste près d'un palmier, d'une plante, d'un animal ou d'une machine pour prendre de la nourriture, puis près de son rayon pour l'y poser.\nLes clients prennent ce qu'ils veulent et attendent à la caisse : reste près d'elle pour les servir et encaisser l'argent.
+Stand on a pad with a price to buy what it shows: shelves, plants, animals, machines and workers.\nAnimals and machines tire: walk up to them. Tired workers sleep until you or the manager walk up.	Monte sur une case avec un prix pour acheter ce qu'elle montre : rayons, plantes, animaux, machines et employés.\nLes animaux et les machines se fatiguent : va les voir. Les employés fatigués dorment jusqu'à ce que toi ou le gérant passiez près d'eux.
+A troublemaker throws food off a shelf: walk up to send him away.\nOK opens the upgrades, shift the hats. The truck takes you to the other mart. Home saves and quits.	Un fauteur de troubles jette la nourriture d'un rayon : va le voir pour le chasser.\nOK ouvre les améliorations, shift les chapeaux. Le camion t'emmène à l'autre magasin. Accueil sauvegarde et quitte.
+UPGRADES	AMÉLIORATIONS
+Stamina	Endurance
+Stack	Pile
+Speed	Vitesse
+FREE	GRATUIT
+SHOP	BOUTIQUE
+Wearing	Porté
+Yours	À toi
+MARTS	MAGASINS
+MART 	MAGASIN 
+You are here	Tu es ici
+VISIT	VISITER
+Buy the truck	Achète le camion
+PAUSED	PAUSE
+Resume	Reprendre
+Marts	Magasins
+How to play	Comment jouer
+Quit game	Quitter
+Quit the game?	Quitter la partie ?
+No	Non
+Yes	Oui
+HOW TO PLAY	COMMENT JOUER
+Use the arrows to move	Utilise les flèches pour bouger
+Go to the cash register	Va à la caisse
+Upgrade your monkey: press OK	Améliore ton singe : appuie sur OK
+OK takes the free upgrade	OK prend l'amélioration gratuite
+Back closes the window	Retour ferme la fenêtre
+Let's get a new hat! Press shift	Un nouveau chapeau ! Appuie sur shift
+OK takes the free hat	OK prend le chapeau gratuit
+OK play   back quit	OK jouer   retour quitter
+OK choose   back resume	OK choisir   retour reprendre
+arrows choose   OK confirm   back no	flèches choisir   OK confirmer   retour non
+right next page   back close	droite page suivante   retour fermer
+arrows choose   OK buy   back close	flèches choisir   OK acheter   retour fermer
+arrows choose   OK buy or wear   back close	flèches choisir   OK acheter ou porter   retour fermer
+OK visit	OK visiter
+arrows choose   OK visit   back close	flèches choisir   OK visiter   retour fermer
+arrows walk   OK upgrades   back menu	flèches marcher   OK améliorations   retour menu
+arrows walk   shift hats   back menu	flèches marcher   shift chapeaux   retour menu
+arrows walk   back menu	flèches marcher   retour menu
+OK upgrades|   shift hats   back menu	OK améliorations|   shift chapeaux   retour menu
+Press OK to play	OK pour jouer
+Not saved: the storage is full	Non sauvegardé : mémoire pleine
+You	Toi
+Assistant	Assistant
+Farmer	Fermier
+Chef	Chef
+Manager	Gérant
+Chicken	Poule
+Cow	Vache
+Microwave	Micro-ondes
+Yogurt maker	Yaourtière
+Grinder	Moulin à café
+Coffee maker	Cafetière
+Peanut maker	Machine à cacahuètes
+Chocolate maker	Machine à chocolat
+Chocolate bar maker	Machine à tablettes

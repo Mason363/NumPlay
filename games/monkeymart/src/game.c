@@ -5,6 +5,7 @@
 #include <string.h>
 #include "game.h"
 #include "art.h"
+#include "../../common/np_text.h"
 
 #ifdef HOST
 uint32_t mm_made[MM_FOODS + 1], mm_sold[MM_FOODS + 1];
@@ -311,7 +312,7 @@ static void tutorial(mm_game *g, unsigned step) {
   g->step = (uint8_t)step;
   if (step == 11) {
     g->tutorial = 0;
-    notice(g, "The tutorial is completed. Have fun!");
+    notice(g, T("The tutorial is completed. Have fun!"));
   }
 }
 
@@ -1444,7 +1445,7 @@ bool mm_upgrade(mm_game *g, unsigned show, unsigned k) {
   if (price < 0) return false;
   if (price > 0) {
     if (*coins(g) < (uint32_t)price) {
-      notice(g, "Not enough money");
+      notice(g, T("Not enough money"));
       return false;
     }
     *coins(g) -= (uint32_t)price;
@@ -1466,7 +1467,7 @@ bool mm_buy_hat(mm_game *g, unsigned h) {
     if (t->kind == HAT_ADS) return false;
     if (t->kind == HAT_COINS) {
       if (*coins(g) < t->price) {
-        notice(g, "Not enough money");
+        notice(g, T("Not enough money"));
         return false;
       }
       *coins(g) -= t->price;
