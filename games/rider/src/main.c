@@ -8,6 +8,7 @@
  * Back pauses (Resume, How to play, Quit game, asked first), Home saves and quits.
  *
  * The ride runs at the game's 60 steps a second whatever the calculator manages to draw. */
+#include "../../common/np_text.h"
 #include <math.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -101,7 +102,7 @@ static bool check_specials(void) {
     const rd_bike *k = &rd_bikes[b];
     if (owned(b) || !k->rule) continue;
     uint32_t have = k->rule == 1 ? sv.challenges : k->rule == 2 ? sv.runs : k->rule == 3 ? sv.best : (uint32_t)total_stars();
-    if (have >= k->val) own(b), new_bike = b, new_bike_msg = "New bike!", got = true;
+    if (have >= k->val) own(b), new_bike = b, new_bike_msg = T("New bike!"), got = true;
   }
   return got;
 }
@@ -137,32 +138,32 @@ typedef struct {
   const char *text;
 } challenge;
 static const challenge chs[26] = {
-    {O_RUN, M_TOTAL, 0, 1, 1, 0, 0, 0, {3}, {0}, {0}, "Play %X runs"},
-    {O_SCORE, M_TOTAL, 0, 1, 1, 0, 0, 0, {25}, {0}, {0}, "Score %X points in total"},
-    {O_FLIPS, M_TOTAL, 0, 1, 1, 0, 0, 0, {4}, {0}, {0}, "Make %X flips in total"},
-    {O_BUY, M_TOTAL, 0, 1, 1, 0, 0, 0, {1}, {0}, {0}, "Win a new bike"},
-    {O_SCORE, M_ROW, D_SCORE, 1, 2, 2, 0, 0, {-5}, {0}, {2}, "Score %X+ points %Zx in a row"},
-    {O_GEMS, M_RUNS, 0, 1, 1, 0, 0, 0, {4}, {0}, {2}, "Collect %X+ gems %Zx"},
-    {O_GEMS, M_ONE, D_TOPGEMS, 5, 2, 2, 1, 0, {-1, 0, 1, 3, 5}, {4, 4, 3, 3, 2}, {0}, "Collect between %X and %Y gems in 1 run"},
-    {O_SCORE, M_ROW, D_SCORE, 5, 1, 0, 1, 0, {0.8f, 0.9f, 1.0f, 1.1f, 1.2f}, {3, 4, 5, 4, 3}, {2, 3, 4, 5, 6}, "Score between %X and %Y points %Zx in a row"},
-    {O_PERFECT, M_RUNS, D_PERFECT, 5, 1, 2, 0, 0, {-2, -1, 0, 2, 3}, {0}, {2, 3, 4, 5, 6}, "Make %X+ perfect flips in %Z runs"},
-    {O_SCORE, M_ONE, D_TOPSCORE, 6, 5, 0, 0, 0, {0.9f, 0.95f, 1.0f, 1.05f, 1.1f, 1.15f}, {0}, {0}, "Score %X+ points in 1 run"},
-    {O_GEMS, M_ONE, D_TOPGEMS, 5, 1, 0, 0, 0, {-1, 0, 1, 2, 3}, {0}, {0}, "Collect %X gems in 1 run"},
-    {O_FLIPS, M_RUNS, D_FLIPS, 5, 1, 2, 0, 0, {-1, 0, 1, 2, 3}, {0}, {2, 3, 4, 5, 6}, "Make %X+ flips in %Z runs"},
-    {O_SCORE, M_ONE, D_TOPSCORE, 5, 5, 0, 0, 1, {0.5f, 0.6f, 0.7f, 0.8f, 0.9f}, {0}, {0}, "Score exactly %X points in 1 run"},
-    {O_GEMS, M_ROW, D_GEMS, 5, 1, 2, 0, 0, {0.5f, 0.6f, 0.7f, 0.8f, 0.9f}, {0}, {2, 3, 4, 5, 6}, "Collect %X+ gems %Zx in a row"},
-    {O_PERFECT, M_ONE, D_TOPPERFECT, 5, 1, 2, 0, 0, {-2, -1, 0, 1, 2}, {0}, {0}, "Make %X+ perfect flips in 1 run"},
-    {O_SCORE, M_ONE, D_TOPSCORE, 5, 5, 15, 1, 0, {-10, -5, 0, 5, 10}, {-5, 0, 5, 10, 5}, {0}, "Score between %X and %Y points in 1 run"},
-    {O_SCORE, M_ROW, D_SCORE, 5, 5, 0, 0, 0, {0.8f, 0.9f, 1.0f, 1.1f, 1.2f}, {0}, {3, 4, 5, 6, 7}, "Score %X+ points %Zx in a row"},
-    {O_GEMS, M_RUNS, D_GEMS, 4, 2, 2, 0, 1, {1.0f, 1.1f, 1.2f, 1.3f}, {0}, {3, 4, 5, 6}, "Collect exactly %X gems %Zx"},
-    {O_SCORE, M_RUNS, D_TOPSCORE, 4, 5, 20, 0, 0, {-10, -5, 0, 5}, {0}, {3, 3, 4, 4}, "Score %X+ points %Zx"},
-    {O_GEMS, M_RUNS, D_TOPGEMS, 4, 1, 0, 0, 0, {-2, -1, 0, 0}, {0}, {1, 2, 3, 4}, "Collect %X+ gems %Zx"},
-    {O_FLIPS, M_ONE, D_TOPFLIPS, 5, 1, 2, 0, 0, {-2, -1, 0, 1, 2}, {0}, {0}, "Make %X+ flips in 1 run"},
-    {O_GEMS, M_ONE, D_TOPGEMS, 5, 2, 2, 1, 0, {0, 1, 2, 3, 4}, {4, 4, 4, 4, 4}, {0}, "Collect between %X and %Y gems in 1 run"},
-    {O_DOUBLE, M_TOTAL, 0, 4, 1, 0, 0, 0, {2, 3, 4, 5}, {0}, {0}, "Make %X double flips in total"},
-    {O_GEMS, M_ONE, D_TOPGEMS, 4, 2, 0, 0, 1, {0.5f, 0.6f, 0.7f, 0.8f}, {0}, {0}, "Collect exactly %X gems in 1 run"},
-    {O_SCORE, M_ROW, D_SCORE, 4, 5, 10, 0, 0, {-10, -5, 0, 5}, {0}, {2, 3, 4, 5}, "Score %X+ points %Zx in a row"},
-    {O_GEMS, M_RUNS, D_GEMS, 4, 2, 2, 0, 1, {0, 1, 2, 3}, {0}, {2, 2, 3, 3}, "Collect exactly %X gems %Zx"},
+    {O_RUN, M_TOTAL, 0, 1, 1, 0, 0, 0, {3}, {0}, {0}, T("Play %X runs")},
+    {O_SCORE, M_TOTAL, 0, 1, 1, 0, 0, 0, {25}, {0}, {0}, T("Score %X points in total")},
+    {O_FLIPS, M_TOTAL, 0, 1, 1, 0, 0, 0, {4}, {0}, {0}, T("Make %X flips in total")},
+    {O_BUY, M_TOTAL, 0, 1, 1, 0, 0, 0, {1}, {0}, {0}, T("Win a new bike")},
+    {O_SCORE, M_ROW, D_SCORE, 1, 2, 2, 0, 0, {-5}, {0}, {2}, T("Score %X+ points %Zx in a row")},
+    {O_GEMS, M_RUNS, 0, 1, 1, 0, 0, 0, {4}, {0}, {2}, T("Collect %X+ gems %Zx")},
+    {O_GEMS, M_ONE, D_TOPGEMS, 5, 2, 2, 1, 0, {-1, 0, 1, 3, 5}, {4, 4, 3, 3, 2}, {0}, T("Collect between %X and %Y gems in 1 run")},
+    {O_SCORE, M_ROW, D_SCORE, 5, 1, 0, 1, 0, {0.8f, 0.9f, 1.0f, 1.1f, 1.2f}, {3, 4, 5, 4, 3}, {2, 3, 4, 5, 6}, T("Score between %X and %Y points %Zx in a row")},
+    {O_PERFECT, M_RUNS, D_PERFECT, 5, 1, 2, 0, 0, {-2, -1, 0, 2, 3}, {0}, {2, 3, 4, 5, 6}, T("Make %X+ perfect flips in %Z runs")},
+    {O_SCORE, M_ONE, D_TOPSCORE, 6, 5, 0, 0, 0, {0.9f, 0.95f, 1.0f, 1.05f, 1.1f, 1.15f}, {0}, {0}, T("Score %X+ points in 1 run")},
+    {O_GEMS, M_ONE, D_TOPGEMS, 5, 1, 0, 0, 0, {-1, 0, 1, 2, 3}, {0}, {0}, T("Collect %X gems in 1 run")},
+    {O_FLIPS, M_RUNS, D_FLIPS, 5, 1, 2, 0, 0, {-1, 0, 1, 2, 3}, {0}, {2, 3, 4, 5, 6}, T("Make %X+ flips in %Z runs")},
+    {O_SCORE, M_ONE, D_TOPSCORE, 5, 5, 0, 0, 1, {0.5f, 0.6f, 0.7f, 0.8f, 0.9f}, {0}, {0}, T("Score exactly %X points in 1 run")},
+    {O_GEMS, M_ROW, D_GEMS, 5, 1, 2, 0, 0, {0.5f, 0.6f, 0.7f, 0.8f, 0.9f}, {0}, {2, 3, 4, 5, 6}, T("Collect %X+ gems %Zx in a row")},
+    {O_PERFECT, M_ONE, D_TOPPERFECT, 5, 1, 2, 0, 0, {-2, -1, 0, 1, 2}, {0}, {0}, T("Make %X+ perfect flips in 1 run")},
+    {O_SCORE, M_ONE, D_TOPSCORE, 5, 5, 15, 1, 0, {-10, -5, 0, 5, 10}, {-5, 0, 5, 10, 5}, {0}, T("Score between %X and %Y points in 1 run")},
+    {O_SCORE, M_ROW, D_SCORE, 5, 5, 0, 0, 0, {0.8f, 0.9f, 1.0f, 1.1f, 1.2f}, {0}, {3, 4, 5, 6, 7}, T("Score %X+ points %Zx in a row")},
+    {O_GEMS, M_RUNS, D_GEMS, 4, 2, 2, 0, 1, {1.0f, 1.1f, 1.2f, 1.3f}, {0}, {3, 4, 5, 6}, T("Collect exactly %X gems %Zx")},
+    {O_SCORE, M_RUNS, D_TOPSCORE, 4, 5, 20, 0, 0, {-10, -5, 0, 5}, {0}, {3, 3, 4, 4}, T("Score %X+ points %Zx")},
+    {O_GEMS, M_RUNS, D_TOPGEMS, 4, 1, 0, 0, 0, {-2, -1, 0, 0}, {0}, {1, 2, 3, 4}, T("Collect %X+ gems %Zx")},
+    {O_FLIPS, M_ONE, D_TOPFLIPS, 5, 1, 2, 0, 0, {-2, -1, 0, 1, 2}, {0}, {0}, T("Make %X+ flips in 1 run")},
+    {O_GEMS, M_ONE, D_TOPGEMS, 5, 2, 2, 1, 0, {0, 1, 2, 3, 4}, {4, 4, 4, 4, 4}, {0}, T("Collect between %X and %Y gems in 1 run")},
+    {O_DOUBLE, M_TOTAL, 0, 4, 1, 0, 0, 0, {2, 3, 4, 5}, {0}, {0}, T("Make %X double flips in total")},
+    {O_GEMS, M_ONE, D_TOPGEMS, 4, 2, 0, 0, 1, {0.5f, 0.6f, 0.7f, 0.8f}, {0}, {0}, T("Collect exactly %X gems in 1 run")},
+    {O_SCORE, M_ROW, D_SCORE, 4, 5, 10, 0, 0, {-10, -5, 0, 5}, {0}, {2, 3, 4, 5}, T("Score %X+ points %Zx in a row")},
+    {O_GEMS, M_RUNS, D_GEMS, 4, 2, 2, 0, 1, {0, 1, 2, 3}, {0}, {2, 2, 3, 3}, T("Collect exactly %X gems %Zx")},
 };
 #define NFIXED 6
 static float stat(int d) {
@@ -213,7 +214,7 @@ static void next_challenge(void) {
 }
 static char ch_text[64];
 static const char *challenge_text(void) {
-  if (sv.ch_tpl >= 26) return "All challenges done";
+  if (sv.ch_tpl >= 26) return T("All challenges done");
   const char *s = chs[sv.ch_tpl].text;
   char *o = ch_text, *e = ch_text + sizeof ch_text - 8;
   for (; *s && o < e; s++) {
@@ -241,9 +242,9 @@ static void challenge_done(uint32_t *seed) {
   int scape = -1;
   for (int k = 0; k < 10; k++)
     if (scape_unlock[k] == sv.challenges) scape = k;
-  if (bike >= 0) own(bike), new_bike = bike, new_bike_msg = "Challenge bike!", snprintf(reward_buf, sizeof reward_buf, "A new bike: %s", rd_bikes[bike].name);
-  else if (scape >= 0) sv.scapes_on |= (uint16_t)(1 << scape), snprintf(reward_buf, sizeof reward_buf, "New colours!");
-  else sv.gems += 200, snprintf(reward_buf, sizeof reward_buf, "+200 gems");
+  if (bike >= 0) own(bike), new_bike = bike, new_bike_msg = T("Challenge bike!"), snprintf(reward_buf, sizeof reward_buf, T("A new bike: %s"), rd_bikes[bike].name);
+  else if (scape >= 0) sv.scapes_on |= (uint16_t)(1 << scape), snprintf(reward_buf, sizeof reward_buf, T("New colours!"));
+  else sv.gems += 200, snprintf(reward_buf, sizeof reward_buf, T("+200 gems"));
   reward_text = reward_buf;
   next_challenge();
 }
@@ -461,12 +462,12 @@ static void hud_ride(void) {
       snprintf(buf, sizeof buf, "+%d", r->pending);
       gfx_text(&np_font_body, 160 + gfx_text_width(&np_font_title, buf) / 2 + 14, 20, buf, ACC(), 256);
     }
-    snprintf(buf, sizeof buf, "best %d", sv.best);
+    snprintf(buf, sizeof buf, T("best %d"), sv.best);
     text_c(&np_font_small, 160, 40, buf, DIM());
   } else {
     fmt_time(buf, sizeof buf, run_level_time(r));
     text_c(&np_font_title, 160, 26, buf, W());
-    snprintf(buf, sizeof buf, "Level %d", r->level % 8 + 1);
+    snprintf(buf, sizeof buf, T("Level %d"), r->level % 8 + 1);
     gfx_text(&np_font_small, 6, 14, group_name[r->level / 8], DIM(), 256);
     gfx_text(&np_font_small, 6, 26, buf, DIM(), 256);
     /* levelTimerWidget: on a level done before, the time of its next star on a star with that number,
@@ -475,7 +476,7 @@ static void hud_ride(void) {
     if (st == 3) {
       fmt_time(buf, sizeof buf, (float)sv.best_ms[l]);
       char b2[24];
-      snprintf(b2, sizeof b2, "Best: %s", buf);
+      snprintf(b2, sizeof b2, T("Best: %s"), buf);
       gfx_text_right(&np_font_small, 314, 38, b2, DIM(), 256);
     } else if (st > 0) {
       fmt_time(buf, sizeof buf, (st == 1 ? star2[l] : star3[l]) * 10.0f);
@@ -496,22 +497,22 @@ static void hud_ride(void) {
     if (r->text2) gfx_text_center(&np_font_body, 160, 96, r->text2, W(), a);
   }
   if (overlay == OV_NONE && (!used_ok || (sv.runs < 2 && r->ms < 12000 && r->mode == RUN_ENDLESS)))
-    keyline("Hold OK: ride, and flip in the air   Back: pause");
+    keyline(T("Hold OK: ride, and flip in the air   Back: pause"));
   if (overlay == OV_PAUSE || overlay == OV_QUIT) {
     gfx_fill_alpha(0, 0, 320, 240, HEX(0x000000), 120);
     panel(80, 50, 160, 140);
-    text_c(&np_font_title, 160, 80, "Paused", W());
-    const char *it[3] = {"Resume", "How to play", overlay == OV_QUIT ? "Sure? OK quits" : "Quit game"};
+    text_c(&np_font_title, 160, 80, T("Paused"), W());
+    const char *it[3] = {T("Resume"), T("How to play"), overlay == OV_QUIT ? T("Sure? OK quits") : T("Quit game")};
     for (int i = 0; i < 3; i++) button(96, 94 + i * 30, 128, 24, it[i], sel == i);
-    keyline("OK choose   Back resume");
+    keyline(T("OK choose   Back resume"));
   }
   if (overlay == OV_OVER) {
     gfx_fill_alpha(0, 0, 320, 240, HEX(0x000000), 110);
     panel(50, 46, 220, 166);
-    text_c(&np_font_body, 160, 68, new_best ? "New best!" : "Score", new_best ? ACC() : DIM());
+    text_c(&np_font_body, 160, 68, new_best ? T("New best!") : T("Score"), new_best ? ACC() : DIM());
     snprintf(buf, sizeof buf, "%d", r->score);
     text_c(&np_font_title, 160, 96, buf, W());
-    snprintf(buf, sizeof buf, "best %d     gems +%d", sv.best, r->gems);
+    snprintf(buf, sizeof buf, T("best %d     gems +%d"), sv.best, r->gems);
     text_c(&np_font_small, 160, 114, buf, DIM());
     int lines = 1;
     if (reward_text) lines = text_c_fit(&np_font_body, 160, 134, reward_text, ACC(), 204);
@@ -523,27 +524,27 @@ static void hud_ride(void) {
       snprintf(buf, sizeof buf, "%s %s", new_bike_msg, rd_bikes[new_bike].name);
       text_c(&np_font_small, 160, lines > 1 ? 158 : 150, buf, ACC());
     }
-    button(66, 166, 90, 26, "Ride again", sel == 0);
-    button(164, 166, 90, 26, "Menu", sel == 1);
-    keyline("OK choose   Back menu");
+    button(66, 166, 90, 26, T("Ride again"), sel == 0);
+    button(164, 166, 90, 26, T("Menu"), sel == 1);
+    keyline(T("OK choose   Back menu"));
   }
   if (overlay == OV_DONE) {
     gfx_fill_alpha(0, 0, 320, 240, HEX(0x000000), 110);
     panel(50, 40, 220, 172);
-    snprintf(buf, sizeof buf, "Level %d done", r->level % 8 + 1);
+    snprintf(buf, sizeof buf, T("Level %d done"), r->level % 8 + 1);
     text_c(&np_font_body, 160, 62, buf, W());
     fmt_time(buf, sizeof buf, done_time);
     text_c(&np_font_title, 160, 118, buf, W());
     char b2[24];
     fmt_time(b2, sizeof b2, (float)sv.best_ms[r->level]);
-    snprintf(buf, sizeof buf, new_best ? "Best time!" : "best %s", b2);
+    snprintf(buf, sizeof buf, new_best ? T("Best time!") : T("best %s"), b2);
     text_c(&np_font_small, 160, 134, buf, new_best ? ACC() : DIM());
-    if (earned_gems) snprintf(buf, sizeof buf, "+%d gems", earned_gems), text_c(&np_font_small, 160, 150, buf, ACC());
+    if (earned_gems) snprintf(buf, sizeof buf, T("+%d gems"), earned_gems), text_c(&np_font_small, 160, 150, buf, ACC());
     int st = 1 + (done_time < star2[r->level] * 10.0f) + (done_time < star3[r->level] * 10.0f);
     for (int i = 0; i < 3; i++) hud_star(124 + i * 36, 84, 13, W()), hud_star(124 + i * 36, 84, 10, i < st ? ACC() : HEX(0x30383B));
-    const char *it[3] = {"Next", "Again", "Levels"};
+    const char *it[3] = {T("Next"), T("Again"), T("Levels")};
     for (int i = 0; i < 3; i++) button(60 + i * 68, 164, 64, 26, it[i], sel == i);
-    keyline("OK choose   Back levels");
+    keyline(T("OK choose   Back levels"));
   }
 }
 
@@ -553,20 +554,20 @@ static void draw_ride(void) {
 }
 
 /* the menu: the endless run's start, still, behind it */
-static const char *menu_items[5] = {"Play", "Levels", "Bikes", "Colours", "How to play"};
+static const char *menu_items[5] = {T("Play"), T("Levels"), T("Bikes"), T("Colours"), T("How to play")};
 static bool gift_ready(void) { return sv.play_ms >= gift_wait(); }
 static void hud_menu(void) {
   gfx_fill_alpha(0, 0, 320, 240, HEX(0x000000), 70);
-  text_c(&np_font_title, 160, 36, "RIDER", W());
-  snprintf(buf, sizeof buf, "best %d", sv.best);
+  text_c(&np_font_title, 160, 36, T("RIDER"), W());
+  snprintf(buf, sizeof buf, T("best %d"), sv.best);
   text_c(&np_font_small, 160, 52, buf, DIM());
   snprintf(buf, sizeof buf, "%u", (unsigned)sv.gems);
   gfx_text_right(&np_font_body, 302, 18, buf, W(), 256);
   hud_gem(310, 13, 6);
   for (int i = 0; i < 6; i++) {
     if (i == 5) {
-      if (gift_ready()) snprintf(buf, sizeof buf, sv.gift_i % 5 == 4 && secret_left() >= 0 ? "Gift: a secret bike" : "Gift: %d gems", gift_gems[sv.gift_i < 6 ? sv.gift_i : 5]);
-      else snprintf(buf, sizeof buf, "Next gift in %u min", (unsigned)((gift_wait() - sv.play_ms) / 60000 + 1));
+      if (gift_ready()) snprintf(buf, sizeof buf, sv.gift_i % 5 == 4 && secret_left() >= 0 ? T("Gift: a secret bike") : T("Gift: %d gems"), gift_gems[sv.gift_i < 6 ? sv.gift_i : 5]);
+      else snprintf(buf, sizeof buf, T("Next gift in %u min"), (unsigned)((gift_wait() - sv.play_ms) / 60000 + 1));
       if (gift_ready()) button(90, 60 + i * 23, 140, 20, buf, sel == i);
       else text_c(&np_font_small, 160, 60 + i * 23 + 13, buf, DIM());
       continue;
@@ -574,12 +575,12 @@ static void hud_menu(void) {
     button(110, 60 + i * 23, 100, 20, menu_items[i], sel == i);
   }
   if (reward_text) text_c(&np_font_small, 160, 204, reward_text, W());
-  if (sv.ch_tpl < 26) snprintf(buf, sizeof buf, "Challenge %d: %s (%d/%d)", sv.challenges + 1, challenge_text(), (int)sv.ch_progress, ch_goal());
-  else snprintf(buf, sizeof buf, "All challenges done");
+  if (sv.ch_tpl < 26) snprintf(buf, sizeof buf, T("Challenge %d: %s (%d/%d)"), sv.challenges + 1, challenge_text(), (int)sv.ch_progress, ch_goal());
+  else snprintf(buf, sizeof buf, T("All challenges done"));
   if (sv.ch_tpl < 26 && gfx_text_width(&np_font_small, buf) > 312)   /* (too wide: without its number) */
     snprintf(buf, sizeof buf, "%s (%d/%d)", challenge_text(), (int)sv.ch_progress, ch_goal());
   text_c(&np_font_small, 160, 217, buf, ACC());
-  keyline("Up Down choose   OK go   Back quit");
+  keyline(T("Up Down choose   OK go   Back quit"));
 }
 static void draw_menu(void) {
   draw_run(&run);
@@ -589,7 +590,7 @@ static void draw_menu(void) {
 static void hud_levels(void) {
   gfx_fill_alpha(0, 0, 320, 240, HEX(0x000000), 80);
   text_c(&np_font_title, 160, 30, group_name[page], W());
-  snprintf(buf, sizeof buf, "%d / %d stars", total_stars(), NLEVELS * 3);
+  snprintf(buf, sizeof buf, T("%d / %d stars"), total_stars(), NLEVELS * 3);
   text_c(&np_font_small, 160, 46, buf, DIM());
   bool open = levels_done() >= group_open[page];
   for (int i = 0; i < 8; i++) {
@@ -603,11 +604,11 @@ static void hud_levels(void) {
   }
   if (!open) {
     int n = group_open[page] - levels_done();
-    snprintf(buf, sizeof buf, n == 1 ? "Finish %d more level to open" : "Finish %d more levels to open", n);
+    snprintf(buf, sizeof buf, n == 1 ? T("Finish %d more level to open") : T("Finish %d more levels to open"), n);
     gfx_fill_alpha(20, 100, 280, 30, HEX(0x000000), 200);
     text_c(&np_font_body, 160, 120, buf, W());
   }
-  keyline("Arrows choose   Left Right group   OK ride   Back menu");
+  keyline(T("Arrows choose   Left Right group   OK ride   Back menu"));
 }
 static void draw_levels(void) {
   draw_clear(C_BG);
@@ -620,15 +621,15 @@ static void draw_levels(void) {
 
 /* bikes: the one chosen big at the top, all of them in a grid below, the first cell wins one with gems */
 #define COLS 7
-static const char *cls_name[5] = {"Common", "Rare", "Epic", "Special", "Secret"};
+static const char *cls_name[5] = {T("Common"), T("Rare"), T("Epic"), T("Special"), T("Secret")};
 static void unlock_text(int b) {
   const rd_bike *k = &rd_bikes[b];
-  if (k->rule == 1) snprintf(buf, sizeof buf, "Finish %d challenges (%d)", k->val, sv.challenges);
-  else if (k->rule == 2) snprintf(buf, sizeof buf, "Play %d runs (%u)", k->val, (unsigned)sv.runs);
-  else if (k->rule == 3) snprintf(buf, sizeof buf, "Score %d in the endless run (best %d)", k->val, sv.best);
-  else if (k->rule == 4) snprintf(buf, sizeof buf, "Get %d level stars (%d)", k->val, total_stars());
-  else if (k->cls == 4) snprintf(buf, sizeof buf, "Comes in a gift");
-  else snprintf(buf, sizeof buf, "Win it with gems");
+  if (k->rule == 1) snprintf(buf, sizeof buf, T("Finish %d challenges (%d)"), k->val, sv.challenges);
+  else if (k->rule == 2) snprintf(buf, sizeof buf, T("Play %d runs (%u)"), k->val, (unsigned)sv.runs);
+  else if (k->rule == 3) snprintf(buf, sizeof buf, T("Score %d in the endless run (best %d)"), k->val, sv.best);
+  else if (k->rule == 4) snprintf(buf, sizeof buf, T("Get %d level stars (%d)"), k->val, total_stars());
+  else if (k->cls == 4) snprintf(buf, sizeof buf, T("Comes in a gift"));
+  else snprintf(buf, sizeof buf, T("Win it with gems"));
 }
 static int bike_scroll;
 static void hud_bikes(void) {
@@ -636,15 +637,15 @@ static void hud_bikes(void) {
   gfx_text_right(&np_font_body, 302, 18, buf, W(), 256);
   hud_gem(310, 13, 6);
   if (bike_sel < 0) {
-    text_c(&np_font_title, 160, 28, "Win a bike", W());
-    snprintf(buf, sizeof buf, "OK: a new bike for %d gems", price());
+    text_c(&np_font_title, 160, 28, T("Win a bike"), W());
+    snprintf(buf, sizeof buf, T("OK: a new bike for %d gems"), price());
     text_c(&np_font_small, 160, 48, buf, sv.gems >= (uint32_t)price() ? ACC() : DIM());
   } else {
     const rd_bike *k = &rd_bikes[bike_sel];
     bool have = owned(bike_sel);
     text_c(&np_font_body, 230, 24, have || k->cls < 3 ? k->name : "?", W());
     text_c(&np_font_small, 230, 38, cls_name[k->cls], DIM());
-    if (have) text_c(&np_font_small, 230, 54, sv.bike == bike_sel ? "Riding it" : "OK: ride it", ACC());
+    if (have) text_c(&np_font_small, 230, 54, sv.bike == bike_sel ? T("Riding it") : T("OK: ride it"), ACC());
     else unlock_text(bike_sel), text_c(&np_font_small, 200, 54, buf, DIM());
   }
   for (int i = 0; i < 4 * COLS; i++) {
@@ -654,15 +655,15 @@ static void hud_bikes(void) {
     bool on = idx == bike_sel;
     if (on) gfx_rrect_outline(x, y, 42, 36, 5, 2, ACC(), 256);
     else if (idx >= 0 && idx == sv.bike) gfx_rrect_outline(x, y, 42, 36, 5, 1, W(), 256);
-    if (idx < 0) text_c(&np_font_small, x + 21, y + 30, "WIN", on ? ACC() : W()), hud_gem(x + 21, y + 12, 6);
+    if (idx < 0) text_c(&np_font_small, x + 21, y + 30, T("WIN"), on ? ACC() : W()), hud_gem(x + 21, y + 12, 6);
   }
   if (overlay == OV_WON) {
     gfx_fill_alpha(0, 0, 320, 240, HEX(0x000000), 150);
     panel(60, 70, 200, 100);
-    text_c(&np_font_body, 160, 92, "You won", DIM());
+    text_c(&np_font_body, 160, 92, T("You won"), DIM());
     text_c(&np_font_title, 160, 152, rd_bikes[won_bike].name, ACC());
   }
-  keyline(overlay == OV_WON ? "OK ride it   Back keep looking" : "Arrows choose   OK ride or win   Back menu");
+  keyline(overlay == OV_WON ? T("OK ride it   Back keep looking") : T("Arrows choose   OK ride or win   Back menu"));
 }
 static void draw_bikes(void) {
   draw_clear(C_BG);
@@ -686,8 +687,8 @@ static void draw_bikes(void) {
 }
 
 static void hud_colors(void) {
-  text_c(&np_font_title, 160, 28, "Colours", W());
-  text_c(&np_font_small, 160, 44, "The endless run picks from the ones on", DIM());
+  text_c(&np_font_title, 160, 28, T("Colours"), W());
+  text_c(&np_font_small, 160, 44, T("The endless run picks from the ones on"), DIM());
   for (int k = 0; k < 10; k++) {
     int x = 14 + (k % 5) * 60, y = 56 + (k / 5) * 78;
     bool on = color_sel == k;
@@ -698,13 +699,13 @@ static void hud_colors(void) {
       gfx_fill_alpha(x, y, 52, 70, HEX(0x000000), 190);
       snprintf(buf, sizeof buf, "%d", scape_unlock[k]);
       text_c(&np_font_small, x + 26, y + 60, buf, DIM());
-    } else text_c(&np_font_small, x + 26, y + 60, sv.scapes_on >> k & 1 ? "on" : "off", sv.scapes_on >> k & 1 ? ACC() : DIM());
+    } else text_c(&np_font_small, x + 26, y + 60, sv.scapes_on >> k & 1 ? T("on") : T("off"), sv.scapes_on >> k & 1 ? ACC() : DIM());
   }
   if (!scape_open(color_sel)) {
-    snprintf(buf, sizeof buf, "Opens after %d challenges", scape_unlock[color_sel]);
+    snprintf(buf, sizeof buf, T("Opens after %d challenges"), scape_unlock[color_sel]);
     text_c(&np_font_small, 160, 216, buf, DIM());
   }
-  keyline("Arrows choose   OK on/off   Back menu");
+  keyline(T("Arrows choose   OK on/off   Back menu"));
 }
 static void draw_colors(void) {
   draw_clear(C_BG);
@@ -712,25 +713,25 @@ static void draw_colors(void) {
 }
 
 static const char *help_lines[] = {
-    "Hold OK to ride. The bike speeds up.",
-    "In the air, holding turns it backwards.",
-    "That's a flip. Let go so that it lands",
-    "on both wheels. On its head, it breaks.",
-    "Red saws break it too.",
+    T("Hold OK to ride. The bike speeds up."),
+    T("In the air, holding turns it backwards."),
+    T("That's a flip. Let go so that it lands"),
+    T("on both wheels. On its head, it breaks."),
+    T("Red saws break it too."),
     "",
-    "Endless run: each landed flip is a point,",
-    "two if both wheels touch down together.",
-    "Levels: reach the end fast for 3 stars.",
-    "Each landed flip takes half a second off.",
+    T("Endless run: each landed flip is a point,"),
+    T("two if both wheels touch down together."),
+    T("Levels: reach the end fast for 3 stars."),
+    T("Each landed flip takes half a second off."),
     "",
-    "Gems win bikes. Runs, scores, stars and",
-    "challenges open the special ones.",
+    T("Gems win bikes. Runs, scores, stars and"),
+    T("challenges open the special ones."),
 };
 static void hud_help(void) {
   gfx_fill_alpha(0, 0, 320, 240, HEX(0x000000), 150);
-  text_c(&np_font_title, 160, 28, "How to play", W());
+  text_c(&np_font_title, 160, 28, T("How to play"), W());
   for (unsigned i = 0; i < sizeof help_lines / sizeof *help_lines; i++) text_c(&np_font_small, 160, 52 + (int)i * 14, help_lines[i], W());
-  keyline("OK or Back: go on   Home: save and quit");
+  keyline(T("OK or Back: go on   Home: save and quit"));
 }
 static void draw_help(void) {
   if (help_back == S_RIDE) draw_run(&run);
@@ -795,7 +796,7 @@ static void keys_menu(uint32_t hit) {
   else if (sel == 5 && gift_ready()) {
     int s = sv.gift_i % 5 == 4 ? secret_left() : -1;
     if (s >= 0) own(s), snprintf(reward_buf, sizeof reward_buf, "A secret bike: %s", rd_bikes[s].name);
-    else sv.gems += gift_gems[sv.gift_i < 6 ? sv.gift_i : 5], snprintf(reward_buf, sizeof reward_buf, "+%d gems", gift_gems[sv.gift_i < 6 ? sv.gift_i : 5]);
+    else sv.gems += gift_gems[sv.gift_i < 6 ? sv.gift_i : 5], snprintf(reward_buf, sizeof reward_buf, T("+%d gems"), gift_gems[sv.gift_i < 6 ? sv.gift_i : 5]);
     reward_text = reward_buf;
     sv.gift_i = (uint8_t)(sv.gift_i < 200 ? sv.gift_i + 1 : sv.gift_i), sv.play_ms = 0, sel = 0;
     save();

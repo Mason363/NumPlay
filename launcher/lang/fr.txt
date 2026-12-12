@@ -165,3 +165,6 @@ Based on Jetpack Joyride by Halfbrick	D'après Jetpack Joyride de Halfbrick
 Hill Climb Racing	Hill Climb Racing
 Drive up, don't flip	Grimpe sans capoter
 Based on Hill Climb Racing by Fingersoft	D'après Hill Climb Racing de Fingersoft
+Rider	Rider
+Ride, flip, land on both wheels	Roule, fais des flips, atterris sur deux roues
+Inspired by Rider by Ketchapp	Inspiré de Rider de Ketchapp

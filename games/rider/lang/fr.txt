@@ -1,0 +1,170 @@
+# Rider in French: the English text as in the source, a tab, the translation (see tools/lang.py).
+# The tricks' words are the game's own (its textIndicators_fr.json); the rest has no French in the game
+New bike!	Nouvelle moto !
+Play %X runs	Fais %X parties
+Score %X points in total	Marque %X points au total
+Make %X flips in total	Fais %X flips au total
+Win a new bike	Gagne une nouvelle moto
+Score %X+ points %Zx in a row	Marque %X+ points %Z fois de suite
+Collect %X+ gems %Zx	Ramasse %X+ gemmes %Z fois
+Collect between %X and %Y gems in 1 run	Ramasse entre %X et %Y gemmes en 1 partie
+Score between %X and %Y points %Zx in a row	Marque entre %X et %Y points %Z fois de suite
+Make %X+ perfect flips in %Z runs	Fais %X+ flips parfaits en %Z parties
+Score %X+ points in 1 run	Marque %X+ points en 1 partie
+Collect %X gems in 1 run	Ramasse %X gemmes en 1 partie
+Make %X+ flips in %Z runs	Fais %X+ flips en %Z parties
+Score exactly %X points in 1 run	Marque exactement %X points en 1 partie
+Collect %X+ gems %Zx in a row	Ramasse %X+ gemmes %Z fois de suite
+Make %X+ perfect flips in 1 run	Fais %X+ flips parfaits en 1 partie
+Score between %X and %Y points in 1 run	Marque entre %X et %Y points en 1 partie
+Collect exactly %X gems %Zx	Ramasse exactement %X gemmes %Z fois
+Score %X+ points %Zx	Marque %X+ points %Z fois
+Make %X+ flips in 1 run	Fais %X+ flips en 1 partie
+Make %X double flips in total	Fais %X doubles flips au total
+Collect exactly %X gems in 1 run	Ramasse exactement %X gemmes en 1 partie
+All challenges done	Tous les défis sont relevés
+Challenge bike!	Moto de défi !
+A new bike: %s	Nouvelle moto : %s
+New colours!	Nouvelles couleurs !
++200 gems	+200 gemmes
+best %d	record %d
+Level %d	Niveau %d
+Best: %s	Record : %s
+Hold OK: ride, and flip in the air   Back: pause	Maintiens OK : rouler et flipper en l'air   Retour : pause
+Paused	Pause
+Resume	Reprendre
+How to play	Comment jouer
+Sure? OK quits	Sûr ? OK quitte
+Quit game	Quitter
+OK choose   Back resume	OK choisir   Retour reprendre
+New best!	Nouveau record !
+Score	Score
+best %d     gems +%d	record %d     gemmes +%d
+Ride again	Rejouer
+Menu	Menu
+OK choose   Back menu	OK choisir   Retour menu
+Level %d done	Niveau %d terminé
+Best time!	Meilleur temps !
+best %s	record %s
++%d gems	+%d gemmes
+Next	Suivant
+Again	Rejouer
+Levels	Niveaux
+OK choose   Back levels	OK choisir   Retour niveaux
+Play	Jouer
+Bikes	Motos
+Colours	Couleurs
+RIDER	RIDER
+Gift: a secret bike	Cadeau : moto secrète
+Gift: %d gems	Cadeau : %d gemmes
+Next gift in %u min	Prochain cadeau dans %u min
+Challenge %d: %s (%d/%d)	Défi %d : %s (%d/%d)
+Up Down choose   OK go   Back quit	Haut Bas choisir   OK valider   Retour quitter
+%d / %d stars	%d / %d étoiles
+Finish %d more level to open	Finis encore %d niveau pour l'ouvrir
+Finish %d more levels to open	Finis encore %d niveaux pour l'ouvrir
+Arrows choose   Left Right group   OK ride   Back menu	Flèches choisir, changer de groupe   OK rouler   Retour menu
+Common	Commune
+Rare	Rare
+Epic	Épique
+Special	Spéciale
+Secret	Secrète
+Finish %d challenges (%d)	Relève %d défis (%d)
+Play %d runs (%u)	Fais %d parties (%u)
+Score %d in the endless run (best %d)	Marque %d en course sans fin (record %d)
+Get %d level stars (%d)	Obtiens %d étoiles de niveau (%d)
+Comes in a gift	Vient dans un cadeau
+Win it with gems	Gagne-la avec des gemmes
+Win a bike	Gagne une moto
+OK: a new bike for %d gems	OK : une nouvelle moto pour %d gemmes
+Riding it	En selle
+OK: ride it	OK : la prendre
+WIN	GAGNE
+You won	Tu as gagné
+OK ride it   Back keep looking	OK la prendre   Retour continuer
+Arrows choose   OK ride or win   Back menu	Flèches choisir   OK prendre ou gagner   Retour menu
+The endless run picks from the ones on	La course sans fin choisit parmi celles activées
+on	oui
+off	non
+Opens after %d challenges	S'ouvre après %d défis
+Arrows choose   OK on/off   Back menu	Flèches choisir   OK oui/non   Retour menu
+Hold OK to ride. The bike speeds up.	Maintiens OK pour rouler : la moto accélère.
+In the air, holding turns it backwards.	En l'air, maintenir la fait tourner en arrière.
+That's a flip. Let go so that it lands	C'est un flip. Lâche pour qu'elle atterrisse
+on both wheels. On its head, it breaks.	sur ses deux roues. Sur la tête, elle casse.
+Red saws break it too.	Les scies rouges la cassent aussi.
+Endless run: each landed flip is a point,	Course sans fin : chaque flip réussi vaut un point,
+two if both wheels touch down together.	deux si les deux roues touchent le sol ensemble.
+Levels: reach the end fast for 3 stars.	Niveaux : arrive vite au bout pour 3 étoiles.
+Each landed flip takes half a second off.	Chaque flip réussi enlève une demi-seconde.
+Gems win bikes. Runs, scores, stars and	Les gemmes gagnent des motos. Parties, scores,
+challenges open the special ones.	étoiles et défis ouvrent les spéciales.
+OK or Back: go on   Home: save and quit	OK ou Retour : continuer   Accueil : sauver et quitter
+Perfect!	Parfait !
+Easy	Facile
+Moderate I	Moyen I
+Moderate II	Moyen II
+Difficult I	Difficile I
+Difficult II	Difficile II
+Extreme	Extrême
+Perfect Double Flip!	Double flip parfait !
+Perfect 720!	720 parfait !
+Flawless 720!	720 impeccable !
+Expert Flipping!	Expert en flip !
+Nailed it!	Bien joué !
+Acing it!	Réussi !
+Double Flip!	Double flip !
+720 Flip!	Flip 720 !
+Nice Flipping!	Superbe flip !
+Daredevil!	Casse-cou !
+Crazy Stunt!	Figure époustouflante !
+Spinin'	Ça tourne
+Thrill-Seeker!	Amateur de sensations fortes !
+Perfect Triple Flip!	Triple flip parfait !
+Flawless Triple Spin!	Triple spin impeccable !
+Flippin' like a Pro!	Un vrai pro du flip !
+Genius Touchdown!	Atterrissage somptueux !
+Supreme 3x 360!	3x 360 suprême !
+Flipmaestro!	Flipmaestro !
+Triple Flip!	Triple flip !
+Great Flipping!	Incroyable flip !
+3x 360!	3x 360 !
+Captain Spin!	Champion du spin !
+Madman!	Fou furieux !
+Flip Freak!	Accro aux flips !
+Perfect Quadruple Flip!	Quadruple flip parfait !
+Ultimate 4x 360!	4x 360 ultime !
+Ace Quadruple Flip!	Formidable quadruple flip !
+Master at Work!	Expert en la matière !
+Epic Flipping!	Flip épique !
+Nailed 4x 360!	4x 360 réussi !
+Quadruple Flip!	Quadruple flip !
+4x 360 Spin!	Spin 4x 360 !
+Like a Boss!	Comme un chef !
+Hotshot!	Quel talent !
+Maniac!	À couper le souffle !
+Perfect Quintuple Flip!	Quintuple flip parfait !
+Are you Human?!	Impossible ?!
+Legendary 5x 360!	5x 360 légendaire !
+The Spin of Legends!	Un spin légendaire !
+Quintuple Flip!	Quintuple flip !
+Insane Flipping!	Flip extraordinaire !
+5 Flips?! Crazzzyyy!	5 flips ?! C'est de la folie !
+Lunatic Spinning!	Spin de folie !
+Godlike Flipping!	Flip divin !
+Ridiculous Flipping!	Frénésie de flips !
+Too many flips to count!	Multitude de flips !
+Officially Dizzy..	La tête qui tourne...
+World Record?!	Record du monde ?!
+Nice Jump!	Superbe saut !
+Big Air!	Saut vertigineux !
+Huge Air!	Cascade monumentale !
+Insane Airtime!	Cascade extraordinaire !
+Smooth!	Les doigts dans le nez !
+Sweet!	De toute beauté !
+Great!	Incroyable !
+Right On!	La classe !
+Aced!	Formidable !
+Wow!	Ouah !
+Front Flip!	Front flip !
+Forward Flip!	Flip avant !

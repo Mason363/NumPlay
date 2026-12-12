@@ -11,6 +11,7 @@
  *
  * The calculator holds the bike and the track near it: static pieces come in and go out as the bike moves (they
  * touch nothing else), moving ones are followed all the time and their bodies made near the bike. */
+#include "../../common/np_text.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -307,7 +308,7 @@ static void landed_texts(rd_run *r, bool perfect) {
     say(r, flip_texts[k - 2][kind][rd_rand(&r->seed) % m], 0);
     r->doubles++;
   } else if (n == 1 && perfect) {
-    say(r, "Perfect!", 0);
+    say(r, T("Perfect!"), 0);
   } else if (n == 1 && b->front_flip) {
     say(r, front_texts[rd_rand(&r->seed) % 2], 0);
   }

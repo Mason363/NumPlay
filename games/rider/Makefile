@@ -21,7 +21,11 @@ GAMESRC ?= $(HOME)/Documents/Assets/gamesrc/rider
 
 SRC = src/main.c src/game.c src/draw.c src/plat_eadk.c $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c
 HEADERS = src/rider.h src/data.h src/plat.h src/phys.h $(L)/gfx.h $(L)/font.h $(L)/np.h ../common/epsilon_app.h \
-  ../common/epsilon_files.h ../common/np_saves.h ../common/np_text.h
+  ../common/epsilon_files.h ../common/np_text.h
+# (in another language, the 12-pixel font's letters of its own texts: lang/xfont.h, tools/lang.py)
+XFONT = $(wildcard lang/xfont.h)
+XFONT_FLAG = $(if $(XFONT),-DNP_XFONT='"$(CURDIR)/$(XFONT)"')
+HEADERS += $(XFONT)
 BOX2D = $(wildcard src/Box2D/*/*.cpp src/Box2D/*/*/*.cpp)
 BOX2D_H = $(wildcard src/Box2D/*/*.h src/Box2D/*/*/*.h)
 PHYS = src/phys.cpp $(BOX2D)
@@ -34,7 +38,7 @@ HOST_ARENA = -DPH_ARENA=163840 -DPH_DEVICE_ARENA=102400 -DB2_BLOCK_HOOK
 CFLAGS = -std=gnu11 $(shell $(NWLINK) eadk-cflags-device) -DPLATFORM_DEVICE=1 -DEPSILON_XL=1 -I$(L) -Isrc
 CFLAGS += -Os -Wall -Wextra -Wno-unused-parameter -fno-math-errno -fsingle-precision-constant
 CFLAGS += -fno-tree-loop-distribute-patterns -flto -fno-fat-lto-objects -fwhole-program -fvisibility=internal
-CFLAGS += -ffunction-sections -fdata-sections $(B2) $(DEVICE_ARENA)
+CFLAGS += -ffunction-sections -fdata-sections $(B2) $(DEVICE_ARENA) $(XFONT_FLAG)
 CXXFLAGS = $(filter-out -std=gnu11 -Os,$(CFLAGS)) -std=gnu++11 -O2 -fno-exceptions -fno-rtti -fno-threadsafe-statics
 CXXFLAGS += -fno-use-cxa-atexit -Wno-unused-but-set-variable -Wno-class-memaccess -Wno-unused-variable
 LDFLAGS = -Wl,--relocatable -nostartfiles --specs=nano.specs
@@ -92,7 +96,7 @@ data:
 
 # on a computer: tests/play.c checks the game and saves pictures
 HOST_SAN = -fsanitize=address,undefined -fno-sanitize-recover=undefined
-HOST_FLAGS = -std=gnu11 -O1 -g -ffp-contract=off -Wall -Wextra -Wno-unused-parameter -DHOST -I$(L) -Isrc $(B2) $(HOST_ARENA) $(HOST_SAN)
+HOST_FLAGS = -std=gnu11 -O1 -g -ffp-contract=off -Wall -Wextra -Wno-unused-parameter -DHOST -I$(L) -Isrc $(B2) $(HOST_ARENA) $(HOST_SAN) $(XFONT_FLAG)
 HOST_CXXFLAGS = -std=gnu++11 -O2 -g -ffp-contract=off -Wall -Wno-unused-parameter -Wno-unused-variable -Wno-unused-but-set-variable \
   -Wno-unused-private-field -DHOST -Isrc -fno-exceptions -fno-rtti $(B2) $(HOST_ARENA) $(HOST_SAN)
 HOST_PHYS = $(patsubst src/%.cpp,build/host/%.o,$(PHYS))

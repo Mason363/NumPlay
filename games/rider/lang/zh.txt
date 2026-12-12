@@ -1,0 +1,170 @@
+# Rider in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py).
+# The game's own words (its zh.json and textIndicators_zh.json: a bike is 自行车, as there)
+New bike!	新自行车！
+Play %X runs	玩%X轮
+Score %X points in total	总共得到%X分
+Make %X flips in total	共完成%X次空翻
+Win a new bike	赢得一辆新自行车
+Score %X+ points %Zx in a row	连续%Z轮游戏中得到%X+分
+Collect %X+ gems %Zx	在%Z轮游戏中收集到%X+颗宝石
+Collect between %X and %Y gems in 1 run	在1轮游戏中收集到%X至%Y颗宝石
+Score between %X and %Y points %Zx in a row	连续%Z轮游戏中得到%X至%Y分
+Make %X+ perfect flips in %Z runs	在%Z轮游戏中完成%X+次完美空翻
+Score %X+ points in 1 run	在1轮游戏中得到%X+分
+Collect %X gems in 1 run	在1轮游戏中收集到%X颗宝石
+Make %X+ flips in %Z runs	在%Z轮游戏中完成%X+次空翻
+Score exactly %X points in 1 run	在一轮游戏中恰好得到%X分
+Collect %X+ gems %Zx in a row	连续%Z轮游戏中收集到%X+颗宝石
+Make %X+ perfect flips in 1 run	在1轮游戏中完成%X+次完美空翻
+Score between %X and %Y points in 1 run	在一轮游戏中得到%X到%Y分
+Collect exactly %X gems %Zx	在%Z轮游戏中刚好收集到%X颗宝石
+Score %X+ points %Zx	在%Z轮游戏中得到%X+分
+Make %X+ flips in 1 run	在1轮游戏中完成%X+次空翻
+Make %X double flips in total	共完成%X次双空翻
+Collect exactly %X gems in 1 run	在1轮游戏中收集到刚好%X颗宝石
+All challenges done	已完成所有挑战
+Challenge bike!	挑战自行车！
+A new bike: %s	新自行车：%s
+New colours!	新主题！
++200 gems	+200 颗宝石
+best %d	纪录 %d
+Level %d	关卡 %d
+Best: %s	最佳成绩：%s
+Hold OK: ride, and flip in the air   Back: pause	按住 OK：骑行，在空中空翻   返回：暂停
+Paused	游戏已暂停
+Resume	继续
+How to play	玩法
+Sure? OK quits	确定？OK 退出
+Quit game	退出游戏
+OK choose   Back resume	OK 选择   返回 继续
+New best!	新纪录！
+Score	分数
+best %d     gems +%d	纪录 %d     宝石 +%d
+Ride again	再骑一次
+Menu	菜单
+OK choose   Back menu	OK 选择   返回 菜单
+Level %d done	关卡%d 完成
+Best time!	最佳成绩！
+best %s	最佳 %s
++%d gems	+%d 颗宝石
+Next	下一关
+Again	重新开始
+Levels	关卡
+OK choose   Back levels	OK 选择   返回 关卡
+Play	开始
+Bikes	自行车
+Colours	主题
+RIDER	RIDER
+Gift: a secret bike	礼物：一辆秘密自行车
+Gift: %d gems	礼物：%d 颗宝石
+Next gift in %u min	%u 分钟后有下一个礼物
+Challenge %d: %s (%d/%d)	挑战%d：%s (%d/%d)
+Up Down choose   OK go   Back quit	上下 选择   OK 确定   返回 退出
+%d / %d stars	%d / %d 颗星
+Finish %d more level to open	再完成%d个关卡以解锁
+Finish %d more levels to open	再完成%d个关卡以解锁
+Arrows choose   Left Right group   OK ride   Back menu	方向键 选择   左右 换组   OK 骑行   返回 菜单
+Common	常规
+Rare	稀有
+Epic	史诗
+Special	特别
+Secret	秘密
+Finish %d challenges (%d)	完成%d个挑战 (%d)
+Play %d runs (%u)	玩%d轮 (%u)
+Score %d in the endless run (best %d)	在无尽模式中得到%d分 (纪录 %d)
+Get %d level stars (%d)	获得%d颗关卡星星 (%d)
+Comes in a gift	来自礼物
+Win it with gems	用宝石赢取
+Win a bike	赢得自行车
+OK: a new bike for %d gems	OK：用%d颗宝石换一辆新自行车
+Riding it	正在骑
+OK: ride it	OK：骑它
+WIN	获胜
+You won	你赢得了
+OK ride it   Back keep looking	OK 骑它   返回 继续看看
+Arrows choose   OK ride or win   Back menu	方向键 选择   OK 骑行或赢取   返回 菜单
+The endless run picks from the ones on	无尽模式从已打开的主题中挑选
+on	开
+off	关
+Opens after %d challenges	完成%d个挑战后解锁
+Arrows choose   OK on/off   Back menu	方向键 选择   OK 开/关   返回 菜单
+Hold OK to ride. The bike speeds up.	按住 OK 骑行，自行车会加速。
+In the air, holding turns it backwards.	在空中按住，车会向后旋转。
+That's a flip. Let go so that it lands	这就是空翻。松开让它
+on both wheels. On its head, it breaks.	双轮着地。头着地就会摔坏。
+Red saws break it too.	红色锯片也会摔坏它。
+Endless run: each landed flip is a point,	无尽模式：每次成功空翻得1分，
+two if both wheels touch down together.	双轮同时着地得2分。
+Levels: reach the end fast for 3 stars.	关卡：快速到达终点得3颗星。
+Each landed flip takes half a second off.	每次成功空翻减少半秒。
+Gems win bikes. Runs, scores, stars and	宝石可以赢取自行车。轮数、分数、星星和
+challenges open the special ones.	挑战可以解锁特别自行车。
+OK or Back: go on   Home: save and quit	OK 或返回：继续   主页：保存并退出
+Perfect!	完美！
+Easy	简单
+Moderate I	中等 I
+Moderate II	中等 II
+Difficult I	困难 I
+Difficult II	困难 II
+Extreme	极限
+Perfect Double Flip!	完美双空翻！
+Perfect 720!	完美720！
+Flawless 720!	无瑕720！
+Expert Flipping!	空翻专家！
+Nailed it!	一级棒！
+Acing it!	搞定！
+Double Flip!	双空翻！
+720 Flip!	720空翻！
+Nice Flipping!	漂亮的空翻！
+Daredevil!	超胆侠！
+Crazy Stunt!	疯狂特技！
+Spinin'	旋转
+Thrill-Seeker!	寻求刺激！
+Perfect Triple Flip!	完美三空翻！
+Flawless Triple Spin!	无暇三旋转！
+Flippin' like a Pro!	职业空翻！
+Genius Touchdown!	天才着陆！
+Supreme 3x 360!	非凡3x 360！
+Flipmaestro!	空翻大师！
+Triple Flip!	三空翻！
+Great Flipping!	漂亮的空翻！
+3x 360!	3x 360！
+Captain Spin!	旋转队长！
+Madman!	狂人！
+Flip Freak!	空翻怪才！
+Perfect Quadruple Flip!	完美的四空翻！
+Ultimate 4x 360!	终极4x 360！
+Ace Quadruple Flip!	一流的四空翻！
+Master at Work!	工作大师！
+Epic Flipping!	史诗级空翻！
+Nailed 4x 360!	漂亮的4x 360！
+Quadruple Flip!	四空翻！
+4x 360 Spin!	4x 360旋转！
+Like a Boss!	气势非凡！
+Hotshot!	高手！
+Maniac!	狂热分子！
+Perfect Quintuple Flip!	完美的五空翻！
+Are you Human?!	你是人类吗？！
+Legendary 5x 360!	传奇5x 360！
+The Spin of Legends!	传奇旋转！
+Quintuple Flip!	五空翻！
+Insane Flipping!	疯狂空翻！
+5 Flips?! Crazzzyyy!	5空翻？！难以置信！
+Lunatic Spinning!	癫狂旋转！
+Godlike Flipping!	神一般的空翻！
+Ridiculous Flipping!	难以置信的空翻！
+Too many flips to count!	空翻太多，根本数不过来！
+Officially Dizzy..	令人眩晕...
+World Record?!	世界纪录？！
+Nice Jump!	跳得漂亮！
+Big Air!	大跳！
+Huge Air!	超级腾空！
+Insane Airtime!	疯狂腾空！
+Smooth!	漂亮！
+Sweet!	精彩！
+Great!	超赞！
+Right On!	厉害！
+Aced!	一流！
+Wow!	哇！
+Front Flip!	前空翻！
+Forward Flip!	向前空翻！

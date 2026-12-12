@@ -164,3 +164,6 @@ Based on Jetpack Joyride by Halfbrick	改编自 Halfbrick 的 Jetpack Joyride
 Hill Climb Racing	Hill Climb Racing
 Drive up, don't flip	往上开，别翻车
 Based on Hill Climb Racing by Fingersoft	改编自 Fingersoft 的 Hill Climb Racing
+Rider	Rider
+Ride, flip, land on both wheels	骑行、空翻、双轮着地
+Inspired by Rider by Ketchapp	灵感来自 Ketchapp 的 Rider
