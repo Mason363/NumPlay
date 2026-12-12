@@ -21,7 +21,7 @@ GAMESRC ?= $(HOME)/Documents/Assets/gamesrc/flappydunk
 HOT = src/game.c src/draw.c
 COLD = src/main.c src/data.c src/plat_eadk.c $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c $(L)/icons.c
 HEADERS = src/fd.h src/data.h src/draw.h src/plat.h $(L)/gfx.h $(L)/font.h $(L)/np.h ../common/epsilon_app.h \
-  ../common/epsilon_files.h
+  ../common/epsilon_files.h ../common/np_saves.h
 
 CFLAGS = -std=gnu11 $(shell $(NWLINK) eadk-cflags-device) -DPLATFORM_DEVICE=1 -DEPSILON_XL=1 -I$(L) -Isrc
 CFLAGS += -Wall -Wextra -Wno-unused-parameter -fno-math-errno -fsingle-precision-constant

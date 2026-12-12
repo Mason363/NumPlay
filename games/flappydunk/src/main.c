@@ -12,6 +12,7 @@
 #include "fd.h"
 #include "gfx.h"
 #include "plat.h"
+#include "../../common/np_saves.h"
 
 #define SAVE_NAME "flappydunk.sav"
 #define COPY_NAME "flappydunk_saves.py"
@@ -123,66 +124,26 @@ static bool save_ok(const save_t *s) {
     if (s->equip[k] >= kind_count[k]) return false;
   return true;
 }
-static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-static const char copy_head[] = "#>" SAVE_NAME ":";
 static void save(void) {
   sv.magic = SAVE_MAGIC, sv.version = SAVE_VERSION, sv.size = sizeof sv;
   sv.sum = fnv(&sv, offsetof(save_t, sum));
-  plat_save(SAVE_NAME, &sv, sizeof sv);
-  /* a copy in a Python script, the only files the installer keeps: a zero first (a script's status), the
-     save in base64 on a comment line, a zero at the end */
-  static uint8_t o[1 + sizeof copy_head + (sizeof(save_t) + 2) / 3 * 4 + 2];
-  uint8_t *p = o;
-  const uint8_t *d = (const uint8_t *)&sv;
-  *p++ = 0;
-  memcpy(p, copy_head, sizeof copy_head - 1), p += sizeof copy_head - 1;
-  for (uint32_t i = 0; i < sizeof sv; i += 3, p += 4) {
-    uint32_t left = sizeof sv - i, v = (uint32_t)d[i] << 16 | (left > 1 ? (uint32_t)d[i + 1] << 8 : 0) | (left > 2 ? d[i + 2] : 0);
-    p[0] = (uint8_t)b64[v >> 18 & 63];
-    p[1] = (uint8_t)b64[v >> 12 & 63];
-    p[2] = left > 1 ? (uint8_t)b64[v >> 6 & 63] : '=';
-    p[3] = left > 2 ? (uint8_t)b64[v & 63] : '=';
-  }
-  *p++ = '\n';
-  *p++ = 0;
-  plat_save(COPY_NAME, o, (uint32_t)(p - o));
-}
-static int b64v(uint8_t c) {
-  for (int i = 0; i < 64; i++)
-    if ((uint8_t)b64[i] == c) return i;
-  return c == '=' ? 0 : -1;
-}
-static bool copy_read(save_t *out) {
-  uint32_t n;
-  const uint8_t *c = plat_load(COPY_NAME, &n);
-  const uint32_t hl = sizeof "#>" SAVE_NAME ":" - 1;
-  if (!c) return false;
-  for (uint32_t i = 0; i + hl <= n; i++) {
-    if (memcmp(c + i, "#>" SAVE_NAME ":", hl)) continue;
-    const uint8_t *l = c + i + hl;
-    uint32_t m = 0;
-    while (i + hl + m < n && l[m] != '\n' && l[m] && b64v(l[m]) >= 0) m++;
-    if (m != (sizeof(save_t) + 2) / 3 * 4) return false;
-    static uint8_t buf[(sizeof(save_t) + 2) / 3 * 3];
-    for (uint32_t k = 0; k < m; k += 4) {
-      uint32_t w = (uint32_t)(b64v(l[k]) << 18 | b64v(l[k + 1]) << 12 | b64v(l[k + 2]) << 6 | b64v(l[k + 3]));
-      buf[k / 4 * 3] = (uint8_t)(w >> 16), buf[k / 4 * 3 + 1] = (uint8_t)(w >> 8), buf[k / 4 * 3 + 2] = (uint8_t)w;
-    }
-    memcpy(out, buf, sizeof *out);
-    return save_ok(out);
-  }
-  return false;
+  /* a line of a Python script, the only files the installer keeps (games/common/np_saves.h) */
+  np_save_write(COPY_NAME, SAVE_NAME, &sv, sizeof sv);
 }
 /* the first Flappy Dunk of NumPlay's save (200 bytes: 'F', version 1, flags, ball, a sum of the words after it,
    then best, swishes, games, best swish streak and a run): its records carry over, and its balls' goals unlock
    the original's balls that have them */
-static bool migrate(const uint8_t *d, uint32_t n) {
+static bool old_ok(const uint8_t *d, uint32_t n) {
   if (n != 200 || d[0] != 'F' || d[1] != 1) return false;
   uint32_t w[50];
   memcpy(w, d, sizeof w);
   uint32_t h = 0x811C9DC5u;
   for (int i = 2; i < 50; i++) h = (h ^ w[i]) * 0x01000193u;
-  if (h != w[1]) return false;
+  return h == w[1];
+}
+static void migrate(const uint8_t *d) {
+  uint32_t w[50];
+  memcpy(w, d, sizeof w);
   sv.best = w[2], sv.swishes = w[3], sv.games = w[4];
   if (w[5] + 1 >= 4) bit_set(sv.unlocked, 2);   /* a swish x4: the purple ball */
   if (w[5] + 1 >= 10) bit_set(sv.unlocked, 6);  /* x10: the pink one */
@@ -191,22 +152,18 @@ static bool migrate(const uint8_t *d, uint32_t n) {
   /* the ball it had on: Watermelon (best 20), Ocean (50), Candy (10 in a row), Gold (125) */
   static const uint8_t to[6] = {0, 3, 10, 6, 13, 0};
   if (d[3] < 6) sv.equip[K_BALL] = to[d[3]];
-  return true;
 }
+_Static_assert(sizeof(save_t) != 200, "the save and the first one told apart by their sizes");
+static bool file_ok(const void *d, uint32_t n) { return n == sizeof(save_t) ? save_ok(d) : old_ok(d, n); }
 static void load(void) {
-  uint32_t n;
-  const uint8_t *d = plat_load(SAVE_NAME, &n);
-  static save_t t;
+  static union {
+    save_t s;
+    uint8_t old[200];
+  } t;
   memset(&sv, 0, sizeof sv);
-  if (d && n == sizeof t) {
-    memcpy(&t, d, sizeof t);
-    if (save_ok(&t)) {
-      sv = t;
-      return;
-    }
-  }
-  if (d && migrate(d, n)) return;
-  if (copy_read(&t)) sv = t;
+  int32_t n = np_save_load(COPY_NAME, SAVE_NAME, &t, sizeof t, file_ok);
+  if (n == sizeof(save_t)) sv = t.s;
+  else if (n == 200) migrate(t.old);
 }
 
 /* ---------------------------------------------------------------- goals */

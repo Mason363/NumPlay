@@ -55,10 +55,15 @@ const uint8_t *plat_load(const char *name, uint32_t *len) {
   return 0;
 }
 static void files_clear(void) { memset(files, 0, sizeof files); }
-static void file_drop(const char *name) {
+bool plat_remove(const char *name) {
   for (int i = 0; i < 4; i++)
     if (files[i].on && !strcmp(files[i].name, name)) files[i].on = false;
+  return true;
 }
+#define file_drop plat_remove
+#define NP_SAVES_IMPL
+#define NP_SAVES_PLAT
+#include "../../common/np_saves.h"
 static uint8_t *file_of(const char *name, uint32_t *len) {
   for (int i = 0; i < 4; i++)
     if (files[i].on && !strcmp(files[i].name, name)) return *len = files[i].len, files[i].data;
@@ -253,32 +258,33 @@ static uint32_t ok_then_bot(void) {
   return 0;
 }
 static void test_app(void) {
-  /* first run: How to play, then a bot's endless run, Home: the best and the games saved, the copy too */
+  /* first run: How to play, then a bot's endless run, Home: the best and the games saved, a line of the script */
   files_clear();
   memset(&sv, 0, sizeof sv);
   run_app(ok_then_bot, 900);
   uint32_t n;
-  const uint8_t *d = file_of(SAVE_NAME, &n);
-  CHECK(d && n == sizeof(save_t), "no save");
   save_t s0;
-  memcpy(&s0, d, sizeof s0);
+  CHECK(np_save_read(COPY_NAME, SAVE_NAME, &s0, sizeof s0) == sizeof s0 && !file_of(SAVE_NAME, &n), "no save");
   CHECK(save_ok(&s0) && s0.games >= 1 && s0.best >= 1 && (s0.flags & 1), "save: games %u best %u", s0.games, s0.best);
   const uint8_t *c = file_of(COPY_NAME, &n);
-  CHECK(c && c[0] == 0 && c[n - 1] == 0 && !memchr(c + 1, 0, n - 2), "the copy isn't a script ending with a zero");
-  /* the save lost, the copy left: it comes back */
-  file_drop(SAVE_NAME);
+  CHECK(c && c[0] == 0 && c[n - 1] == 0 && !memchr(c + 1, 0, n - 2), "the script doesn't end with a zero");
+  /* an older version's file: read, then taken in */
+  file_drop(COPY_NAME);
+  plat_save(SAVE_NAME, &s0, sizeof s0);
   memset(&sv, 0, sizeof sv);
   load();
-  CHECK(sv.best == s0.best && sv.games == s0.games, "from the copy: best %u", sv.best);
-  /* a damaged save, no copy: afresh, no crash */
-  d = file_of(SAVE_NAME, &n);
-  file_drop(COPY_NAME);
-  save();
-  uint8_t *dd = file_of(SAVE_NAME, &n);
-  dd[20] ^= 0x55;
-  file_drop(COPY_NAME);
+  CHECK(sv.best == s0.best && sv.games == s0.games && !file_of(SAVE_NAME, &n), "an older version's file: best %u", sv.best);
+  /* a damaged file of its own: the line read; a damaged line alone: afresh, no crash */
+  save_t bad = s0;
+  ((uint8_t *)&bad)[20] ^= 0x55;
+  plat_save(SAVE_NAME, &bad, sizeof bad);
+  memset(&sv, 0, sizeof sv);
   load();
-  CHECK(sv.best == 0 && sv.games == 0, "a damaged save kept");
+  CHECK(sv.best == s0.best && sv.games == s0.games, "a damaged file: the line read");
+  file_drop(SAVE_NAME);
+  CHECK(np_save_damage(COPY_NAME, SAVE_NAME), "a line damaged");
+  load();
+  CHECK(sv.best == 0 && sv.games == 0, "a damaged line kept");
   /* the first version's save (200 bytes): best 57, 140 swishes, 33 games, 9 swishes in a row, the Ocean ball */
   files_clear();
   uint32_t w[50] = {0};
@@ -290,9 +296,7 @@ static void test_app(void) {
   w[1] = hh;
   plat_save(SAVE_NAME, w, 200);
   run_app(0, 40);
-  d = file_of(SAVE_NAME, &n);
-  memcpy(&s0, d, sizeof s0);
-  CHECK(n == sizeof(save_t) && save_ok(&s0) && s0.best == 57 && s0.swishes == 140 && s0.games == 33,
+  CHECK(np_save_read(COPY_NAME, SAVE_NAME, &s0, sizeof s0) == sizeof s0 && save_ok(&s0) && s0.best == 57 && s0.swishes == 140 && s0.games == 33,
         "migrated: best %u swishes %u games %u", s0.best, s0.swishes, s0.games);
   CHECK(bit(s0.unlocked, 3) && bit(s0.unlocked, 10) && bit(s0.unlocked, 6) && bit(s0.unlocked, kind_first[K_HOOP] + 5) &&
             !bit(s0.unlocked, 13) && s0.equip[K_BALL] == 10,
