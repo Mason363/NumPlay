@@ -1,6 +1,7 @@
 /* NumPico: PICO-8 carts on the calculator.
  *
- * The carts come in a table in flash, np_carts (tools/p8cart.py, or NumPlay Studio), read in place.
+ * The carts come in a table in flash, np_carts (tools/p8cart.py, or NumPlay Studio), read in place; on the other
+ * targets, also from a folder (carts_port.c).
  * One cart starts at once; with several, a list shows them with their labels. A cart plays with the
  * keys written at the left of its picture (pico.c runs it); its errors, and a cart too big for the
  * calculator's memory, say so in plain words. Home quits from anywhere.
@@ -12,6 +13,10 @@
 #include "heap.h"
 #include "pico.h"
 #include "plat.h"
+#ifdef NP_PORT
+#include "cartfile.h"
+#include "np_port.h"
+#endif
 
 #if PLATFORM_DEVICE
 /* the carts: np_carts (weak: a NumPlay with no carts has none), up to the end of NumPico's block of
@@ -168,12 +173,22 @@ static void blank_scene(void *ctx) {
   gfx_fill(0, gfx_y0, SCREEN_W, gfx_y1 - gfx_y0, BLACK);
 }
 
-static void none_scene(void *ctx) {
+static void title_scene(void *ctx) {
   blank_scene(ctx);
   ptext(14, 12, "numpico", WHITE, 2);
+}
+
+static void none_scene(void *ctx) {
+  title_scene(ctx);
   ptext(14, 70, "no carts yet", WHITE, 2);
-#ifdef NP_PORT /* (another target: the carts are built in, CARTS in the Makefile) */
-  paragraph(14, 100, 292, "build numpico with your .p8 and .p8.png carts: make port carts=\"...\"", GREY, 2);
+#ifdef NP_PORT /* (another target: the carts are files in a folder) */
+  if (!strcmp(np_target(), "nspire")) {
+    paragraph(14, 100, 292, "copy your .p8 and .p8.png carts to a folder named numpico in my documents, with .tns at "
+              "the end of their names.", GREY, 2);
+  } else {
+    paragraph(14, 100, 292, "add your .p8 and .p8.png carts to", GREY, 2);
+    paragraph(14, 132, 292, carts_port_folder(), WHITE, 2);
+  }
 #else
   paragraph(14, 100, 292, "add your .p8 and .p8.png carts in numplay studio.", GREY, 2);
 #endif
@@ -270,6 +285,13 @@ static int play(int i) {
   }
 }
 
+static int quit(void) {
+#ifdef NP_PORT
+  carts_port_free();
+#endif
+  return plat_end();
+}
+
 int numpico_main(void) {
   uint8_t extra[PICO_EXTRA] __attribute__((aligned(8)));
   pico_extra = extra;
@@ -278,16 +300,24 @@ int numpico_main(void) {
   cfg_load();
   int n = carts_read(np_carts, np_carts ? TABLE_LIMIT : 0, pico_carts, P8_MAX_CARTS);
   pico_ncarts = n > 0 ? n : 0;
+#ifdef NP_PORT /* (the list's title while the carts are read) */
+  gfx_render(title_scene, NULL, 0, 240);
+  plat_sleep(0);
+  uint32_t size;
+  const uint8_t *more = carts_port_table(&size);
+  n = carts_read(more, size, pico_carts + pico_ncarts, P8_MAX_CARTS - pico_ncarts);
+  if (n > 0) pico_ncarts += n;
+#endif
   held = plat_keys();
   if (!pico_ncarts) {
     gfx_render(none_scene, NULL, 0, 240);
     while (!(hits() & PK_HOME)) plat_sleep(20);
-    return plat_end();
+    return quit();
   }
   alone = pico_ncarts == 1;
   if (alone) {
     play(0);
-    return plat_end();
+    return quit();
   }
   sel = cfg.sel < pico_ncarts ? cfg.sel : 0;
   list_draw();
@@ -312,7 +342,7 @@ int numpico_main(void) {
   }
   cfg.sel = (uint8_t)sel;
   cfg_save();
-  return plat_end();
+  return quit();
 }
 
 #if PLATFORM_DEVICE || defined(NP_PORT)

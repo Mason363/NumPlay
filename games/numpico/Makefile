@@ -87,13 +87,15 @@ clean:
 HOST_FLAGS = -std=gnu11 -O1 -g -Wall -Wno-unused-parameter -Wno-unused-function -Wno-deprecated-declarations -DHOST \
   -I$(L) -Isrc -Isrc/femto8 -Isrc/femto8/lua -fsanitize=address,undefined -fno-sanitize=shift-base \
   -fno-sanitize-recover=undefined
-HOST_SRC = tests/host.c src/main.c src/carts.c $(CORE_SRC) $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c
+HOST_SRC = tests/host.c src/main.c src/carts.c src/cartfile.c $(CORE_SRC) $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c \
+  $(L)/inflate.c
 build/host: $(HOST_SRC) $(HEADERS)
 	$(Q) mkdir -p build
 	$(Q) cc $(HOST_FLAGS) $(HOST_SRC) -lm -o $@
 	@echo "HOST    $@"
 test: build/host
 	$(Q) $(PYTHON) -I tests/test_p8cart.py
+	$(Q) $(PYTHON) tests/test_cartfile.py build/host $(TEST_CARTS)
 	$(Q) $(PYTHON) tests/test_carts.py build/host $(TEST_CARTS)
 
 # the carts in TEST_CARTS on the emulator, one at a time (PERF_CART): frames a second, Lua's memory at its most
@@ -104,10 +106,12 @@ $(BUILD_DIR)/perf.nwa: $(OBJ) $(BUILD_DIR)/icon.o $(BUILD_DIR)/perf-carts.o src/
 perf: $(OBJ)
 	$(Q) NWLINK="$(NWLINK)" $(PYTHON) tests/perf.py $(TEST_CARTS)
 
-# the other targets (platform/port.mk): make port TARGET=sdl, web, nspire, ti84ce
+# the other targets (platform/port.mk): make port TARGET=sdl or nspire. The carts are those in CARTS, and the files in
+# a folder (src/carts_port.c)
 PORT_ID = numpico
 PORT_NAME = NumPico
-PORT_SRC = $(CORE_SRC) src/main.c src/carts.c src/plat_eadk.c $(L)/gfx.c $(L)/xfont.c $(PORT_OUT)/carts.c
+PORT_SRC = $(CORE_SRC) src/main.c src/carts.c src/cartfile.c src/carts_port.c src/plat_eadk.c $(L)/gfx.c $(L)/xfont.c \
+  $(L)/inflate.c $(PORT_OUT)/carts.c
 # (Lua's headers for quoted includes only, and its functions renamed there: the TI-Nspire has a Lua of its own)
 PORT_FLAGS = -DEPSILON_XL=1 -DNDEBUG -I$(L) -Isrc -Isrc/femto8 -iquote src/femto8/lua \
   $(if $(filter nspire,$(TARGET)),-include src/nspire_lua.h)

@@ -35,7 +35,19 @@ void np_push(int x, int y, int w, int h, const color_t *px) { plat_push(x, y, w,
 bool plat_save(const char *name, const void *data, uint32_t len) { return ef_write(name, data, len); }
 const uint8_t *plat_load(const char *name, uint32_t *len) { return ef_read(name, len); }
 uint32_t plat_random(void) { return eadk_random(); }
+#ifdef NP_PORT /* (Lua gets PICO-8's own 2 MB, where the target has them) */
+#include <stdlib.h>
+#define LUA_RAM (2u << 20)
+static uint8_t *lua_ram;
+#endif
 void plat_heap(uint8_t **start, uint8_t **end) {
+#ifdef NP_PORT
+  if (!lua_ram) lua_ram = malloc(LUA_RAM);
+  if (lua_ram) {
+    *start = lua_ram, *end = lua_ram + LUA_RAM;
+    return;
+  }
+#endif
   extern char _heap_start[], _heap_end[];
   *start = (uint8_t *)_heap_start, *end = (uint8_t *)_heap_end;
 }
@@ -47,4 +59,10 @@ void *_sbrk(ptrdiff_t incr) {
 }
 #endif
 void plat_begin(void) { np_app_begin(); }
-int plat_end(void) { return np_app_end(); }
+int plat_end(void) {
+#ifdef NP_PORT
+  free(lua_ram);
+  lua_ram = NULL;
+#endif
+  return np_app_end();
+}
