@@ -80,7 +80,7 @@ void game_level_exit(int mode) {
 void game_autosave(void) {
   if (!g_in_level) return;
   g_save.has_session = g_session.in_area;
-  save_write_quick();
+  save_write();
 }
 
 /* Home: the run is kept (Save & Quit) */

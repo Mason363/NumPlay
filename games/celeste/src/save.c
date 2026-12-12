@@ -3,11 +3,14 @@
 #endif
 /* The save file: Celeste's SaveData (strawberries, hearts, deaths and times of
  * every chapter side) with the Session being played inside it, so leaving
- * with Home keeps the run like the game's Save & Quit. One storage record. */
+ * with Home keeps the run like the game's Save & Quit. A line of a Python script, celeste_saves.py
+ * (games/common/np_saves.h): installing apps from the NumWorks website keeps only scripts. */
 #include "level.h"
 #include "player.h"
+#include "../../common/np_saves.h"
 
 #define SAVE_NAME "celeste.sav"
+#define COPY_NAME "celeste_saves.py"
 #define SAVE_MAGIC 0x43454C53u   /* "CELS" */
 #define SAVE_VERSION 3
 /* 1.6.0's saves (version 1) and those before 1.15.1 (version 2, without bind2): the same up to their checksum, at
@@ -18,26 +21,24 @@
 
 SaveData g_save;
 
-static uint32_t checksum(uint32_t n) {   /* of the first n bytes */
-  const uint8_t *p = (const uint8_t *)&g_save;
+static uint32_t checksum(const void *d, uint32_t n) {   /* of the first n bytes */
+  const uint8_t *p = d;
   uint32_t h = 2166136261u;
   for (uint32_t i = 0; i < n; i++) h = (h ^ p[i]) * 16777619u;
   return h;
 }
-/* g_save's first n bytes hold a save of this version or 1.6.0's: true if it is whole (then it is of this version, what
- * 1.6.0 had not zero) */
-static bool whole(uint32_t n) {
-  uint8_t *b = (uint8_t *)&g_save;
-  uint32_t at = n == sizeof g_save ? offsetof(SaveData, checksum) : n == V2_SIZE ? V2_SIZE - 4 : n == V1_SIZE ? V1_CHECKSUM : 0, ck;
-  if (!at || g_save.magic != SAVE_MAGIC || g_save.size != n ||
-      g_save.version != (n == V1_SIZE ? 1 : n == V2_SIZE ? 2 : SAVE_VERSION))
+/* where the checksum of a save of n bytes is: this version's, or an older one's (0: none is that long) */
+static uint32_t checksum_at(uint32_t n) {
+  return n == sizeof g_save ? offsetof(SaveData, checksum) : n == V2_SIZE ? V2_SIZE - 4 : n == V1_SIZE ? V1_CHECKSUM : 0;
+}
+/* a save of this version or an older one: true if it is whole */
+static bool whole(const void *d, uint32_t n) {
+  const SaveData *s = d;
+  uint32_t at = checksum_at(n), ck;
+  if (!at || s->magic != SAVE_MAGIC || s->size != n || s->version != (n == V1_SIZE ? 1 : n == V2_SIZE ? 2 : SAVE_VERSION))
     return false;
-  memcpy(&ck, b + at, 4);
-  if (ck != checksum(at)) return false;
-  memset(b + at, 0, sizeof g_save - at);
-  g_save.version = SAVE_VERSION;
-  g_save.size = sizeof g_save;
-  return true;
+  memcpy(&ck, (const uint8_t *)d + at, 4);
+  return ck == checksum(d, at);
 }
 
 static void save_new(void) {
@@ -55,71 +56,16 @@ void save_keep_binds(void) {   /* g_bind into the save (written with the next sa
   memcpy(g_save.bind2, g_bind + 4, 5);
 }
 
-/* The copy: installing apps from the NumWorks website keeps only Python scripts, so the save is
- * also kept in one, as a comment line "#>celeste.sav:base64" (the way NumPlay keeps its games'
- * saves), and comes back from it when the save itself is gone. */
-#define COPY_NAME "celeste_saves.py"
-static const char copy_head[] = "";
-static const char tag[] = "#>" SAVE_NAME ":";
-static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-static void save_copy(void) {
-  const uint8_t *d = (const uint8_t *)&g_save;
-  uint32_t n = sizeof g_save, cap, total = 1 + (sizeof copy_head - 1) + (sizeof tag - 1) + (n + 2) / 3 * 4 + 2;
-  uint8_t *o = res_scratch(total, &cap), *p = o;
-  if (cap < total) return;
-  *p++ = 0;   /* the script's status byte: not imported */
-  memcpy(p, copy_head, sizeof copy_head - 1), p += sizeof copy_head - 1;
-  memcpy(p, tag, sizeof tag - 1), p += sizeof tag - 1;
-  for (uint32_t i = 0; i < n; i += 3, p += 4) {
-    uint32_t left = n - i, v = (uint32_t)d[i] << 16 | (left > 1 ? d[i + 1] << 8 : 0) | (left > 2 ? d[i + 2] : 0);
-    p[0] = (uint8_t)b64[v >> 18 & 63];
-    p[1] = (uint8_t)b64[v >> 12 & 63];
-    p[2] = left > 1 ? (uint8_t)b64[v >> 6 & 63] : '=';
-    p[3] = left > 2 ? (uint8_t)b64[v & 63] : '=';
-  }
-  *p++ = '\n';
-  *p++ = 0;
-  plat_save(COPY_NAME, o, (uint32_t)(p - o));
-}
-static int b64_value(uint8_t c) {
-  for (int i = 0; i < 64; i++)
-    if ((uint8_t)b64[i] == c) return i;
-  return -1;
-}
-/* the save from the copy (after the app was installed again): true if it was there and whole */
-static bool restore_copy(void) {
-  uint32_t n;
-  const uint8_t *c = plat_load(COPY_NAME, &n), *l = NULL;
-  if (!c) return false;
-  for (uint32_t i = 0; i + sizeof tag - 1 <= n; i++)
-    if (!memcmp(c + i, tag, sizeof tag - 1)) {
-      l = c + i + sizeof tag - 1;
-      break;
-    }
-  if (!l) return false;
-  uint32_t len = 0, o = 0;
-  while (l + len < c + n && l[len] != '\n' && l[len]) len++;
-  if (!len || len % 4) return false;
-  uint32_t size = len / 4 * 3 - (l[len - 1] == '=') - (l[len - 2] == '=');
-  if (size > sizeof g_save) return false;
-  uint8_t *out = (uint8_t *)&g_save;
-  memset(out, 0, sizeof g_save);
-  for (uint32_t i = 0; i < len; i += 4) {
-    int v[4];
-    for (int k = 0; k < 4; k++) v[k] = l[i + k] == '=' ? 0 : b64_value(l[i + k]);
-    if (v[0] < 0 || v[1] < 0 || v[2] < 0 || v[3] < 0) return false;
-    uint32_t w = (uint32_t)(v[0] << 18 | v[1] << 12 | v[2] << 6 | v[3]);
-    for (int k = 0; k < 3 && o < size; k++) out[o++] = (uint8_t)(w >> (16 - 8 * k));
-  }
-  return whole(size);
-}
-
 void save_load(void) {
-  uint32_t len = 0;
-  const uint8_t *p = plat_load(SAVE_NAME, &len);
-  memset(&g_save, 0, sizeof g_save);
-  if (p && len <= sizeof g_save) memcpy(&g_save, p, len);   /* the record is not aligned: copy it */
-  if (!(p && whole(len)) && !restore_copy()) save_new();
+  int32_t n = np_save_load(COPY_NAME, SAVE_NAME, &g_save, sizeof g_save, whole);
+  if (n > 0) { /* an older version's: what it had not, zero */
+    uint32_t at = checksum_at((uint32_t)n);
+    memset((uint8_t *)&g_save + at, 0, sizeof g_save - at);
+    g_save.version = SAVE_VERSION;
+    g_save.size = sizeof g_save;
+  } else {
+    save_new();
+  }
   if (g_save.cheat_mode) g_save.unlocked_areas = AREAS - 1;   /* SaveData.AfterInitialize: MaxArea */
   if (!g_save.binds_set) {   /* 1.6.0's keys: what was on backspace (pause now) goes to Back, as the defaults did */
     for (int a = 0; a < 4; a++)
@@ -133,16 +79,8 @@ void save_load(void) {
 }
 
 bool save_write(void) {
-  bool ok = save_write_quick();
-  save_copy();
-  return ok;
-}
-
-/* the save alone, without its copy: while a chapter is played (its room in the cache would push out what the room
- * uses); the copy is written again at the chapter's end and on leaving */
-bool save_write_quick(void) {
-  g_save.checksum = checksum(offsetof(SaveData, checksum));
-  return plat_save(SAVE_NAME, &g_save, sizeof g_save);
+  g_save.checksum = checksum(&g_save, offsetof(SaveData, checksum));
+  return np_save_write(COPY_NAME, SAVE_NAME, &g_save, sizeof g_save);
 }
 
 ModeStats *save_mode(void) { return &g_save.modes[g_session.area][g_session.mode]; }

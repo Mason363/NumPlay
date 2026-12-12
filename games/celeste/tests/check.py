@@ -14,6 +14,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))
+import np_saves  # noqa: E402
+
 PLAY = sys.argv[1] if len(sys.argv) > 1 else "build/play"
 DATA = sys.argv[2] if len(sys.argv) > 2 else "src/data.bin"
 QUICK = "--quick" in sys.argv
@@ -56,17 +59,20 @@ check(s and s[1] == 0 and s[4] > 100, f"the menus did not start the Prologue: {s
 
 # Home saves and leaves; Climb then shows Continue, which carries on the same run
 out = run([], 700, MENU_TO_PLAY + ",600-601:h", saves=d, what="Home in the Prologue")
-check(os.path.exists(d + "/celeste.sav") and os.path.exists(d + "/celeste_saves.py"), "Home did not save")
+check(not os.path.exists(d + "/celeste.sav") and "celeste.sav" in np_saves.lines(d + "/celeste_saves.py"),
+      "Home did not save a line of celeste_saves.py")
 t0 = session(out)[4] if session(out) else 0
 out = run([], 300, "40-41:o,100-101:o,160-161:o", saves=d, what="Continue after Home")
 s = session(out)
 check(s and s[4] > t0, f"Continue did not carry on the run ({t0} frames before): {s}")
 
-# the copy in the Python script brings the save back when it is gone
-os.remove(d + "/celeste.sav")
-out = run([], 10, saves=d, what="the save from its copy")
+# an older version's file: read, taken in
+line = np_saves.lines(d + "/celeste_saves.py")["celeste.sav"]
+os.remove(d + "/celeste_saves.py")
+open(d + "/celeste.sav", "wb").write(line)
+out = run([], 10, saves=d, what="an older version's file")
 s2 = session(out)
-check(s2 and s2[4] >= t0, f"the save did not come back from celeste_saves.py: {s2}")
+check(s2 and s2[4] >= t0 and not os.path.exists(d + "/celeste.sav"), f"an older version's file not taken in: {s2}")
 shutil.rmtree(d, ignore_errors=True)
 
 # a 1.6.0 save: its keys on backspace (pause now) go to Back, as its defaults (dash and talk on backspace) did
@@ -94,7 +100,7 @@ for old, new in (([4, 17, 16, 17], "4 5 16 5"), ([17, 16, 4, 29], "5 16 4 29")):
 d = tempfile.mkdtemp(prefix="celeste_check_")
 run(["--chapter", "0", "--room", "-1", "--nowipe"], 400,
     "20-21:l,30-31:r,40-41:n,50-51:g,60-61:u,70-71:u,80-81:d,90-91:l,100-101:g,110-111:o", saves=d, what="the cheat code")
-sav = open(d + "/celeste.sav", "rb").read() if os.path.exists(d + "/celeste.sav") else b""
+sav = np_saves.lines(d + "/celeste_saves.py").get("celeste.sav", b"") if os.path.exists(d + "/celeste_saves.py") else b""
 check(len(sav) == 1688 and sav[1672] == 1 and sav[1066] == 10, "the cheat code did not turn cheat mode on")
 
 # a save from before 1.15.1 (version 2, without pause and the moves' keys): its keys stay, pause and the moves get
