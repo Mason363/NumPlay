@@ -6,8 +6,8 @@
  *   CE_BLEND_ASM   the body of a naked void f(color_t *p, unsigned n, const uint8_t *tables): n pixels (1..255, 0 for
  *                  256) at p mixed with one colour, through tables ce_tables made (several times faster)
  *   ce_tables(m, c, t)   those tables at m (CE_TABLES bytes, 256-aligned) for colour c and level t
- *   CE_RECT_ASM    the body of a naked void f(color_t *p, unsigned w, unsigned h, color_t c): h rows (1..255) of w
- *                  pixels (2..320) of c, a screen's width apart
+ *   CE_RECT_ASM    the body of a naked void f(color_t *p, unsigned w, unsigned h, color_t c, unsigned pitch): h rows
+ *                  (1..255) of w pixels (2..320) of c, pitch pixels apart
  *   CE_PATTERN_ASM the body of a naked void f(color_t *p, unsigned w, unsigned h, const color_t *pat, unsigned s):
  *                  h rows (1..255) of w pixels (4..320), a screen's width apart, row j the 4 colours at pat + 4 j over
  *                  and over from colour s (0..3) on
@@ -169,6 +169,9 @@ enum { CE_T_R = 0, CE_T_B = 256, CE_T_GHI = 512, CE_T_GLO = 768, CE_T_GH = 1024,
   "ld ix, (iy + 6)\n" \
   "dec ix\n" \
   "add ix, ix\n"          /* the bytes after a row's first pixel */ \
+  "ld hl, (iy + 15)\n" \
+  "add hl, hl\n" \
+  "ld (iy + 15), hl\n"     /* (the pitch in bytes) */ \
   "ld a, (iy + 9)\n" \
   "ld de, (iy + 3)\n" \
   "1:\n" \
@@ -185,7 +188,7 @@ enum { CE_T_R = 0, CE_T_B = 256, CE_T_GHI = 512, CE_T_GLO = 768, CE_T_GH = 1024,
   "lea bc, ix + 0\n" \
   "ldir\n"                /* (the first pixel, copied along) */ \
   "pop hl\n" \
-  "ld de, 640\n" \
+  "ld de, (iy + 15)\n" \
   "add hl, de\n" \
   "ex de, hl\n" \
   "dec a\n" \

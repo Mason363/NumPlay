@@ -34,7 +34,10 @@ static uint8_t mix_next;
 
 __attribute__((naked)) static void ce_blend(color_t *p, unsigned n, const uint8_t *t) { __asm__(CE_BLEND_ASM); }
 /* rows of one colour (w 2 and more), rows of a pattern of 4 (w 4 and more): ce_draw.h */
-__attribute__((naked)) static void ce_rect(color_t *p, unsigned w, unsigned h, color_t c) { __asm__(CE_RECT_ASM); }
+__attribute__((naked)) static void ce_rows(color_t *p, unsigned w, unsigned h, color_t c, unsigned pitch) {
+  __asm__(CE_RECT_ASM);
+}
+#define ce_rect(p, w, h, c) ce_rows(p, w, h, c, SCREEN_W)
 __attribute__((naked)) static void ce_pattern(color_t *p, unsigned w, unsigned h, const color_t *pat, unsigned s) {
   __asm__(CE_PATTERN_ASM);
 }

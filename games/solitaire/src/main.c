@@ -93,8 +93,10 @@ static int max(int a, int b) { return a > b ? a : b; }
 /* f over b; a from 0 (all b) to 32 (all f) */
 #ifdef __TICE__ /* the TI-84 Plus CE: its own mixing (the same colours) */
 #include "../../../platform/ti84ce/ce_draw.h"
-#include <wchar.h>
 __attribute__((naked)) static color ce_mix(color a, color b, unsigned t) { __asm__(CE_MIX_ASM); }
+__attribute__((naked)) static void ce_rows(color *p, unsigned w, unsigned h, color c, unsigned pitch) {
+  __asm__(CE_RECT_ASM);
+}
 #endif
 static color mix(color f, color b, int a) {
 #ifdef __TICE__
@@ -108,8 +110,12 @@ static color mix(color f, color b, int a) {
 static void fill(int x, int y, int w, int h, color c) {
   int x0 = max(x, rx), x1 = min(x + w, rx + rw), y0 = max(y, ry), y1 = min(y + h, ry + rh);
   if (x0 >= x1) return;
-#ifdef __TICE__ /* (the TI-84 Plus CE: the C library's fill) */
-  for (int j = y0; j < y1; j++) wmemset((wchar_t *)buf + (j - ry) * rw + (x0 - rx), (wchar_t)c, (size_t)(x1 - x0));
+#ifdef __TICE__ /* (the TI-84 Plus CE: all its rows in one call) */
+  if (y0 >= y1) return;
+  color *p = buf + (y0 - ry) * rw + (x0 - rx);
+  if (x1 - x0 >= 2) ce_rows(p, (unsigned)(x1 - x0), (unsigned)(y1 - y0), c, (unsigned)rw);
+  else
+    for (; y0 < y1; y0++, p += rw) *p = c;
   return;
 #endif
   for (int j = y0; j < y1; j++)
@@ -144,7 +150,24 @@ static void ring(int cx, int cy, int r0, int r1, color c) {
 /* A left-right symmetric bitmap: each row holds the left half and the middle
    column, first column in the top bit. Two-tone like Google's suits: the left
    half in a, the rest in b. */
+#ifdef __TICE__ /* (the TI-84 Plus CE: bits tested from a table of them, no shift each time) */
+static const uint8_t bit_of[8] = {1, 2, 4, 8, 16, 32, 64, 128};
+#endif
 static void sym(const uint8_t *rows, int n, int half, int x, int y, color a, color b) {
+#ifdef __TICE__ /* (and a row at a time: no multiply a pixel) */
+  for (int j = 0; j < n; j++) {
+    if ((unsigned)(y + j - ry) >= (unsigned)rh) continue;
+    color *row = buf + (y + j - ry) * rw;
+    uint8_t bits = rows[j];
+    for (int i = 0, k = half - 1; i < half; i++, k--)
+      if ((uint8_t)(bits & bit_of[k])) {
+        int u = x + i - rx, v = x + 2 * half - 2 - i - rx;
+        if ((unsigned)u < (unsigned)rw) row[u] = i < half - 1 ? a : b;
+        if ((unsigned)v < (unsigned)rw) row[v] = b;
+      }
+  }
+  return;
+#endif
   for (int j = 0; j < n; j++)
     for (int i = 0; i < half; i++)
       if (rows[j] >> (half - 1 - i) & 1) px(x + i, y + j, i < half - 1 ? a : b), px(x + 2 * half - 2 - i, y + j, b);
@@ -154,7 +177,11 @@ static void glyph(int ch, int x, int y, int k, color c, int b) {
   const uint8_t *g = font[(unsigned)(ch - 32) < 91 ? ch - 32 : '?' - 32];
   for (int i = 0; i < 5; i++)
     for (int j = 0; j < 7; j++)
+#ifdef __TICE__
+      if ((uint8_t)(g[i] & bit_of[j])) fill(x + i * k, y + j * k, k + b, k, c);
+#else
       if (g[i] >> j & 1) fill(x + i * k, y + j * k, k + b, k, c);
+#endif
 }
 static int slen(const char *s) { return np_text_cells(s); } /* (Chinese letters take two cells) */
 /* the firmware's fonts, straight to the screen: 7x14 or 10x18 cells */
