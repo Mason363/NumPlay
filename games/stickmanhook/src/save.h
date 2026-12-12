@@ -1,6 +1,6 @@
-/* What's kept (save.c): the levels finished, the level Play starts and its course, the skin, in
- * stickmanhook.sav, and a copy of it in a Python script, stickmanhook_saves.py (installing apps from the NumWorks
- * website keeps only scripts, so the save comes back from it). */
+/* What's kept (save.c): the levels finished, the level Play starts and its course, the skin, in stickmanhook.sav,
+ * a line of the Python script stickmanhook_saves.py (games/common/np_saves.h: installing apps from the NumWorks
+ * website keeps only scripts). */
 #ifndef SH_SAVE_H
 #define SH_SAVE_H
 #include "game.h"
@@ -26,6 +26,6 @@ typedef struct {
 
 bool sh_profile_ok(const sh_profile *p);
 bool sh_file_ok(const sh_file *f);
-void save_load(sh_profile *p);   /* the save, its copy, or a fresh start */
+void save_load(sh_profile *p);   /* the save, or a fresh start */
 bool save_write(const sh_profile *p);
 #endif

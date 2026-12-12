@@ -39,7 +39,9 @@ void plat_begin(void) {}
 int plat_end(void) { return 0; }
 
 static struct { char name[32]; uint8_t data[1024]; uint32_t len; bool on; } files[4];
+static bool storage_full;
 bool plat_save(const char *name, const void *data, uint32_t len) {
+  if (storage_full) return false;
   int k = -1;
   for (int i = 0; i < 4; i++)
     if (files[i].on && !strcmp(files[i].name, name)) k = i;
@@ -54,10 +56,15 @@ const uint8_t *plat_load(const char *name, uint32_t *len) {
     if (files[i].on && !strcmp(files[i].name, name)) return *len = files[i].len, files[i].data;
   return 0;
 }
-static void forget(const char *name) {
+bool plat_remove(const char *name) {
   for (int i = 0; i < 4; i++)
     if (files[i].on && !strcmp(files[i].name, name)) files[i].on = false;
+  return true;
 }
+#define forget plat_remove
+#define NP_SAVES_IMPL
+#define NP_SAVES_PLAT
+#include "../../common/np_saves.h"
 
 static void shot(const char *dir, const char *name) {
   char path[512];
@@ -475,30 +482,47 @@ __attribute__((unused)) static void saves(void) {
   memset(&q, 0xAB, sizeof q);
   save_load(&q);
   CHECK(!memcmp(&p, &q, sizeof p), "the save read back");
-  /* the file gone: the copy in the script brings it back */
-  forget(SH_SAVE_NAME);
+  uint32_t n;
+  CHECK(!plat_load(SH_SAVE_NAME, &n) && plat_load(SH_COPY_NAME, &n), "a line of stickmanhook_saves.py, no file");
+  /* an older version's file (its copy in the script): read, then taken in */
+  uint8_t keep[64];
+  n = (uint32_t)np_save_read(SH_COPY_NAME, SH_SAVE_NAME, keep, sizeof keep);
+  sh_profile o = p;
+  o.done = 12;
+  save_write(&o);
+  plat_save(SH_SAVE_NAME, keep, n);
   memset(&q, 0, sizeof q);
   save_load(&q);
-  CHECK(!memcmp(&p, &q, sizeof p), "the copy read back");
-  uint32_t n;
-  CHECK(plat_load(SH_SAVE_NAME, &n) != 0, "the save put back from the copy");
-  /* every byte damaged in turn, or the file cut short: refused, a fresh start */
-  const uint8_t *d = plat_load(SH_SAVE_NAME, &n);
-  uint8_t keep[64];
-  memcpy(keep, d, n);
-  int refused = 0;
+  CHECK(!memcmp(&p, &q, sizeof p) && !plat_load(SH_SAVE_NAME, &n), "an older version's file: read, taken in");
+  /* a full storage: not written, what was there stays */
+  storage_full = true;
+  CHECK(!save_write(&o), "a full storage: not written");
+  storage_full = false;
+  save_load(&q);
+  CHECK(!memcmp(&p, &q, sizeof p), "a full storage: what was there stays");
+  /* every bit of a file of its own damaged in turn, or the file cut short: refused, the line read; no line: a fresh
+   * start */
+  n = (uint32_t)np_save_read(SH_COPY_NAME, SH_SAVE_NAME, keep, sizeof keep);
+  int refused = 0, lined = 0;
   for (uint32_t i = 0; i < n; i++)
     for (int bit = 0; bit < 8; bit++) {
       uint8_t bad[64];
       memcpy(bad, keep, n);
       bad[i] ^= (uint8_t)(1 << bit);
       plat_save(SH_SAVE_NAME, bad, n);
-      forget(SH_COPY_NAME);
       memset(&q, 0xAB, sizeof q);
+      if (bit == 0) {
+        save_load(&q);
+        lined += !memcmp(&p, &q, sizeof p);
+        continue;
+      }
+      plat_save(SH_COPY_NAME, "", 1);   /* (no line) */
       save_load(&q);
       refused += q.done == 0 && q.current == 0 && q.skin == 0 && !q.has_course;
+      save_write(&p), forget(SH_SAVE_NAME);
     }
-  CHECK(refused == (int)n * 8, "damaged saves refused: %d of %u", refused, n * 8);
+  CHECK(refused + lined == (int)n * 8, "damaged saves refused: %d of %u, the line read %d times", refused, n * 8, lined);
+  forget(SH_COPY_NAME);
   plat_save(SH_SAVE_NAME, keep, n - 1), save_load(&q);
   CHECK(q.done == 0, "short save");
   /* well made but impossible: a locked skin, a course from elsewhere */
@@ -509,6 +533,11 @@ __attribute__((unused)) static void saves(void) {
   bad = p, bad.course.part[0] = 3;
   save_write(&bad), save_load(&q);
   CHECK(q.done == 0, "a wrong course accepted");
+  /* a damaged line: a fresh start */
+  save_write(&p);
+  CHECK(np_save_damage(SH_COPY_NAME, SH_SAVE_NAME), "a line damaged");
+  save_load(&q);
+  CHECK(q.done == 0 && !q.has_course, "a damaged line: a fresh start");
   /* and the app, on a damaged save: a fresh start, nothing broken */
   plat_save(SH_SAVE_NAME, "garbage", 7), forget(SH_COPY_NAME);
   {
@@ -517,7 +546,7 @@ __attribute__((unused)) static void saves(void) {
   }
   save_load(&q);
   CHECK(q.done == 0 && q.guide_seen && q.has_course && q.current == 0, "the app after a damaged save");
-  printf("saves: %u bytes, read back, restored from the copy, every damaged bit refused, the app starts afresh\n", n);
+  printf("saves: %u bytes, read back, taken in, a full storage, every damaged bit refused, the app starts afresh\n", n);
 }
 
 /* ---------------------------------------------------------------- random keys */
@@ -548,14 +577,10 @@ __attribute__((unused)) static void fuzz(void) {
     sh_app_main();
     screens |= 1u << view.screen;
     CHECK(view.screen != S_PLAY || sh_valid(&game), "session %d: a broken level", s);
-    uint32_t n;
-    const uint8_t *d = plat_load(SH_SAVE_NAME, &n);
-    CHECK(d && n == sizeof(sh_file), "session %d: no save", s);
-    if (d) {
-      sh_file f;
-      memcpy(&f, d, sizeof f);
-      CHECK(sh_file_ok(&f), "session %d: the save doesn't read back", s);
-    }
+    sh_file f;
+    int32_t n = np_save_read(SH_COPY_NAME, SH_SAVE_NAME, &f, sizeof f);
+    CHECK(n == sizeof(sh_file), "session %d: no save", s);
+    if (n == sizeof f) CHECK(sh_file_ok(&f), "session %d: the save doesn't read back", s);
   }
   printf("fuzz: %d sessions of random keys, each quit with Home and its save read back (screens seen: %x)\n", sessions,
          screens);
