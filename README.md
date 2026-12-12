@@ -385,10 +385,10 @@ Then read **[Make your own NumWorks game](docs/make-a-game.md)**. To help with N
 - [x] Moto X3M
 - [x] Among Us, against bots
 - [x] 2 3 4 Player Games, with teams
+- [x] Deltarune: the Field, the Great Board and the start of the Forest
 
 </details>
 
-- [x] Deltarune: the Field, the Great Board and the start of the Forest
 - [x] Hollow Knight: Fungal Wastes
 - [x] circloO
 - [x] Kingdom Rush: the heroes
@@ -398,6 +398,7 @@ Then read **[Make your own NumWorks game](docs/make-a-game.md)**. To help with N
 - [x] Brawl Stars, against bots
 - [x] NumView: your files together in one app
 - [x] NumPico on the TI-Nspire
+- [x] TI-84 Plus CE: faster games
 - [ ] Hollow Knight: more of Hallownest past Mantis Village
 - [ ] Zombie Tsunami
 - [ ] Deltarune: the rest of Chapter 1, and each later chapter
@@ -444,7 +445,6 @@ Then read **[Make your own NumWorks game](docs/make-a-game.md)**. To help with N
 - [ ] Hill Climb Racing in 3D
 - [ ] NumPlay Studio: install straight to the calculator
 - [ ] TI-84 Plus CE: NumPlay as a Flash app
-- [ ] TI-84 Plus CE: faster games
 - [ ] NumDash: xStep to Fingerdash
 - [ ] NumPlay Studio: Game Boy games ready for the TI calculators
 - [ ] Saves: one file a game instead of two

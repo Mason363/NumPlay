@@ -1,4 +1,4 @@
-<!-- README.md translated: dc5792c59a5bc36c0ce70fffe77681013d965a22 -->
+<!-- README.md translated: 4fb64b52ea26773e30779e6a3d7d3d8498b17fdc -->
 <p align="center">
   <img src="docs/media/icon.png" width="96" alt="Icône de NumPlay">
 </p>
@@ -386,10 +386,10 @@ Puis lis **[Make your own NumWorks game](docs/make-a-game.md)** (en anglais). Po
 - [x] Moto X3M
 - [x] Among Us, contre des bots
 - [x] 2 3 4 Player Games, avec des équipes
+- [x] Deltarune : le Field, le Great Board et le début de la Forest
 
 </details>
 
-- [x] Deltarune : le Field, le Great Board et le début de la Forest
 - [x] Hollow Knight: Fungal Wastes
 - [x] circloO
 - [x] Kingdom Rush : les héros
@@ -399,6 +399,7 @@ Puis lis **[Make your own NumWorks game](docs/make-a-game.md)** (en anglais). Po
 - [x] Brawl Stars, contre des bots
 - [x] NumView : tes fichiers réunis dans une seule app
 - [x] NumPico sur la TI-Nspire
+- [x] TI-84 Plus CE : des jeux plus rapides
 - [ ] Hollow Knight : plus d'Hallownest après Mantis Village
 - [ ] Zombie Tsunami
 - [ ] Deltarune : la suite du chapitre 1, et chaque chapitre suivant
@@ -445,7 +446,6 @@ Puis lis **[Make your own NumWorks game](docs/make-a-game.md)** (en anglais). Po
 - [ ] Hill Climb Racing en 3D
 - [ ] NumPlay Studio : installer directement sur la calculatrice
 - [ ] TI-84 Plus CE : NumPlay en Flash app
-- [ ] TI-84 Plus CE : des jeux plus rapides
 - [ ] NumDash : de xStep à Fingerdash
 - [ ] NumPlay Studio : les jeux Game Boy prêts pour les calculatrices TI
 - [ ] Sauvegardes : un fichier par jeu au lieu de deux

@@ -2,6 +2,10 @@
 
 What's new in each version of NumPlay. Every file of every version is on the [downloads page](https://github.com/Mason363/NumPlay/releases).
 
+## 1.24.44: Faster on the TI-84 Plus CE
+
+- **TI-84 Plus CE:** games draw faster, Pac-Man nearly twice as fast.
+
 ## 1.24.43: NumPico on the TI-Nspire
 
 - **NumPico:** on the TI-Nspire, with your carts in a numpico folder. It draws faster everywhere.
