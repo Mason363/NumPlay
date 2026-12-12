@@ -2,6 +2,11 @@
 
 What's new in each version of NumPlay. Every file of every version is on the [downloads page](https://github.com/Mason363/NumPlay/releases).
 
+## 1.24.45: Studio installs on your calculator
+
+- **NumPlay Studio:** Install puts NumPlay straight on your NumWorks in Chrome and Edge, keeping your saves and other apps. When it asks, unplug the calculator and plug it back in.
+- **NumPlay Studio:** the TI-84 Plus CE and TI-Nspire pages take your own Game Boy games.
+
 ## 1.24.44: Faster on the TI-84 Plus CE
 
 - **TI-84 Plus CE:** games draw faster, Pac-Man nearly twice as fast.

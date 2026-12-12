@@ -1,4 +1,4 @@
-<!-- README.md translated: 4cf7d96d77bcf42f4ba4ad9a5049a96b67f350ef -->
+<!-- README.md translated: 063c25e761d6ac947c4cd259f395497463552a11 -->
 <p align="center">
   <img src="docs/media/icon.png" width="96" alt="Icône de NumPlay">
 </p>
@@ -387,11 +387,11 @@ Puis lis **[Make your own NumWorks game](docs/make-a-game.md)** (en anglais). Po
 - [x] Among Us, contre des bots
 - [x] 2 3 4 Player Games, avec des équipes
 - [x] Deltarune : le Field, le Great Board et le début de la Forest
+- [x] Hollow Knight: Fungal Wastes
+- [x] circloO
 
 </details>
 
-- [x] Hollow Knight: Fungal Wastes
-- [x] circloO
 - [x] Kingdom Rush : les héros
 - [x] Retro-Go : plus de ROM tiennent
 - [x] Retro-Go : Game & Watch et Mega Drive
@@ -400,6 +400,8 @@ Puis lis **[Make your own NumWorks game](docs/make-a-game.md)** (en anglais). Po
 - [x] NumView : tes fichiers réunis dans une seule app
 - [x] NumPico sur la TI-Nspire
 - [x] TI-84 Plus CE : des jeux plus rapides
+- [x] NumPlay Studio : installer directement sur la calculatrice
+- [x] NumPlay Studio : les jeux Game Boy prêts pour les calculatrices TI
 - [ ] Hollow Knight : plus d'Hallownest après Mantis Village
 - [ ] Zombie Tsunami
 - [ ] Deltarune : la suite du chapitre 1, et chaque chapitre suivant
@@ -443,9 +445,7 @@ Puis lis **[Make your own NumWorks game](docs/make-a-game.md)** (en anglais). Po
 - [ ] Dog Hotel
 - [ ] Bread & Fred, à deux
 - [ ] Hill Climb Racing en 3D
-- [ ] NumPlay Studio : installer directement sur la calculatrice
 - [ ] NumDash : de xStep à Fingerdash
-- [ ] NumPlay Studio : les jeux Game Boy prêts pour les calculatrices TI
 - [ ] Sauvegardes : un fichier par jeu au lieu de deux
 
 ## Crédits
@@ -544,7 +544,7 @@ NumPlay est un projet de fan. Si un jeu te plaît, joue à l'original et soutien
 - Les polices **Nunito** et **Rammetto One**, sous SIL Open Font License ([LICENSES](LICENSES)).
 - La police **Fusion Pixel** de TakWolf (avec des glyphes d'**Ark Pixel**), sous SIL Open Font License ([licence](LICENSES/OFL-1.1-Fusion-Pixel.txt)), pour les caractères chinois.
 - **[Upsilon](https://github.com/UpsilonNumworks/Upsilon)**, le logiciel modifié sur lequel tourne NumPlay-Upsilon.nwa.
-- Les apps de tes fichiers affichent images et pages avec un décodeur JPEG d'après celui de stb_image (domaine public), et NumPlay Studio dessine les PDF avec **[pdf.js](https://github.com/mozilla/pdf.js)** de Mozilla (Apache License 2.0, [licence](LICENSES/Apache-2.0-pdf.js.txt)). Les images plus haut montrent [*Observation of Gravitational Waves from a Binary Black Hole Merger*](https://arxiv.org/abs/1602.03837) de la LIGO Scientific Collaboration et de la Virgo Collaboration (CC BY 4.0), et *La Nuit étoilée* de Van Gogh et *La Grande Vague de Kanagawa* d'Hokusai (domaine public).
+- Les apps de tes fichiers affichent images et pages avec un décodeur JPEG d'après celui de stb_image (domaine public), et NumPlay Studio dessine les PDF avec **[pdf.js](https://github.com/mozilla/pdf.js)** de Mozilla (Apache License 2.0, [licence](LICENSES/Apache-2.0-pdf.js.txt)). Les zips TI-84 Plus CE de Studio contiennent **[TI-Boy CE](https://github.com/calc84maniac/tiboyce)** de calc84maniac pour les jeux Game Boy, non modifié (GPL 3.0, [source](https://github.com/calc84maniac/tiboyce/tree/v0.3.1a)). Les images plus haut montrent [*Observation of Gravitational Waves from a Binary Black Hole Merger*](https://arxiv.org/abs/1602.03837) de la LIGO Scientific Collaboration et de la Virgo Collaboration (CC BY 4.0), et *La Nuit étoilée* de Van Gogh et *La Grande Vague de Kanagawa* d'Hokusai (domaine public).
 - **NumPlay Studio** construit ton NumPlay directement dans le navigateur avec **GNU ld et objcopy** de [binutils](https://www.gnu.org/software/binutils/) (GNU GPL v3), compilés en WebAssembly avec [emscripten](https://emscripten.org). Tes propres apps .nwa dedans viennent de l'idée et du fork de **[Banane-3000](https://github.com/Banane-3000)**.
 
 </details>
