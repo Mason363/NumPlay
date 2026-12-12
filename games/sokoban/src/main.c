@@ -174,7 +174,18 @@ static void undo(void) {
 
 /* ------------------------------------------------------------ drawing */
 /* a wooden crate: a black edge, a frame and an X of planks; darker on a goal */
+#ifdef __TICE__ /* (the TI-84 Plus CE: a crate, and a wall's cell below, one call in the strips' lists, not its dozens
+                     of fills each time) */
+static void crate_at(const int *a);
 static void crate(int x, int y, int s, bool goal) {
+  const int a[] = {x, y, s, goal};
+  gfx_call(crate_at, a, 4, x, y, s, s);
+}
+static void crate_at(const int *a) {
+  int x = a[0], y = a[1], s = a[2], goal = a[3];
+#else
+static void crate(int x, int y, int s, bool goal) {
+#endif
   int t = s / 12 + 1, m = s - 2 - 2 * t, ix = x + 1 + t, iy = y + 1 + t;
   gfx_fill(x, y, s, s, INK);
   gfx_fill(x + 1, y + 1, s - 2, s - 2, goal ? WOOD3 : WOOD2);
@@ -185,6 +196,36 @@ static void crate(int x, int y, int s, bool goal) {
   }
 }
 static void box(int i) { crate(ox + i % MAXW * size, oy + i / MAXW * size, size, G[i] & F_GOAL); }
+/* olive bricks, four rows a cell (two when small), the joints staggered */
+#ifdef __TICE__
+static void wall_at(const int *a);
+static void wall(int x, int y, int s) {
+  const int a[] = {x, y, s};
+  gfx_call(wall_at, a, 3, x, y, s, s);
+}
+static void wall_at(const int *a) { /* (drawn in each strip it's in: no division, and only its rows there) */
+  int x = a[0], y = a[1], s = a[2], k = s >= 16 ? 2 : 1, n = 1 << k;
+  gfx_fill(x, y, s, s, BRICK);
+  for (int r = 0; r < n; r++) {
+    int ry = y + (r * s >> k), rh = ((r + 1) * s >> k) - (r * s >> k); /* (r * s / n, r * s >= 0) */
+    if (ry >= gfx_y1 || ry + rh <= gfx_y0) continue;
+    gfx_fill(x, ry + rh - 1, s, 1, MORTAR);
+    gfx_fill(x + (r & 1 ? s / 4 : 0), ry, 1, rh, MORTAR);
+    gfx_fill(x + (r & 1 ? s * 3 / 4 : s / 2), ry, 1, rh, MORTAR);
+  }
+}
+#else
+static void wall(int x, int y, int s) {
+  int n = s >= 16 ? 4 : 2;
+  gfx_fill(x, y, s, s, BRICK);
+  for (int r = 0; r < n; r++) {
+    int ry = y + r * s / n, rh = (r + 1) * s / n - r * s / n;
+    gfx_fill(x, ry + rh - 1, s, 1, MORTAR);
+    gfx_fill(x + (r & 1 ? s / 4 : 0), ry, 1, rh, MORTAR);
+    gfx_fill(x + (r & 1 ? s * 3 / 4 : s / 2), ry, 1, rh, MORTAR);
+  }
+}
+#endif
 /* the panels in the middle (OV_PAUSE to OV_DONE): a title, a few lines, then the choices, the one
    picked in gold */
 static const char *const panels[4][6] = {
@@ -211,19 +252,12 @@ static void overlay(void) { /* a sign of planks, like the crates */
 
 static void play_scene(void *ctx) {
   int s = size;
-  gfx_fill(0, gfx_y0, SCREEN_W, gfx_y1 - gfx_y0, BG);
+  gfx_fill(0, 0, SCREEN_W, SCREEN_H, BG); /* (the same call whatever rows are drawn: the strips' lists keep it) */
   for (int i = 0; i < rows * MAXW; i++) {
     int x = ox + i % MAXW * s, y = oy + i / MAXW * s, f = G[i];
     if (y >= gfx_y1 || y + s <= gfx_y0) continue;
-    if (f & F_WALL) { /* olive bricks, four rows a cell (two when small), the joints staggered */
-      int n = s >= 16 ? 4 : 2;
-      gfx_fill(x, y, s, s, BRICK);
-      for (int r = 0; r < n; r++) {
-        int ry = y + r * s / n, rh = (r + 1) * s / n - r * s / n;
-        gfx_fill(x, ry + rh - 1, s, 1, MORTAR);
-        gfx_fill(x + (r & 1 ? s / 4 : 0), ry, 1, rh, MORTAR);
-        gfx_fill(x + (r & 1 ? s * 3 / 4 : s / 2), ry, 1, rh, MORTAR);
-      }
+    if (f & F_WALL) {
+      wall(x, y, s);
     } else if (f) {
       gfx_fill(x + (i * 5 % 7) * s / 9 + 1, y + s / 4, s / 5, 1, SPECK); /* the sand's marks */
       gfx_fill(x + (i * 3 % 5) * s / 8 + 2, y + s * 3 / 4, s / 6, 1, SPECK);
