@@ -84,6 +84,7 @@ alpha: abc/123   shift: Abc   toolbox: finish the word	alpha：abc/123   shift�
 x,n,t  :     var  _     x10^x  ~     ans  space     0  @	x,n,t  :     var  _     x10^x  ~     ans  空格     0  @
 You can only sleep at night	你只能在夜间入睡
 You may not rest now, there are monsters nearby	你现在不能休息，周围有怪物在游荡
+Storage is full: the portal does nothing	存储空间已满：传送门没有作用
 # ---- the keys: names in Controls (Minecraft's), then the key sheet's words
 Controls	按键控制
 Key Sheet...	按键图...
@@ -521,3 +522,55 @@ Combat	战斗
 Brewing	酿造
 Materials	材料
 Survival Inventory	生存模式物品栏
+Netherrack	地狱岩
+Soul Sand	灵魂沙
+Nether Brick	地狱砖块
+Nether Brick Fence	地狱砖栅栏
+Nether Brick Stairs	地狱砖楼梯
+Nether Wart	地狱疣
+End Portal	末地传送门
+End Stone	末地石
+Dragon Egg	龙蛋
+Nether Quartz Ore	下界石英矿石
+Block of Quartz	石英块
+Chiseled Quartz Block	錾制石英块
+Pillar Quartz Block	竖纹石英块
+Quartz Stairs	石英楼梯
+Nether Brick Slab	地狱砖台阶
+Quartz Slab	石英台阶
+Iron Bars	铁栏杆
+Stone Brick Stairs	石砖楼梯
+Iron Door	铁门
+Button	按钮
+Wooden Pressure Plate	木质压力板
+Stone Pressure Plate	石质压力板
+Sandstone Stairs	砂岩楼梯
+Oak Fence Gate	橡木栅栏门
+Spruce Fence Gate	云杉木栅栏门
+Birch Fence Gate	白桦木栅栏门
+Jungle Fence Gate	丛林木栅栏门
+Dark Oak Fence Gate	深色橡木栅栏门
+Acacia Fence Gate	金合欢木栅栏门
+Spruce Fence	云杉木栅栏
+Birch Fence	白桦木栅栏
+Jungle Fence	丛林木栅栏
+Dark Oak Fence	深色橡木栅栏
+Acacia Fence	金合欢木栅栏
+Spruce Door	云杉木门
+Birch Door	白桦木门
+Jungle Door	丛林木门
+Dark Oak Door	深色橡木门
+Acacia Door	金合欢木门
+Spruce Wood Stairs	云杉木楼梯
+Birch Wood Stairs	白桦木楼梯
+Jungle Wood Stairs	丛林木楼梯
+Dark Oak Wood Stairs	深色橡木楼梯
+Acacia Wood Stairs	金合欢木楼梯
+Nether Quartz	下界石英
+Blaze Rod	烈焰棒
+Blaze Powder	烈焰粉
+Ghast Tear	恶魂之泪
+Magma Cream	岩浆膏
+Ender Pearl	末影珍珠
+Eye of Ender	末影之眼
+Fire Charge	火焰弹

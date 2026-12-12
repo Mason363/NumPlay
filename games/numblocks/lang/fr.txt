@@ -84,6 +84,7 @@ alpha: abc/123   shift: Abc   toolbox: finish the word	alpha : abc/123   shift :
 x,n,t  :     var  _     x10^x  ~     ans  space     0  @	x,n,t  :     var  _     x10^x  ~     ans  espace     0  @
 You can only sleep at night	Tu ne peux dormir que la nuit
 You may not rest now, there are monsters nearby	Tu ne peux pas te reposer, des monstres rôdent
+Storage is full: the portal does nothing	Stockage plein : le portail ne fait rien
 # ---- the keys: names in Controls (Minecraft's), then the key sheet's words (one word for both where English has one)
 Controls	Commandes
 Key Sheet...	Plan des touches...
@@ -521,3 +522,55 @@ Combat	Combat
 Brewing	Alchimie
 Materials	Matériaux
 Survival Inventory	Inventaire de survie
+Netherrack	Netherrack
+Soul Sand	Sable des âmes
+Nether Brick	Briques du Nether
+Nether Brick Fence	Barrière en briques du Nether
+Nether Brick Stairs	Escalier en briques du Nether
+Nether Wart	Verrues du Nether
+End Portal	Portail de l'End
+End Stone	Pierre de l'End
+Dragon Egg	Œuf de dragon
+Nether Quartz Ore	Minerai de quartz du Nether
+Block of Quartz	Bloc de quartz
+Chiseled Quartz Block	Bloc de quartz sculpté
+Pillar Quartz Block	Pilier de quartz
+Quartz Stairs	Escalier en quartz
+Nether Brick Slab	Dalle en briques du Nether
+Quartz Slab	Dalle de quartz
+Iron Bars	Barreaux de fer
+Stone Brick Stairs	Escalier en pierre taillée
+Iron Door	Porte en fer
+Button	Bouton
+Wooden Pressure Plate	Plaque de pression en bois
+Stone Pressure Plate	Plaque de pression en pierre
+Sandstone Stairs	Escalier en grès
+Oak Fence Gate	Portillon en chêne
+Spruce Fence Gate	Portillon en sapin
+Birch Fence Gate	Portillon en bouleau
+Jungle Fence Gate	Portillon en acajou
+Dark Oak Fence Gate	Portillon en chêne noir
+Acacia Fence Gate	Portillon en acacia
+Spruce Fence	Barrière en sapin
+Birch Fence	Barrière en bouleau
+Jungle Fence	Barrière en acajou
+Dark Oak Fence	Barrière en chêne noir
+Acacia Fence	Barrière en acacia
+Spruce Door	Porte en sapin
+Birch Door	Porte en bouleau
+Jungle Door	Porte en acajou
+Dark Oak Door	Porte en chêne noir
+Acacia Door	Porte en acacia
+Spruce Wood Stairs	Escalier en sapin
+Birch Wood Stairs	Escalier en bouleau
+Jungle Wood Stairs	Escalier en acajou
+Dark Oak Wood Stairs	Escalier en chêne noir
+Acacia Wood Stairs	Escalier en acacia
+Nether Quartz	Quartz du Nether
+Blaze Rod	Bâton de Blaze
+Blaze Powder	Poudre de Blaze
+Ghast Tear	Larme de Ghast
+Magma Cream	Crème de magma
+Ender Pearl	Perle de l'Ender
+Eye of Ender	Œil de l'Ender
+Fire Charge	Boule de feu
