@@ -13,6 +13,12 @@
 #include "gfx.h"
 #include "plat.h"
 #include "../../common/np_saves.h"
+#include "../../common/np_text.h"
+#if NP_TEXT_ZH
+#define ZH 1 /* (Chinese letters are 12 pixels tall: small lines a little further apart) */
+#else
+#define ZH 0
+#endif
 
 #define SAVE_NAME "flappydunk.sav"
 #define COPY_NAME "flappydunk_saves.py"
@@ -33,57 +39,57 @@ typedef struct {
 } skin_t;
 /* the order of the game's collections (Balls, Wings, Hoops, Fevers), their goals as they say them */
 static const skin_t skins[] = {
-  {K_BALL, 0, R_DEFAULT, 0, "Play Flappy Dunk"},
-  {K_BALL, 1, R_HOOPS_RUN, 3, "Pass 3 hoops or more in a single game in endless mode"},
-  {K_BALL, 2, R_COMBO, 4, "Achieve a swish x4"},
-  {K_BALL, 3, R_SCORE, 20, "Score 20 or more"},
-  {K_BALL, 4, R_GAMES, 30, "Play 30 games in endless mode"},
-  {K_BALL, 5, R_CHALLENGES, 15, "Complete 15 challenges in normal mode"},
-  {K_BALL, 6, R_COMBO, 10, "Achieve a swish x10"},
-  {K_BALL, 7, R_GAMES, 100, "Play 100 games in endless mode"},
-  {K_BALL, 8, R_COMBO, 20, "Achieve a swish x20"},
-  {K_BALL, 9, R_CHALLENGES, 30, "Complete 30 challenges in normal mode"},
-  {K_BALL, 10, R_SCORE, 50, "Score 50 or more"},
-  {K_BALL, 11, R_ROTATE, 1800, "Rotate of 1,800\xB0 between two hoops"},
-  {K_BALL, 12, R_GAMES, 200, "Play 200 games in endless mode"},
-  {K_BALL, 13, R_SCORE, 125, "Score 125 or more"},
-  {K_BALL, 14, R_SCORE, 275, "Score 275 or more"},
-  {K_BALL, 15, R_HOOPS, 1000, "Pass 1,000 hoops in total in endless mode"},
-  {K_BALL, 16, R_SKINS, 15, "Unlock 15 skins"},
-  {K_BALL, 17, R_HOOPS, 2000, "Pass 2,000 hoops in total in endless mode"},
-  {K_BALL, 18, R_PLAYED, 12, "Play with 12 different skins in endless mode"},
-  {K_BALL, 19, R_SWISHES_RUN, 15, "Achieve 15 swishes in a single endless game"},
-  {K_BALL, 20, R_HOOPS_RUN, 30, "Pass 30 hoops or more in a single game in endless mode"},
-  {K_BALL, 21, R_CHALLENGES, 51, "Complete 51 challenges in normal mode"},
-  {K_BALL, 22, R_MIRROR, 51, "Complete 51 challenges in mirror mode"},
-  {K_BALL, 23, R_PIZZA, 8, "Last 8 seconds between 2 hoops during an endless game"},
-  {K_BALL, 24, R_BUOY, 0, "You almost touched the floor between two hoops in endless mode"},
-  {K_BALL, 25, R_BRAIN, 0, "7542 + 8731 = 16273 Complete challenges 1, 6, 2, 7 and 3 in that order"},
-  {K_WING, 0, R_DEFAULT, 0, "Play Flappy Dunk"},
-  {K_WING, 1, R_NOSWISH, 15, "Score 15 without making a swish"},
-  {K_WING, 2, R_BOUNCES, 5, "Bounce 5 times on a single hoop in endless mode"},
-  {K_WING, 3, R_MELON_SCORE, 150, "Score 150 or more using the watermelon ball"},
-  {K_WING, 4, R_SWISHES_RUN, 25, "Achieve 25 swishes in a single endless game"},
-  {K_WING, 5, R_CH19, 0, "Finish Challenge 19 with swishes only"},
-  {K_WING, 6, R_SWISHES, 200, "Achieve 200 swishes in total"},
-  {K_WING, 7, R_CH_PLAYED, 30, "Play 30 challenges"},
-  {K_WING, 8, R_PLAYED, 25, "Play with 25 different skins in endless mode"},
-  {K_WING, 9, R_EASY_ROW, 10, "Complete 10 different easy challenges in a row in normal mode without losing"},
-  {K_HOOP, 0, R_DEFAULT, 0, "Play Flappy Dunk"},
-  {K_HOOP, 1, R_MYSTERY, 2, "Unlock two mystery skins"},
-  {K_HOOP, 2, R_HOOPS_RUN, 75, "Pass 75 hoops or more in a single game in endless mode"},
-  {K_HOOP, 3, R_SKINS, 25, "Unlock 25 skins"},
-  {K_HOOP, 4, R_MELON_SWISHES, 25, "Achieve 25 swishes using the watermelon ball in a single endless game"},
-  {K_HOOP, 5, R_SWISHES, 100, "Achieve 100 swishes in total"},
-  {K_HOOP, 6, R_EXACT, 42, "End a game with a score of exactly 42"},
-  {K_HOOP, 7, R_RAINBOW, 51, "Complete 51 challenges in normal mode with the Rainbow ball"},
-  {K_HOOP, 8, R_SKINS, 30, "Unlock 30 skins"},
-  {K_FEVER, 0, R_DEFAULT, 0, "Play Flappy Dunk"},
-  {K_FEVER, 1, R_PLAYED, 35, "Play with 35 different skins in endless mode"},
-  {K_FEVER, 2, R_GAMES, 300, "Play 300 games in endless mode"},
-  {K_FEVER, 3, R_SKINS, 40, "Unlock 40 skins"},
-  {K_FEVER, 4, R_SWISHES, 350, "Achieve 350 swishes in total"},
-  {K_FEVER, 5, R_CH_PLAYED, 100, "Play 100 challenges"},
+  {K_BALL, 0, R_DEFAULT, 0, T("Play Flappy Dunk")},
+  {K_BALL, 1, R_HOOPS_RUN, 3, T("Pass 3 hoops or more in a single game in endless mode")},
+  {K_BALL, 2, R_COMBO, 4, T("Achieve a swish x4")},
+  {K_BALL, 3, R_SCORE, 20, T("Score 20 or more")},
+  {K_BALL, 4, R_GAMES, 30, T("Play 30 games in endless mode")},
+  {K_BALL, 5, R_CHALLENGES, 15, T("Complete 15 challenges in normal mode")},
+  {K_BALL, 6, R_COMBO, 10, T("Achieve a swish x10")},
+  {K_BALL, 7, R_GAMES, 100, T("Play 100 games in endless mode")},
+  {K_BALL, 8, R_COMBO, 20, T("Achieve a swish x20")},
+  {K_BALL, 9, R_CHALLENGES, 30, T("Complete 30 challenges in normal mode")},
+  {K_BALL, 10, R_SCORE, 50, T("Score 50 or more")},
+  {K_BALL, 11, R_ROTATE, 1800, T("Rotate of 1,800\xB0 between two hoops")},
+  {K_BALL, 12, R_GAMES, 200, T("Play 200 games in endless mode")},
+  {K_BALL, 13, R_SCORE, 125, T("Score 125 or more")},
+  {K_BALL, 14, R_SCORE, 275, T("Score 275 or more")},
+  {K_BALL, 15, R_HOOPS, 1000, T("Pass 1,000 hoops in total in endless mode")},
+  {K_BALL, 16, R_SKINS, 15, T("Unlock 15 skins")},
+  {K_BALL, 17, R_HOOPS, 2000, T("Pass 2,000 hoops in total in endless mode")},
+  {K_BALL, 18, R_PLAYED, 12, T("Play with 12 different skins in endless mode")},
+  {K_BALL, 19, R_SWISHES_RUN, 15, T("Achieve 15 swishes in a single endless game")},
+  {K_BALL, 20, R_HOOPS_RUN, 30, T("Pass 30 hoops or more in a single game in endless mode")},
+  {K_BALL, 21, R_CHALLENGES, 51, T("Complete 51 challenges in normal mode")},
+  {K_BALL, 22, R_MIRROR, 51, T("Complete 51 challenges in mirror mode")},
+  {K_BALL, 23, R_PIZZA, 8, T("Last 8 seconds between 2 hoops during an endless game")},
+  {K_BALL, 24, R_BUOY, 0, T("You almost touched the floor between two hoops in endless mode")},
+  {K_BALL, 25, R_BRAIN, 0, T("7542 + 8731 = 16273 Complete challenges 1, 6, 2, 7 and 3 in that order")},
+  {K_WING, 0, R_DEFAULT, 0, T("Play Flappy Dunk")},
+  {K_WING, 1, R_NOSWISH, 15, T("Score 15 without making a swish")},
+  {K_WING, 2, R_BOUNCES, 5, T("Bounce 5 times on a single hoop in endless mode")},
+  {K_WING, 3, R_MELON_SCORE, 150, T("Score 150 or more using the watermelon ball")},
+  {K_WING, 4, R_SWISHES_RUN, 25, T("Achieve 25 swishes in a single endless game")},
+  {K_WING, 5, R_CH19, 0, T("Finish Challenge 19 with swishes only")},
+  {K_WING, 6, R_SWISHES, 200, T("Achieve 200 swishes in total")},
+  {K_WING, 7, R_CH_PLAYED, 30, T("Play 30 challenges")},
+  {K_WING, 8, R_PLAYED, 25, T("Play with 25 different skins in endless mode")},
+  {K_WING, 9, R_EASY_ROW, 10, T("Complete 10 different easy challenges in a row in normal mode without losing")},
+  {K_HOOP, 0, R_DEFAULT, 0, T("Play Flappy Dunk")},
+  {K_HOOP, 1, R_MYSTERY, 2, T("Unlock two mystery skins")},
+  {K_HOOP, 2, R_HOOPS_RUN, 75, T("Pass 75 hoops or more in a single game in endless mode")},
+  {K_HOOP, 3, R_SKINS, 25, T("Unlock 25 skins")},
+  {K_HOOP, 4, R_MELON_SWISHES, 25, T("Achieve 25 swishes using the watermelon ball in a single endless game")},
+  {K_HOOP, 5, R_SWISHES, 100, T("Achieve 100 swishes in total")},
+  {K_HOOP, 6, R_EXACT, 42, T("End a game with a score of exactly 42")},
+  {K_HOOP, 7, R_RAINBOW, 51, T("Complete 51 challenges in normal mode with the Rainbow ball")},
+  {K_HOOP, 8, R_SKINS, 30, T("Unlock 30 skins")},
+  {K_FEVER, 0, R_DEFAULT, 0, T("Play Flappy Dunk")},
+  {K_FEVER, 1, R_PLAYED, 35, T("Play with 35 different skins in endless mode")},
+  {K_FEVER, 2, R_GAMES, 300, T("Play 300 games in endless mode")},
+  {K_FEVER, 3, R_SKINS, 40, T("Unlock 40 skins")},
+  {K_FEVER, 4, R_SWISHES, 350, T("Achieve 350 swishes in total")},
+  {K_FEVER, 5, R_CH_PLAYED, 100, T("Play 100 challenges")},
 };
 #define NSKINS ((int)(sizeof skins / sizeof skins[0]))
 static const uint8_t kind_first[4] = {0, FD_NBALLS, FD_NBALLS + FD_NWINGS, FD_NBALLS + FD_NWINGS + FD_NHOOPS};
@@ -376,13 +382,13 @@ static uint32_t pulse(void) { /* 0..256..0 over a second */
   return t < 500 ? t * 256 / 500 : (1000 - t) * 256 / 500;
 }
 
-static const char *const diff_name[3] = {"Easy", "Medium", "Hard"};
+static const char *const diff_name[3] = {T("Easy"), T("Medium"), T("Hard")};
 static const uint32_t diff_rgb[3] = {0x4CD964, 0xFF9500, 0xFF3B30};
 static const char *end_text(void) {
   switch (G.end) {
-    case END_GROUND: return "You touched the floor or the ceiling";
-    case END_MISS: return "You missed a hoop";
-    case END_BELOW: return "Hoops go from the top only";
+    case END_GROUND: return T("You touched the floor or the ceiling");
+    case END_MISS: return T("You missed a hoop");
+    case END_BELOW: return T("Hoops go from the top only");
     case END_RULE: return G.challenge >= 0 ? fd_challenge_text[G.challenge] : "";
   }
   return "";
@@ -392,13 +398,13 @@ static void draw_hud(void) {
   char s[24];
   if (sc == SC_TITLE) {
     dr_text(&fd_font_big, &fd_font_big_o, 160, 46, "FLAPPY DUNK", ORANGE, 256, 1);
-    dr_text(&fd_font_small, &fd_font_small_o, 160, 64, cat(s, "Best ", sv.best, 0), 0xFFFF, 256, 1);
-    if (sel == 0) dr_text(&fd_font_mid, &fd_font_mid_o, 160, 160, "OK to play", 0xFFFF, (int)(140 + pulse() / 2), 1);
-    static const char *const lab[3] = {"Skins", "Challenges", "How to play"};
+    dr_text(&fd_font_small, &fd_font_small_o, 160, 64, cat(s, T("Best "), sv.best, 0), 0xFFFF, 256, 1);
+    if (sel == 0) dr_text(&fd_font_mid, &fd_font_mid_o, 160, 160, T("OK to play"), 0xFFFF, (int)(140 + pulse() / 2), 1);
+    static const char *const lab[3] = {T("Skins"), T("Challenges"), T("How to play")};
     round_icon(110, 192, &fd_icon_balls, 1.0f, sel == 1, lab[0]);
     round_icon(160, 192, &fd_icon_challenge, 0.95f, sel == 2, lab[1]);
     round_icon(210, 192, 0, 1, sel == 3, lab[2]);
-    keyline(sel ? "Arrows choose   OK open   Back quit" : "OK play   Down menu   Back quit");
+    keyline(sel ? T("Arrows choose   OK open   Back quit") : T("OK play   Down menu   Back quit"));
     return;
   }
   /* the score at the top (in a challenge: the hoops passed out of all) */
@@ -412,11 +418,11 @@ static void draw_hud(void) {
     num(s, G.score);
     dr_text(&fd_font_big, &fd_font_big_o, 160, 40, s, 0xFFFF, 256, 1);
   }
-  /* the swish's words (GamePage: "Swish!", then x2, x3...) */
+  /* the swish's words (GamePage: T("Swish!"), then x2, x3...) */
   if (G.pop_t > 0 && G.pop_n >= 2) {
     int a = G.pop_t > 0.4f ? 256 : (int)(G.pop_t / 0.4f * 256);
     int rise = (int)((1.2f - G.pop_t) * 10);
-    dr_text(&fd_font_mid, &fd_font_mid_o, 160, 70 - rise, "Swish!", HEX(0xFFD342), a, 1);
+    dr_text(&fd_font_mid, &fd_font_mid_o, 160, 70 - rise, T("Swish!"), HEX(0xFFD342), a, 1);
     cat(s, "x", (uint32_t)G.pop_n, 0);
     dr_text(&fd_font_mid, &fd_font_mid_o, 166, 88 - rise, s, G.pop_n == 2 ? 0xFFFF : G.pop_n == 3 ? HEX(0xFFE070) : HEX(0xFF7020), a, 1);
   }
@@ -425,28 +431,28 @@ static void draw_hud(void) {
       const fd_challenge_t *c = &fd_challenges[G.challenge];
       gfx_rrect(40, 66, 240, 82, 12, HEX(0xFFF4E2), 236);
       gfx_rrect_outline(40, 66, 240, 82, 12, 2, DARK, 256);
-      dr_text(&fd_font_mid, &fd_font_mid_o, 160, 88, cat(s, G.mirror_mode ? "Mirror " : "Challenge ", (uint32_t)G.challenge + 1, 0),
+      dr_text(&fd_font_mid, &fd_font_mid_o, 160, 88, cat(s, G.mirror_mode ? T("Mirror ") : T("Challenge "), (uint32_t)G.challenge + 1, 0),
               HEX(diff_rgb[c->difficulty]), 256, 1);
       gfx_paragraph(&np_font_body, 160, 108, 220, 13, fd_challenge_text[G.challenge], DARK, 256);
       dr_text(&fd_font_small, 0, 160, 140, diff_name[c->difficulty], HEX(0x6A5A48), 256, 1);
     }
-    dr_text(&fd_font_mid, &fd_font_mid_o, 160, 178, "OK to flap", 0xFFFF, (int)(140 + pulse() / 2), 1);
-    keyline("OK flap   Back pause");
+    dr_text(&fd_font_mid, &fd_font_mid_o, 160, 178, T("OK to flap"), 0xFFFF, (int)(140 + pulse() / 2), 1);
+    keyline(T("OK flap   Back pause"));
   }
 }
 
 static void draw_pause(void) {
-  static const char *const items[4] = {"Resume", "Main menu", "How to play", "Quit game"};
+  static const char *const items[4] = {T("Resume"), T("Main menu"), T("How to play"), T("Quit game")};
   panel(80, 30, 160, 186);
-  dr_text(&fd_font_mid, &fd_font_mid_o, 160, 58, "Paused", ORANGE, 256, 1);
+  dr_text(&fd_font_mid, &fd_font_mid_o, 160, 58, T("Paused"), ORANGE, 256, 1);
   for (int i = 0; i < 4; i++) button(160, 86 + 34 * i, 128, 24, items[i], sel == i, ORANGE);
-  keyline("Arrows choose   OK pick   Back resume");
+  keyline(T("Arrows choose   OK pick   Back resume"));
 }
 static void draw_quit(void) {
   panel(60, 70, 200, 100);
-  dr_text(&fd_font_mid, &fd_font_mid_o, 160, 102, "Quit the game?", 0xFFFF, 256, 1);
-  button(115, 140, 76, 24, "Yes", sel == 0, HEX(0xE84A3A));
-  button(205, 140, 76, 24, "No", sel == 1, ORANGE);
+  dr_text(&fd_font_mid, &fd_font_mid_o, 160, 102, T("Quit the game?"), 0xFFFF, 256, 1);
+  button(115, 140, 76, 24, T("Yes"), sel == 0, HEX(0xE84A3A));
+  button(205, 140, 76, 24, T("No"), sel == 1, ORANGE);
 }
 
 static void draw_result(void) {
@@ -454,15 +460,15 @@ static void draw_result(void) {
   if (G.challenge < 0) {
     bool rec = G.score > best0;
     panel(50, 18, 220, 196);
-    dr_text(&fd_font_small, 0, 160, 44, "Score", HEX(0x6A5A48), 256, 1);
+    dr_text(&fd_font_small, 0, 160, 44, T("Score"), HEX(0x6A5A48), 256, 1);
     num(s, G.score);
     dr_text(&fd_font_big, &fd_font_big_o, 160, 76, s, ORANGE, 256, 1);
     if (rec) {
       dr_image_c(&fd_star_small, 104, 92, 1, 256), dr_image_c(&fd_star_small, 216, 92, 1, 256);
-      dr_text(&fd_font_mid, &fd_font_mid_o, 160, 97, "New best!", HEX(0xFFD342), 256, 1);
-    } else dr_text(&fd_font_small, 0, 160, 96, cat(s, "Best: ", sv.best, 0), DARK, 256, 1);
-    button(160, 126, 150, 28, "Play again", sel == 0, ORANGE);
-    static const char *const lab[3] = {"Skins", "Challenges", "Menu"};
+      dr_text(&fd_font_mid, &fd_font_mid_o, 160, 97, T("New best!"), HEX(0xFFD342), 256, 1);
+    } else dr_text(&fd_font_small, 0, 160, 96, cat(s, T("Best: "), sv.best, 0), DARK, 256, 1);
+    button(160, 126, 150, 28, T("Play again"), sel == 0, ORANGE);
+    static const char *const lab[3] = {T("Skins"), T("Challenges"), T("Menu")};
     round_icon(110, 172, &fd_icon_balls, 1.0f, sel == 1, 0);
     round_icon(160, 172, &fd_icon_challenge, 0.95f, sel == 2, 0);
     round_icon(210, 172, 0, -1, sel == 3, 0);
@@ -470,26 +476,26 @@ static void draw_result(void) {
   } else {
     bool won = G.end == END_WIN;
     panel(40, 24, 240, 190);
-    dr_text(&fd_font_mid, &fd_font_mid_o, 160, 54, cat(s, G.mirror_mode ? "Mirror " : "Challenge ", (uint32_t)G.challenge + 1, 0),
+    dr_text(&fd_font_mid, &fd_font_mid_o, 160, 54, cat(s, G.mirror_mode ? T("Mirror ") : T("Challenge "), (uint32_t)G.challenge + 1, 0),
             HEX(diff_rgb[fd_challenges[G.challenge].difficulty]), 256, 1);
-    dr_text(&fd_font_big, &fd_font_big_o, 160, 88, won ? "Complete!" : "Failed", won ? HEX(0xFFD342) : HEX(0xE84A3A), 256, 1);
+    dr_text(&fd_font_big, &fd_font_big_o, 160, 88, won ? T("Complete!") : T("Failed"), won ? HEX(0xFFD342) : HEX(0xE84A3A), 256, 1);
     if (won) dr_image_c(&fd_star, 160, 108, 1, 256);
     else gfx_paragraph(&np_font_body, 160, 106, 210, 13, end_text(), DARK, 256);
-    static const char *const won_items[3] = {"Next", "Retry", "Challenges"}, *const lost_items[3] = {"Retry", "Challenges", "Menu"};
+    static const char *const won_items[3] = {T("Next"), T("Retry"), T("Challenges")}, *const lost_items[3] = {T("Retry"), T("Challenges"), T("Menu")};
     for (int i = 0; i < 3; i++) button(160, 134 + 26 * i, 140, 22, won ? won_items[i] : lost_items[i], sel == i, ORANGE);
   }
-  keyline("Arrows choose   OK pick");
+  keyline(T("Arrows choose   OK pick"));
 }
 
 static void draw_newskin(void) {
   int k = news[sel2];
   panel(50, 24, 220, 192);
-  dr_text(&fd_font_mid, &fd_font_mid_o, 160, 52, "New skin!", HEX(0xFFD342), 256, 1);
+  dr_text(&fd_font_mid, &fd_font_mid_o, 160, 52, T("New skin!"), HEX(0xFFD342), 256, 1);
   gfx_circle(160, 104, 34, HEX(0xFFE2B8), 256);
   skin_pic(k, 160, 104, 2.0f, true);
-  gfx_paragraph(&np_font_body, 160, 158, 196, 13, skins[k].goal, DARK, 256);
-  button(160, 196, 120, 24, "Use it", true, ORANGE);
-  keyline("OK use it   Back later");
+  gfx_paragraph(&np_font_body, 160, 150, 196, 13, skins[k].goal, DARK, 256); /* (3 lines above the button) */
+  button(160, 196, 120, 24, T("Use it"), true, ORANGE);
+  keyline(T("OK use it   Back later"));
 }
 
 static void tile_bg(void) {
@@ -508,7 +514,7 @@ static void draw_skins(void) {
   char s[40];
   tile_bg();
   /* the tabs: balls, wings, hoops, flames */
-  static const char *const tabs[4] = {"Balls", "Wings", "Hoops", "Flames"};
+  static const char *const tabs[4] = {T("Balls"), T("Wings"), T("Hoops"), T("Flames")};
   for (int t = 0; t < 4; t++) {
     int x = 8 + t * 78;
     bool on = tab == t, focus = on && sel < 0;
@@ -548,11 +554,11 @@ static void draw_skins(void) {
     int k = first + sel;
     bool have = bit(sv.unlocked, k);
     const char *g = skins[k].goal;
-    if (!have && mystery(k)) g = skins[k].rule == R_PIZZA ? "You could get this marvellous skin in no more than 8 seconds..."
-                               : skins[k].rule == R_BUOY ? "That was close..." : "7542 + 8731 = ?";
-    if (have) dr_text(&fd_font_small, 0, 198, 196, sv.equip[tab] == sel ? "In play" : "OK to play with it", HEX(0x2E8B3A), 256, 1);
+    if (!have && mystery(k)) g = skins[k].rule == R_PIZZA ? T("You could get this marvellous skin in no more than 8 seconds...")
+                               : skins[k].rule == R_BUOY ? T("That was close...") : "7542 + 8731 = ?";
+    if (have) dr_text(&fd_font_small, 0, 198, 196, sv.equip[tab] == sel ? T("In play") : T("OK to play with it"), HEX(0x2E8B3A), 256, 1);
     else {
-      gfx_paragraph(&np_font_small, 198, 190, 224, 10, g, DARK, 256);
+      gfx_paragraph(&np_font_small, 198, 190, 224, 10 + 2 * ZH, g, DARK, 256);
       uint32_t goal, have_n = progress(k, &goal);
       if (goal > 1) {
         char *p = num(s, have_n > goal ? goal : have_n);
@@ -561,21 +567,21 @@ static void draw_skins(void) {
         dr_text(&fd_font_small, 0, 198, 216, s, HEX(0xD9480F), 256, 1);
       }
     }
-  } else dr_text(&fd_font_small, 0, 198, 202, "Left and Right: balls, wings, hoops, flames", DARK, 256, 1);
-  keyline(sel < 0 ? "Left Right tab   Down skins   Back menu" : "Arrows choose   OK use   Back menu");
+  } else dr_text(&fd_font_small, 0, 198, 202, T("Left and Right: balls, wings, hoops, flames"), DARK, 256, 1);
+  keyline(sel < 0 ? T("Left Right tab   Down skins   Back menu") : T("Arrows choose   OK use   Back menu"));
 }
 
 static void draw_challenges(void) {
   char s[8];
   gfx_vgrad(0, gfx_y0, SCREEN_W, gfx_y1 - gfx_y0, 0x39A5FF, 0x395AFF);
   if (gfx_y0 < 40) {
-    dr_text(&fd_font_mid, &fd_font_mid_o, 12, 26, "Challenges", 0xFFFF, 256, 0);
+    dr_text(&fd_font_mid, &fd_font_mid_o, 12, 26, T("Challenges"), 0xFFFF, 256, 0);
     for (int m = 0; m < 2; m++) {
       int x = 170 + m * 72;
       bool on = ch_mirror_view == m;
       gfx_rrect(x, 8, 66, 24, 10, on ? ORANGE : HEX(0x2A3A8A), 256);
       if (on && ch_sel < 0) gfx_rrect_outline(x - 2, 6, 70, 28, 12, 2, 0xFFFF, 256);
-      dr_text(&fd_font_small, &fd_font_small_o, x + 33, 25, m ? "Mirror" : "Normal", 0xFFFF, 256, 1);
+      dr_text(&fd_font_small, &fd_font_small_o, x + 33, 25, m ? T("Mirror") : T("Normal"), 0xFFFF, 256, 1);
     }
   }
   for (int i = 0; i < 51; i++) {
@@ -594,28 +600,26 @@ static void draw_challenges(void) {
     gfx_rrect(8, 198, 304, 26, 8, 0xFFFF, 220);
     if (ch_sel >= 0) {
       char t[16];
-      dr_text(&fd_font_small, 0, 14, 210, cat(t, "", (uint32_t)ch_sel + 1, ""), HEX(diff_rgb[fd_challenges[ch_sel].difficulty]), 256, 0);
-      dr_text(&fd_font_small, 0, 36, 210, fd_challenge_text[ch_sel], DARK, 256, 0);
-      dr_text(&fd_font_small, 0, 36, 221, diff_name[fd_challenges[ch_sel].difficulty], HEX(0x6A6A6A), 256, 0);
-    } else dr_text(&fd_font_small, 0, 160, 215, "Mirror: the same challenges, flipped", DARK, 256, 1);
+      dr_text(&fd_font_small, 0, 14, 210 - ZH, cat(t, "", (uint32_t)ch_sel + 1, ""), HEX(diff_rgb[fd_challenges[ch_sel].difficulty]), 256, 0);
+      dr_text(&fd_font_small, 0, 36, 210 - ZH, fd_challenge_text[ch_sel], DARK, 256, 0);
+      dr_text(&fd_font_small, 0, 36, 221 + ZH, diff_name[fd_challenges[ch_sel].difficulty], HEX(0x6A6A6A), 256, 0);
+    } else dr_text(&fd_font_small, 0, 160, 215, T("Mirror: the same challenges, flipped"), DARK, 256, 1);
   }
-  keyline("Arrows choose   OK play   Back menu");
+  keyline(T("Arrows choose   OK play   Back menu"));
 }
 
 static void draw_help(void) {
   panel(24, 12, 272, 214);
-  dr_text(&fd_font_mid, &fd_font_mid_o, 160, 38, "How to play", ORANGE, 256, 1);
+  dr_text(&fd_font_mid, &fd_font_mid_o, 160, 38, T("How to play"), ORANGE, 256, 1);
   gfx_paragraph(&np_font_body, 160, 58, 246, 13,
-                "Press OK to flap. Drop the ball down through every hoop. Miss one, go up through it or touch the floor "
-                "or the ceiling and it's over.",
+                T("Press OK to flap. Drop the ball down through every hoop. Miss one, go up through it or touch the floor or the ceiling and it's over."),
                 DARK, 256);
   gfx_paragraph(&np_font_body, 160, 112, 246, 13,
-                "No rim touched is a swish. Swishes in a row score 2, 3, 4... and set the ball on fire. Reach goals to "
-                "unlock balls, wings, hoops and flames.",
+                T("No rim touched is a swish. Swishes in a row score 2, 3, 4... and set the ball on fire. Reach goals to unlock balls, wings, hoops and flames."),
                 DARK, 256);
-  static const char *const k[4][2] = {{"OK", "flap"}, {"Back", "pause"}, {"Arrows", "menus"}, {"Home", "save and quit"}};
+  static const char *const k[4][2] = {{"OK", T("flap")}, {T("Back"), T("pause")}, {T("Arrows"), T("menus")}, {T("Home"), T("save and quit")}};
   for (int i = 0; i < 4; i++) {
-    int y = 170 + (i / 2) * 16, x = 92 + (i % 2) * 120;
+    int y = 170 + (i / 2) * 16, x = 92 + (i % 2) * 120 - (NP_TEXT_EXTRA ? 6 + i % 2 * 6 : 0); /* (longer words) */
     dr_text(&fd_font_small, 0, x - 4, y, k[i][0], HEX(0xD9480F), 256, 2);
     dr_text(&fd_font_small, 0, x + 2, y, k[i][1], DARK, 256, 0);
   }

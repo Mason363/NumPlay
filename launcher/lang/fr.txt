@@ -183,3 +183,6 @@ Based on Moto X3M by Madpuffers	D'après Moto X3M de Madpuffers
 Tomb of the Mask	Tomb of the Mask
 Dash through the tomb ahead of the lava	Fonce dans la tombe devant la lave
 Based on Tomb of the Mask by Playgendary	D'après Tomb of the Mask de Playgendary
+Flappy Dunk	Flappy Dunk
+Flap the ball down through every hoop	Fais tomber la balle dans chaque panier
+Based on Flappy Dunk by Voodoo	D'après Flappy Dunk de Voodoo

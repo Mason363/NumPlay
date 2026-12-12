@@ -11,7 +11,7 @@ challenges), ex/ar/.../AnimationClip/WTFHoop.anim (the mad hoop), and fonts/Lili
 Pictures are stored as RGB565 and 8-bit alpha, at a known number of pixels per world unit:
 balls and wings at 80/3 (a ball's 1.2 units in 32 pixels), hoop halves at 24 across and 12 down (their
 Net's 0.5 already applied). Fonts are Lilita One, 4-bit coverage, in the launcher's np_font_t layout,
-with an outlined copy of each."""
+with an outlined copy of each, and the accented letters of lang/*.txt for the other languages."""
 import math
 import re
 import struct
@@ -243,10 +243,10 @@ def glyph(f, ch, spacing, outline):
     return (q, xs.min() - x0 // UP, ys.min() - y0 // UP), round(adv)
 
 
-def font(name, cap, spacing, outline, first=32, last=126):
+def font(name, cap, spacing, outline, first=32, last=126, codes=None):
     f = load_font(cap)
     data, glyphs, asc, desc = bytearray(), [], 0, 0
-    for c in range(first, last + 1):
+    for c in codes or range(first, last + 1):
         g, adv = glyph(f, chr(c), spacing * UP / 4, outline)
         if g is None:
             glyphs.append((0, 0, 0, 0, adv, len(data)))
@@ -265,17 +265,47 @@ def font(name, cap, spacing, outline, first=32, last=126):
     LINES_C.append(f"static const np_glyph_t {name}_glyphs[{len(glyphs)}] = {{")
     LINES_C.extend([f"  {{{w}, {h}, {ox}, {oy}, {adv}, {off}}}," for w, h, ox, oy, adv, off in glyphs])
     LINES_C.append("};")
-    LINES_C.append(f"const np_font_t {name} = {{{first}, {last - first + 1}, {asc}, {desc}, {name}_glyphs, {name}_data}};")
-    LINES_H.append(f"extern const np_font_t {name};")
-    IMGS.append(len(data) + 7 * len(glyphs))
+    LINES_C.append(f"const np_font_t {name} = {{{first}, {len(glyphs)}, {asc}, {desc}, {name}_glyphs, {name}_data}};")
+    if codes is None:
+        LINES_H.append(f"extern const np_font_t {name};")
+        IMGS.append(len(data) + 7 * len(glyphs))
+
+
+FONTS = (("fd_font_big", 24, 2, 2), ("fd_font_mid", 13, 1, 2), ("fd_font_small", 8, 2, 1))
 
 
 def fonts():
     # the score, the titles, the buttons and texts: each plain and outlined (the outline is drawn under the
     # letters, offset by its width so both start at the pen)
-    for name, cap, spacing, ol in (("fd_font_big", 24, 2, 2), ("fd_font_mid", 13, 1, 2), ("fd_font_small", 8, 2, 1)):
+    for name, cap, spacing, ol in FONTS:
         font(name, cap, spacing, 0)
         font(name + "_o", cap, spacing, ol)
+
+
+def letters():
+    """In another language (tools/lang.py), the letters past ASCII of lang/*.txt's translations that Lilita
+    One has, drawn from it too: fd_font_x lists them, fd_font_*_x are their glyphs, in that order (the rest,
+    and Chinese, are left to the launcher's np_latin() and 12-pixel font)"""
+    from fontTools.ttLib import TTFont
+    cmap = TTFont(str(SRC.parent / "fonts" / "LilitaOne-Regular.ttf")).getBestCmap()
+    codes = set()
+    for t in sorted((OUT.parent / "lang").glob("*.txt")):
+        for line in t.read_text(encoding="utf-8").splitlines():
+            if "\t" in line and not line.startswith("#"):
+                codes |= {ord(c) for c in line.split("\t", 1)[1] if 0x80 <= ord(c) < 0x2100 and ord(c) in cmap}
+    codes = sorted(codes)
+    LINES_C.append("#if NP_TEXT_EXTRA")
+    LINES_C.append(f"const uint16_t fd_font_x[{max(1, len(codes))}] = {{" + (", ".join(map(str, codes)) or "0") + "};")
+    LINES_C.append(f"const int fd_font_x_count = {len(codes)};")
+    for name, cap, spacing, ol in FONTS:
+        if codes:
+            font(name + "_x", cap, spacing, 0, codes=codes)
+            font(name + "_o_x", cap, spacing, ol, codes=codes)
+        else:
+            LINES_C.append(f"const np_font_t {name}_x = {{0}}, {name}_o_x = {{0}};")
+    LINES_C.append("#endif")
+    LINES_H.append("extern const uint16_t fd_font_x[];\nextern const int fd_font_x_count;")
+    LINES_H.append("extern const np_font_t " + ", ".join(f"{n}_x, {n}_o_x" for n, _, _, _ in FONTS) + ";")
 
 
 # ------------------------------------------------------------------ the endless mode's parameters
@@ -393,7 +423,7 @@ def challenges():
     LINES_C.extend([f"  {{{a}, {b!r}f, {c!r}f, {d!r}f, {e!r}f, {f!r}f, {g!r}f}}," for a, b, c, d, e, f, g in hoops])
     LINES_C.append("};")
     LINES_C.append("const char *const fd_challenge_text[51] = {")
-    LINES_C.extend(["  " + '"' + s.replace('"', '\\"') + '",' for s in texts])
+    LINES_C.extend(["  " + 'T("' + s.replace('"', '\\"') + '"),' for s in texts])   # (translated: tools/lang.py)
     LINES_C.append("};")
 
 
@@ -411,13 +441,15 @@ def main():
                    "typedef struct { uint8_t type; float height, angle, width, speed, distance, bound; } fd_choop_t;",
                    ""]
     LINES_C[:0] = ["/* Made by tools/data.py from Flappy Dunk's own files: its pictures (Voodoo), and the Lilita One font",
-                   " * by Juan Montoreano (SIL Open Font License 1.1). */", '#include "data.h"', ""]
+                   " * by Juan Montoreano (SIL Open Font License 1.1). */", '#include "data.h"',
+                   '#include "../../common/np_text.h"', ""]
     pictures()
     wall()
     fonts()
     parameters()
     wtf()
     challenges()
+    letters()
     LINES_H.append("extern const fd_img_t *const fd_balls[FD_NBALLS], *const fd_wings[FD_NWINGS];")
     LINES_H.append("extern const fd_img_t *const fd_hoop_back[FD_NHOOPS], *const fd_hoop_front[FD_NHOOPS], "
                    "*const fd_hoop_star[FD_NHOOPS];")

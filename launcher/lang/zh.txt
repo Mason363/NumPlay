@@ -182,3 +182,6 @@ Based on Moto X3M by Madpuffers	改编自 Madpuffers 的 Moto X3M
 Tomb of the Mask	Tomb of the Mask
 Dash through the tomb ahead of the lava	在岩浆追上之前冲过古墓
 Based on Tomb of the Mask by Playgendary	改编自 Playgendary 的 Tomb of the Mask
+Flappy Dunk	Flappy Dunk
+Flap the ball down through every hoop	扇动翅膀，让球穿过每个篮圈
+Based on Flappy Dunk by Voodoo	改编自 Voodoo 的 Flappy Dunk

@@ -110,6 +110,9 @@ extern const np_font_t fd_font_small_o;
 enum { P_SCROLL, P_MOVE_SPEED, P_HEIGHT, P_WIDTH, P_MOVING, P_ANGLE, P_LATERAL, P_GRAVITY, P_FLAP, P_COUNT };
 #define FD_WTF_N 121 /* 15 a second, looping */
 extern const int16_t *const fd_wtf_angle, *const fd_wtf_x, *const fd_wtf_y; /* 64ths of a degree, 256ths of a unit */
+extern const uint16_t fd_font_x[];
+extern const int fd_font_x_count;
+extern const np_font_t fd_font_big_x, fd_font_big_o_x, fd_font_mid_x, fd_font_mid_o_x, fd_font_small_x, fd_font_small_o_x;
 extern const fd_img_t *const fd_balls[FD_NBALLS], *const fd_wings[FD_NWINGS];
 extern const fd_img_t *const fd_hoop_back[FD_NHOOPS], *const fd_hoop_front[FD_NHOOPS], *const fd_hoop_star[FD_NHOOPS];
 extern const uint32_t fd_fever_rgb[FD_NFEVERS];

@@ -3,7 +3,9 @@
  * one affine sampler. The screen is drawn in strips of 40 rows (gfx_y0..gfx_y1 of gfx_buf). */
 #include <math.h>
 #include "draw.h"
+#include <string.h>
 #include "gfx.h"
+#include "../../common/np_text.h"
 #if NP_SOFT_FLOAT
 #include "np_fixed.h"
 #endif
@@ -354,10 +356,64 @@ void dr_world(bool ball) {
 }
 
 /* ---------------------------------------------------------------- text */
+#if NP_TEXT_EXTRA
+/* In another language: accented letters from the font's own (data.c's fd_font_x), Chinese from the
+ * 12-pixel font (twice as big for the big font; under it, the outlined font's pass is a shadow), the
+ * rest from the launcher's gfx_text; draws when draw, gives the pen's end */
+typedef struct {
+  int d, a;
+  color_t c;
+} xpen_t;
+static void xpen(int x, int y, void *ctx) {
+  const xpen_t *p = ctx;
+  gfx_fill_alpha(x + p->d, y + p->d, 1, 1, p->c, p->a);
+}
+static int text_x(const np_font_t *f, int x, int base, const char *s, color_t c, int a256, bool draw) {
+  static const np_font_t *const fonts[6][2] = {{&fd_font_big, &fd_font_big_x},   {&fd_font_big_o, &fd_font_big_o_x},
+                                               {&fd_font_mid, &fd_font_mid_x},   {&fd_font_mid_o, &fd_font_mid_o_x},
+                                               {&fd_font_small, &fd_font_small_x}, {&fd_font_small_o, &fd_font_small_o_x}};
+  int font = 0;
+  while (font < 6 && fonts[font][0] != f) font++;
+  const np_font_t *fx = font < 6 ? fonts[font][1] : 0;
+  char run[160];
+  int n = 0;
+  for (;;) {
+    const char *p = s;
+    uint32_t cp = *p ? np_utf8(&p) : 0;
+    int k = -1;
+    for (int i = 0; fx && cp >= 0x80 && i < fd_font_x_count; i++)
+      if (fd_font_x[i] == cp) k = i;
+    bool cjk = fx && cp >= 0x2100 && np_xglyph(cp);
+    if (cp && k < 0 && !cjk && n + (p - s) < (int)sizeof run) {
+      memcpy(run + n, s, (size_t)(p - s));
+      n += (int)(p - s), s = p;
+      continue;
+    }
+    run[n] = 0, n = 0;
+    x = draw ? gfx_text(f, x, base, run, c, a256) : x + gfx_text_width(f, run);
+    if (!cp) return x;
+    if (k >= 0) {
+      const np_glyph_t *g = &fx->glyphs[k];
+      if (draw && g->w) gfx_mask(fx->data + g->offset, g->w, g->h, x + g->x, base + g->y, c, a256);
+      x += g->advance, s = p;
+    } else if (cjk) {
+      int sc = font < 2 ? 2 : 1;
+      xpen_t pen = {font & 1 ? sc : 0, a256, c};
+      if (draw) np_xdraw(cp, x, base - 10 * sc, sc, xpen, &pen);
+      x += np_xadvance(cp, sc), s = p;
+    }
+  }
+}
+#define TEXT(f, x, base, s, c, a256) text_x(f, x, base, s, c, a256, true)
+#define TEXT_W(f, s) text_x(f, 0, 0, s, 0, 0, false)
+#else
+#define TEXT(f, x, base, s, c, a256) gfx_text(f, x, base, s, c, a256)
+#define TEXT_W(f, s) gfx_text_width(f, s)
+#endif
 void dr_text(const np_font_t *f, const np_font_t *fo, int x, int base, const char *s, color_t c, int a256, int align) {
-  int w = gfx_text_width(f, s);
+  int w = TEXT_W(f, s);
   if (align == 1) x -= w / 2;
   else if (align == 2) x -= w;
-  if (fo) gfx_text(fo, x, base, s, HEX(0x1A1A1A), a256);
-  gfx_text(f, x, base, s, c, a256);
+  if (fo) TEXT(fo, x, base, s, HEX(0x1A1A1A), a256);
+  TEXT(f, x, base, s, c, a256);
 }

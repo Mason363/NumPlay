@@ -329,15 +329,28 @@ static const np_glyph_t *glyph(const np_font_t *f, char ch) {
 }
 
 /* Language builds (games/common/np_text.h): the letter at *s, *s moved past it; its glyph, or NULL
- * for one of the 12-pixel font (Chinese) */
-static const np_glyph_t *glyph_at(const np_font_t *f, const char **s, uint32_t *cp) {
+ * for one of the 12-pixel font (Chinese). A font without the build's letters after its ASCII ones (a
+ * game's own) gives an accented letter as the plain one, *acc the accent to draw over it; and one
+ * np_latin() writes with two (an ellipsis: ..), *g2 the second. */
+static const np_glyph_t *glyph_at(const np_font_t *f, const char **s, uint32_t *cp, int *acc,
+                                  const np_glyph_t **g2) {
+  *acc = 0, *g2 = 0;
   if (!NP_TEXT_EXTRA || (uint8_t)**s < 0x80) {
     *cp = (uint8_t)**s;
     return glyph(f, *(*s)++);
   }
   *cp = np_utf8(s);
   for (int k = 0; k < np_font_extra_count; k++)
-    if (np_font_extra[k] == *cp) return &f->glyphs[95 + k];
+    if (np_font_extra[k] == *cp) {
+      if (95 + k < f->count) return &f->glyphs[95 + k];
+      break;
+    }
+  if (*cp < 0x2100) {
+    char base, second;
+    int a = np_latin(*cp, &base, &second);
+    if (second) *g2 = glyph(f, second);
+    if (base) return *acc = a, glyph(f, base);
+  }
   return np_xglyph(*cp) ? NULL : &f->glyphs['?' - f->first];
 }
 /* the 12-pixel font's pixels: twice as big for the title font */
@@ -364,7 +377,8 @@ int gfx_text(const np_font_t *f, int x, int baseline, const char *s, color_t c, 
 #endif
   while (*s) {
     uint32_t cp;
-    const np_glyph_t *g = glyph_at(f, &s, &cp);
+    int acc;
+    const np_glyph_t *g2, *g = glyph_at(f, &s, &cp, &acc, &g2);
     if (!g) { /* (NP_TEXT_EXTRA only) */
       xplot_t p = {c, a};
       int sc = xscale(f);
@@ -372,15 +386,26 @@ int gfx_text(const np_font_t *f, int x, int baseline, const char *s, color_t c, 
       continue;
     }
     if (visible && g->w) gfx_mask(f->data + g->offset, g->w, g->h, x + g->x, baseline + g->y, c, a);
+    if (NP_TEXT_EXTRA && acc && visible) { /* (over the letter, or a cedilla under it) */
+      xplot_t p = {c, a};
+      int sc = xscale(f);
+      np_accent(acc, x + g->x + (g->w - 5 * sc) / 2, acc == NP_ACC_CEDIL ? baseline : baseline + g->y - 3 * sc, sc,
+                xplot, &p);
+    }
     x += g->advance;
+    if (g2) {
+      if (visible && g2->w) gfx_mask(f->data + g2->offset, g2->w, g2->h, x + g2->x, baseline + g2->y, c, a);
+      x += g2->advance;
+    }
   }
   return x;
 }
 
 static int advance_at(const np_font_t *f, const char **s) {
   uint32_t cp;
-  const np_glyph_t *g = glyph_at(f, s, &cp);
-  return g ? g->advance : np_xadvance(cp, xscale(f));
+  int acc;
+  const np_glyph_t *g2, *g = glyph_at(f, s, &cp, &acc, &g2);
+  return g ? g->advance + (g2 ? g2->advance : 0) : np_xadvance(cp, xscale(f));
 }
 
 int gfx_text_width(const np_font_t *f, const char *s) {

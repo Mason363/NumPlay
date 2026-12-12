@@ -1,0 +1,148 @@
+# Flappy Dunk in French: the English text as in the source, a tab, the translation (see tools/lang.py). The game's
+# own words (challenges, goals, swish: Perfect) as its official French translation has them, a few mended.
+Play Flappy Dunk	Joue à Flappy Dunk
+Pass 3 hoops or more in a single game in endless mode	Marque 3 paniers ou plus dans une même partie en mode infini.
+Achieve a swish x4	Réalise un Perfect x4.
+Score 20 or more	Réalise un score de 20 ou plus.
+Play 30 games in endless mode	Joue 30 parties en mode infini.
+Complete 15 challenges in normal mode	Termine 15 défis en mode normal.
+Achieve a swish x10	Réalise un Perfect x10.
+Play 100 games in endless mode	Joue 100 parties en mode infini.
+Achieve a swish x20	Réalise un Perfect x20.
+Complete 30 challenges in normal mode	Termine 30 défis en mode normal.
+Score 50 or more	Réalise un score de 50 ou plus.
+Rotate of 1,800\xB0 between two hoops	Fais tourner la balle de 1 800 degrés entre deux paniers.
+Play 200 games in endless mode	Joue 200 parties en mode infini.
+Score 125 or more	Réalise un score de 125 ou plus.
+Score 275 or more	Réalise un score de 275 ou plus.
+Pass 1,000 hoops in total in endless mode	Marque 1 000 paniers au total en mode infini.
+Unlock 15 skins	Débloque 15 apparences.
+Pass 2,000 hoops in total in endless mode	Marque 2 000 paniers au total en mode infini.
+Play with 12 different skins in endless mode	Joue en mode infini avec 12 apparences différentes.
+Achieve 15 swishes in a single endless game	Réalise 15 Perfects dans une même partie en mode infini.
+Pass 30 hoops or more in a single game in endless mode	Marque 30 paniers ou plus dans une même partie en mode infini.
+Complete 51 challenges in normal mode	Termine 51 défis en mode normal.
+Complete 51 challenges in mirror mode	Termine 51 défis en mode miroir.
+Last 8 seconds between 2 hoops during an endless game	Tiens 8 secondes entre 2 paniers en mode infini.
+You almost touched the floor between two hoops in endless mode	Tu as frôlé le sol entre deux paniers en mode infini.
+7542 + 8731 = 16273 Complete challenges 1, 6, 2, 7 and 3 in that order	7542 + 8731 = 16273 Termine les défis 1, 6, 2, 7 et 3 dans cet ordre.
+Score 15 without making a swish	Atteins un score de 15 sans faire de Perfect.
+Bounce 5 times on a single hoop in endless mode	Rebondis 5 fois sur un même panier en mode infini.
+Score 150 or more using the watermelon ball	Réalise un score de 150 ou plus avec la balle pastèque.
+Achieve 25 swishes in a single endless game	Réalise 25 Perfects dans une même partie en mode infini.
+Finish Challenge 19 with swishes only	Termine le défi 19 en faisant uniquement des Perfects.
+Achieve 200 swishes in total	Réalise 200 Perfects au total.
+Play 30 challenges	Joue 30 défis.
+Play with 25 different skins in endless mode	Joue en mode infini avec 25 apparences différentes.
+Complete 10 different easy challenges in a row in normal mode without losing	Termine 10 défis faciles différents à la suite en mode normal sans perdre.
+Unlock two mystery skins	Débloque deux apparences mystères.
+Pass 75 hoops or more in a single game in endless mode	Marque 75 paniers ou plus dans une même partie en mode infini.
+Unlock 25 skins	Débloque 25 apparences.
+Achieve 25 swishes using the watermelon ball in a single endless game	Réalise 25 Perfects avec la balle pastèque dans une même partie en mode infini.
+Achieve 100 swishes in total	Réalise 100 Perfects au total.
+End a game with a score of exactly 42	Finis une partie avec un score de 42 exactement.
+Complete 51 challenges in normal mode with the Rainbow ball	Termine 51 défis en mode normal avec la balle arc-en-ciel.
+Unlock 30 skins	Débloque 30 apparences.
+Play with 35 different skins in endless mode	Joue en mode infini avec 35 apparences différentes.
+Play 300 games in endless mode	Joue 300 parties en mode infini.
+Unlock 40 skins	Débloque 40 apparences.
+Achieve 350 swishes in total	Réalise 350 Perfects au total.
+Play 100 challenges	Joue 100 défis.
+Easy	Facile
+Medium	Moyen
+Hard	Difficile
+You touched the floor or the ceiling	Tu as touché le sol ou le plafond.
+You missed a hoop	Tu as raté un panier.
+Hoops go from the top only	Passe les paniers par le haut.
+Best 	Record 
+OK to play	OK pour jouer
+Skins	Apparences
+Challenges	Défis
+How to play	Comment jouer
+Arrows choose   OK open   Back quit	Flèches choisir   OK ouvrir   Retour quitter
+OK play   Down menu   Back quit	OK jouer   Bas menu   Retour quitter
+Swish!	Perfect !
+Mirror 	Miroir 
+Challenge 	Défi 
+OK to flap	OK pour sauter
+OK flap   Back pause	OK sauter   Retour pause
+Resume	Reprendre
+Main menu	Menu
+Quit game	Quitter
+Paused	Pause
+Arrows choose   OK pick   Back resume	Flèches choisir   OK valider   Retour reprendre
+Quit the game?	Quitter le jeu ?
+Yes	Oui
+No	Non
+Score	Score
+New best!	Nouveau record !
+Best: 	Record : 
+Play again	Rejouer
+Menu	Menu
+Complete!	Réussi !
+Failed	Raté
+Next	Suivant
+Retry	Recommencer
+Arrows choose   OK pick	Flèches choisir   OK valider
+New skin!	Nouvelle apparence !
+Use it	L'utiliser
+OK use it   Back later	OK l'utiliser   Retour plus tard
+Balls	Balles
+Wings	Ailes
+Hoops	Paniers
+Flames	Flammes
+You could get this marvellous skin in no more than 8 seconds...	Tu peux débloquer cette apparence en seulement 8 secondes...
+That was close...	C'était tout près...
+In play	En jeu
+OK to play with it	OK pour jouer avec
+Left and Right: balls, wings, hoops, flames	Gauche et droite : balles, ailes, paniers, flammes
+Left Right tab   Down skins   Back menu	Gauche Droite onglet   Bas apparences   Retour menu
+Arrows choose   OK use   Back menu	Flèches choisir   OK utiliser   Retour menu
+Mirror	Miroir
+Normal	Normal
+Mirror: the same challenges, flipped	Miroir : les mêmes défis, retournés
+Arrows choose   OK play   Back menu	Flèches choisir   OK jouer   Retour menu
+Press OK to flap. Drop the ball down through every hoop. Miss one, go up through it or touch the floor or the ceiling and it's over.	Appuie sur OK pour sauter. Fais tomber la balle dans chaque panier. Rates-en un, traverse-le par en dessous ou touche le sol ou le plafond : c'est fini.
+No rim touched is a swish. Swishes in a row score 2, 3, 4... and set the ball on fire. Reach goals to unlock balls, wings, hoops and flames.	Sans toucher l'arceau, c'est un Perfect. D'affilée, ils valent 2, 3, 4... points et enflamment la balle. Les objectifs débloquent de nouvelles apparences.
+flap	sauter
+Back	Retour
+pause	pause
+Arrows	Flèches
+menus	menus
+Home	Accueil
+save and quit	sauver et quitter
+Pass all hoops	Franchis tous les paniers.
+Pass the mad hoop	Marque dans le panier fou.
+Achieve 3 swishes	Réalise 3 Perfects.
+Patience...	Patience...
+Strong wings!	Ailes puissantes !
+Achieve EXACTLY 3 swishes	Réalise EXACTEMENT 3 Perfects.
+Face the hoops!	Fais face aux paniers !
+Slide!	Glisse !
+Rollercoaster	Montagnes russes
+Tight level!	Niveau étroit !
+Swishes only!	Perfects uniquement !
+Heavy gravity!	Forte gravité !
+Achieve 5 swishes	Réalise 5 Perfects.
+Speed up!	Vitesse grand V !
+Achieve EXACTLY 6 swishes	Réalise EXACTEMENT 6 Perfects.
+Don't rush in...	Ne te précipite pas...
+Negative gravity!	Gravité inversée !
+Step by step	Étape par étape
+Don't miss the train...	Ne rate pas le train...
+Don't touch the hoop sides!	Évite le bord des paniers !
+Pass the hoop	Marque dans le panier.
+Pass all moving hoops	Marque dans les paniers mobiles.
+Achieve 4 swishes	Réalise 4 Perfects.
+Achieve 1 swish	Réalise 1 Perfect.
+Swish the mad hoop!	Un Perfect dans le panier fou !
+Low gravity!	Faible gravité !
+No swishes!	Aucun Perfect !
+Don't rush in... and do only swishes!	Pas si vite... et que des Perfects !
+Mad ball	La balle folle
+Go down then up	Descends puis remonte.
+Two swishes. One shot. Aim well...	Deux Perfects. Un tir. Vise bien...
+Pass all 3 hoops	Marque dans les 3 paniers.
+Be careful of the floor and ceiling...	Attention au sol et au plafond...
+Pass the two mad hoops!	Marque dans les 2 paniers fous !
+Don't touch the hoop sides... Again!	Évite les bords... Encore une fois !

@@ -1,0 +1,148 @@
+# Flappy Dunk in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py). The game's
+# own words (challenges, goals, swish: Perfect) as its official Chinese translation has them, a few mended.
+Play Flappy Dunk	玩 Flappy Dunk
+Pass 3 hoops or more in a single game in endless mode	在无尽模式中单局通过 3 个或更多篮圈
+Achieve a swish x4	投出一个 x4 空心球
+Score 20 or more	得到 20 分或更多
+Play 30 games in endless mode	玩 30 局无尽模式
+Complete 15 challenges in normal mode	在普通模式中完成 15 个挑战
+Achieve a swish x10	投出一个 x10 空心球
+Play 100 games in endless mode	玩 100 局无尽模式
+Achieve a swish x20	投出一个 x20 空心球
+Complete 30 challenges in normal mode	在普通模式中完成 30 个挑战
+Score 50 or more	得到 50 分或更多
+Rotate of 1,800\xB0 between two hoops	在两个篮圈间旋转 1800 度
+Play 200 games in endless mode	玩 200 局无尽模式
+Score 125 or more	得到 125 分或更多
+Score 275 or more	得到 275 分或更多
+Pass 1,000 hoops in total in endless mode	在无尽模式中共通过 1000 个篮圈
+Unlock 15 skins	解锁 15 款皮肤
+Pass 2,000 hoops in total in endless mode	在无尽模式中共通过 2000 个篮圈
+Play with 12 different skins in endless mode	在无尽模式中使用 12 款不同的皮肤
+Achieve 15 swishes in a single endless game	在单局无尽游戏中投出 15 个空心球
+Pass 30 hoops or more in a single game in endless mode	在无尽模式中单局通过 30 个或更多篮圈
+Complete 51 challenges in normal mode	在普通模式中完成 51 个挑战
+Complete 51 challenges in mirror mode	在镜像模式中完成 51 个挑战
+Last 8 seconds between 2 hoops during an endless game	无尽游戏中在 2 个篮圈间坚持 8 秒
+You almost touched the floor between two hoops in endless mode	在无尽模式中，你在两个篮圈间差点碰到地面
+7542 + 8731 = 16273 Complete challenges 1, 6, 2, 7 and 3 in that order	7542 + 8731 = 16273 按顺序完成挑战 1、6、2、7 和 3
+Score 15 without making a swish	不投出空心球得到 15 分
+Bounce 5 times on a single hoop in endless mode	在无尽模式中在同一个篮圈上弹起 5 次
+Score 150 or more using the watermelon ball	用西瓜球得到 150 分或更多
+Achieve 25 swishes in a single endless game	在单局无尽游戏中投出 25 个空心球
+Finish Challenge 19 with swishes only	只用空心球完成挑战 19
+Achieve 200 swishes in total	共投出 200 个空心球
+Play 30 challenges	玩 30 个挑战
+Play with 25 different skins in endless mode	在无尽模式中使用 25 款不同的皮肤
+Complete 10 different easy challenges in a row in normal mode without losing	在普通模式中连续完成 10 个不同的简单挑战，保持不败
+Unlock two mystery skins	解锁两款神秘皮肤
+Pass 75 hoops or more in a single game in endless mode	在无尽模式中单局通过 75 个或更多篮圈
+Unlock 25 skins	解锁 25 款皮肤
+Achieve 25 swishes using the watermelon ball in a single endless game	在单局无尽游戏中用西瓜球投出 25 个空心球
+Achieve 100 swishes in total	共投出 100 个空心球
+End a game with a score of exactly 42	结束游戏时得分正好是 42
+Complete 51 challenges in normal mode with the Rainbow ball	在普通模式中用彩虹球完成 51 个挑战
+Unlock 30 skins	解锁 30 款皮肤
+Play with 35 different skins in endless mode	在无尽模式中使用 35 款不同的皮肤
+Play 300 games in endless mode	玩 300 局无尽模式
+Unlock 40 skins	解锁 40 款皮肤
+Achieve 350 swishes in total	共投出 350 个空心球
+Play 100 challenges	玩 100 个挑战
+Easy	简单
+Medium	中等
+Hard	困难
+You touched the floor or the ceiling	你碰到了地面或天花板
+You missed a hoop	你漏掉了一个篮圈
+Hoops go from the top only	只能从上方穿过篮圈
+Best 	最佳 
+OK to play	按 OK 开始
+Skins	皮肤
+Challenges	挑战
+How to play	玩法
+Arrows choose   OK open   Back quit	方向键 选择   OK 打开   返回 退出
+OK play   Down menu   Back quit	OK 开始   下 菜单   返回 退出
+Swish!	空心球！
+Mirror 	镜像 
+Challenge 	挑战 
+OK to flap	按 OK 跳跃
+OK flap   Back pause	OK 跳跃   返回 暂停
+Resume	继续
+Main menu	主菜单
+Quit game	退出游戏
+Paused	暂停
+Arrows choose   OK pick   Back resume	方向键 选择   OK 确定   返回 继续
+Quit the game?	退出游戏？
+Yes	是
+No	否
+Score	得分
+New best!	新记录！
+Best: 	最佳：
+Play again	再玩一次
+Menu	菜单
+Complete!	完成！
+Failed	失败
+Next	下一个
+Retry	重试
+Arrows choose   OK pick	方向键 选择   OK 确定
+New skin!	新皮肤！
+Use it	使用
+OK use it   Back later	OK 使用   返回 稍后
+Balls	球
+Wings	翅膀
+Hoops	篮圈
+Flames	火焰
+You could get this marvellous skin in no more than 8 seconds...	只要不到 8 秒，你就能得到这款不可思议的皮肤……
+That was close...	好险……
+In play	使用中
+OK to play with it	按 OK 使用它
+Left and Right: balls, wings, hoops, flames	左右：球、翅膀、篮圈、火焰
+Left Right tab   Down skins   Back menu	左右 分类   下 皮肤   返回 菜单
+Arrows choose   OK use   Back menu	方向键 选择   OK 使用   返回 菜单
+Mirror	镜像
+Normal	普通
+Mirror: the same challenges, flipped	镜像：同样的挑战，左右翻转
+Arrows choose   OK play   Back menu	方向键 选择   OK 开始   返回 菜单
+Press OK to flap. Drop the ball down through every hoop. Miss one, go up through it or touch the floor or the ceiling and it's over.	按 OK 跳跃。让球从上往下穿过每个篮圈。漏掉一个、从下方穿过或碰到地面或天花板，游戏就结束了。
+No rim touched is a swish. Swishes in a row score 2, 3, 4... and set the ball on fire. Reach goals to unlock balls, wings, hoops and flames.	没碰到篮筐就是空心球。连续的空心球得 2、3、4……分，还会让球燃起火焰。达成目标可解锁球、翅膀、篮圈和火焰。
+flap	跳跃
+Back	返回
+pause	暂停
+Arrows	方向键
+menus	菜单
+Home	主页
+save and quit	保存并退出
+Pass all hoops	投进所有篮圈
+Pass the mad hoop	投进疯狂篮圈
+Achieve 3 swishes	投出 3 个空心球
+Patience...	耐心……
+Strong wings!	强力翅膀！
+Achieve EXACTLY 3 swishes	正好投出 3 个空心球
+Face the hoops!	面对篮圈！
+Slide!	滑行！
+Rollercoaster	过山车
+Tight level!	狭窄的一关！
+Swishes only!	只要空心球！
+Heavy gravity!	强重力！
+Achieve 5 swishes	投出 5 个空心球
+Speed up!	加速！
+Achieve EXACTLY 6 swishes	正好投出 6 个空心球
+Don't rush in...	别急……
+Negative gravity!	反向重力！
+Step by step	一步一步
+Don't miss the train...	别错过火车……
+Don't touch the hoop sides!	别碰篮圈的侧边！
+Pass the hoop	通过篮圈
+Pass all moving hoops	通过所有移动的篮圈
+Achieve 4 swishes	投出 4 个空心球
+Achieve 1 swish	投出 1 个空心球
+Swish the mad hoop!	给疯狂篮圈一记空心球！
+Low gravity!	低重力！
+No swishes!	不要空心球！
+Don't rush in... and do only swishes!	别急……只进空心球！
+Mad ball	疯狂篮球
+Go down then up	先下后上
+Two swishes. One shot. Aim well...	两个空心球，一次投篮，瞄准点……
+Pass all 3 hoops	通过全部 3 个篮圈
+Be careful of the floor and ceiling...	小心地面和天花板……
+Pass the two mad hoops!	通过两个疯狂篮圈！
+Don't touch the hoop sides... Again!	别碰篮圈的侧边……又是这关！
