@@ -431,7 +431,6 @@ Then read **[Make your own NumWorks game](docs/make-a-game.md)**. To help with N
 - [ ] OMORI
 - [ ] Bowmasters, for two players or against a bot
 - [ ] Castle Crush, against bots
-- [ ] Retro-Go: SNES
 - [ ] My Little Universe
 - [ ] Hollow Knight: Godhome
 - [ ] Hill Climb Racing: the stages and vehicles added after version 1.10.2
@@ -444,7 +443,6 @@ Then read **[Make your own NumWorks game](docs/make-a-game.md)**. To help with N
 - [ ] Bread & Fred, for two players
 - [ ] Hill Climb Racing in 3D
 - [ ] NumPlay Studio: install straight to the calculator
-- [ ] TI-84 Plus CE: NumPlay as a Flash app
 - [ ] NumDash: xStep to Fingerdash
 - [ ] NumPlay Studio: Game Boy games ready for the TI calculators
 - [ ] Saves: one file a game instead of two

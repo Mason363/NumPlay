@@ -1,4 +1,4 @@
-<!-- README.md translated: 4fb64b52ea26773e30779e6a3d7d3d8498b17fdc -->
+<!-- README.md translated: 4cf7d96d77bcf42f4ba4ad9a5049a96b67f350ef -->
 <p align="center">
   <img src="docs/media/icon.png" width="96" alt="Icône de NumPlay">
 </p>
@@ -432,7 +432,6 @@ Puis lis **[Make your own NumWorks game](docs/make-a-game.md)** (en anglais). Po
 - [ ] OMORI
 - [ ] Bowmasters, à deux ou contre un bot
 - [ ] Castle Crush, contre des bots
-- [ ] Retro-Go : SNES
 - [ ] My Little Universe
 - [ ] Hollow Knight: Godhome
 - [ ] Hill Climb Racing : les niveaux et véhicules ajoutés après la version 1.10.2
@@ -445,7 +444,6 @@ Puis lis **[Make your own NumWorks game](docs/make-a-game.md)** (en anglais). Po
 - [ ] Bread & Fred, à deux
 - [ ] Hill Climb Racing en 3D
 - [ ] NumPlay Studio : installer directement sur la calculatrice
-- [ ] TI-84 Plus CE : NumPlay en Flash app
 - [ ] NumDash : de xStep à Fingerdash
 - [ ] NumPlay Studio : les jeux Game Boy prêts pour les calculatrices TI
 - [ ] Sauvegardes : un fichier par jeu au lieu de deux
