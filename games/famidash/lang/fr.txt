@@ -1,0 +1,35 @@
+# Famidash in French: the English text as in the source, a tab, the translation (see tools/lang.py); the NES screens keep the game's own words
+Arrows: choose   OK: open   Back: credits   Home: quit	Flèches : choisir  OK : ouvrir  Retour : crédits  Accueil : sortir
+Back pauses: Resume, Practice, Quit game.	Retour : pause (reprendre, s'entraîner, quitter).
+Beat the first 13 for the fun settings.	Finis les 13 premiers pour les réglages fun.
+Coins don't count in practice.	Les pièces ne comptent pas à l'entraînement.
+Down places one, backspace removes the last.	Bas en pose un, Effacer retire le dernier.
+How to play	Comment jouer
+In the tower levels, Left and Right walk.	Dans la tour, Gauche et Droite font marcher.
+Jump over the spikes and reach the end.	Saute par-dessus les pics jusqu'au bout.
+Left Right: choose   OK: go	Gauche Droite : choisir   OK : valider
+Left Right: icon or colour   Up Down: change   Back: done	Gauche Droite : choisir   Haut Bas : changer   Retour : fini
+Left Right: level   OK: play   Back: title	Gauche Droite : niveau   OK : jouer   Retour : titre
+Left Right: walk   OK: jump   Back: pause	Gauche Droite : marcher   OK : sauter   Retour : pause
+OK, EXE or Up: jump (hold to keep jumping)   Back: pause	OK, EXE, Haut : sauter (tenir pour enchaîner)   Retour : pause
+OK, EXE or Up: jump. Hold it to keep jumping,	OK, EXE, Haut : saute. Maintiens pour enchaîner,
+OK: close   Left: back a page	OK : fermer   Gauche : page précédente
+OK: next   Back: title	OK : suivant   Retour : titre
+OK: next page   Back: close	OK : page suivante   Retour : fermer
+Pads and portals act on their own:	Tremplins et portails agissent seuls :
+Paused	Pause
+Play: the 28 main levels. Next to it: 145 more.	Jouer : les 28 niveaux. À côté : 145 autres.
+Practice and menus	Entraînement et menus
+Practice off	Mode normal
+Practice puts checkpoints down as you play.	L'entraînement pose des points de reprise.
+Practice	Entraînement
+Practice: Down places a checkpoint, backspace removes one	Entraînement : Bas pose un point, Effacer en retire un
+Quit game	Quitter le jeu
+Resume	Reprendre
+Sure? OK quits	Sûr ? OK quitte
+Tap it on a ring (an orb) to jump in the air.	Appuie sur un anneau (orbe) pour sauter en l'air.
+Three coins hide in every level.	Trois pièces se cachent dans chaque niveau.
+Up Down: choose   OK: go   Back: resume	Haut Bas : choisir   OK : valider   Retour : reprendre
+Up Down: choose   OK: switch   Back: done	Haut Bas : choisir   OK : basculer   Retour : fini
+they change your gravity, speed, size and mode.	ils changent ta gravité, vitesse, taille et mode.
+to fly the ship and to go up with the wave.	piloter le vaisseau et monter avec la vague.

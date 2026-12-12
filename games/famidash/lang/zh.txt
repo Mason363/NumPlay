@@ -1,0 +1,35 @@
+# Famidash in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py); the NES screens keep the game's own words
+Arrows: choose   OK: open   Back: credits   Home: quit	方向键：选择   OK：打开   返回：制作人员   主页：退出
+Back pauses: Resume, Practice, Quit game.	返回键暂停：继续、练习、退出游戏。
+Beat the first 13 for the fun settings.	通关前 13 关可解锁趣味设置。
+Coins don't count in practice.	练习模式中金币不计。
+Down places one, backspace removes the last.	下键放一个，退格键删除最后一个。
+How to play	玩法
+In the tower levels, Left and Right walk.	在高塔关卡中，左右键行走。
+Jump over the spikes and reach the end.	跳过尖刺，到达终点。
+Left Right: choose   OK: go	左右：选择   OK：确定
+Left Right: icon or colour   Up Down: change   Back: done	左右：图标或颜色   上下：更改   返回：完成
+Left Right: level   OK: play   Back: title	左右：关卡   OK：开始   返回：标题
+Left Right: walk   OK: jump   Back: pause	左右：行走   OK：跳跃   返回：暂停
+OK, EXE or Up: jump (hold to keep jumping)   Back: pause	OK、EXE 或上：跳跃（按住连续跳）   返回：暂停
+OK, EXE or Up: jump. Hold it to keep jumping,	OK、EXE 或上：跳跃。按住可以连续跳，
+OK: close   Left: back a page	OK：关闭   左：上一页
+OK: next   Back: title	OK：下一页   返回：标题
+OK: next page   Back: close	OK：下一页   返回：关闭
+Pads and portals act on their own:	跳板和传送门会自动生效：
+Paused	暂停
+Play: the 28 main levels. Next to it: 145 more.	开始：28 个主关卡。旁边：另外 145 个。
+Practice and menus	练习与菜单
+Practice off	关闭练习
+Practice puts checkpoints down as you play.	练习模式会在你游玩时放下存档点。
+Practice	练习
+Practice: Down places a checkpoint, backspace removes one	练习：下键放存档点，退格键删除一个
+Quit game	退出游戏
+Resume	继续
+Sure? OK quits	确定？OK 退出
+Tap it on a ring (an orb) to jump in the air.	在圆环（跳环）上按一下，可在空中起跳。
+Three coins hide in every level.	每关都藏着三枚金币。
+Up Down: choose   OK: go   Back: resume	上下：选择   OK：确定   返回：继续
+Up Down: choose   OK: switch   Back: done	上下：选择   OK：切换   返回：完成
+they change your gravity, speed, size and mode.	它们会改变你的重力、速度、大小和模式。
+to fly the ship and to go up with the wave.	也能驾驶飞船、让波浪上升。

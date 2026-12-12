@@ -10,6 +10,7 @@
 #include <string.h>
 #include "fd.h"
 #include "gfx.h"
+#include "../../common/np_text.h"
 #include "plat.h"
 #include "../../common/np_saves.h"
 
@@ -975,45 +976,45 @@ static void button(int x, int y, int w, int h, const char *s, bool on) {
 }
 
 static const char *const help_lines[2][7] = {
-    {"Jump over the spikes and reach the end.", "OK, EXE or Up: jump. Hold it to keep jumping,",
-     "to fly the ship and to go up with the wave.", "Tap it on a ring (an orb) to jump in the air.",
-     "Pads and portals act on their own:", "they change your gravity, speed, size and mode.", "Three coins hide in every level."},
-    {"Back pauses: Resume, Practice, Quit game.", "Practice puts checkpoints down as you play.",
-     "Down places one, backspace removes the last.", "Coins don't count in practice.",
-     "Play: the 28 main levels. Next to it: 145 more.", "In the tower levels, Left and Right walk.",
-     "Beat the first 13 for the fun settings."}};
+    {T("Jump over the spikes and reach the end."), T("OK, EXE or Up: jump. Hold it to keep jumping,"),
+     T("to fly the ship and to go up with the wave."), T("Tap it on a ring (an orb) to jump in the air."),
+     T("Pads and portals act on their own:"), T("they change your gravity, speed, size and mode."), T("Three coins hide in every level.")},
+    {T("Back pauses: Resume, Practice, Quit game."), T("Practice puts checkpoints down as you play."),
+     T("Down places one, backspace removes the last."), T("Coins don't count in practice."),
+     T("Play: the 28 main levels. Next to it: 145 more."), T("In the tower levels, Left and Right walk."),
+     T("Beat the first 13 for the fun settings.")}};
 
 static void scene(void *ctx) {
   (void)ctx;
   if (screen == S_HELP) {
     gfx_vgrad(0, gfx_y0, 320, gfx_y1 - gfx_y0, 0x2A1A5E, 0x0E0820);
-    text_c(&np_font_title, 160, 36, help_page == 0 ? "How to play" : "Practice and menus", HEX(0xFFD24A));
+    text_c(&np_font_title, 160, 36, help_page == 0 ? T("How to play") : T("Practice and menus"), HEX(0xFFD24A));
     for (int i = 0; i < 7; i++) text_c(&np_font_body, 160, 70 + i * 21, help_lines[help_page][i], W());
     text_c(&np_font_small, 160, 214, help_page == 0 ? "1 / 2" : "2 / 2", DIM());
-    keyline(help_page == 0 ? "OK: next page   Back: close" : "OK: close   Left: back a page");
+    keyline(help_page == 0 ? T("OK: next page   Back: close") : T("OK: close   Left: back a page"));
     return;
   }
   ppu_strip(gfx_buf, gfx_y0, gfx_y1);
   switch (screen) {
-  case S_TITLE: keyline("Arrows: choose   OK: open   Back: credits   Home: quit"); break;
-  case S_LEVELS: keyline("Left Right: level   OK: play   Back: title"); break;
-  case S_DONE: if (done_state >= 7) keyline("Left Right: choose   OK: go"); break;
-  case S_CUSTOM: keyline("Left Right: icon or colour   Up Down: change   Back: done"); break;
-  case S_SETTINGS: case S_FUN: keyline("Up Down: choose   OK: switch   Back: done"); break;
-  case S_CREDITS: keyline("OK: next   Back: title"); break;
+  case S_TITLE: keyline(T("Arrows: choose   OK: open   Back: credits   Home: quit")); break;
+  case S_LEVELS: keyline(T("Left Right: level   OK: play   Back: title")); break;
+  case S_DONE: if (done_state >= 7) keyline(T("Left Right: choose   OK: go")); break;
+  case S_CUSTOM: keyline(T("Left Right: icon or colour   Up Down: change   Back: done")); break;
+  case S_SETTINGS: case S_FUN: keyline(T("Up Down: choose   OK: switch   Back: done")); break;
+  case S_CREDITS: keyline(T("OK: next   Back: title")); break;
   case S_PLAY:
     if (DEBUG_MODE) gfx_fill_alpha(0, 200, 320, 1, HEX(0x808080), 256);   /* (the game's gray line) */
     if (phase == P_PAUSE || phase == P_QUIT) {
       box(80, 52, 160, 124);
-      text_c(&np_font_title, 160, 80, "Paused", W());
-      const char *it[3] = {"Resume", practice_point_count ? "Practice off" : "Practice", phase == P_QUIT ? "Sure? OK quits" : "Quit game"};
+      text_c(&np_font_title, 160, 80, T("Paused"), W());
+      const char *it[3] = {T("Resume"), practice_point_count ? T("Practice off") : T("Practice"), phase == P_QUIT ? T("Sure? OK quits") : T("Quit game")};
       for (int i = 0; i < 3; i++) button(96, 92 + i * 26, 128, 22, it[i], pause_sel == i);
       if (DEBUG_MODE) text_c(&np_font_small, 160, 214, "Debug   Left: gravity   Right: mode", DIM());
-      keyline("Up Down: choose   OK: go   Back: resume");
+      keyline(T("Up Down: choose   OK: go   Back: resume"));
     } else if (practice_point_count && phase == P_RUN) {
-      if (frame < (uint32_t)auto_cp_seen + 240) keyline("Practice: Down places a checkpoint, backspace removes one");
-    } else if (game_platformer() && frame < level_frame + 300) keyline("Left Right: walk   OK: jump   Back: pause");
-    else if (!(sv.flags & 2) && phase == P_RUN) keyline("OK, EXE or Up: jump (hold to keep jumping)   Back: pause");
+      if (frame < (uint32_t)auto_cp_seen + 240) keyline(T("Practice: Down places a checkpoint, backspace removes one"));
+    } else if (game_platformer() && frame < level_frame + 300) keyline(T("Left Right: walk   OK: jump   Back: pause"));
+    else if (!(sv.flags & 2) && phase == P_RUN) keyline(T("OK, EXE or Up: jump (hold to keep jumping)   Back: pause"));
     break;
   }
 }
