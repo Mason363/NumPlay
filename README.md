@@ -59,7 +59,7 @@ Drop your files in [NumPlay Studio](https://mason363.github.io/NumPlay/customize
   <tr>
     <td align="center" width="20%"><a href="docs/calculators/numworks.md"><img src="docs/media/calcs/numworks.png" height="150" alt="NumWorks"><br><b>NumWorks</b></a><br><sub>N0110, N0115, N0120<br>81 games</sub><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay.nwa">Download</a></td>
     <td align="center" width="20%"><a href="docs/calculators/ti-84-plus-ce.md"><img src="docs/media/calcs/ti84ce.png" height="150" alt="TI-84 Plus CE"><br><b>TI-84 Plus CE</b></a><br><sub>and TI-83 Premium CE<br>15 games</sub><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay-TI84CE.zip">Download</a> · <a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay.b84">One file</a></td>
-    <td align="center" width="20%"><a href="docs/calculators/ti-nspire.md"><img src="docs/media/calcs/nspire.png" height="150" alt="TI-Nspire CX II"><br><b>TI-Nspire CX</b></a><br><sub>CX and CX II, with Ndless<br>81 games</sub><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay-Nspire.zip">Download</a> · <a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay.tns">One file</a></td>
+    <td align="center" width="20%"><a href="docs/calculators/ti-nspire.md"><img src="docs/media/calcs/nspire.png" height="150" alt="TI-Nspire CX II"><br><b>TI-Nspire CX</b></a><br><sub>CX and CX II, with Ndless<br>82 games</sub><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay-Nspire.zip">Download</a> · <a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay.tns">One file</a></td>
     <td align="center" width="20%"><a href="docs/calculators/casio-fx-cg50.md"><img src="docs/media/calcs/casio_cg50.png" height="150" alt="Casio fx-CG50"><br><b>Casio fx-CG50</b></a><br><sub>and Graph 90+E, fx-CG10, fx-CG20<br>76 games</sub><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay-CasioCG.zip">Download</a> · <a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay.g3a">One file</a></td>
     <td align="center" width="20%"><a href="docs/porting.md"><img src="docs/media/calcs/raspberrypi.png" height="110" alt="A Raspberry Pi 5"><br><b>Anything else</b></a><br><sub>a computer, a Raspberry Pi,<br>a board with a screen</sub></td>
   </tr>
@@ -384,10 +384,10 @@ Then read **[Make your own NumWorks game](docs/make-a-game.md)**. To help with N
 - [x] NumPico, for PICO-8 carts
 - [x] Moto X3M
 - [x] Among Us, against bots
+- [x] 2 3 4 Player Games, with teams
 
 </details>
 
-- [x] 2 3 4 Player Games, with teams
 - [x] Deltarune: the Field, the Great Board and the start of the Forest
 - [x] Hollow Knight: Fungal Wastes
 - [x] circloO
@@ -397,6 +397,7 @@ Then read **[Make your own NumWorks game](docs/make-a-game.md)**. To help with N
 - [x] Ragdoll Archers
 - [x] Brawl Stars, against bots
 - [x] NumView: your files together in one app
+- [x] NumPico on the TI-Nspire
 - [ ] Hollow Knight: more of Hallownest past Mantis Village
 - [ ] Zombie Tsunami
 - [ ] Deltarune: the rest of Chapter 1, and each later chapter
@@ -445,7 +446,6 @@ Then read **[Make your own NumWorks game](docs/make-a-game.md)**. To help with N
 - [ ] TI-84 Plus CE: NumPlay as a Flash app
 - [ ] TI-84 Plus CE: faster games
 - [ ] NumDash: xStep to Fingerdash
-- [ ] NumPico on the TI-Nspire
 - [ ] NumPlay Studio: Game Boy games ready for the TI calculators
 - [ ] Saves: one file a game instead of two
 

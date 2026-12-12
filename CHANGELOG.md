@@ -2,6 +2,10 @@
 
 What's new in each version of NumPlay. Every file of every version is on the [downloads page](https://github.com/Mason363/NumPlay/releases).
 
+## 1.24.43: NumPico on the TI-Nspire
+
+- **NumPico:** on the TI-Nspire, with your carts in a numpico folder. It draws faster everywhere.
+
 ## 1.24.42: Your files in one app
 
 - **NumPlay Studio:** your pictures, PDFs, videos and books go in one app, listed on the calculator, and take much less space.
