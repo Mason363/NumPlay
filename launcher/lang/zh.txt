@@ -194,3 +194,6 @@ Based on Friday Night Funkin' by the Funkin' Crew	改编自 Funkin' Crew 的 Fri
 Angry Birds	愤怒的小鸟
 Fling the birds at the pigs	把小鸟弹向猪
 Based on Angry Birds by Rovio	改编自 Rovio 的《愤怒的小鸟》
+PolyTrack	PolyTrack
+Time trials on 17 low-poly tracks	在 17 条低多边形赛道上计时赛
+Based on PolyTrack by Kodub	改编自 Kodub 的 PolyTrack

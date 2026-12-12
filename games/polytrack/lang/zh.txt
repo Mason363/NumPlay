@@ -1,0 +1,94 @@
+# PolyTrack in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py); the game's own words where it has them
+Accelerate	加速
+BEFORE YOU RACE	比赛之前
+Back to the last checkpoint	返回上一个检查点
+Back	返回
+Backspace	退格
+Backspace: start over.	退格：重新开始。
+Backspace: try again and improve your time.	退格：再试一次并提升你的时间。
+Black	黑色
+Blue	蓝色
+Brake, reverse	刹车、倒车
+CAR	车辆
+Car	车辆
+Checkpoints have a yellow banner.	检查点有一条黄色横幅。
+Current	当前
+Desert	沙漠
+Difference	差异
+Down	下
+Drive through every checkpoint, the ones	按顺序通过每一个检查点，
+Fell off or crashed? OK takes you back	掉下去或撞车了？按 OK
+Finished!	完成！
+Finished	完成
+Green	绿色
+HOW TO PLAY	玩法
+Home	主页
+How to play	玩法
+Keep racing	继续比赛
+Keys	按键
+Kodub's PolyTrack, made for NumPlay	Kodub 的 PolyTrack，为 NumPlay 制作
+Leave the race?	离开比赛？
+Left Right	左右
+Left Right=colour|Up Down=view|OK=done	左右=颜色|上下=视角|OK=完成
+Left Right=page|Back=return	左右=翻页|返回=离开
+New record!	新纪录！
+Next track	下一赛道
+Not finished yet	尚未完成
+OK or EXE	OK 或 EXE
+OK: back to the last checkpoint.	OK：返回到上一个检查点。
+OK: back to the start.	OK：返回起点。
+OK=last checkpoint|Backspace=restart|Back=pause	OK=上一个检查点|退格=重新开始|返回=暂停
+OK=next|Left Right=page|Back=tracks	OK=下一页|左右=翻页|返回=赛道
+OK=race|Left Right=page|Back=tracks	OK=比赛|左右=翻页|返回=赛道
+Orange	橙色
+PAUSED	暂停
+Pause	暂停
+Play	游戏
+Purple	紫色
+Quit PolyTrack	退出 PolyTrack
+Quit PolyTrack?	退出 PolyTrack？
+Quit game	退出游戏
+Quit	退出
+Race again	再跑一次
+Reach the first checkpoint!	到达第一个检查点！
+Record 	记录 
+Record	记录
+Records	记录
+Red	红色
+Restart	重新开始
+Resume	继续
+Save and quit	保存并退出
+Silver	银色
+Start over	重新开始
+Stay	留下
+Steer	转向
+Storage full: progress not saved	存储空间已满：进度未保存
+Summer	夏季
+TRACKS	赛道
+Teal	青色
+The clock starts when you start driving.	开始驾驶时开始计时。
+The ghost is your best run.	幽灵车是你的最佳成绩。
+The ghosts of the last tracks you set a	最近几条创下记录的赛道的幽灵车
+The race	比赛
+This run's time is lost.	这次的成绩将会丢失。
+Tracks	赛道
+Up Down=choose|OK=open|Back=quit	上下=选择|OK=打开|返回=退出
+Up Down=choose|OK=select|Back=pause	上下=选择|OK=确定|返回=暂停
+Up Down=choose|OK=select|Back=resume	上下=选择|OK=确定|返回=继续
+Up Down=choose|OK=select|Back=return	上下=选择|OK=确定|返回=离开
+Up Down=choose|OK=select|Backspace=race again	上下=选择|OK=确定|退格=再跑一次
+Up Down=track|Left Right=season|OK=race|Back=menu	上下=赛道|左右=季节|OK=比赛|返回=菜单
+Up	上
+Up=start driving|Left Right=steer|Back=pause	上=开始驾驶|左右=转向|返回=暂停
+Use the arrows to start driving.	使用方向键开始驾驶。
+View: behind the car	视角：车后
+View: from the cockpit	视角：座舱
+Winter	冬季
+Your best time on each track is kept,	每条赛道都会保存你的最佳时间
+behind. A ghost car drives your best run.	幽灵车会重现你的最佳成绩。
+record on are kept between games.	会在游戏之间保留。
+the finish line, as fast as you can.	然后尽快冲过终点线。
+to the last checkpoint.	回到上一个检查点。
+with a yellow banner, in order, then over	也就是挂着黄色横幅的那些，
+with its checkpoint times: green when	和各检查点的时间：领先于记录时
+you are ahead of your record, red when	显示绿色，落后时显示红色。

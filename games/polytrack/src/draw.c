@@ -2,6 +2,7 @@
  * green and red for the time against the record. The title and the menus sit over the track in 3D. */
 #include <string.h>
 #include "../../../launcher/src/gfx.h"
+#include "../../common/np_text.h"
 #include "data.h"
 #include "draw.h"
 #include "logo.h"
@@ -26,8 +27,8 @@ void plat_push(int x, int y, int w, int h, const uint16_t *px);
 void np_push(int x, int y, int w, int h, const color_t *px) { plat_push(x, y, w, h, px); }
 static color_t strip[SCREEN_W * STRIP] __attribute__((aligned(4)));   /* (render.c fills it a word at a time) */
 
-const char *const pt_env_name[3] = {"Summer", "Winter", "Desert"};
-static const char *const PAINT_NAMES[PT_PAINTS] = {"Red", "Blue", "Green", "Purple", "Orange", "Teal", "Black", "Silver"};
+const char *const pt_env_name[3] = {T("Summer"), T("Winter"), T("Desert")};
+static const char *const PAINT_NAMES[PT_PAINTS] = {T("Red"), T("Blue"), T("Green"), T("Purple"), T("Orange"), T("Teal"), T("Black"), T("Silver")};
 
 static const pt_file *F;
 static const car_t *CAR;
@@ -108,7 +109,8 @@ static void keys(const char *s) {
 }
 
 static void header(const char *title) {
-  slant(-8, 10, 200, 28, 8, SURFACE3, 256);
+  int w = gfx_text_width(&np_font_title, title) + 28;
+  slant(-8, 10, w > 200 ? w : 200, 28, 8, SURFACE3, 256);
   text(&np_font_title, 12, 31, title, WHITE);
 }
 
@@ -129,7 +131,7 @@ static void dim(void) { gfx_fill_alpha(0, 0, 320, 240, HEX(0x05081A), 140); }
 static void not_saved(int y) {
   if (!U->save_failed) return;
   slant(40, y, 240, 17, 6, HEX(0x5A1E1A), 240);
-  center(&np_font_small, 162, y + 12, "Storage full: progress not saved", WHITE);
+  center(&np_font_small, 162, y + 12, T("Storage full: progress not saved"), WHITE);
 }
 
 /* PolyTrack's logo (logo.h): lavender letters edged in dark blue, blended over the picture */
@@ -169,8 +171,16 @@ static void track_map(int track, int cx, int cy, int maxw, int maxh) {
   }
 }
 
+/* a track's name: in another language, its season's (the names are "Summer 1"...) */
+static const char *track_name(int t, char *b) {
+  const char *n = pt_tracks[t].name, *sp = strrchr(n, ' ');
+  if (!NP_TEXT_EXTRA || !sp) return n;
+  cat(cat(b, pt_env_name[pt_tracks[t].env]), sp);
+  return b;
+}
+
 /* ------------------------------------------------------------------ the race */
-static const char *start_keys(void) { return "Up=start driving|Left Right=steer|Back=pause"; }
+static const char *start_keys(void) { return T("Up=start driving|Left Right=steer|Back=pause"); }
 
 static void time_box(int x, int y, int w, int slope, const char *title, const char *t, color_t tc, bool big) {
   slant(x, y + 13, w, big ? 22 : 18, slope, SURFACE3, 256);
@@ -212,23 +222,23 @@ static void hud(void) {
     if (d || !U->new_record) diff_of(s3, d), dc = d < 0 ? GREEN : RED;
   }
   if (!s3[0]) cat(s3, "- - -");
-  time_box(6, 192, 94, 6, "Record", s, WHITE, false);
-  time_box(104, 188, 112, 0, "Current", s2, WHITE, true);
-  time_box(220, 192, 94, -6, "Difference", s3, dc, false);
+  time_box(6, 192, 94, 6, T("Record"), s, WHITE, false);
+  time_box(104, 188, 112, 0, T("Current"), s2, WHITE, true);
+  time_box(220, 192, 94, -6, T("Difference"), s3, dc, false);
   /* PolyTrack's hints */
   const char *h1 = NULL, *h2 = NULL;
   if (!U->started) {
-    h1 = "Use the arrows to start driving.";
-    h2 = U->has_ghost ? "The ghost is your best run." : NULL;
+    h1 = T("Use the arrows to start driving.");
+    h2 = U->has_ghost ? T("The ghost is your best run.") : NULL;
   } else if (c->finish) {
-    h1 = U->new_record ? "New record!" : "Finished!";
-    h2 = "Backspace: try again and improve your time.";
+    h1 = U->new_record ? T("New record!") : T("Finished!");
+    h2 = T("Backspace: try again and improve your time.");
   } else if (c->next_cp == 0 && c->frames < 8000) {
-    h1 = "Reach the first checkpoint!";
-    h2 = "Checkpoints have a yellow banner.";
+    h1 = T("Reach the first checkpoint!");
+    h2 = T("Checkpoints have a yellow banner.");
   } else if (U->still_ms > 2500) {
-    h1 = c->has_respawn ? "OK: back to the last checkpoint." : "OK: back to the start.";
-    h2 = "Backspace: start over.";
+    h1 = c->has_respawn ? T("OK: back to the last checkpoint.") : T("OK: back to the start.");
+    h2 = T("Backspace: start over.");
   }
   if (h1) {
     int w1 = gfx_text_width(&np_font_body, h1), w2 = h2 ? gfx_text_width(&np_font_small, h2) : 0;
@@ -238,7 +248,7 @@ static void hud(void) {
     center(&np_font_body, 163, 51, h1, U->new_record && c->finish ? GREEN : WHITE);
     if (h2) center(&np_font_small, 163, 66, h2, MUTED);
   }
-  keys(U->started ? "OK=last checkpoint|Backspace=restart|Back=pause" : start_keys());
+  keys(U->started ? T("OK=last checkpoint|Backspace=restart|Back=pause") : start_keys());
 }
 
 /* ------------------------------------------------------------------ screens */
@@ -256,15 +266,15 @@ int track_of_tab(int tab, int row) {
 static void title(void) {
   for (int y = 0; y < 80; y += 4) gfx_fill_alpha(0, y, 320, 4, HEX(0x0A0F2A), 150 - y * 150 / 80);
   logo(14, 18);
-  static const char *const NAMES[MENU_ROWS] = {"Play", "Car", "How to play"};
+  static const char *const NAMES[MENU_ROWS] = {T("Play"), T("Car"), T("How to play")};
   for (int i = 0; i < MENU_ROWS; i++) button(18, 96 + i * 34, 136, NAMES[i], U->sel == i);
-  text(&np_font_small, 18, 214, "Kodub's PolyTrack, made for NumPlay", WHITE);
+  text(&np_font_small, 18, 214, T("Kodub's PolyTrack, made for NumPlay"), WHITE);
   not_saved(190);
-  keys("Up Down=choose|OK=open|Back=quit");
+  keys(T("Up Down=choose|OK=open|Back=quit"));
 }
 
 static void tracks(void) {
-  page("TRACKS");
+  page(T("TRACKS"));
   /* the tabs */
   for (int t = 0; t < 3; t++) {
     bool on = U->tab == t;
@@ -280,7 +290,7 @@ static void tracks(void) {
     bool on = U->sel == r;
     if (on) slant(6, y - 2, 172, 25, 6, LAVENDER, 256);
     slant(8, y, 168, 21, 5, on ? HOVER : SURFACE2, 256);
-    text(&np_font_small, 18, y + 15, pt_tracks[t].name, WHITE);
+    text(&np_font_small, 18, y + 15, track_name(t, s), WHITE);
     if (F->p.best[t]) clock_of(s, F->p.best[t]);
     else cat(s, "- - -");
     right(&np_font_small, 168, y + 15, s, F->p.best[t] ? LAVENDER : DIM);
@@ -288,39 +298,39 @@ static void tracks(void) {
   /* the chosen track: its map and record */
   int t = track_of_tab(U->tab, U->sel);
   slant(184, 46, 132, 172, 0, SURFACE3, 230);
-  center(&np_font_body, 250, 64, pt_tracks[t].name, WHITE);
+  center(&np_font_body, 250, 64, track_name(t, s), WHITE);
   track_map(t, 250, 128, 116, 96);
   if (F->p.best[t]) {
     clock_of(s, F->p.best[t]);
-    center(&np_font_small, 250, 196, "Record", MUTED);
+    center(&np_font_small, 250, 196, T("Record"), MUTED);
     center(&np_font_body, 250, 211, s, WHITE);
   } else {
-    center(&np_font_small, 250, 204, "Not finished yet", DIM);
+    center(&np_font_small, 250, 204, T("Not finished yet"), DIM);
   }
   not_saved(206);
-  keys("Up Down=track|Left Right=season|OK=race|Back=menu");
+  keys(T("Up Down=track|Left Right=season|OK=race|Back=menu"));
 }
 
 static void car_screen(void) {
-  header("CAR");
+  header(T("CAR"));
   slant(30, 174, 260, 46, 8, SURFACE3, 235);
   char s[24];
   char *p = cat(s, "< ");
   p = cat(p, PAINT_NAMES[F->p.paint % PT_PAINTS]);
   cat(p, " >");
   center(&np_font_body, 162, 194, s, WHITE);
-  center(&np_font_small, 162, 212, F->p.view ? "View: from the cockpit" : "View: behind the car", MUTED);
-  keys("Left Right=colour|Up Down=view|OK=done");
+  center(&np_font_small, 162, 212, F->p.view ? T("View: from the cockpit") : T("View: behind the car"), MUTED);
+  keys(T("Left Right=colour|Up Down=view|OK=done"));
 }
 
 static void help_page(int k, bool guide) {
-  page(guide ? "BEFORE YOU RACE" : "HOW TO PLAY");
-  static const char *const TITLES[PT_HELP_PAGES] = {"Keys", "The race", "Records"};
+  page(guide ? T("BEFORE YOU RACE") : T("HOW TO PLAY"));
+  static const char *const TITLES[PT_HELP_PAGES] = {T("Keys"), T("The race"), T("Records")};
   center(&np_font_body, 160, 62, TITLES[k], LAVENDER);
   if (k == 0) {
-    static const char *const K[7][2] = {{"Up", "Accelerate"}, {"Down", "Brake, reverse"}, {"Left Right", "Steer"},
-                                        {"OK or EXE", "Back to the last checkpoint"}, {"Backspace", "Start over"},
-                                        {"Back", "Pause"}, {"Home", "Save and quit"}};
+    static const char *const K[7][2] = {{T("Up"), T("Accelerate")}, {T("Down"), T("Brake, reverse")}, {T("Left Right"), T("Steer")},
+                                        {T("OK or EXE"), T("Back to the last checkpoint")}, {T("Backspace"), T("Start over")},
+                                        {T("Back"), T("Pause")}, {T("Home"), T("Save and quit")}};
     for (int i = 0; i < 7; i++) {
       int y = 72 + i * 20;
       slant(30, y, 260, 18, 4, SURFACE2, 256);
@@ -329,15 +339,15 @@ static void help_page(int k, bool guide) {
     }
   } else {
     static const char *const L[2][6] = {
-        {"Drive through every checkpoint, the ones", "with a yellow banner, in order, then over", "the finish line, as fast as you can.",
-         "The clock starts when you start driving.", "Fell off or crashed? OK takes you back", "to the last checkpoint."},
-        {"Your best time on each track is kept,", "with its checkpoint times: green when", "you are ahead of your record, red when",
-         "behind. A ghost car drives your best run.", "The ghosts of the last tracks you set a", "record on are kept between games."}};
+        {T("Drive through every checkpoint, the ones"), T("with a yellow banner, in order, then over"), T("the finish line, as fast as you can."),
+         T("The clock starts when you start driving."), T("Fell off or crashed? OK takes you back"), T("to the last checkpoint.")},
+        {T("Your best time on each track is kept,"), T("with its checkpoint times: green when"), T("you are ahead of your record, red when"),
+         T("behind. A ghost car drives your best run."), T("The ghosts of the last tracks you set a"), T("record on are kept between games.")}};
     for (int i = 0; i < 6; i++) center(&np_font_small, 160, 92 + i * 19, L[k - 1][i], WHITE);
   }
   for (int i = 0; i < PT_HELP_PAGES; i++) gfx_circle(148 + i * 12, 216, 3, i == k ? LAVENDER : DIM, 256);
-  keys(guide ? (k + 1 < PT_HELP_PAGES ? "OK=next|Left Right=page|Back=tracks" : "OK=race|Left Right=page|Back=tracks")
-             : "Left Right=page|Back=return");
+  keys(guide ? (k + 1 < PT_HELP_PAGES ? T("OK=next|Left Right=page|Back=tracks") : T("OK=race|Left Right=page|Back=tracks"))
+             : T("Left Right=page|Back=return"));
 }
 
 static void confirm_box(const char *q, const char *note, int n, const char *const *labels) {
@@ -356,22 +366,22 @@ static void result(void) {
   char s[40];
   int track = F->p.track;
   slant(30, 22, 260, 196, 8, SURFACE, 250);
-  center(&np_font_small, 162, 42, pt_tracks[track].name, MUTED);
-  center(&np_font_title, 162, 70, U->new_record ? "New record!" : "Finished", U->new_record ? GREEN : WHITE);
+  center(&np_font_small, 162, 42, track_name(track, s), MUTED);
+  center(&np_font_title, 162, 70, U->new_record ? T("New record!") : T("Finished"), U->new_record ? GREEN : WHITE);
   clock_of(s, c->finish);
   center(&np_font_title, 162, 96, s, WHITE);
   if (U->new_record && U->finish_diff) {
     diff_of(s, U->finish_diff);
     center(&np_font_small, 162, 113, s, GREEN);
   } else if (!U->new_record) {
-    char *p = cat(s, "Record ");
+    char *p = cat(s, T("Record "));
     clock_of(p, F->p.best[track]);
     center(&np_font_small, 162, 113, s, MUTED);
   }
-  static const char *const L[RES_ROWS] = {"Race again", "Next track", "Tracks"};
+  static const char *const L[RES_ROWS] = {T("Race again"), T("Next track"), T("Tracks")};
   for (int i = 0; i < RES_ROWS; i++) button(64, 124 + i * 30, 192, L[i], U->sel == i);
   not_saved(200);
-  keys("Up Down=choose|OK=select|Backspace=race again");
+  keys(T("Up Down=choose|OK=select|Backspace=race again"));
 }
 
 static void scene(void) {
@@ -388,25 +398,25 @@ static void scene(void) {
       rd_draw();
       title();
       if (U->screen == V_QUIT) {
-        static const char *const L[2] = {"Stay", "Quit"};
-        confirm_box("Quit PolyTrack?", NULL, 2, L);
-        keys("Up Down=choose|OK=select|Back=return");
+        static const char *const L[2] = {T("Stay"), T("Quit")};
+        confirm_box(T("Quit PolyTrack?"), NULL, 2, L);
+        keys(T("Up Down=choose|OK=select|Back=return"));
       }
       break;
     default:
       rd_draw();
       hud();
       if (U->screen == V_PAUSE) {
-        static const char *const L[PAUSE_ROWS] = {"Resume", "Restart", "How to play", "Quit game"};
+        static const char *const L[PAUSE_ROWS] = {T("Resume"), T("Restart"), T("How to play"), T("Quit game")};
         dim();
         slant(56, 26, 208, 180, 8, SURFACE, 250);
-        center(&np_font_title, 162, 56, "PAUSED", WHITE);
+        center(&np_font_title, 162, 56, T("PAUSED"), WHITE);
         for (int i = 0; i < PAUSE_ROWS; i++) button(78, 70 + i * 32, 168, L[i], U->sel == i);
-        keys("Up Down=choose|OK=select|Back=resume");
+        keys(T("Up Down=choose|OK=select|Back=resume"));
       } else if (U->screen == V_LEAVE) {
-        static const char *const L[3] = {"Keep racing", "Tracks", "Quit PolyTrack"};
-        confirm_box("Leave the race?", "This run's time is lost.", 3, L);
-        keys("Up Down=choose|OK=select|Back=pause");
+        static const char *const L[3] = {T("Keep racing"), T("Tracks"), T("Quit PolyTrack")};
+        confirm_box(T("Leave the race?"), T("This run's time is lost."), 3, L);
+        keys(T("Up Down=choose|OK=select|Back=pause"));
       } else if (U->screen == V_RESULT) {
         result();
       }

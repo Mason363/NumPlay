@@ -1,0 +1,94 @@
+# PolyTrack in French: the English text as in the source, a tab, the translation (see tools/lang.py); the game's own words where it has them
+Accelerate	Accélérer
+BEFORE YOU RACE	AVANT LA COURSE
+Back to the last checkpoint	Dernier point de contrôle
+Back	Retour
+Backspace	Effacer
+Backspace: start over.	Effacer : recommencer.
+Backspace: try again and improve your time.	Effacer : réessaie et améliore ton temps.
+Black	Noir
+Blue	Bleu
+Brake, reverse	Freiner, reculer
+CAR	VOITURE
+Car	Voiture
+Checkpoints have a yellow banner.	Les points de contrôle ont une bannière jaune.
+Current	Actuel
+Desert	Désert
+Difference	Différence
+Down	Bas
+Drive through every checkpoint, the ones	Passe tous les points de contrôle, ceux
+Fell off or crashed? OK takes you back	Tombé ou accidenté ? OK te ramène
+Finished!	Terminé !
+Finished	Terminé
+Green	Vert
+HOW TO PLAY	COMMENT JOUER
+Home	Accueil
+How to play	Comment jouer
+Keep racing	Continuer la course
+Keys	Touches
+Kodub's PolyTrack, made for NumPlay	PolyTrack de Kodub, adapté pour NumPlay
+Leave the race?	Quitter la course ?
+Left Right	Gauche Droite
+Left Right=colour|Up Down=view|OK=done	Gauche Droite=couleur|Haut Bas=vue|OK=fini
+Left Right=page|Back=return	Gauche Droite=page|Retour=revenir
+New record!	Nouveau record !
+Next track	Piste suivante
+Not finished yet	Pas encore terminée
+OK or EXE	OK ou EXE
+OK: back to the last checkpoint.	OK : retour au dernier point de contrôle.
+OK: back to the start.	OK : retour au départ.
+OK=last checkpoint|Backspace=restart|Back=pause	OK=dernier point|Effacer=recommencer|Retour=pause
+OK=next|Left Right=page|Back=tracks	OK=suivant|Gauche Droite=page|Retour=pistes
+OK=race|Left Right=page|Back=tracks	OK=courir|Gauche Droite=page|Retour=pistes
+Orange	Orange
+PAUSED	EN PAUSE
+Pause	Pause
+Play	Jouer
+Purple	Violet
+Quit PolyTrack	Quitter PolyTrack
+Quit PolyTrack?	Quitter PolyTrack ?
+Quit game	Quitter le jeu
+Quit	Quitter
+Race again	Réessayer
+Reach the first checkpoint!	Atteins le premier point de contrôle !
+Record 	Record 
+Record	Record
+Records	Records
+Red	Rouge
+Restart	Recommencer
+Resume	Reprendre
+Save and quit	Enregistrer et quitter
+Silver	Argent
+Start over	Recommencer
+Stay	Rester
+Steer	Tourner
+Storage full: progress not saved	Stockage plein : progrès non enregistrés
+Summer	Été
+TRACKS	PISTES
+Teal	Turquoise
+The clock starts when you start driving.	Le chrono démarre quand tu commences à rouler.
+The ghost is your best run.	Le fantôme, c'est ta meilleure course.
+The ghosts of the last tracks you set a	Les fantômes de tes derniers records sont
+The race	La course
+This run's time is lost.	Le temps de cette course sera perdu.
+Tracks	Pistes
+Up Down=choose|OK=open|Back=quit	Haut Bas=choisir|OK=ouvrir|Retour=quitter
+Up Down=choose|OK=select|Back=pause	Haut Bas=choisir|OK=valider|Retour=pause
+Up Down=choose|OK=select|Back=resume	Haut Bas=choisir|OK=valider|Retour=reprendre
+Up Down=choose|OK=select|Back=return	Haut Bas=choisir|OK=valider|Retour=revenir
+Up Down=choose|OK=select|Backspace=race again	Haut Bas=choisir|OK=valider|Effacer=réessayer
+Up Down=track|Left Right=season|OK=race|Back=menu	Flèches=piste, saison|OK=courir|Retour=menu
+Up	Haut
+Up=start driving|Left Right=steer|Back=pause	Haut=démarrer|Gauche Droite=tourner|Retour=pause
+Use the arrows to start driving.	Utilise les flèches pour commencer à rouler.
+View: behind the car	Vue : derrière la voiture
+View: from the cockpit	Vue : depuis le cockpit
+Winter	Hiver
+Your best time on each track is kept,	Ton meilleur temps sur chaque piste est gardé,
+behind. A ghost car drives your best run.	Une voiture fantôme refait ta meilleure course.
+record on are kept between games.	gardés d'une partie à l'autre.
+the finish line, as fast as you can.	la ligne d'arrivée, le plus vite possible.
+to the last checkpoint.	au dernier point de contrôle.
+with a yellow banner, in order, then over	à bannière jaune, dans l'ordre, puis franchis
+with its checkpoint times: green when	avec ses temps aux points de contrôle :
+you are ahead of your record, red when	en vert si tu es en avance, en rouge sinon.
