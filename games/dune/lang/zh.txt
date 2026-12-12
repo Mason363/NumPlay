@@ -1,0 +1,69 @@
+# Dune! in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py).
+Basic Ball	基础球
+Yellow	黄色
+Red	红色
+Green	绿色
+Blue	蓝色
+Basketball	篮球
+8-ball	8 号球
+Football	足球
+Tennis	网球
+Baseball	棒球
+Rugby	橄榄球
+Star	星星
+Balloon	气球
+Donut	甜甜圈
+Candy	糖果
+Pineapple	菠萝
+Melon	甜瓜
+Orange	橙子
+Smiley	笑脸
+Alien	外星人
+Angel	天使
+Demon	恶魔
+Heart	爱心
+Rainbow bubble	彩虹泡泡
+Asteroid	小行星
+Bomb	炸弹
+Night Land	夜之地
+Mountains	群山
+Volcano	火山
+Mushroom Land	蘑菇之地
+Outer Space	外太空
+Ice Mountains	冰山
+Candy Land	糖果乐园
+Hold	按住
+Speed	加速
+Release	松开
+Fly	飞行
+Dive	俯冲
+Perfect Slide! +3	完美滑行！+3
+Nice Slide! +1	漂亮滑行！+1
+OK select   Arrows move   Back quit	OK 选择   方向键 移动   返回 退出
+Instructions	说明
+Hold OK, EXE or Shift to speed down the dunes. Let go to fly, and hold again in the air to dive. Land smoothly on the way down: landing hard on a slope going up ends the run.	按住 OK、EXE 或 Shift 沿沙丘加速下滑。松开就会飞起，在空中再次按住可以俯冲。下坡时要平稳着地：在上坡处重重落地，这一局就结束了。
+Fly over the line for 1 to 3 points and coins. Slide fast down a whole dune for a Perfect Slide. Spend coins on balls and landscapes in the shop.	飞过那条线可得 1 到 3 分和金币。顺着整座沙丘快速滑下，就是完美滑行。金币可以在商店里买球和风景。
+Inspired by Dune! by Team Lava, not affiliated.	灵感来自 Team Lava 的 Dune!，与其无关。
+Brought to NumPlay by Bobydeluxe.	由 Bobydeluxe 移植到 NumPlay。
+Made as part of NumPlay.	NumPlay 的一部分。
+OK or Back return	OK 或返回：回去
+Resume	继续
+Restart	重新开始
+Shop	商店
+How to play	玩法
+Quit game	退出游戏
+Up/Down choose   OK select   Back resume	上下 选择   OK 确定   返回 继续
+Quit the game?	退出游戏？
+No	否
+Yes	是
+Arrows choose   OK select   Back no	方向键 选择   OK 确定   返回 否
+You Crashed!	你撞毁了！
+Press OK to retry	按 OK 重试
+OK retry   Back menu	OK 重试   返回 菜单
+Up/Down category   Right choose   Back close	上下 类别   右 选择   返回 关闭
+In use   Arrows move   Back close	使用中   方向键 移动   返回 关闭
+OK use   Arrows move   Back close	OK 使用   方向键 移动   返回 关闭
+OK buy   Arrows move   Back close	OK 购买   方向键 移动   返回 关闭
+Need %u coins   Arrows move   Back close	需要 %u 金币   方向键 移动   返回 关闭
+Buy %s for %u coins?	花 %u 金币购买%s？
+Hold OK to speed up and dive   Back pause	按住 OK 加速和俯冲   返回 暂停

@@ -156,3 +156,6 @@ Based on Snow Rider 3D	D'après Snow Rider 3D
 Doodle Jump	Doodle Jump
 Bounce as high as you can	Rebondis le plus haut possible
 Based on Doodle Jump by Lima Sky	D'après Doodle Jump de Lima Sky
+Dune	Dune
+Roll down the dunes and fly over the line	Dévale les dunes et vole au-dessus de la ligne
+Based on Dune! by Team Lava	D'après Dune! de Team Lava

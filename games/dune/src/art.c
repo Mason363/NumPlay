@@ -1,5 +1,6 @@
 /* Dune's pictures and font, from the web build (tools/data.py: do not edit). */
 #include "art.h"
+#include "../../common/np_text.h"
 static const uint16_t art_ball0_pal[16] = {
 0,65535,65535,65535,65535,65503,65503,65503,65503,63422,0,0,0,0,0,0};
 static const uint8_t art_ball0_px[200] = {
@@ -8327,40 +8328,40 @@ static const uint32_t art_trail24[2] = {
 static const uint32_t art_trail25[5] = {
 0,3408643,11927555,3408643,0};
 const dn_ball_info art_ball_info_[26] = {
-{"Basic Ball",0,0,0,56,1,0,0,art_trail0},
-{"Yellow",50,0,0,45,2,0,0,art_trail1},
-{"Red",50,0,1,45,2,0,0,art_trail2},
-{"Green",50,0,0,45,1,0,0,art_trail3},
-{"Blue",50,0,0,45,1,0,0,art_trail4},
-{"Basketball",100,1,0,56,1,0,0,art_trail5},
-{"8-ball",100,1,1,50,3,0,0,art_trail6},
-{"Football",100,1,2,56,2,0,0,art_trail7},
-{"Tennis",250,1,0,56,5,0,0,art_trail8},
-{"Baseball",250,1,0,56,3,0,0,art_trail9},
-{"Rugby",250,0,0,45,1,0,0,art_trail10},
-{"Star",500,0,0,30,4,0,0,art_trail11},
-{"Balloon",500,1,0,56,8,0,0,art_trail12},
-{"Donut",500,1,0,56,4,0,0,art_trail13},
-{"Candy",500,1,3,56,16,0,0,art_trail14},
-{"Pineapple",750,1,3,50,18,0,0,art_trail15},
-{"Melon",750,1,3,56,9,25,0,art_trail16},
-{"Orange",750,1,1,56,3,0,0,art_trail17},
-{"Smiley",1000,0,1,56,1,0,0,art_trail18},
-{"Alien",1000,0,3,37,12,6,0,art_trail19},
-{"Angel",1000,0,0,40,3,0,-10,art_trail20},
-{"Demon",1500,0,0,48,3,0,-12,art_trail21},
-{"Heart",1500,0,0,30,1,0,0,art_trail22},
-{"Rainbow bubble",1500,1,0,52,5,0,0,art_trail23},
-{"Asteroid",3000,1,4,56,2,0,0,art_trail24},
-{"Bomb",5000,1,0,42,5,0,0,art_trail25}};
+{T("Basic Ball"),0,0,0,56,1,0,0,art_trail0},
+{T("Yellow"),50,0,0,45,2,0,0,art_trail1},
+{T("Red"),50,0,1,45,2,0,0,art_trail2},
+{T("Green"),50,0,0,45,1,0,0,art_trail3},
+{T("Blue"),50,0,0,45,1,0,0,art_trail4},
+{T("Basketball"),100,1,0,56,1,0,0,art_trail5},
+{T("8-ball"),100,1,1,50,3,0,0,art_trail6},
+{T("Football"),100,1,2,56,2,0,0,art_trail7},
+{T("Tennis"),250,1,0,56,5,0,0,art_trail8},
+{T("Baseball"),250,1,0,56,3,0,0,art_trail9},
+{T("Rugby"),250,0,0,45,1,0,0,art_trail10},
+{T("Star"),500,0,0,30,4,0,0,art_trail11},
+{T("Balloon"),500,1,0,56,8,0,0,art_trail12},
+{T("Donut"),500,1,0,56,4,0,0,art_trail13},
+{T("Candy"),500,1,3,56,16,0,0,art_trail14},
+{T("Pineapple"),750,1,3,50,18,0,0,art_trail15},
+{T("Melon"),750,1,3,56,9,25,0,art_trail16},
+{T("Orange"),750,1,1,56,3,0,0,art_trail17},
+{T("Smiley"),1000,0,1,56,1,0,0,art_trail18},
+{T("Alien"),1000,0,3,37,12,6,0,art_trail19},
+{T("Angel"),1000,0,0,40,3,0,-10,art_trail20},
+{T("Demon"),1500,0,0,48,3,0,-12,art_trail21},
+{T("Heart"),1500,0,0,30,1,0,0,art_trail22},
+{T("Rainbow bubble"),1500,1,0,52,5,0,0,art_trail23},
+{T("Asteroid"),3000,1,4,56,2,0,0,art_trail24},
+{T("Bomb"),5000,1,0,42,5,0,0,art_trail25}};
 const dn_land_info art_land_info_[7] = {
-{"Night Land",0,0xbee1ff,0xbee1ff,0x121c5b,0x203a84},
-{"Mountains",100,0xccf173,0xccf173,0x56a5d2,0x332a21},
-{"Volcano",150,0x393939,0xc04700,0x4a2b92,0x564a48},
-{"Mushroom Land",300,0x83d6ff,0x83d6ff,0x19165f,0x090c30},
-{"Outer Space",400,0xadb2ff,0xadb2ff,0x2e2c80,0x464652},
-{"Ice Mountains",500,0xffffff,0xffffff,0x3a53cd,0x624bfe},
-{"Candy Land",600,0xffffff,0xffffff,0xfe83ad,0xed4bb4}};
+{T("Night Land"),0,0xbee1ff,0xbee1ff,0x121c5b,0x203a84},
+{T("Mountains"),100,0xccf173,0xccf173,0x56a5d2,0x332a21},
+{T("Volcano"),150,0x393939,0xc04700,0x4a2b92,0x564a48},
+{T("Mushroom Land"),300,0x83d6ff,0x83d6ff,0x19165f,0x090c30},
+{T("Outer Space"),400,0xadb2ff,0xadb2ff,0x2e2c80,0x464652},
+{T("Ice Mountains"),500,0xffffff,0xffffff,0x3a53cd,0x624bfe},
+{T("Candy Land"),600,0xffffff,0xffffff,0xfe83ad,0xed4bb4}};
 static const uint8_t art_f13_px[1900] = {
 90,195,143,242,127,241,95,224,44,128,25,80,159,224,111,160,39,24,244,143,69,210,0,0,3,168,0,20,251,33,191,255,
 245,174,254,213,4,251,0,2,100,0,2,67,10,249,11,248,27,177,0,0,157,219,175,252,18,17,23,64,143,225,143,208,

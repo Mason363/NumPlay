@@ -148,4 +148,7 @@ extern const dn_font art_f32;
 extern const dn_font art_f39;
 extern const dn_font art_d18;
 extern const dn_font art_d50;
+extern const dn_font art_f13x;
+extern const dn_font art_f21x;
+extern const dn_font art_f32x;
 #endif

@@ -10,6 +10,7 @@
 #endif
 #include <string.h>
 #include "art.h"
+#include "../../common/np_text.h"
 #include "draw.h"
 
 #define W 320
@@ -406,6 +407,77 @@ static int glyph_of(const dn_font *f, char c) {
   return (unsigned char)c < 128 ? map[k][(unsigned char)c] : -1;
 }
 
+#if NP_TEXT_EXTRA
+/* Other languages (games/common/np_text.h): the letters a font leaves out, French ones too, are the game's own (its x
+   font, art_x.c); another accented one its letter with the accent drawn over it; Chinese the 12-pixel font's, twice as
+   big in the big font, its middle on the capitals' */
+static const dn_font *xfont(const dn_font *f) {
+  return f == &art_f13 ? &art_f13x : f == &art_f21 ? &art_f21x : f == &art_f32 ? &art_f32x : 0;
+}
+/* the glyph of cp and its font, or 0 */
+static const dn_glyph *glyph_cp(const dn_font **f, uint32_t cp) {
+  if (cp < 128) {
+    int g = glyph_of(*f, (char)cp);
+    if (g >= 0) return &(*f)->g[g];
+  }
+  const dn_font *x = xfont(*f);
+  if (x) {
+    const char *p = x->chars;
+    for (int i = 0; i < x->count; i++)
+      if (np_utf8(&p) == cp) return *f = x, &x->g[i];
+  }
+  return 0;
+}
+static int xscale(const dn_font *f) { return f == &art_f13 ? 1 : 2; }
+/* (the slide's words are drawn into a buffer of coverage, to be turned: tbuf, when set) */
+static uint8_t *tbuf;
+static int tbuf_w, tbuf_h;
+typedef struct { uint16_t c; unsigned k; } pen_t;
+static void pen_px(int x, int y, void *ctx) {
+  const pen_t *p = ctx;
+  if (!tbuf) blend(x, y, p->c, p->k);
+  else if ((unsigned)x < (unsigned)tbuf_w && (unsigned)y < (unsigned)tbuf_h) tbuf[y * tbuf_w + x] = 15;
+}
+static void glyph_draw(const dn_font *f, const dn_glyph *g, int x, int y, uint16_t c, unsigned k);
+/* one letter at x (drawn when draw): its advance */
+static int letter(const dn_font *f, const char **s, int x, int y, uint16_t c, unsigned k, bool draw) {
+  uint32_t cp = np_utf8(s);
+  const dn_font *gf = f;
+  const dn_glyph *g = glyph_cp(&gf, cp);
+  if (g) {
+    if (draw) glyph_draw(gf, g, x, y, c, k);
+    return g->adv;
+  }
+  char b = 0, b2 = 0;
+  int acc = np_latin(cp, &b, &b2);
+  if (b && (gf = f, g = glyph_cp(&gf, (uint8_t)b))) {
+    pen_t p = {c, k};
+    int adv = g->adv;
+    if (draw) {
+      glyph_draw(gf, g, x, y, c, k);
+      int sc = xscale(f);
+      np_accent(acc, x + g->x + (g->w - 5 * sc) / 2, acc == NP_ACC_CEDIL ? y + g->y + g->h : y + g->y - 3 * sc, sc, pen_px, &p);
+    }
+    const char *q = (char[2]){b2, 0};
+    if (b2) adv += letter(f, &q, x + adv, y, c, k, draw);
+    return adv;
+  }
+  if (cp < 128 || !np_xglyph(cp)) return 0;
+  int sc = xscale(f);
+  if (draw) {
+    pen_t p = {c, k};
+    const dn_font *cf = f;
+    const dn_glyph *cap = glyph_cp(&cf, 'C');
+    np_xdraw(cp, x, y + (cap ? cap->y + cap->h / 2 : -f->base / 2) - 6 * sc, sc, pen_px, &p);
+  }
+  return np_xadvance(cp, sc);
+}
+static int text_width(const dn_font *f, const char *s) {
+  int w = 0;
+  while (*s) w += letter(f, &s, 0, 0, 0, 0, false);
+  return w;
+}
+#else
 static int text_width(const dn_font *f, const char *s) {
   int w = 0;
   for (; *s; s++) {
@@ -414,6 +486,7 @@ static int text_width(const dn_font *f, const char *s) {
   }
   return w;
 }
+#endif
 
 /* text with its baseline at y */
 static void text(const dn_font *f, int x, int y, const char *s, uint16_t c, unsigned k) {
@@ -424,10 +497,24 @@ static void text(const dn_font *f, int x, int y, const char *s, uint16_t c, unsi
   }
 #endif
   if (y - f->base - 6 >= top + BAND || y + f->base / 2 + 4 < top) return;
+#if NP_TEXT_EXTRA
+  while (*s) x += letter(f, &s, x, y, c, k, true);
+}
+static void glyph_draw(const dn_font *f, const dn_glyph *g, int x, int y, uint16_t c, unsigned k) {
+  if (tbuf) {
+    for (int j = 0; j < g->h; j++)
+      for (int i = 0; i < g->w; i++) {
+        int xx = x + g->x + i, yy = y + g->y + j;
+        if (xx >= 0 && xx < tbuf_w && yy >= 0 && yy < tbuf_h) tbuf[yy * tbuf_w + xx] = (uint8_t)nib(f->px + g->off, (unsigned)(j * g->w + i));
+      }
+    return;
+  }
+#else
   for (; *s; s++) {
     int gi = glyph_of(f, *s);
     if (gi < 0) continue;
     const dn_glyph *g = &f->g[gi];
+#endif
     int gx = x + g->x, gy = y + g->y;
     if (gy < top + BAND && gy + g->h > top)
       for (int j = 0; j < g->h; j++) {
@@ -438,8 +525,10 @@ static void text(const dn_font *f, int x, int y, const char *s, uint16_t c, unsi
           if (a) blend(gx + i, yy, c, a * k / 15);
         }
       }
+#if !NP_TEXT_EXTRA
     x += g->adv;
   }
+#endif
 }
 static bool off_band(const dn_font *f, int y) {
 #ifdef HOST
@@ -477,7 +566,22 @@ static int paragraph(const dn_font *f, int cx, int y, int width, int line, const
   while (*s) {
     int n = 0, last = -1;
     while (s[n]) {
+#if NP_TEXT_EXTRA
+      if (s[n] == ' ' && !strchr("?!:;", s[n + 1])) last = n;   /* (French keeps "?" with its word) */
+#else
       if (s[n] == ' ') last = n;
+#endif
+#if NP_TEXT_EXTRA
+      const char *q = s + n;   /* (a whole letter at a time; a line may end after a Chinese one) */
+      uint32_t cp = np_utf8(&q);
+      int len = (int)(q - (s + n));
+      if (n + len >= 94) break;
+      memcpy(buf, s, (size_t)(n + len)), buf[n + len] = 0;
+      if (text_width(f, buf) > width && last > 0) break;
+      n += len;
+      if (cp >= 0x2E80) last = n;
+      continue;
+#endif
       memcpy(buf, s, (size_t)n + 1), buf[n + 1] = 0;
       if (text_width(f, buf) > width && last > 0) break;
       n++;
@@ -794,7 +898,7 @@ static void coins(void) {
 static void guide(void) {
   float x = sx_of(800), y = sy_of(80), s = zoom;
   mask_scaled(&art_guide, x, y, s, WHITE, 256);
-  static const char *const words[3][3] = {{"Hold", "=", "Speed"}, {"Release", "=", "Fly"}, {"Hold", "=", "Dive"}};
+  static const char *const words[3][3] = {{T("Hold"), "=", T("Speed")}, {T("Release"), "=", T("Fly")}, {T("Hold"), "=", T("Dive")}};
   static const int at[3] = {85, 244, 420};
   for (int k = 0; k < 3; k++)
     for (int l = 0; l < 3; l++) {
@@ -811,10 +915,16 @@ static void slide_popup(void) {
   const dn_font *f = &art_f21;
   if (slide_kind != R->slide_kind) {
     slide_kind = R->slide_kind;
-    const char *s = R->slide_kind == DN_POP_PERFECT ? "Perfect Slide! +3" : "Nice Slide! +1";
+    const char *s = R->slide_kind == DN_POP_PERFECT ? T("Perfect Slide! +3") : T("Nice Slide! +1");
     slide_w = text_width(f, s) + 2, slide_h = f->base + 8;
     if (slide_w > 200) slide_w = 200;
     memset(slide_buf, 0, sizeof slide_buf);
+#if NP_TEXT_EXTRA
+    slide_h = 30;   /* (room for Chinese, twice as big) */
+    tbuf = slide_buf, tbuf_w = slide_w, tbuf_h = slide_h;
+    for (int x = 1; *s;) x += letter(f, &s, x, f->base + 5, 0, 256, true);
+    tbuf = 0;
+#else
     int x = 1;
     for (const char *p = s; *p; p++) {
       int gi = glyph_of(f, *p);
@@ -827,6 +937,7 @@ static void slide_popup(void) {
         }
       x += g->adv;
     }
+#endif
   }
   int t = R->slide_t, hold = R->slide_hold;
   float px, py, alpha;
@@ -985,30 +1096,28 @@ static void title(void) {
   if (V->sel == TITLE_PLAY) ring((450 + 140) * S, py, 31.5f, 34.5f, FOCUS, 256);
   if (V->sel == TITLE_HELP) ring(25, 25, 13.5f, 16.5f, FOCUS, 256);
   balance(true);
-  keyline("OK select   Arrows move   Back quit");
+  keyline(T("OK select   Arrows move   Back quit"));
 }
 
 static void help(void) {
   dim(160);
-  center(&art_f32, W / 2, 44, "Instructions", WHITE, 256);
+  center(&art_f32, W / 2, 44, T("Instructions"), WHITE, 256);
   int y = paragraph(&art_f13, W / 2, 70, 270, 15,
-                    "Hold OK, EXE or Shift to speed down the dunes. Let go to fly, and hold again in the air to dive. "
-                    "Land smoothly on the way down: landing hard on a slope going up ends the run.",
+                    T("Hold OK, EXE or Shift to speed down the dunes. Let go to fly, and hold again in the air to dive. Land smoothly on the way down: landing hard on a slope going up ends the run."),
                     WHITE);
   y = paragraph(&art_f13, W / 2, y + 4, 270, 15,
-                "Fly over the line for 1 to 3 points and coins. Slide fast down a whole dune for a Perfect Slide. "
-                "Spend coins on balls and landscapes in the shop.",
+                T("Fly over the line for 1 to 3 points and coins. Slide fast down a whole dune for a Perfect Slide. Spend coins on balls and landscapes in the shop."),
                 WHITE);
   y += 6;
-  center(&art_f13, W / 2, y, "Inspired by Dune! by Team Lava, not affiliated.", MUTED, 256);
-  center(&art_f13, W / 2, y + 14, "Brought to NumPlay by Bobydeluxe.", MUTED, 256);
-  center(&art_f13, W / 2, y + 28, "Made as part of NumPlay.", MUTED, 256);
-  keyline("OK or Back return");
+  center(&art_f13, W / 2, y, T("Inspired by Dune! by Team Lava, not affiliated."), MUTED, 256);
+  center(&art_f13, W / 2, y + 14, T("Brought to NumPlay by Bobydeluxe."), MUTED, 256);
+  center(&art_f13, W / 2, y + 28, T("Made as part of NumPlay."), MUTED, 256);
+  keyline(T("OK or Back return"));
 }
 
 static void paused(void) {
   dim(110);
-  static const char *const items[PAUSE_ITEMS] = {"Resume", "Restart", "Shop", "How to play", "Quit game"};
+  static const char *const items[PAUSE_ITEMS] = {T("Resume"), T("Restart"), T("Shop"), T("How to play"), T("Quit game")};
   for (int i = 0; i < PAUSE_ITEMS; i++) {
     int y = 52 + i * 32;
     bool on = V->sel == i;
@@ -1017,7 +1126,7 @@ static void paused(void) {
     outlined(&art_f21, W / 2, y + art_f21.base / 2 - 1, items[i], WHITE, 256);
     if (on) focus(W / 2 - w / 2, y - 12, w, 26, 6);
   }
-  keyline("Up/Down choose   OK select   Back resume");
+  keyline(T("Up/Down choose   OK select   Back resume"));
 }
 
 static void prompt_panel(int h) {
@@ -1027,20 +1136,20 @@ static void prompt_panel(int h) {
 
 static void quit(void) {
   prompt_panel(100);
-  center(&art_f21, W / 2, 101, "Quit the game?", WHITE, 256);
-  button(160 - 36, 136, 53, 25, "No", V->sel == 0);
-  button(160 + 36, 136, 53, 25, "Yes", V->sel == 1);
-  keyline("Arrows choose   OK select   Back no");
+  center(&art_f21, W / 2, 101, T("Quit the game?"), WHITE, 256);
+  button(160 - 36, 136, 53, 25, T("No"), V->sel == 0);
+  button(160 + 36, 136, 53, 25, T("Yes"), V->sel == 1);
+  keyline(T("Arrows choose   OK select   Back no"));
 }
 
 static void result(void) {
   dim(204);
-  center(&art_f32, W / 2, (int)(312 * S) + 11, "You Crashed!", RED, 256);
-  center(&art_f21, W / 2, (int)(482 * S) + 8, "Press OK to retry", WHITE, 256);
+  center(&art_f32, W / 2, (int)(312 * S) + 11, T("You Crashed!"), RED, 256);
+  center(&art_f21, W / 2, (int)(482 * S) + 8, T("Press OK to retry"), WHITE, 256);
   /* the score, the best and the coins stay over it */
   digits(&art_d50, 160, 37, R->score, true);
   balance(true);
-  keyline("OK retry   Back menu");
+  keyline(T("OK retry   Back menu"));
 }
 
 /* ---------------------------------------------------------------- the shop */
@@ -1082,7 +1191,7 @@ static void shop(void) {
         float e = fminf(1, fminf((i - 52) / 24.0f, (W - i) / 24.0f));
         blend(i, j, WHITE, (unsigned)(94 * e));
       }
-  center(&art_f21, 188, 26, "Shop", WHITE, 256);
+  center(&art_f21, 188, 26, T("Shop"), WHITE, 256);
   raw_scaled(&art_coin, 295, 35, 15, 15, 256);
   digits(&art_d18, 292, 49, V->coins, false);
   if (V->shop_cat == SHOP_BALLS) {
@@ -1121,42 +1230,48 @@ static void shop(void) {
   side_bar();   /* (the cards slide under it) */
 }
 
+/* f with its %s and %u filled in (in any order: languages put them where they go) */
+static char *fill(char *o, const char *f, const char *s, uint32_t v) {
+  char *p = o;
+  while (*f)
+    if (f[0] == '%' && (f[1] == 's' || f[1] == 'u')) {
+      if (f[1] == 's') while (*s) *p++ = *s++;
+      else p = num(p, v);
+      f += 2;
+    } else *p++ = *f++;
+  *p = 0;
+  return o;
+}
+
 static const char *shop_keys(char *buf) {
-  if (V->shop_side) return "Up/Down category   Right choose   Back close";
+  if (V->shop_side) return T("Up/Down category   Right choose   Back close");
   int cat = V->shop_cat, i = V->shop_sel;
   uint32_t price = cat == SHOP_BALLS ? art_ball_info_[i].price : art_land_info_[i].price;
   bool eq = cat == SHOP_BALLS ? i == V->ball : i == V->land;
-  if (owned(cat, i)) return eq ? "In use   Arrows move   Back close" : "OK use   Arrows move   Back close";
-  if (V->coins >= price) return "OK buy   Arrows move   Back close";
-  char *p = buf;
-  memcpy(p, "Need ", 5), p = num(p + 5, price);
-  memcpy(p, " coins   Arrows move   Back close", 34);
-  return buf;
+  if (owned(cat, i)) return eq ? T("In use   Arrows move   Back close") : T("OK use   Arrows move   Back close");
+  if (V->coins >= price) return T("OK buy   Arrows move   Back close");
+  return fill(buf, T("Need %u coins   Arrows move   Back close"), "", price);
 }
 
 static void buy(void) {
   prompt_panel(174);
   int cat = V->shop_cat, i = V->shop_sel;
-  char s[64], *p = s;
+  char s[96];
   const char *name = cat == SHOP_BALLS ? art_ball_info_[i].name : art_land_info_[i].name;
   uint32_t price = cat == SHOP_BALLS ? art_ball_info_[i].price : art_land_info_[i].price;
-  memcpy(p, "Buy ", 4), p += 4;
-  size_t n = strlen(name);
-  memcpy(p, name, n), p += n;
-  memcpy(p, " for ", 5), p = num(p + 5, price);
-  memcpy(p, " coins?", 8);
+  fill(s, T("Buy %s for %u coins?"), name, price);
   paragraph(&art_f13, W / 2, 50, 156, 14, s, WHITE);
   rect(160 - 74, 118 - 43, 149, 87, C(0x071A3A), 256);
   if (cat == SHOP_BALLS) raw_scaled(art_shopballs[i], 160 - 26, 118 - 26, 52, 52, 256);
   else rle_scaled(art_previews[i], 160 - 70, 118 - 39, 1, 256);
-  button(160 - 36, 184, 53, 25, "Yes", V->buy_yes);
-  button(160 + 36, 184, 53, 25, "No", !V->buy_yes);
-  keyline("Arrows choose   OK select   Back no");
+  button(160 - 36, 184, 53, 25, T("Yes"), V->buy_yes);
+  button(160 + 36, 184, 53, 25, T("No"), !V->buy_yes);
+  keyline(T("Arrows choose   OK select   Back no"));
 }
 
 /* ---------------------------------------------------------------- a frame */
 
-static char keybuf[64];
+static char keybuf[96];
 static void scene(void) {
   switch (V->screen) {
     case V_SHOP:
@@ -1184,7 +1299,7 @@ static void scene(void) {
         float a = 0.4f * (t < 9 ? cubic_in(t / 9.0f) : cubic_in((18 - t) / 9.0f));
         rect(0, top, W, BAND, WHITE, (unsigned)(a * 256));
       }
-      keyline(R->alive ? "Hold OK to speed up and dive   Back pause" : "");
+      keyline(R->alive ? T("Hold OK to speed up and dive   Back pause") : "");
       break;
     case V_PAUSE:
       world();

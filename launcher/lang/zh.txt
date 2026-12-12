@@ -155,3 +155,6 @@ Based on Snow Rider 3D	改编自 Snow Rider 3D
 Doodle Jump	Doodle Jump
 Bounce as high as you can	能跳多高就跳多高
 Based on Doodle Jump by Lima Sky	改编自 Lima Sky 的 Doodle Jump
+Dune	Dune
+Roll down the dunes and fly over the line	滚下沙丘，飞越那条线
+Based on Dune! by Team Lava	改编自 Team Lava 的 Dune!

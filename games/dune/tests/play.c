@@ -8,6 +8,7 @@
  *   play shots DIR      pictures of the screens (DIR/<name>.ppm)
  *   play film DIR S A N N frames of a ride (seed S), after A steps, every other step (DIR/f_<ms>.raw)
  */
+#include "../../common/np_text.h"
 #include "../src/game.c"
 #define main dn_app_main
 #include "../src/main.c"
@@ -157,8 +158,8 @@ static void units(void) {
     total += art_land_info_[i].price;
   }
   CHECK(total == 2050, "landscapes %u", total);
-  CHECK(!strcmp(art_ball_info_[0].name, "Basic Ball") && !strcmp(art_land_info_[0].name, "Night Land") &&
-            !strcmp(art_land_info_[1].name, "Mountains"), "names %s %s", art_ball_info_[0].name, art_land_info_[0].name);
+  CHECK(!strcmp(art_ball_info_[0].name, T("Basic Ball")) && !strcmp(art_land_info_[0].name, T("Night Land")) &&
+            !strcmp(art_land_info_[1].name, T("Mountains")), "names %s %s", art_ball_info_[0].name, art_land_info_[0].name);
   CHECK(art_ball_info_[14].type == 3 && art_ball_info_[14].cx == 0 && art_ball_info_[16].cx == 25 && art_ball_info_[19].cx == 6, "radial centres");
   CHECK(art_land_info_[1].surface == 0xCCF173 && art_land_info_[2].line == 0xC04700 && art_land_info_[5].ground == 0x624BFE, "colours");
 

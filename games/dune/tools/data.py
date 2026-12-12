@@ -18,6 +18,8 @@ import sys
 from PIL import Image, ImageDraw
 
 S = 320 / 900          # calculator pixels per game point
+# the font's letters beyond ASCII that French needs (lang/fr.txt; it has no Ç, Ÿ or æ)
+EXTRA = "àâäçéèêëîïôöùûüÿœÀÂÄÆÈÉÊËÎÏÔÖÙÛÜŒ"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src")
 
 
@@ -241,14 +243,14 @@ def shop_tables(art, web, balls):
         cx = int(d / 2 + t["gradient_offsetX"]) if "gradient_offsetX" in t else 0
         cols = [int(c, 16) for c in b["colors"]]
         art.o.arr("uint32_t", f"art_trail{i}", cols)
-        rows.append('{"%s",%d,%d,%d,%d,%d,%d,%d,art_trail%d}' % (shown(b["name"]), b["price"], int(b["rotates"]), int(t.get("gradient_type", 0)),
+        rows.append('{T("%s"),%d,%d,%d,%d,%d,%d,%d,art_trail%d}' % (shown(b["name"]), b["price"], int(b["rotates"]), int(t.get("gradient_type", 0)),
                                                        d, len(cols), cx, round(t.get("offsetY", 0) * 100), i))
     art.o.line("const dn_ball_info art_ball_info_[26] = {\n" + ",\n".join(rows) + "};")
     lands = landscapes_from_source(web)
     rows = []
     for name, price, surf, line, sky, ground in lands:
         nm = "Night Land" if name == "Furst" else shown(name)   # (the first one's name has no text; its card is Night Land)
-        rows.append('{"%s",%s,0x%s,0x%s,0x%s,0x%s}' % (nm, price, surf, line, sky, ground))
+        rows.append('{T("%s"),%s,0x%s,0x%s,0x%s,0x%s}' % (nm, price, surf, line, sky, ground))
     art.o.line("const dn_land_info art_land_info_[7] = {\n" + ",\n".join(rows) + "};")
     art.decl += ["extern const dn_ball_info art_ball_info_[26];", "extern const dn_land_info art_land_info_[7];"]
 
@@ -432,10 +434,23 @@ def main():
     font(art, web, "art_f39", 39, "+0123")
     font(art, web, "art_d18", 17.8, "0123456789", "font2")
     font(art, web, "art_d50", 49.8, "0123456789", "font2")
+    # (in a language build: the letters each text font leaves out, ASCII and French, the font's own: art_x.c)
+    main_o, main_decl = art.o, art.decl
+    art.o, art.decl = Out(), []
+    for name, size, chars in (("art_f13", 13, ascii_), ("art_f21", 21, ascii_), ("art_f32", 32, " !CIYacdehinorstuy")):
+        font(art, web, name + "x", size, "".join(ch for ch in ascii_ if ch not in chars) + EXTRA)
+    x_o, x_decl = art.o, art.decl
+    art.o, art.decl = main_o, main_decl + x_decl
 
     with open(os.path.join(OUT, "art.c"), "w", encoding="utf8") as f:
-        f.write("/* Dune's pictures and font, from the web build (tools/data.py: do not edit). */\n#include \"art.h\"\n")
+        f.write("/* Dune's pictures and font, from the web build (tools/data.py: do not edit). */\n#include \"art.h\"\n"
+                "#include \"../../common/np_text.h\"\n")
         f.write("\n".join(art.o.c) + "\n")
+    with open(os.path.join(OUT, "art_x.c"), "w", encoding="utf8") as f:
+        f.write("/* Dune's letters that its fonts leave out, ASCII and French, from the web build (tools/data.py: do not\n"
+                " * edit): in a language build only. */\n#include \"art.h\"\n#include \"../../common/np_text.h\"\n"
+                "#if NP_TEXT_EXTRA\n")
+        f.write("\n".join(x_o.c) + "\n#endif\n")
     with open(os.path.join(OUT, "art.h"), "w", encoding="utf8") as f:
         f.write("""/* Dune's pictures and font (art.c, made by tools/data.py from the web build). */
 #ifndef DN_ART_H

@@ -1,0 +1,71 @@
+# Dune! in French: the English text as in the source, a tab, the translation (see tools/lang.py).
+# The game's own words where it has them (its langs.xml: the balls and landscapes, Resume, the slides,
+# Instructions, You Crashed!, Hold = Speed..., Shop, Yes, No, Buy ... for ... coins?); a football is a ball here
+Basic Ball	Balle simple
+Yellow	Jaune
+Red	Rouge
+Green	Vert
+Blue	Bleu
+Basketball	Basket
+8-ball	Boule 8
+Football	Ballon de foot
+Tennis	Tennis
+Baseball	Balle de base-ball
+Rugby	Rugby
+Star	Étoile
+Balloon	Ballon
+Donut	Donut
+Candy	Bonbon
+Pineapple	Ananas
+Melon	Melon
+Orange	Orange
+Smiley	Smiley
+Alien	Extraterrestre
+Angel	Ange
+Demon	Démon
+Heart	Cœur
+Rainbow bubble	Bulle arc-en-ciel
+Asteroid	Astéroïde
+Bomb	Bombe
+Night Land	Pays de la nuit
+Mountains	Montagnes
+Volcano	Volcan
+Mushroom Land	Terre des champignons
+Outer Space	Espace
+Ice Mountains	Montagnes de glace
+Candy Land	Pays des bonbons
+Hold	Maintenir
+Speed	Vitesse
+Release	Relâcher
+Fly	Voler
+Dive	Plonger
+Perfect Slide! +3	Glissade parfaite ! +3
+Nice Slide! +1	Jolie glissade ! +1
+OK select   Arrows move   Back quit	OK choisir   Flèches bouger   Retour quitter
+Instructions	Instructions
+Hold OK, EXE or Shift to speed down the dunes. Let go to fly, and hold again in the air to dive. Land smoothly on the way down: landing hard on a slope going up ends the run.	Maintiens OK, EXE ou Shift pour dévaler les dunes. Lâche pour voler, maintiens en l'air pour plonger. Atterris en douceur : tomber fort sur une pente qui monte met fin à la partie.
+Fly over the line for 1 to 3 points and coins. Slide fast down a whole dune for a Perfect Slide. Spend coins on balls and landscapes in the shop.	Passe la ligne pour 1 à 3 points et des pièces. Dévale vite une dune entière pour une glissade parfaite. Achète balles et paysages à la boutique.
+Inspired by Dune! by Team Lava, not affiliated.	Inspiré de Dune! de Team Lava, sans affiliation.
+Brought to NumPlay by Bobydeluxe.	Adapté pour NumPlay par Bobydeluxe.
+Made as part of NumPlay.	Fait dans le cadre de NumPlay.
+OK or Back return	OK ou Retour : revenir
+Resume	Reprendre
+Restart	Recommencer
+Shop	Boutique
+How to play	Comment jouer
+Quit game	Quitter
+Up/Down choose   OK select   Back resume	Haut/Bas choisir   OK valider   Retour reprendre
+Quit the game?	Quitter la partie ?
+No	Non
+Yes	Oui
+Arrows choose   OK select   Back no	Flèches choisir   OK valider   Retour non
+You Crashed!	Vous vous êtes écrasé !
+Press OK to retry	Appuie sur OK pour réessayer
+OK retry   Back menu	OK réessayer   Retour menu
+Up/Down category   Right choose   Back close	Haut/Bas catégorie   Droite choisir   Retour fermer
+In use   Arrows move   Back close	Utilisé   Flèches bouger   Retour fermer
+OK use   Arrows move   Back close	OK utiliser   Flèches bouger   Retour fermer
+OK buy   Arrows move   Back close	OK acheter   Flèches bouger   Retour fermer
+Need %u coins   Arrows move   Back close	Il faut %u pièces   Flèches bouger   Retour fermer
+Buy %s for %u coins?	Acheter %s pour %u pièces ?
+Hold OK to speed up and dive   Back pause	Maintiens OK pour accélérer et plonger   Retour pause
