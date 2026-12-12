@@ -80,7 +80,7 @@ def marked(path):
 
 def strings(part):
     found = []
-    for f in code_files(parts()[part]):
+    for f in code_files(parts().get(part) or [os.path.join(ROOT, "games", part)]):
         for s in marked(f):
             if s not in found:
                 found.append(s)
@@ -125,9 +125,7 @@ def check(code):
              if g not in parts() and os.path.isdir(os.path.join(ROOT, "games", g, "lang"))]
     for part in list(parts()) + begun:
         t = load_table(part, code)
-        found = strings(part) if part in parts() else \
-            list(dict.fromkeys(m for f in code_files([os.path.join(ROOT, "games", part)]) for m in marked(f)))
-        todo = [s for s in found if s not in t]
+        todo = [s for s in strings(part) if s not in t]
         if todo:
             print(f"{part}: {len(todo)} missing" + ("" if part in parts() else ", English until done"))
             for s in todo:
