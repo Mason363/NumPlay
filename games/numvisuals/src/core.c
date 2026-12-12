@@ -179,25 +179,79 @@ void veil(int y0, int y1, int a0, int a1) {
 }
 
 /* ------------------------------------------------------------------ text */
+#if NP_TEXT_FR
+#include "font_sdf_fr.h"
+#define SDF_FR (sizeof sdf_fr_cp / sizeof *sdf_fr_cp)
+#endif
 static unsigned next_ch(const char **s) {
 #if NP_TEXT_EXTRA
-  uint32_t cp = np_utf8(s);
-  if (cp < 128) return cp;
-  char b = 0, b2 = 0;
-  np_latin(cp, &b, &b2); /* (an accented letter as its own letter: NumVisuals' texts are English) */
-  return b ? (uint8_t)b : '?';
+  return np_utf8(s);
 #else
   return (uint8_t)*(*s)++;
 #endif
 }
 static const sdf_glyph_t *glyph_of(unsigned c) {
+#if NP_TEXT_EXTRA
+  if (c > SDF_LAST) {
+#if NP_TEXT_FR
+    for (unsigned i = 0; i < SDF_FR; i++) /* (the French letters, the font's own: font_sdf_fr.h) */
+      if (sdf_fr_cp[i] == c) return &sdf_fr_glyphs[i];
+#endif
+    char b = 0, b2 = 0;
+    np_latin(c, &b, &b2); /* (another accented letter: its letter) */
+    c = b ? (uint8_t)b : '?';
+  }
+#endif
   return &sdf_glyphs[(c < SDF_FIRST || c > SDF_LAST ? '?' : c) - SDF_FIRST];
 }
+static const uint8_t *glyph_px(const sdf_glyph_t *g) {
+#if NP_TEXT_FR
+  if (g >= sdf_fr_glyphs && g < sdf_fr_glyphs + SDF_FR) return sdf_fr_px + g->at;
+#endif
+  return sdf_px + g->at;
+}
+#if NP_TEXT_EXTRA
+/* Chinese: the 12-pixel font's letters (games/common/np_text.h), once or twice as big as the text, their middle on the
+   capitals' */
+static bool chinese(unsigned c) { return c > 0x24F && np_xglyph(c); }
+static int xscale(int cap) { /* (cap: 1/16 pixels; twice as big from capitals 15 pixels tall) */
+  int s = (cap / 10 + 6) / 12;
+  return s > 1 ? s : 1;
+}
+typedef struct { color c; int a; } xpen_t;
+static void xpen(int x, int y, void *ctx) {
+  const xpen_t *p = ctx;
+  if (x < 0 || x >= W || y < top || y >= top + SH) return;
+  color *q = buf + (y - top) * W + x;
+  *q = p->a >= 32 ? p->c : mix(p->c, *q, p->a);
+}
+/* its advance (1/16 pixels); drawn when draw, with a dark edge when halo */
+static int xletter(unsigned c, int x16, int base, int cap, color col, int a, int halo, bool draw) {
+  int sc = xscale(cap);
+  if (draw) {
+    int x = (x16 + 8) >> 4, t = base - cap / 32 - 6 * sc;
+    xpen_t h = {0, halo}, p = {col, a};
+    if (halo)
+      for (int d = 0; d < 4; d++) np_xdraw(c, x + (d == 0) - (d == 1), t + (d == 2) - (d == 3), sc, xpen, &h);
+    np_xdraw(c, x, t, sc, xpen, &p);
+  }
+  return np_xadvance(c, sc) * 16;
+}
+#endif
 /* advance in 1/16 pixels at cap (1/16 pixels) */
 static int adv16(const sdf_glyph_t *g, int cap) { return g->adv * cap / (8 * SDF_BASE); }
 int text_w(const char *s, int cap) {
   int w = 0;
-  while (*s) w += adv16(glyph_of(next_ch(&s)), cap);
+  while (*s) {
+    unsigned c = next_ch(&s);
+#if NP_TEXT_EXTRA
+    if (chinese(c)) {
+      w += xletter(c, 0, 0, cap, 0, 0, 0, false);
+      continue;
+    }
+#endif
+    w += adv16(glyph_of(c), cap);
+  }
   return w;
 }
 
@@ -218,7 +272,7 @@ static void draw_glyph(const sdf_glyph_t *g, int x16, int base, int cap, int bol
   /* a font pixel whose four samples are all at most lo is outside the letter and its halo: skipped */
   int32_t far = halo ? (int32_t)((int64_t)(bold * 16 + grow + 113) * 65536 / kh) : (int32_t)((int64_t)(bold * 16 + 128) * 65536 / kk);
   int lo = (32768 - far) / 256 - 1;
-  const uint8_t *px = sdf_px + g->at;
+  const uint8_t *px = glyph_px(g);
   int gw = g->w, gh = g->h;
   for (int py = py0; py < py1; py++) {
     int32_t v = (int32_t)(((int64_t)(py * 65536 + 32768 - topy) * inv) >> 16) - 32768;
@@ -263,6 +317,12 @@ static void draw_text(const char *s, int x16, int base, int cap, int bold, int s
   int fw = fixed ? adv16(glyph_of('0'), cap) : 0;
   while (*s) {
     unsigned ch = next_ch(&s);
+#if NP_TEXT_EXTRA
+    if (chinese(ch)) {
+      x16 += xletter(ch, x16, base, cap, c, a, halo, true);
+      continue;
+    }
+#endif
     const sdf_glyph_t *g = glyph_of(ch);
     if (fixed && ch >= '0' && ch <= '9') {
       draw_glyph(g, x16 + (fw - adv16(g, cap)) / 2, base, cap, bold, soft, c, a, halo);
@@ -300,7 +360,7 @@ void glyph_mask(unsigned ch, int cap, uint8_t *m, int mw, int mh, int x16, int b
   int32_t s = cap * 4096 / SDF_BASE, inv = (int32_t)(((int64_t)16 * SDF_BASE << 16) / cap);
   int32_t left = x16 * 4096 + g->x * s, topy = base * 65536 + g->y * s;
   int32_t kk = (int32_t)((int64_t)SDF_SPREAD * s / 127);
-  const uint8_t *px = sdf_px + g->at;
+  const uint8_t *px = glyph_px(g);
   for (int y = 0; y < mh; y++)
     for (int x = 0; x < mw; x++) {
       int32_t u = (int32_t)(((int64_t)(x * 65536 + 32768 - left) * inv) >> 16) - 32768;

@@ -1,14 +1,14 @@
 # NumVisuals: moving backgrounds with a clock, stopwatch, timer, counter or text.
 #   make          build output/numvisuals.nwa
 #   make check    link the app like the calculator does (output/numvisuals.bin)
-#   make font     src/font_sdf.h again from Nunito (tools/sdf.py)
+#   make font     src/font_sdf.h and src/font_sdf_fr.h again from Nunito (tools/sdf.py)
 Q ?= @
 CC = arm-none-eabi-gcc
 NWLINK ?= npx --yes -- nwlink@1.0.0
 BUILD_DIR = output
 SRC = src/main.c src/core.c src/scenes.c
 SIM_O = $(addprefix $(BUILD_DIR)/sim/,$(notdir $(SRC:.c=.o)))
-HEADERS = src/vis.h src/font_sdf.h ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_text.h ../common/np_file.h ../common/np_saves.h
+HEADERS = src/vis.h src/font_sdf.h src/font_sdf_fr.h ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_text.h ../common/np_file.h ../common/np_saves.h
 
 CFLAGS = -std=c11 $(shell $(NWLINK) eadk-cflags-device)
 CFLAGS += -Os -Wall -Wextra -Wno-unused-parameter -fno-math-errno -fsingle-precision-constant

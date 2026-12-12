@@ -167,14 +167,12 @@ def tree(code, out):
                 (xl[part] if part in xl else used).append(tr)
                 return f'T{m.group(1)}("{tr}")'
             text = MARK.sub(put, text)
-            if f == "games/common/np_text.h":
-                text = text.replace("#define NP_TEXT_EXTRA 0", "#define NP_TEXT_EXTRA 1")
             open(dst, "w", encoding="utf-8", errors="surrogateescape").write(text)
         else:
             shutil.copy2(src, dst)
-    # the common header (no part) still turns NP_TEXT_EXTRA on
+    # the common header turns NP_TEXT_EXTRA on, and names the language (NP_TEXT_FR...)
     h = os.path.join(out, "games/common/np_text.h")
-    text = open(h).read().replace("#define NP_TEXT_EXTRA 0", "#define NP_TEXT_EXTRA 1")
+    text = open(h).read().replace("#define NP_TEXT_EXTRA 0", "#define NP_TEXT_EXTRA 1\n#define NP_TEXT_%s 1" % code.upper())
     open(h, "w").write(text)
     # the games' names, taglines and credits
     gj = os.path.join(out, "games/games.json")

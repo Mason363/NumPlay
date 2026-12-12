@@ -17,8 +17,9 @@
  *   holds it for all its games (launcher/src/np_xfont.h).
  *
  * Only NumPlay itself is built in other languages. NP_TEXT_EXTRA is 1 there
- * (tools/lang.py sets it): code that handles letters beyond ASCII sits behind
- * it, so the English apps carry none of it. There the functions below are in
+ * (tools/lang.py sets it, with the language's name: NP_TEXT_FR, NP_TEXT_ZH):
+ * code that handles letters beyond ASCII sits behind it, so the English apps
+ * carry none of it. There the functions below are in
  * NumPlay once for all its games (launcher/src/xfont.c); in English each file
  * keeps its own, the little it uses. */
 #ifndef NP_TEXT_H
