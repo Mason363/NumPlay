@@ -53,6 +53,9 @@ bool plat_remove(const char *name) {
   snprintf(p, sizeof p, "%s/%s", save_dir, name);
   return remove(p) == 0;
 }
+#define NP_SAVES_IMPL
+#define NP_SAVES_PLAT
+#include "../../common/np_saves.h"
 void plat_begin(void) {}
 int plat_end(void) { return 0; }
 bool plat_slow(void) { return false; }

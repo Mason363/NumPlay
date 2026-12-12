@@ -3,11 +3,10 @@
 - the menus start level 1;
 - every level, normal and hard, played through in a row (circles taken by the test), into the credits: the
   unlocks, the next level, hard mode and the save;
-- the save comes back, from its file or from its copy in circloo_saves.py, and a broken one is ignored;
+- the save comes back from its line in circloo_saves.py, an older version's file is taken in, a broken one ignored;
 - the ball rolls up the walls: played by keys, level 1 gets at least five circles, never held still while fast;
 - random keys through menus and levels, with no crash.
 """
-import base64
 import os
 import re
 import shutil
@@ -15,6 +14,9 @@ import struct
 import subprocess
 import sys
 import tempfile
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))
+import np_saves  # noqa: E402
 
 PLAY = sys.argv[1] if len(sys.argv) > 1 else "build/play"
 fails = 0
@@ -40,7 +42,7 @@ def check(ok, what):
 
 
 def read_save(d):
-    b = open(os.path.join(d, "circloo.sav"), "rb").read()
+    b = np_saves.lines(os.path.join(d, "circloo_saves.py"))["circloo.sav"]
     magic, version, size = struct.unpack_from("<IHH", b)
     s = b[8:]
     return dict(magic=magic, version=version, size=size, unlocked=list(s[0:2]), bonus=list(s[2:4]),
@@ -66,15 +68,14 @@ try:
     check(s["unlocked"] == [2 + 14 + 2, 2 + 6 + 1] and s["bonus"] == [2, 1], "levels unlocked %s, bonus %s" % (s["unlocked"], s["bonus"]))
     check(all(0 < t < 2000 for t in s["best"][0][1:15] + s["best"][1][1:7]), "best times kept")
 
-    # the copy in circloo_saves.py
-    py = open(os.path.join(d, "circloo_saves.py"), "rb").read()
-    m = re.search(rb"#>circloo\.sav:([A-Za-z0-9+/=]+)", py)
-    check(m and base64.b64decode(m.group(1)) == s["raw"], "circloo_saves.py holds the same save")
+    # a line of circloo_saves.py, no file of its own; an older version's file taken in
+    check(not os.path.exists(os.path.join(d, "circloo.sav")), "the save a line of circloo_saves.py alone")
     e = os.path.join(tmp, "b")
     os.makedirs(e)
-    shutil.copy(os.path.join(d, "circloo_saves.py"), e)
+    open(os.path.join(e, "circloo.sav"), "wb").write(s["raw"])
     run("--frames", 5, saves=e)
-    check(read_save(e)["done"] == s["done"], "the save comes back from circloo_saves.py alone")
+    check(read_save(e)["done"] == s["done"] and not os.path.exists(os.path.join(e, "circloo.sav")),
+          "an older version's file taken into circloo_saves.py")
 
     # a broken save: the game starts fresh
     f = os.path.join(tmp, "c")
