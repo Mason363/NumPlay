@@ -138,7 +138,7 @@
     for (const id of ids) n += flash(id);
     if (rg && roms.length) n += flash(rg.id) + ROM_HEAD + roms.reduce((a, r) => a + romBytes(r), 0);
     if (pk && carts.length) n += flash(pk.id) + cartsBytes(carts);
-    return n + apps.reduce((a, x) => a + x.flash, 0);
+    return n + apps.reduce((a, x) => a + (x.media ? 0 : x.flash), 0) + filesBytes(apps.filter((x) => x.media));
   }
   // a big game too big to go beside the launcher in this space (kit.json "alone") goes on its own there,
   // as its own app: as if you installed just that game
@@ -175,6 +175,8 @@
         out.push({ key: 'cart' + c.key, cart: c, name: c.title, bytes: npPico.cartBytes(c), color: '#ff004d', icon: c.url });
     }
     for (const a of st.apps) out.push({ key: 'app' + a.key, app: a, name: a.title, bytes: a.flash, color: hex(a.accent.toString(16)), icon: a.url });
+    const files = st.apps.filter((x) => x.media);  // (and the viewer they're in)
+    if (files.length) out.push({ key: '_files', name: 'NumView', bytes: filesBytes(files) - files.reduce((s, a) => s + a.flash, 0), color: '#3b4252' });
     return out;
   }
   const usedBytes = () => items().reduce((s, it) => s + it.bytes, 0);
@@ -218,6 +220,7 @@
   let shownUsed = 0, previewing = null;
 
   function render() {
+    if (st.apps.some((x) => x.media)) filesApp().catch(() => {});  // (your files, linked again when they changed)
     const list = items(), cap = capacity();
     const used = list.reduce((s, it) => s + it.bytes, 0);
     const over = used > cap;
@@ -483,7 +486,7 @@
     stage.classList.toggle('pointing', !!g);
     stage.classList.toggle('saving', saving);
     const used = usedBytes(), cap = capacity(), picks = o ? portPicks() : ordered();
-    const files = o || s ? 0 : st.apps.filter((x) => x.media).length, n = (o ? picks.length : s ? 1 : entries()) - files;
+    const files = o || s ? 0 : st.apps.filter((x) => x.media).length, n = o ? picks.length : s ? 1 : entries() - (files ? 1 : 0);
     const count = n + (n === 1 ? ' game' : ' games') + (files ? ', ' + files + (files === 1 ? ' file' : ' files') : ''), yours = o ? 'your games' : 'NumPlay';
     let title, tag = null, a = count, b = '', no = false, would = 0, act = '';
     if (saving) { title = 'Your saves'; tag = 'Backed up when you plug in. Put back after a reset.'; }
@@ -910,7 +913,8 @@
   // the calculator's installer gives an app (tools/kit.py's check) and what the launcher gives a big game (KIT_API)
   const LOOSE = /^(eadk_|_heap_end$|_data_section_|_bss_section_|np_keyboard_scan$|np_event_get$|np_onoff_millis$|np_display_draw_string$|np_sbrk$|numplay_launcher$|__sf$|_printf_float$)/;
   const MAX_GAMES = 96;  // (launcher/src/np.h's NP_MAX_GAMES: games, Retro-Go and apps)
-  const entries = () => ordered().length + (rg && st.roms.length ? 1 : 0) + (pk && st.carts.length ? 1 : 0) + st.apps.length;
+  const entries = () => ordered().length + (rg && st.roms.length ? 1 : 0) + (pk && st.carts.length ? 1 : 0) +
+    st.apps.filter((x) => !x.media).length + (st.apps.some((x) => x.media) ? 1 : 0);  // (your files: one app)
   const ascii = (t) => (t || '').replace(/[^\x20-\x7e]/g, '').trim().slice(0, 24);
   const allocBytes = (obj) => npApps.readElf(obj).secs.reduce((n, x) => n + (x.flags & 2 && x.type !== 8 ? align4(x.size) : 0), 0);
   function iconUrlOf(icon) {
@@ -964,27 +968,63 @@
   }
 
   // ------------------------------------------------------------------ your pictures, PDFs, videos and books
-  // Each becomes an app of its own (NumView, games/numview): media.js makes the file into NumView's table, which is
-  // linked here with the viewer for its kind (kit apps/NumView-<viewer>-app.o.gz), its name and an icon made from
-  // it, into an .nwa that comes in as your own apps do. One at a time: a video stops where the room left ends.
+  // They go in one app (NumView, games/numview): media.js makes each file into NumView's table; one file is linked as
+  // it is, several in a library NumView lists, with the viewer for the kinds they are (kit
+  // apps/NumView-<kinds>-app.o.gz), a name and an icon, into an .nwa that comes in as your own apps do. Each file is one
+  // of st.apps (media; flash: what it takes in the app, made: what media.js made of it). The app is linked again when
+  // they change; until then it takes what the last link did, with the files as they are now.
   const MEDIA_FILES = /\.(jpe?g|png|webp|gif|bmp|avif|pdf|mp4|mov|m4v|webm|epub|txt)$/i;
   const MEDIA_LD = 'SECTIONS {\n  .rodata.np_media : { KEEP(*(.rodata.np_media)) np_numview_end = .; }\n}\n';
   const urlOf = async (c) => (c.convertToBlob ? URL.createObjectURL(await c.convertToBlob()) : c.toDataURL('image/png'));
-  async function linkMedia(m) {
-    const [t, app] = await Promise.all([loadTools(), fetchBytes(KIT + 'apps/NumView-' + m.viewer + '-app.o.gz')]);
-    const name = new TextEncoder().encode(m.name), nz = new Uint8Array(name.length + 1);
-    nz.set(name);
+  const viewerOf = (kinds) => fetchBytes(KIT + 'apps/NumView-' + kinds + '-app.o.gz');
+  const kindsOf = (list) => list.reduce((k, a) => k | a.made.kind, 0);
+  async function linkFiles(list) {
+    const one = list.length === 1, m = list[0].made, name = one ? m.name : 'Your files';
+    const [t, app] = await Promise.all([loadTools(), viewerOf(kindsOf(list))]);
+    const nz = new Uint8Array(name.length + 1);
+    nz.set(new TextEncoder().encode(name));
     const files = {
-      'app.o': app, 'media.ld': MEDIA_LD, 'icon.o': iconObject(m.icon),
-      'media.o': elfObject([{ name: '.rodata.np_media', sym: 'np_media', data: m.table, align: 4 },
+      'app.o': app, 'media.ld': MEDIA_LD,
+      'icon.o': iconObject(one ? m.icon : npMedia.libraryIcon(list.map((a) => a.made.icon))),
+      'media.o': elfObject([{ name: '.rodata.np_media', sym: 'np_media', data: one ? m.table : npMedia.library(list.map((a) => a.made)), align: 4 },
                             { name: '.rodata.eadk_app_name', sym: 'eadk_app_name', data: nz }]),
     };
     const l = await run(t.ld, ['-r', '-T', 'media.ld', 'app.o', 'media.o', 'icon.o', '-o', 'out.nwa'], files);
     if (l.code) throw new Error(l.log || 'ld ' + l.code);
     const s = await run(t.oc, ['--strip-unneeded', 'in.nwa', 'out.nwa'], { 'in.nwa': l.m.FS.readFile('out.nwa') });
     if (s.code) throw new Error(s.log || 'objcopy ' + s.code);
-    return s.m.FS.readFile('out.nwa');
+    return appFrom(new File([s.m.FS.readFile('out.nwa')], name + '.nwa'), 0, { media: true, tag: one ? m.tag : list.length + ' files' });
   }
+  const filesNow = () => st.apps.filter((x) => x.media);
+  const sigOf = (list) => list.map((a) => a.key).join(',');
+  const linked = new Map();  // (the last few links: their files' keys -> the app)
+  const done = new Map();    // (those of them that ended: their files' keys -> { list, app })
+  let last = null;           // (the last link that ended)
+  function filesApp(list = filesNow()) {
+    const sig = sigOf(list);
+    if (!linked.has(sig)) {
+      const p = linkFiles(list).then((app) => {
+        last = { list, app };
+        if (linked.get(sig) === p) done.set(sig, last);
+        if (sig === sigOf(filesNow())) render();
+        return app;
+      });
+      p.catch(() => linked.delete(sig));
+      linked.set(sig, p);
+      while (linked.size > 4) { const k = linked.keys().next().value; linked.delete(k); done.delete(k); }
+    }
+    return linked.get(sig);
+  }
+  function filesBytes(list) {
+    if (!list.length) return 0;
+    const own = (l) => l.reduce((n, a) => n + a.flash, 0), d = done.get(sigOf(list)) || last;
+    return d ? d.app.flash - own(d.list) + own(list) : own(list) + 64 * 1024;
+  }
+  const icon565 = (c) => {
+    const px = c.getContext('2d').getImageData(0, 0, 55, 56).data, out = new Uint16Array(55 * 56);
+    for (let p = 0; p < out.length; p++) out[p] = ((px[4 * p] >> 3) << 11) | ((px[4 * p + 1] >> 2) << 5) | (px[4 * p + 2] >> 3);
+    return out;
+  };
   async function addMedia(files) {
     const drop = $('#add-files');
     if (solo()) { bump(drop, 'shake'); toast(byId[solo()].title + " takes the whole calculator, so there's no room for your files"); return; }
@@ -995,8 +1035,19 @@
     for (const m of queue) {
       const f = m.f;
       if (m.gone) continue;
-      if (entries() + 1 > MAX_GAMES) { bump(drop, 'shake'); toast('NumPlay holds ' + MAX_GAMES + ' games and apps at most'); break; }
-      const room = capacity() - total(ordered()) - 64 * 1024;  // (the viewer and its entry take the rest)
+      const have = kindsOf(filesNow()), kind = npMedia.kindBit(f.name);
+      if (!have && entries() + 1 > MAX_GAMES) { bump(drop, 'shake'); toast('NumPlay holds ' + MAX_GAMES + ' games and apps at most'); break; }
+      let room = 0, more = 0;
+      try {  // (its table may take what's left, less what the viewer for its kind adds, and the app's card, name and icon)
+        if (!(have & kind)) more = allocBytes(await viewerOf(have | kind)) - (have ? allocBytes(await viewerOf(have)) : 0);
+        more += 16 * 1024;
+        room = capacity() - total(ordered()) - more;
+      } catch (e) {  // (a kit older than the page has no viewer for several kinds)
+        console.error(e);
+        bump(drop, 'shake');
+        toast(/: 404$/.test(e.message) ? "Your files can come in after NumPlay Studio's next update" : "That didn't load, try again");
+        break;
+      }
       if (room <= 0) { bump(drop, 'shake'); overflow(-room); break; }
       const fill = (p) => {
         if (m.gone) throw new Error('taken out');  // (stops making it)
@@ -1007,15 +1058,17 @@
       try {
         const made = await npMedia.pack(f, { room, progress: fill, pdfjs: pdfjs });
         fill(1);
-        const nwa = await linkMedia(made);
-        const a = await appFrom(new File([nwa], made.name + '.nwa'), m.key, { media: true, tag: made.tag, screen: await urlOf(made.screen) });
+        const icon = icon565(made.icon);
+        const a = { key: m.key, title: made.name, tag: made.tag, media: true, made, screen: await urlOf(made.screen),
+                    url: iconUrlOf(icon), accent: npApps.colors(icon).accent, flash: npMedia.partBytes(made) };
+        await filesApp(filesNow().concat([a]));  // (the app with it: what it takes)
         if (m.gone) continue;  // (taken out while it was made)
         const over = total(ordered(), st.roms, st.apps.concat([a])) - capacity();
         if (over > 0) { bump(drop, 'shake'); overflow(over); } else st.apps.push(a);
       } catch (e) {
         if (m.gone) continue;
         bump(drop, 'shake');
-        if (e.over) overflow(e.over + 64 * 1024);
+        if (e.over) overflow(e.over + more);
         else {
           console.error(e);
           toast(f.name + ' ' + (/^(isn't|has no|is too)/.test(e.message) ? e.message : "couldn't be made into an app"));
@@ -1495,11 +1548,8 @@
   }
   // the same from a 55 x 56 canvas (one of your files' icons, media.js)
   function iconObject(c) {
-    const px = c.getContext('2d').getImageData(0, 0, 55, 56).data, raw = new Uint8Array(55 * 56 * 2);
-    for (let p = 0, q = 0; p < px.length; p += 4, q += 2) {
-      const v = ((px[p] >> 3) << 11) | ((px[p + 1] >> 2) << 5) | (px[p + 2] >> 3);
-      raw[q] = v & 255; raw[q + 1] = v >> 8;
-    }
+    const v = icon565(c), raw = new Uint8Array(2 * v.length);
+    v.forEach((x, i) => { raw[2 * i] = x & 255; raw[2 * i + 1] = x >> 8; });
     return elfObject([{ name: '.rodata.eadk_app_icon', sym: 'eadk_app_icon', data: lz4(raw), flags: 3, type: 0 }]);
   }
 
@@ -1557,7 +1607,9 @@
     sel.forEach((id, i) => { files[id + '.o'] = objs[i]; });
     const args = k.link.concat(['-T', 'numplay.ld', 'base.o', 'arena.o', 'app.o', 'icon.o'], sel.map((id) => id + '.o'));
     if (entries() > MAX_GAMES) throw new Error("That's more than the " + MAX_GAMES + ' games and apps NumPlay holds');
-    for (const a of st.apps) {
+    const apps = st.apps.filter((x) => !x.media);
+    if (st.apps.some((x) => x.media)) apps.push(await filesApp());
+    for (const a of apps) {
       files[a.id + '.o'] = a.obj;
       files[a.id + '-entry.o'] = a.entry;
       args.push(a.id + '.o', a.id + '-entry.o');
@@ -1572,7 +1624,7 @@
     }
     // the launcher shows the games in the order of their entries: yours, not the kit's
     const keep = sel.map((id) => 'KEEP(*(.rodata.np_games.' + String((k.byId[id] || byId[id]).index).padStart(2, '0') + '))')
-      .concat(st.apps.map((a) => 'KEEP(*(.rodata.np_games.' + a.id + '))')).join('\n    ');
+      .concat(apps.map((a) => 'KEEP(*(.rodata.np_games.' + a.id + '))')).join('\n    ');
     const head = k.script.head.replace('KEEP(*(SORT_BY_NAME(.rodata.np_games.*)))', keep);
     // ...and the games' blocks in the kit's order: NumPlay's own games first, in the app area, then the big ones,
     // which find the calculator's files past it too (Enlarged Extra Apps)
@@ -1582,8 +1634,8 @@
     // is at the start of the arena, as a game's is, tools/gen_games.py's arena.s)
     const ids = sel.slice().sort((a, b) => index(a) - index(b)), firstXl = ids.findIndex((id) => byId[id].xl);
     const parts = ids.map(block);
-    parts.splice(firstXl < 0 ? parts.length : firstXl, 0, ...st.apps.map((a) => kit.script.app.replace(/@ID@/g, a.id).replace(/@N@/g, a.index)));
-    const ram = st.apps.map((a) => {
+    parts.splice(firstXl < 0 ? parts.length : firstXl, 0, ...apps.map((a) => kit.script.app.replace(/@ID@/g, a.id).replace(/@N@/g, a.index)));
+    const ram = apps.map((a) => {
       const bss = (a.data + 7) & ~7, heap = (bss + a.bss + 7) & ~7;
       return '    np_' + a.id + '_data = np_arena;\n    np_' + a.id + '_bss = np_arena + ' + bss + ';\n    np_' + a.id + '_heap = np_arena + ' + heap + ';\n';
     }).join('');

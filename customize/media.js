@@ -1,13 +1,14 @@
-/* NumPlay Studio: your pictures, PDFs, videos and books, each an app of its own in your NumPlay (NumView,
- * games/numview). A file becomes the table NumView shows (games/numview/src/media.h), the way
- * games/numview/tools/mediapack.py makes it:
+/* NumPlay Studio: your pictures, PDFs, videos and books, in one app of your NumPlay (NumView, games/numview).
+ * A file becomes the table NumView shows (games/numview/src/media.h), the way games/numview/tools/mediapack.py
+ * makes it:
  *   a picture or a PDF's page: two levels of 64 x 64 tiles, one that fits the screen and one 4 times as big to zoom
  *     into; a tile is one colour, its few colours (2, 4, 16; a page's text in 4 greys) packed with DEFLATE, or JPEG;
  *   a video: 32 x 32 tiles, only those that changed since they were last sent, a whole frame every 2 seconds;
  *   a book (.epub, .txt): its text, in the letters of NumView's reading fonts, in DEFLATE chunks.
  * The JPEG encoder is baseline with the standard tables (ITU T.81, annex K), the same for every tile of a file: the
- * file keeps one set of headers and each tile only its scan data. app.js links the table with NumView (the kit's
- * apps/NumView-<viewer>-app.o.gz) and takes the app in as one of your apps. PDFs are drawn by pdf.js (pdfjs/),
+ * file keeps one set of headers and each tile only its scan data. Several files go in a library, which NumView lists
+ * with their first screens, small. app.js links the table, or the library, with NumView (the kit's
+ * apps/NumView-<kinds>-app.o.gz) and takes the app in as one of your apps. PDFs are drawn by pdf.js (pdfjs/),
  * fetched when one comes. */
 'use strict';
 (function (root) {
@@ -21,7 +22,7 @@
   };
   const extOf = (name) => ((name.match(/\.([^.]+)$/) || [])[1] || '').toLowerCase();
   const kindOf = (name) => Object.keys(EXTS).find((k) => EXTS[k].includes(extOf(name))) || null;
-  const VIEWER = { picture: 'pictures', document: 'pictures', video: 'video', book: 'book' };
+  const KIND = { picture: 1, document: 1, video: 2, book: 4 };  // (NumView's builds: which kinds of file each shows)
 
   // ------------------------------------------------------------------ JPEG
   const ZZ = [0, 1, 8, 16, 9, 2, 3, 10, 17, 24, 32, 25, 18, 11, 4, 5, 12, 19, 26, 33, 40, 48, 41, 34, 27, 20, 13, 6, 7,
@@ -680,7 +681,8 @@
     if (n.length > 22) n = n.slice(0, 22).replace(/\s+\S*$/, '') || n.slice(0, 22);
     return n || 'File';
   }
-  // file -> { viewer, name, tag, table, icon (55 x 56 canvas), screen (320 x 240 canvas) }. opts: progress(0..1),
+  // file -> { kind (1 pictures, 2 video, 4 books), name, tag, table, thumb, icon (55 x 56 canvas), screen (320 x 240
+  // canvas) }. opts: progress(0..1),
   // room (bytes the table may take: a video stops there, a picture or a PDF throws "doesn't fit" with .over, about
   // how much more it needs), pdfjs (() => pdf.js's module)
   async function pack(file, opts = {}) {
@@ -690,9 +692,76 @@
     const r = kind === 'picture' ? await picture(file, progress, room) : kind === 'document' ? await pdf(file, opts.pdfjs, progress, room)
       : kind === 'video' ? await video(file, Math.min(room, 4e6), progress) : await book(file, progress);
     const name = nameOf(file, r.title);
-    return { viewer: VIEWER[kind], name, tag: r.tag, icon: r.icon || titleIcon(name), screen: r.screen,
+    return { kind: KIND[kind], name, tag: r.tag, icon: r.icon || titleIcon(name), screen: r.screen, thumb: await thumbOf(r.screen),
              table: r.t.finish(r.kind, r.flags, r.count, r.jpeg, r.index, r.backdrop, name) };
   }
 
-  root.npMedia = { EXTS, kindOf, pack, Jpeg, encodeTile, Table, letters, unzip, sizeOf };
+  // ------------------------------------------------------------------ several files: a library (media.h's "NPML")
+  const LIBRARY = 0x4C4D504E, THUMB_W = 40, THUMB_H = 30, ENTRY = 40;
+  let thumbJpeg = null;
+  // a file's picture in NumView's list: its first screen, small
+  function thumbOf(screen) {
+    thumbJpeg = thumbJpeg || new Jpeg(80);
+    const c = drawn(screen, THUMB_W, THUMB_H);
+    return encodeTile(rgbOf(pixels(c), THUMB_W, 0, 0, THUMB_W, THUMB_H), THUMB_W, THUMB_H, thumbJpeg, false);
+  }
+  const al4 = (n) => (n + 3) & ~3;
+  // the bytes a file takes in a library
+  const partBytes = (m) => ENTRY + al4(m.thumb.length) + al4(m.table.length);
+  // files (pack's) -> the library: its head, an entry for each file, their pictures, the pictures' JPEG headers,
+  // then their tables
+  function library(files) {
+    thumbJpeg = thumbJpeg || new Jpeg(80);
+    const head = 16 + ENTRY * files.length, jpeg = thumbJpeg.headers, parts = [];
+    let n = head;
+    const add = (d) => { const at = al4(n); if (at > n) parts.push(new Uint8Array(at - n)); parts.push(d); n = at + d.length; return at; };
+    const th = files.map((f) => add(f.thumb)), jat = add(jpeg), at = files.map((f) => add(f.table));
+    const out = new Uint8Array(al4(n)), v = new DataView(out.buffer);
+    parts.reduce((o, d) => (out.set(d, o), o + d.length), head);
+    v.setUint32(0, LIBRARY, true); v.setUint16(4, VERSION, true); v.setUint16(6, files.length, true);
+    v.setUint32(8, jat, true); v.setUint32(12, jpeg.length, true);
+    files.forEach((f, k) => {
+      const e = 16 + ENTRY * k;
+      v.setUint32(e, at[k], true); v.setUint32(e + 4, f.table.length, true);
+      v.setUint32(e + 8, th[k], true); v.setUint32(e + 12, f.thumb.length, true);
+      out.set(new TextEncoder().encode(f.tag.replace(/[^\x20-\x7e]/g, '')).slice(0, 23), e + 16);
+    });
+    return out;
+  }
+  // the app's icon for several files: the first ones' icons fanned, as Studio's Your files box has them, on the slate
+  // of NumView's list; it's only seen on NumPlay's card, so it has no home screen corners
+  function libraryIcon(icons) {
+    const W = 55, H = 56, S = 4, c = canvas(W * S, H * S), g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, H * S);
+    grad.addColorStop(0, '#3b4252');
+    grad.addColorStop(1, '#171a21');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, W * S, H * S);
+    g.scale(S, S);
+    g.imageSmoothingQuality = 'high';
+    const side = 26, r = side * 12 / 55;
+    // (each one's foot, its turn, whose icon: the first file's in front)
+    const at = icons.length >= 3 ? [[19.5, -13, 1], [35.5, 13, 2], [27.5, 0, 0]] : [[32.5, 8, 1], [22.5, -8, 0]];
+    for (const [x, deg, k] of at) {
+      g.save();
+      g.translate(x, deg ? 41 : 39);
+      g.rotate(deg * Math.PI / 180);
+      g.beginPath();
+      g.roundRect(-side / 2 - 1, -side - 1, side + 2, side + 2, r + 1);
+      g.fillStyle = '#ffffff';
+      g.fill();
+      g.beginPath();
+      g.roundRect(-side / 2, -side, side, side, r);
+      g.clip();
+      g.drawImage(icons[k], -side / 2, -side, side, side);
+      g.restore();
+    }
+    const out = canvas(W, H), o = out.getContext('2d');
+    o.imageSmoothingQuality = 'high';
+    o.drawImage(c, 0, 0, W, H);
+    return out;
+  }
+
+  root.npMedia = { EXTS, kindOf, pack, Jpeg, encodeTile, Table, letters, unzip, sizeOf, library, libraryIcon, partBytes,
+                   kindBit: (name) => KIND[kindOf(name)] || 0 };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,4 +1,4 @@
-# NumView: one file of yours (a picture, a PDF, a video, a book) as an app of its own.
+# NumView: your files (pictures, PDFs, videos, books) as an app. NumPlay Studio links several in one; here, one:
 #   make FILE=photo.jpg      output/<its name>.nwa: the file, its name and an icon made from it
 #   make FILE=clip.mp4 PACK="--start 50 --length 12"    (tools/mediapack.py's options)
 #   make                     output/numview.nwa, with no file (it says so)
@@ -54,23 +54,22 @@ $(BUILD_DIR)/$(NAME).nwa: $(OBJ) $(BUILD_DIR)/$(NAME)/media.o $(BUILD_DIR)/$(NAM
 	$(Q) arm-none-eabi-strip --strip-unneeded -o $@ $(BUILD_DIR)/$(NAME)-full.nwa
 	@echo "NWA     $@: $$(wc -c < $@ | tr -d ' ') bytes"
 
-# NumPlay Studio's kit: the viewer for each kind of file, pictures and documents (1), video (2), books (4), np_media
-# and its end left to Studio's link (ld -r -T src/media.ld numview-<kind>-app.o media.o icon.o)
-KIND_pictures = 1
-KIND_video = 2
-KIND_book = 4
+# NumPlay Studio's kit: the viewer for each set of kinds of file, pictures and documents (1), video (2), books (4), as
+# numview-<their sum>-app.o, np_media and its end left to Studio's link (ld -r -T src/media.ld numview-<n>-app.o
+# media.o icon.o)
+KINDS = 1 2 3 4 5 6 7
 define KIND_RULES
-$(BUILD_DIR)/$(1)/%.o: %.c $(HEADERS) | $(BUILD_DIR)
+$(BUILD_DIR)/k$(1)/%.o: %.c $(HEADERS) | $(BUILD_DIR)
 	@mkdir -p $$(@D)
-	$(Q) $(CC) $(CFLAGS) -DNV_KINDS=$(KIND_$(1)) -c $$< -o $$@
-$(BUILD_DIR)/numview-$(1)-full.o: $(patsubst %.c,$(BUILD_DIR)/$(1)/%.o,$(notdir $(SRC)))
+	$(Q) $(CC) $(CFLAGS) -DNV_KINDS=$(1) -c $$< -o $$@
+$(BUILD_DIR)/numview-$(1)-full.o: $(patsubst %.c,$(BUILD_DIR)/k$(1)/%.o,$(notdir $(SRC)))
 	@echo "LD      $$@"
 	$(Q) $(CC) $(CFLAGS) $(LDFLAGS) $$^ -o $$@
 $(BUILD_DIR)/numview-$(1)-app.o: $(BUILD_DIR)/numview-$(1)-full.o
 	$(Q) arm-none-eabi-strip --strip-unneeded -K np_media -K np_numview_end -o $$@ $$<
 endef
-$(foreach k,pictures video book,$(eval $(call KIND_RULES,$(k))))
-app: $(BUILD_DIR)/numview-pictures-app.o $(BUILD_DIR)/numview-video-app.o $(BUILD_DIR)/numview-book-app.o
+$(foreach k,$(KINDS),$(eval $(call KIND_RULES,$(k))))
+app: $(foreach k,$(KINDS),$(BUILD_DIR)/numview-$(k)-app.o)
 
 check: $(BUILD_DIR)/$(NAME).nwa
 	$(Q) $(NWLINK) nwa-bin --ram-length $(RAM) $< $(BUILD_DIR)/$(NAME).bin

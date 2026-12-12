@@ -226,7 +226,7 @@ kit: $(KIT)/base.o $(B)/arm/arena.o $(KIT_GAMES) $(B)/NumPlay.nwa \
 	  --langs "$(LANGS)" --alone "$(foreach g,$(XL_GAMES),$(g)=$(if $(XL_FROM),$(XL_FROM)/)$(APP_$(g)))" \
 	  $(if $(XL_FROM),--english "$(XL_FROM)/$(B)/site-kit")
 	[ -n "$(XL_FROM)" ] || { cp games/retrogo/output/retrogo-app.o $(B)/retrogo-app.o && $(PY) tools/onoff.py $(B)/retrogo-app.o && gzip -9n < $(B)/retrogo-app.o > $(B)/site-kit/apps/RetroGo-app.o.gz; }  # (Retro-Go on its own, Studio; not in a language's tree, which builds no app of it)
-	[ -n "$(XL_FROM)" ] || for k in pictures video book; do cp games/numview/output/numview-$$k-app.o $(B)/numview-$$k-app.o && $(PY) tools/onoff.py $(B)/numview-$$k-app.o && gzip -9n < $(B)/numview-$$k-app.o > $(B)/site-kit/apps/NumView-$$k-app.o.gz || exit 1; done  # (NumView's viewers, Studio: a file of yours linked with the one for its kind)
+	[ -n "$(XL_FROM)" ] || for k in 1 2 3 4 5 6 7; do cp games/numview/output/numview-$$k-app.o $(B)/numview-$$k-app.o && $(PY) tools/onoff.py $(B)/numview-$$k-app.o && gzip -9n < $(B)/numview-$$k-app.o > $(B)/site-kit/apps/NumView-$$k-app.o.gz || exit 1; done  # (NumView's viewers, Studio: your files linked with the one for their kinds, 1 pictures, 2 video, 4 books)
 
 # ...and in French and Chinese, from each language's tree (make lang), in site-kit/<code>. The big games stay in
 # English: their modules come from this build (XL_FROM), their names, taglines and screenshots from the tree
@@ -418,7 +418,7 @@ apps: | $(B)
 	$(MAKE) -C games/kingdomrush build NWLINK="$(NWLINK)" BUILD_DIR=../../$(B)/games/kingdomrush
 	$(MAKE) -C games/mrbullet build NWLINK="$(NWLINK)" BUILD_DIR=../../$(B)/games/mrbullet
 	$(MAKE) -C games/numpico build NWLINK="$(NWLINK)" BUILD_DIR=../../$(B)/games/numpico
-	$(MAKE) -C games/numview app NWLINK="$(NWLINK)"  # (NumView, for Studio: your pictures, PDFs, videos and books as apps)
+	$(MAKE) -C games/numview app NWLINK="$(NWLINK)"  # (NumView, for Studio: your pictures, PDFs, videos and books in one app)
 	$(MAKE) -C games/deltarune build NWLINK="$(NWLINK)" BUILD_DIR=../../$(B)/games/deltarune
 	$(MAKE) -C games/motox3m build NWLINK="$(NWLINK)" BUILD_DIR=../../$(B)/games/motox3m
 	$(MAKE) -C games/amongus build NWLINK="$(NWLINK)" BUILD_DIR=../../$(B)/games/amongus
