@@ -15,6 +15,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))
+import np_saves  # noqa: E402
+
 PLAY = sys.argv[1] if len(sys.argv) > 1 else "build/play"
 QUICK = "--quick" in sys.argv
 ENV = dict(os.environ, ASAN_OPTIONS="detect_leaks=0", UBSAN_OPTIONS="halt_on_error=1:print_stacktrace=1")
@@ -63,8 +66,9 @@ try:
     if s:
         check(s["running"] == 0, "Home did not quit")
         check(s["clicks"] == 20 and s["buildings"] == 1, f"20 clicks and a cursor expected: {s}")
-    for f in ("cookieclicker.sav", "cookieclicker_saves.py"):
-        check(os.path.exists(os.path.join(saves, f)), f"{f} not written by Home")
+    line = np_saves.lines(os.path.join(saves, "cookieclicker_saves.py")).get("cookieclicker.sav")
+    check(line and not os.path.exists(os.path.join(saves, "cookieclicker.sav")),
+          "cookieclicker.sav not a line of cookieclicker_saves.py after Home")
     kept = tempfile.mkdtemp(prefix="cc_copy_")
     for f in os.listdir(saves):
         shutil.copy(os.path.join(saves, f), kept)
@@ -84,13 +88,20 @@ try:
         check(s["clicks"] == 22 and s["buildings"] == 1, f"the copy did not bring the bakery back: {s}")
     # a copy written by 1.16.0 and before (another head over the same line) too
     old = tempfile.mkdtemp(prefix="cc_old_")
-    line = copy[copy.index(b"#>cookieclicker.sav:"):]
     open(os.path.join(old, "cookieclicker_saves.py"), "wb").write(
         b"\0# Cookie Clicker keeps a copy of your bakery here, so that\n# reinstalling it doesn't erase it. If you "
-        b"delete this file,\n# the game writes it again: your bakery stays.\n" + line)
+        b"delete this file,\n# the game writes it again: your bakery stays.\n" + copy[1:])
     s = play(old, presses(10, "ok", 2) + ",60:home", 100, "from an old copy")
     if s:
         check(s["clicks"] == 22 and s["buildings"] == 1, f"an old copy did not bring the bakery back: {s}")
+    shutil.rmtree(old, ignore_errors=True)
+    # an older version's file: read, then taken into the script
+    old = tempfile.mkdtemp(prefix="cc_old_")
+    open(os.path.join(old, "cookieclicker.sav"), "wb").write(line or b"")
+    s = play(old, presses(10, "ok", 2) + ",60:home", 100, "an older version's file")
+    if s:
+        check(s["clicks"] == 22 and s["buildings"] == 1, f"an older version's file did not bring the bakery back: {s}")
+    check(os.listdir(old) == ["cookieclicker_saves.py"], f"an older version's file not taken in: {os.listdir(old)}")
     shutil.rmtree(old, ignore_errors=True)
 
     # every screen: the store (arrows, bulk, sell), the menu and its pages, statistics' tabs, the rows
