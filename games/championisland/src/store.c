@@ -1,5 +1,6 @@
 /* Saved values and quest conditions (see store.h). */
 #include "store.h"
+#include "../../common/np_saves.h"
 
 #define SAVE_NAME "champion.sav"
 /* a value's name is a string id of data.bin (pack.py adds every name the game
@@ -109,74 +110,11 @@ void store_clear(void) {
 
 bool store_dirty(void) { return dirty; }
 
-/* The copy: installing apps from the NumWorks website keeps only Python
- * scripts, so the save is also kept in one, as a comment line
- * "#>champion.sav:base64" (the way NumPlay keeps its games' saves), and
- * comes back from it when the save itself is gone. */
+/* The save: "CI1", then per value: key length, key, type, then a byte (bool),
+ * a float (number) or a length and text (string). A line of a Python script,
+ * champion_saves.py (games/common/np_saves.h): installing apps from the
+ * NumWorks website keeps only scripts. */
 #define COPY_NAME "champion_saves.py"
-static const char copy_head[] = "";
-static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-
-static void save_copy(const uint8_t *d, uint32_t n, uint8_t *o, uint32_t cap) {
-  uint32_t total = 1 + (sizeof copy_head - 1) + 2 + (sizeof SAVE_NAME - 1) + 1 + (n + 2) / 3 * 4 + 2;
-  if (total > cap) return;
-  uint8_t *p = o;
-  *p++ = 0;                                   /* the script's status byte: not imported */
-  memcpy(p, copy_head, sizeof copy_head - 1);
-  p += sizeof copy_head - 1;
-  *p++ = '#', *p++ = '>';
-  memcpy(p, SAVE_NAME, sizeof SAVE_NAME - 1);
-  p += sizeof SAVE_NAME - 1;
-  *p++ = ':';
-  for (uint32_t i = 0; i < n; i += 3, p += 4) {
-    /* (written out: GCC 15.2 for the calculator got a loop over the four wrong, see NumPlay's
-     * launcher/src/storage.c) */
-    uint32_t left = n - i, v = (uint32_t)d[i] << 16 | (left > 1 ? d[i + 1] << 8 : 0) | (left > 2 ? d[i + 2] : 0);
-    p[0] = (uint8_t)b64[v >> 18 & 63];
-    p[1] = (uint8_t)b64[v >> 12 & 63];
-    p[2] = left > 1 ? (uint8_t)b64[v >> 6 & 63] : '=';
-    p[3] = left > 2 ? (uint8_t)b64[v & 63] : '=';
-  }
-  *p++ = '\n';
-  *p++ = 0;
-  plat_save(COPY_NAME, o, (uint32_t)(p - o));
-}
-
-static int b64_value(uint8_t c) {
-  for (int i = 0; i < 64; i++)
-    if ((uint8_t)b64[i] == c) return i;
-  return -1;
-}
-
-/* the save from the copy, when it is gone (after the app was installed again) */
-static void restore_copy(void) {
-  uint32_t n, cap;
-  const uint8_t *c = plat_load(COPY_NAME, &n);
-  static const char tag[] = "#>" SAVE_NAME ":";
-  if (!c) return;
-  const uint8_t *l = NULL;
-  for (uint32_t i = 0; i + sizeof tag - 1 <= n; i++)
-    if (!memcmp(c + i, tag, sizeof tag - 1)) { l = c + i + sizeof tag - 1; break; }
-  if (!l) return;
-  uint32_t len = 0;
-  while (l + len < c + n && l[len] != '\n' && l[len]) len++;
-  if (!len || len % 4) return;
-  extern uint8_t *z_scratch(uint32_t *size);
-  uint8_t *out = z_scratch(&cap);
-  uint32_t size = len / 4 * 3 - (l[len - 1] == '=') - (l[len - 2] == '='), o = 0;
-  if (size > cap) return;
-  for (uint32_t i = 0; i < len; i += 4) {
-    int v[4];
-    for (int k = 0; k < 4; k++) v[k] = l[i + k] == '=' ? 0 : b64_value(l[i + k]);
-    if (v[0] < 0 || v[1] < 0 || v[2] < 0 || v[3] < 0) return;
-    uint32_t w = (uint32_t)(v[0] << 18 | v[1] << 12 | v[2] << 6 | v[3]);
-    for (int k = 0; k < 3 && o < size; k++) out[o++] = (uint8_t)(w >> (16 - 8 * k));
-  }
-  if (o == size && size >= 3 && !memcmp(out, "CI1", 3)) plat_save(SAVE_NAME, out, size);
-}
-
-/* The file: "CI1", then per value: key length, key, type, then a byte (bool),
- * a float (number) or a length and text (string). */
 bool store_save(void) {
   extern uint8_t *z_scratch(uint32_t *size);
   uint32_t cap;
@@ -202,22 +140,22 @@ bool store_save(void) {
     else if (s->type == SV_NUM) { memcpy(buf + n, &s->num, 4); n += 4; }
     else if (s->type == SV_STR) { buf[n++] = (uint8_t)tl; memcpy(buf + n, t, tl); n += (uint32_t)tl; }
   }
-  if (!plat_save(SAVE_NAME, buf, n)) return false;
-  save_copy(buf, n, buf + n, cap - n);
+  if (!np_save_write(COPY_NAME, SAVE_NAME, buf, n)) return false;
   dirty = false;
   return true;
 }
 
+static bool file_ok(const void *d, uint32_t n) { return n >= 3 && !memcmp(d, "CI1", 3); }
+
 void store_load(void) {
-  uint32_t len;
-  const uint8_t *d = plat_load(SAVE_NAME, &len);
-  if (!d) {
-    restore_copy();
-    d = plat_load(SAVE_NAME, &len);
-  }
+  extern uint8_t *z_scratch(uint32_t *size);
+  uint32_t cap;
+  uint8_t *d = z_scratch(&cap);   /* (the decoder is idle yet) */
+  int32_t got = np_save_load(COPY_NAME, SAVE_NAME, d, cap, file_ok);
+  uint32_t len = got < 0 ? 0 : (uint32_t)got;
   nslots = 0;
   memset(spare, 0, sizeof spare);
-  if (!d || len < 3 || memcmp(d, "CI1", 3)) return;
+  if (got < 0 || len > cap) return;
   uint32_t i = 3;
   while (i < len) {
     char key[64];

@@ -13,6 +13,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))
+import np_saves  # noqa: E402
+
 import numpy as np
 from PIL import Image
 
@@ -343,9 +346,16 @@ out, err, _ = run("overworld@pingpongdojo", 300, "10-25:up,30:ok,60-140:up,150-1
                   env={"CI_TUTORIAL_DONE": "1", "CI_STUCK": "2", "CI_LOG": "1"}, saves=saves)
 p = at(out, 200)
 check("back from the dojo at the hallway's far end", "@pingpongdojohallwayn" in err and p and p[1] < 60, f"at {p}")
+check("the save a line of champion_saves.py", not os.path.exists(saves + "/champion.sav") and
+      np_saves.lines(saves + "/champion_saves.py").get("champion.sav", b"")[:3] == b"CI1")
+line = np_saves.lines(saves + "/champion_saves.py")["champion.sav"]
+os.remove(saves + "/champion_saves.py")
+open(saves + "/champion.sav", "wb").write(line)
 out, _, _ = run(None, 20, env={"CI_STUCK": "2"}, saves=saves)
 p = at(out, 10)
 check("the game opens at the door he went in by", p and abs(p[0] - 1045) < 30 and abs(p[1] + 1080) < 30, f"at {p}")
+check("an older version's file taken in", not os.path.exists(saves + "/champion.sav") and
+      np_saves.lines(saves + "/champion_saves.py").get("champion.sav", b"")[:3] == b"CI1")
 shutil.rmtree(saves, ignore_errors=True)
 
 # Lucky walks up to a door from its place below and goes in with OK; the house
@@ -375,9 +385,9 @@ check("the streets by the blue team's headquarters decode little after the endin
 # the doodle's two side quests that came with its update (rc7), which the port
 # lacked with their trophies (Mason363/NumPlay#90): each played through, the
 # options picked as a player would, from one save
-def read_save(path):
+def read_save(saves):
     """The values of a save (store.c's format)."""
-    b, i, vals = open(path, "rb").read(), 3, {}
+    b, i, vals = np_saves.lines(saves + "/champion_saves.py")["champion.sav"], 3, {}
     while i < len(b):
         k = b[i + 1:i + 1 + b[i]].decode()
         i += 1 + b[i]
@@ -404,7 +414,7 @@ def converse(scene, pos, steps, saves, store=None):
     if store:
         env["CI_STORE"] = store
     _, err, _ = run(scene, t + 60, ",".join(keys + [f"{t + 50}:home"]), env=env, saves=saves)
-    return [line.split(" dialog ")[1] for line in err.splitlines() if " dialog " in line], read_save(saves + "/champion.sav")
+    return [line.split(" dialog ")[1] for line in err.splitlines() if " dialog " in line], read_save(saves)
 
 
 GAZEBO, CRAB, ONI = ("interior:gazebo", "122,47"), ("overworld@banyantree2", "1530,646"), ("overworld@onibrothershouse", "1262,-128")

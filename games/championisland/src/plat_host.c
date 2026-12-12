@@ -52,6 +52,15 @@ uint32_t plat_random(void) {
   return seed;
 }
 void plat_seed(uint32_t s) { seed = s ? s : 1; }
+bool plat_remove(const char *name) {
+  char p[512];
+  snprintf(p, sizeof p, "%s/%s", save_dir, name);
+  remove(p);
+  return true;
+}
+#define NP_SAVES_IMPL
+#define NP_SAVES_PLAT
+#include "../../common/np_saves.h"
 void plat_begin(void) {}
 int plat_end(void) { return 0; }
 bool plat_slow(void) { return false; }
