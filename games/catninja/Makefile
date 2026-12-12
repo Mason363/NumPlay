@@ -19,7 +19,7 @@ GAMESRC ?= $(HOME)/Documents/Assets/gamesrc/catninja
 SRC = src/main.c src/game.c src/env.c src/draw.c src/data.c src/plat_eadk.c $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c \
   $(L)/inflate.c
 HEADERS = src/cn.h src/data.h src/plat.h $(L)/gfx.h $(L)/font.h $(L)/np.h $(L)/inflate.h ../common/epsilon_app.h \
-  ../common/epsilon_files.h
+  ../common/epsilon_files.h ../common/np_saves.h
 
 CFLAGS = -std=gnu11 $(shell $(NWLINK) eadk-cflags-device) -DPLATFORM_DEVICE=1 -DEPSILON_XL=1 -I$(L) -Isrc
 CFLAGS += -Os -Wall -Wextra -Wno-unused-parameter -fno-math-errno

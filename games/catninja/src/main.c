@@ -11,13 +11,15 @@
 #include "cn.h"
 #include "gfx.h"
 #include "plat.h"
+#include "../../common/np_saves.h"
 
 #define SAVE_NAME "catninja.sav"
 #define COPY_NAME "catninja_saves.py"
 #define MAGIC 0x314E5443u /* "CTN1" */
 #define VERSION 1
 
-/* ---------------------------------------------------------------- the save */
+/* ---------------------------------------------------------------- the save: a line of catninja_saves.py
+   (games/common/np_saves.h) */
 typedef struct {
   uint32_t magic;
   uint8_t version, flags, collected, pad; /* flags: 1 How to play seen */
@@ -44,10 +46,7 @@ static bool save_ok(const save_t *s) {
   if (s->collected > CN_CRYSTALS) return false;
   return true;
 }
-static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-#define TAG "#>" SAVE_NAME ":" /* the copy's line */
-static const char head[] = TAG;
-static uint8_t copy[1 + sizeof head + (sizeof(save_t) + 2) / 3 * 4 + 2];
+static bool file_ok(const void *d, uint32_t n) { return n == sizeof(save_t) && save_ok(d); }
 
 static void sync_out(void) {
   extern void game_get_resume(int *lvl, int *x, int *y, int *rot);
@@ -63,61 +62,13 @@ static void save(void) {
   sync_out();
   sv.magic = MAGIC, sv.version = VERSION;
   sv.sum = fnv(&sv, offsetof(save_t, sum));
-  plat_save(SAVE_NAME, &sv, sizeof sv);
-  uint8_t *p = copy;
-  const uint8_t *f = (const uint8_t *)&sv;
-  *p++ = 0; /* (a script's first byte: not imported) */
-  memcpy(p, head, sizeof head - 1), p += sizeof head - 1;
-  for (uint32_t i = 0; i < sizeof sv; i += 3, p += 4) {
-    uint32_t left = sizeof sv - i;
-    uint32_t v = (uint32_t)f[i] << 16 | (left > 1 ? (uint32_t)f[i + 1] << 8 : 0) | (left > 2 ? f[i + 2] : 0);
-    p[0] = (uint8_t)b64[v >> 18 & 63], p[1] = (uint8_t)b64[v >> 12 & 63];
-    p[2] = left > 1 ? (uint8_t)b64[v >> 6 & 63] : '=', p[3] = left > 2 ? (uint8_t)b64[v & 63] : '=';
-  }
-  *p++ = '\n';
-  *p++ = 0; /* (a script's text ends with a zero) */
-  plat_save(COPY_NAME, copy, (uint32_t)(p - copy));
-}
-static int b64v(uint8_t c) {
-  for (int i = 0; i < 64; i++)
-    if ((uint8_t)b64[i] == c) return i;
-  return c == '=' ? 0 : -1;
-}
-static bool copy_read(save_t *out) {
-  uint32_t n;
-  const uint8_t *c = plat_load(COPY_NAME, &n);
-  if (!c) return false;
-  const uint32_t hl = sizeof TAG - 1;
-  for (uint32_t i = 0; i + hl <= n; i++) {
-    if (memcmp(c + i, head + sizeof head - sizeof TAG, hl)) continue;
-    const uint8_t *l = c + i + hl;
-    uint32_t m = 0;
-    while (i + hl + m < n && b64v(l[m]) >= 0 && l[m] != '\n') m++;
-    if (m % 4 || m != (sizeof(save_t) + 2) / 3 * 4) return false;
-    static uint8_t buf[(sizeof(save_t) + 2) / 3 * 3];
-    for (uint32_t k = 0; k < m; k += 4) {
-      uint32_t w = (uint32_t)(b64v(l[k]) << 18 | b64v(l[k + 1]) << 12 | b64v(l[k + 2]) << 6 | b64v(l[k + 3]));
-      buf[k / 4 * 3] = (uint8_t)(w >> 16), buf[k / 4 * 3 + 1] = (uint8_t)(w >> 8), buf[k / 4 * 3 + 2] = (uint8_t)w;
-    }
-    memcpy(out, buf, sizeof *out);
-    return save_ok(out);
-  }
-  return false;
+  np_save_write(COPY_NAME, SAVE_NAME, &sv, sizeof sv);
 }
 static void load(void) {
-  uint32_t n;
-  const uint8_t *d = plat_load(SAVE_NAME, &n);
   static save_t t;
   memset(&sv, 0, sizeof sv);
   sv.level = sv.spawnlevel = -1;
-  if (d && n == sizeof t) {
-    memcpy(&t, d, sizeof t);
-    if (save_ok(&t)) {
-      sv = t;
-      return;
-    }
-  }
-  if (copy_read(&t)) sv = t;
+  if (np_save_load(COPY_NAME, SAVE_NAME, &t, sizeof t, file_ok) >= 0) sv = t;
 }
 /* the game as the save left it: the title map, the way right leading back to the cat */
 static void start_game(void) {

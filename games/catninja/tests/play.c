@@ -45,7 +45,9 @@ static struct {
   uint32_t len;
   bool on;
 } files[4];
+static bool storage_full;
 bool plat_save(const char *name, const void *data, uint32_t len) {
+  if (storage_full) return false;
   int k = -1;
   for (int i = 0; i < 4; i++)
     if (files[i].on && !strcmp(files[i].name, name)) k = i;
@@ -61,15 +63,14 @@ const uint8_t *plat_load(const char *name, uint32_t *len) {
   return 0;
 }
 static void files_clear(void) { memset(files, 0, sizeof files); }
-static void file_drop(const char *name) {
+bool plat_remove(const char *name) {
   for (int i = 0; i < 4; i++)
     if (files[i].on && !strcmp(files[i].name, name)) files[i].on = false;
+  return true;
 }
-static uint8_t *file_of(const char *name, uint32_t *len) {
-  for (int i = 0; i < 4; i++)
-    if (files[i].on && !strcmp(files[i].name, name)) return *len = files[i].len, files[i].data;
-  return 0;
-}
+#define NP_SAVES_IMPL
+#define NP_SAVES_PLAT
+#include "../../common/np_saves.h"
 
 static void ppm(const char *path) {
   FILE *f = fopen(path, "wb");
@@ -482,19 +483,17 @@ static void test_fuzz(void) {
     frame_no = 0, quit_at = 2500 + lcg() % 1500;
     script = fuzz_keys;
     catninja_main();
-    uint32_t n;
-    const uint8_t *d = file_of(SAVE_NAME, &n);
     save_t t;
-    CHECK(d && n == sizeof t, "fuzz %d: no save", run);
-    if (d && n == sizeof t) {
-      memcpy(&t, d, sizeof t);
+    int32_t n = np_save_read(COPY_NAME, SAVE_NAME, &t, sizeof t);
+    CHECK(n == sizeof t, "fuzz %d: no save", run);
+    if (n == sizeof t) {
       CHECK(save_ok(&t), "fuzz %d: a bad save", run);
     }
   }
   script = 0, quit_at = 0xFFFFFFFFu;
 }
 
-/* the saves: kept, damaged, lost, from the copy; and the game back where it was */
+/* the saves: a line of the script, taken in, damaged, a full storage; and the game back where it was */
 static void test_saves(void) {
   files_clear();
   /* play into level 2 with the bot, then quit */
@@ -505,7 +504,8 @@ static void test_saves(void) {
   int lv = level;
   save();
   uint32_t n;
-  CHECK(plat_load(SAVE_NAME, &n) && n == sizeof(save_t), "the save is written");
+  CHECK(!plat_load(SAVE_NAME, &n) && np_save_read(COPY_NAME, SAVE_NAME, &(save_t){0}, sizeof(save_t)) == sizeof(save_t),
+        "the save is written, a line of catninja_saves.py");
   save_t kept = sv;
   /* back: the title map, the way right leads to level 2, where the cat was */
   memset(&sv, 0, sizeof sv);
@@ -513,19 +513,32 @@ static void test_saves(void) {
   CHECK(!memcmp(&sv, &kept, sizeof sv), "the save reads back");
   start_game();
   CHECK(level == -1 && playerpoints[5] == lv, "back on the title map, its way right to level %d", playerpoints[5] + 1);
-  /* lost: from the copy */
-  file_drop(SAVE_NAME);
+  /* an older version's file: read, then taken in */
+  plat_remove(COPY_NAME);
+  plat_save(SAVE_NAME, &kept, sizeof kept);
   memset(&sv, 0, sizeof sv);
   load();
-  CHECK(!memcmp(&sv, &kept, sizeof sv), "the save comes back from the copy");
-  /* damaged: from the copy */
+  CHECK(!memcmp(&sv, &kept, sizeof sv) && !plat_load(SAVE_NAME, &n), "an older version's file: read, taken in");
+  /* a damaged file of its own: the line read */
+  save_t bad = kept;
+  ((uint8_t *)&bad)[10] ^= 0x55;
+  plat_save(SAVE_NAME, &bad, sizeof bad);
+  memset(&sv, 0, sizeof sv);
+  load();
+  CHECK(!memcmp(&sv, &kept, sizeof sv), "a damaged file: the line read");
+  plat_remove(SAVE_NAME);
+  /* a full storage: what was there stays */
+  pdeaths = 999;
+  storage_full = true;
   save();
-  uint8_t *d = file_of(SAVE_NAME, &n);
-  d[10] ^= 0x55;
-  memset(&sv, 0, sizeof sv);
+  storage_full = false;
   load();
-  CHECK(sv.level == kept.level && sv.x == kept.x && save_ok(&sv), "a damaged save comes back from the copy");
-  /* both gone: a new game */
+  CHECK(!memcmp(&sv, &kept, sizeof sv), "a full storage: what was there stays");
+  /* a damaged line: a new game */
+  CHECK(np_save_damage(COPY_NAME, SAVE_NAME), "a line damaged");
+  load();
+  CHECK(sv.level == -1 && sv.deaths == 0, "a damaged line: a new game");
+  /* none: a new game */
   files_clear();
   memset(&sv, 0x77, sizeof sv);
   load();
@@ -660,8 +673,6 @@ int main(int argc, char **argv) {
     return 0;
   }
   (void)at_level;
-  (void)file_of;
-  (void)file_drop;
   printf("%s\n", fails ? "FAILED" : "ok");
   return fails ? 1 : 0;
 }
