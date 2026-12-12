@@ -33,6 +33,11 @@ static unsigned mix_key[2];
 static uint8_t mix_next;
 
 __attribute__((naked)) static void ce_blend(color_t *p, unsigned n, const uint8_t *t) { __asm__(CE_BLEND_ASM); }
+/* rows of one colour (w 2 and more), rows of a pattern of 4 (w 4 and more): ce_draw.h */
+__attribute__((naked)) static void ce_rect(color_t *p, unsigned w, unsigned h, color_t c) { __asm__(CE_RECT_ASM); }
+__attribute__((naked)) static void ce_pattern(color_t *p, unsigned w, unsigned h, const color_t *pat, unsigned s) {
+  __asm__(CE_PATTERN_ASM);
+}
 
 static void setup(void);
 static const uint8_t *mixtab(color_t c, unsigned t) {
@@ -358,7 +363,7 @@ void gfx_fill(int x, int y, int w, int h, color_t c) {
   if (w == 1)
     for (; h; h--, p += SCREEN_W) *p = c;
   else
-    for (; h; h--, p += SCREEN_W) span(p, w, c);
+    ce_rect(p, (unsigned)w, (unsigned)h, c);
 }
 
 void gfx_fill_alpha(int x, int y, int w, int h, color_t c, int a) {
@@ -410,6 +415,10 @@ void gfx_vgrad(int x, int y, int w, int h, uint32_t top, uint32_t bottom) {
       gr->top = top, gr->bottom = bottom, gr->y0 = y0, gr->h0 = h0;
       for (int row = y0; row < y0 + h0; row++) grad_row(gr->pat[row], row, y0, h0, top, bottom);
     }
+  }
+  if (gr && w >= 4) {
+    ce_pattern(px_at(x, y), (unsigned)w, (unsigned)h, gr->pat[y], (unsigned)x & 3);
+    return;
   }
   for (int j = 0; j < h; j++) {
     int row = y + j;
@@ -505,7 +514,18 @@ void gfx_rrect(int x, int y, int w, int h, int r, color_t c, int a) {
   int t = (a + 4) >> 3;
   const uint8_t *g = ya < yb && (ya - y < r || yb - y > h - r) ? corner_tab(r, t) : 0;
   bool table = g || dist_upto(r);
+  int m0 = NP_MAX(ya, y + r), m1 = NP_MIN(yb, y + h - r); /* the rows between the corners: solid, in one go */
+  if (t >= 32 && m1 > m0) {
+    int s0 = NP_MAX(x, gx0), s1 = NP_MIN(x + w, gx1);
+    if (s1 - s0 >= 2) ce_rect(px_at(s0, m0), (unsigned)(s1 - s0), (unsigned)(m1 - m0), c);
+    else if (s1 > s0)
+      for (int row = m0; row < m1; row++) *px_at(s0, row) = c;
+  } else {
+    m0 = m1 = ya;
+  }
   for (int row = ya; row < yb; row++) {
+    if (row == m0) row = m1;
+    if (row >= yb) break;
     int jj = corner_row(row - y, h, r);
     int solid0 = x, solid1 = x + w;
     color_t *p = px_at(0, row);
@@ -928,6 +948,18 @@ void gfx_corners(int x, int y, int w, int h, int r, color_t c) {
 }
 #endif
 
+/* a text from a list (its letters copied out: a frame of its own, the others' locals stay near) */
+__attribute__((noinline)) static void replay_text(const uint8_t *e) {
+  const int *v = (const int *)e + 1;
+  char t[256];
+  memcpy(t, v + 6, (size_t)v[5]);
+  t[v[5]] = 0;
+  const np_font_t *f = (const np_font_t *)v[0];
+  if (e[0] == L_TEXT) gfx_text(f, v[1], v[2], t, (color_t)v[3], v[4]);
+  else if (e[0] == L_TEXTC) gfx_text_center(f, v[1], v[2], t, (color_t)v[3], v[4]);
+  else gfx_text_right(f, v[1], v[2], t, (color_t)v[3], v[4]);
+}
+
 /* a strip drawn from its list */
 static void replay(const uint8_t *e, const uint8_t *end) {
   for (; e < end; e += *(const unsigned *)e >> 8) {
@@ -958,16 +990,7 @@ static void replay(const uint8_t *e, const uint8_t *end) {
     case L_CALL: ((void (*)(const int *))v[4])(v + 6); break;
     case L_TEXT:
     case L_TEXTC:
-    case L_TEXTR: {
-      char t[256];
-      memcpy(t, v + 6, (size_t)v[5]);
-      t[v[5]] = 0;
-      const np_font_t *f = (const np_font_t *)v[0];
-      if (e[0] == L_TEXT) gfx_text(f, v[1], v[2], t, (color_t)v[3], v[4]);
-      else if (e[0] == L_TEXTC) gfx_text_center(f, v[1], v[2], t, (color_t)v[3], v[4]);
-      else gfx_text_right(f, v[1], v[2], t, (color_t)v[3], v[4]);
-      break;
-    }
+    case L_TEXTR: replay_text(e); break;
     }
   }
 }

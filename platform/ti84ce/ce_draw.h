@@ -5,7 +5,12 @@
  *                  of red, green and blue, t 0..32 (the NumWorks's 32-bit mixing, the same results)
  *   CE_BLEND_ASM   the body of a naked void f(color_t *p, unsigned n, const uint8_t *tables): n pixels (1..255, 0 for
  *                  256) at p mixed with one colour, through tables ce_tables made (several times faster)
- *   ce_tables(m, c, t)   those tables at m (CE_TABLES bytes, 256-aligned) for colour c and level t */
+ *   ce_tables(m, c, t)   those tables at m (CE_TABLES bytes, 256-aligned) for colour c and level t
+ *   CE_RECT_ASM    the body of a naked void f(color_t *p, unsigned w, unsigned h, color_t c): h rows (1..255) of w
+ *                  pixels (2..320) of c, a screen's width apart
+ *   CE_PATTERN_ASM the body of a naked void f(color_t *p, unsigned w, unsigned h, const color_t *pat, unsigned s):
+ *                  h rows (1..255) of w pixels (4..320), a screen's width apart, row j the 4 colours at pat + 4 j over
+ *                  and over from colour s (0..3) on */
 #ifndef NP_CE_DRAW_H
 #define NP_CE_DRAW_H
 #include <stdint.h>
@@ -151,6 +156,88 @@ enum { CE_T_R = 0, CE_T_B = 256, CE_T_GHI = 512, CE_T_GLO = 768, CE_T_GH = 1024,
   "ld (ix + 1), a\n" \
   "lea ix, ix + 2\n" \
   "djnz 1b\n" \
+  "pop ix\n" \
+  "ret\n"
+
+#define CE_RECT_ASM \
+  "ld iy, 0\n" \
+  "add iy, sp\n" \
+  "push ix\n" \
+  "ld ix, (iy + 6)\n" \
+  "dec ix\n" \
+  "add ix, ix\n"          /* the bytes after a row's first pixel */ \
+  "ld a, (iy + 9)\n" \
+  "ld de, (iy + 3)\n" \
+  "1:\n" \
+  "ld hl, (iy + 12)\n" \
+  "ex de, hl\n" \
+  "push hl\n" \
+  "ld (hl), e\n" \
+  "inc hl\n" \
+  "ld (hl), d\n" \
+  "inc hl\n" \
+  "ex de, hl\n" \
+  "pop hl\n" \
+  "push hl\n" \
+  "lea bc, ix + 0\n" \
+  "ldir\n"                /* (the first pixel, copied along) */ \
+  "pop hl\n" \
+  "ld de, 640\n" \
+  "add hl, de\n" \
+  "ex de, hl\n" \
+  "dec a\n" \
+  "jr nz, 1b\n" \
+  "pop ix\n" \
+  "ret\n"
+
+#define CE_PATTERN_ASM \
+  "ld iy, 0\n" \
+  "add iy, sp\n" \
+  "push ix\n" \
+  "ld hl, -16\n" \
+  "add hl, sp\n" \
+  "ld sp, hl\n" \
+  "push hl\n" \
+  "pop ix\n"              /* ix: a row's 4 colours, twice */ \
+  "ld hl, (iy + 6)\n" \
+  "ld bc, -4\n" \
+  "add hl, bc\n" \
+  "add hl, hl\n" \
+  "ld (iy + 6), hl\n"     /* the bytes after a row's first 4 pixels */ \
+  "ld hl, (iy + 15)\n" \
+  "add hl, hl\n" \
+  "ld (iy + 15), hl\n" \
+  "1:\n" \
+  "ld hl, (iy + 12)\n" \
+  "lea de, ix + 0\n" \
+  "ld bc, 8\n" \
+  "ldir\n" \
+  "ld (iy + 12), hl\n"    /* (the next row's colours) */ \
+  "lea hl, ix + 0\n" \
+  "ld bc, 8\n" \
+  "ldir\n" \
+  "lea hl, ix + 0\n" \
+  "ld bc, (iy + 15)\n" \
+  "add hl, bc\n" \
+  "ld de, (iy + 3)\n" \
+  "ld bc, 8\n" \
+  "ldir\n"                /* the row's first 4 pixels */ \
+  "ld bc, (iy + 6)\n" \
+  "ld a, b\n" \
+  "or a, c\n" \
+  "jr z, 2f\n" \
+  "ld hl, (iy + 3)\n" \
+  "ldir\n"                /* the others, copies of the 4 before them */ \
+  "2:\n" \
+  "ld hl, (iy + 3)\n" \
+  "ld bc, 640\n" \
+  "add hl, bc\n" \
+  "ld (iy + 3), hl\n" \
+  "dec (iy + 9)\n" \
+  "jr nz, 1b\n" \
+  "ld hl, 16\n" \
+  "add hl, sp\n" \
+  "ld sp, hl\n" \
   "pop ix\n" \
   "ret\n"
 
