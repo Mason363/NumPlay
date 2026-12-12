@@ -6,8 +6,8 @@ r2023 loads it (the Zehn file found in the PRG, its relocations applied, .bss ze
 ARM mode, in supervisor mode with interrupts off, from the stack Ndless gives it. Around it:
 
 - system calls: each swi is served here with Ndless's numbers (ndless-sdk/include/syscall-list.h): the heap
-  (malloc, free, realloc, calloc, memset...), Nucleus's files (fopen, fread, fwrite, fseek, stat, mkdir, unlink,
-  rename...) kept in a folder (--saves), puts and printf to stdout, the hardware queries (a CX II: hwtype 1,
+  (malloc, free, realloc, calloc, memset...), Nucleus's files and folders (fopen, fread, fwrite, fseek, stat, mkdir,
+  unlink, rename, opendir, readdir...) kept in a folder (--saves), puts and printf to stdout, the hardware queries (a CX II: hwtype 1,
   hwsubtype 2, a touchpad keypad), lcd_init, and lcd_blit, whose blit function is ours and takes each frame;
 - the hardware the program reads itself: the keypad rows (0x900E0010), the touchpad's arrows (touchpad_read), the
   ON key (0x90140810), the SP804 timers (0x900D0000: msleep's, and the second one NumPlay's clock runs, 32768 Hz),
@@ -70,6 +70,7 @@ KEYPAD_TYPE = OS_AREA + 0x104  # 4: a touchpad
 STD_FILES = OS_AREA + 0x200   # stdin, stdout, stderr (64 bytes each)
 ARGV = OS_AREA + 0x400
 FILES = OS_AREA + 0x1000      # the open files' NUC_FILE objects
+DIRS = OS_AREA + 0x3000       # the open folders' NUC_DIR objects, each with the entry it gives (512 bytes each)
 FB = 0x10100000               # the LCD's frame buffer (REAL_SCREEN_BASE_ADDRESS)
 FB_SIZE = 320 * 240 * 2
 BASE = 0x10400000             # where execmem_alloc puts the program (8-aligned, as its ELF assumes)
@@ -450,6 +451,7 @@ class Nspire:
         self.saves = saves or tempfile.mkdtemp(prefix="nspire_")
         os.makedirs(os.path.join(self.saves, "documents", "ndless"), exist_ok=True)
         self.files = {}  # NUC_FILE address -> dict
+        self.dirs = {}  # NUC_DIR address -> dict
         self.std = {STD_FILES: "stdin", STD_FILES + 64: "stdout", STD_FILES + 128: "stderr"}
         self.out_line = {}
         # hardware state
@@ -949,6 +951,8 @@ class Nspire:
     def close(self):
         for f, st in list(self.files.items()):
             self.notes.append(f"{st['path']} left open")
+        for d, st in list(self.dirs.items()):
+            self.notes.append(f"folder {st['path']} left open")
         if self.exited and self.blocks:  # (the OS's heap keeps them till the calculator restarts)
             sites = sorted({self.site(self.block_from[p]) for p in self.blocks})
             self.findings.append(f"{len(self.blocks)} blocks ({sum(self.blocks.values())} bytes) never freed, lost "
@@ -1482,6 +1486,45 @@ def _rename(m):
         m.errno(2)
         return -1
     os.replace(a, b)
+    return 0
+
+
+@sc(95)
+def _opendir(m):
+    path = m.cstr(m.args(1)[0])
+    host = m.host(path)
+    m.extra += FILE_MS * m.hz / 1000
+    if not os.path.isdir(host):
+        m.errno(2)
+        return 0
+    for i in range(16):
+        d = DIRS + 512 * i
+        if d not in m.dirs:
+            m.dirs[d] = dict(path=path, names=[".", ".."] + os.listdir(host))
+            return d
+    m.errno(24)
+    return 0
+
+
+@sc(96)
+def _readdir(m):
+    d, = m.args(1)
+    st = m.dirs.get(d)
+    if st is None:
+        m.stop(f"readdir of {d:#x}, not an open folder, at {m.site(m.reg(UC_ARM_REG_LR))}")
+        return 0
+    if not st["names"]:
+        return 0
+    m.uc.mem_write(d + 256, st["names"].pop(0).encode()[:255] + b"\0")  # (struct nuc_dirent: d_name first)
+    return d + 256
+
+
+@sc(97)
+def _closedir(m):
+    d, = m.args(1)
+    if m.dirs.pop(d, None) is None:
+        m.stop(f"closedir of {d:#x}, not an open folder, at {m.site(m.reg(UC_ARM_REG_LR))}")
+        return -1
     return 0
 
 
