@@ -270,10 +270,10 @@
     }
     return o === size ? out : null;
   }
-  // the lines of a copy: [{ name, at: where the line starts in d, line: its text }]
+  // the lines of a copy: [{ name, at: where the line starts in d, line: its text }] (a script's status byte first)
   function copyLines(d) {
     const out = [];
-    for (let p = 0; p < d.length;) {
+    for (let p = d[0] === 0 ? 1 : 0; p < d.length;) {
       let e = p;
       while (e < d.length && d[e] !== 10) e++;
       const line = text(d.subarray(p, e)).replace(/[\r\0]+$/, ''), m = /^#([>=])([^:]{1,31}):(.*)$/.exec(line);
