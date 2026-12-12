@@ -1,7 +1,7 @@
 /* What PolyTrack keeps (save.c): in polytrack.sav your best time on each track and its checkpoint times, the car's
- * colour, the view and whether you read the guide; a copy goes into a Python script, polytrack_saves.py (installing
- * apps from the NumWorks website keeps only scripts, so the save comes back from it). The ghosts of your best runs
- * go into polytrack_ghosts.sav, as many as fit in 12 KB, the last ones raced first.
+ * colour, the view and whether you read the guide, a line of the Python script polytrack_saves.py
+ * (games/common/np_saves.h: installing apps from the NumWorks website keeps only scripts). The ghosts of your best
+ * runs go into a file of their own, polytrack_ghosts.sav, as many as fit in 12 KB, the last ones raced first.
  * Each file: a magic, a version, its size and a checksum; anything else is not read, and the game starts afresh. */
 #ifndef PT_SAVE_H
 #define PT_SAVE_H

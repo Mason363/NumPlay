@@ -69,9 +69,23 @@ static uint8_t *file_data(const char *name, uint32_t *len) {
     if (files[i].on && !strcmp(files[i].name, name)) return *len = files[i].len, files[i].data;
   return 0;
 }
-static void forget(const char *name) {
+bool plat_remove(const char *name) {
   for (int i = 0; i < NFILES; i++)
     if (files[i].on && !strcmp(files[i].name, name)) files[i].on = false;
+  return true;
+}
+#define forget plat_remove
+#define NP_SAVES_IMPL
+#define NP_SAVES_PLAT
+#include "../../common/np_saves.h"
+/* a save as the game wrote it (a line of its script), in a buffer of the test's */
+static uint8_t *save_data(const char *script, const char *name, uint32_t *len) {
+  static uint8_t buf[2][16384];
+  static int turn;
+  int32_t n = np_save_read(script, name, buf[turn ^= 1], sizeof buf[0]);
+  if (n < 0 || n > (int32_t)sizeof buf[0]) return 0;
+  *len = (uint32_t)n;
+  return buf[turn];
 }
 static void forget_all(void) {
   for (int i = 0; i < NFILES; i++) files[i].on = false;
@@ -438,7 +452,7 @@ static void test_restart_home(void) {
   CHECK(ui.screen == V_RACE, "Keep racing didn't go back to the race");
 }
 
-/* the saves: kept and read back, damaged files, the copy in the script, a full storage */
+/* the saves: a line of the script, kept and read back, taken in, damaged, a full storage */
 static void test_saves(void) {
   forget_all();
   storage_full = false;
@@ -453,77 +467,59 @@ static void test_saves(void) {
   CHECK(save_write(&a), "the save wasn't written");
   CHECK(save_load(&b) && !memcmp(&a.p, &b.p, sizeof a.p), "the save didn't read back");
   uint32_t n;
-  uint8_t *d = file_data(PT_SAVE_NAME, &n);
-  CHECK(d && n == sizeof(pt_file) && n == 768, "polytrack.sav is %u bytes", n);
-  static uint8_t good[1024], copy[2048];
-  memcpy(good, d, n);
-  uint32_t cn;
-  uint8_t *cp = file_data(PT_COPY_NAME, &cn);
-  CHECK(cp && cn < sizeof copy, "no copy in polytrack_saves.py");
-  memcpy(copy, cp, cn);
-  /* every byte damaged in turn: the copy brings it back */
+  CHECK(!file_data(PT_SAVE_NAME, &n) && file_data(PT_COPY_NAME, &n), "a line of polytrack_saves.py, no file");
+  static pt_file good;
+  CHECK(np_save_read(PT_COPY_NAME, PT_SAVE_NAME, &good, sizeof good) == 768, "polytrack.sav is 768 bytes");
+  /* an older version's file (its copy in the script): read, then taken in */
+  pt_file o = a;
+  o.p.finishes = 99;
+  save_write(&o);
+  plat_save(PT_SAVE_NAME, &good, sizeof good);
+  CHECK(save_load(&b) && !memcmp(&a.p, &b.p, sizeof a.p) && !file_data(PT_SAVE_NAME, &n), "an older version's file: read, taken in");
+  /* every byte of a file of its own damaged in turn: never read, the line instead */
   int bad = 0;
-  for (uint32_t i = 0; i < n; i++) {
+  for (uint32_t i = 0; i < sizeof good; i++) {
     for (int bit = 0; bit < 8; bit += 3) {
-      d = file_data(PT_SAVE_NAME, &n);
-      memcpy(d, good, n);
-      d[i] ^= (uint8_t)(1 << bit);
+      pt_file d = good;
+      ((uint8_t *)&d)[i] ^= (uint8_t)(1 << bit);
+      plat_save(PT_SAVE_NAME, &d, sizeof d);
       memset(&b, 0, sizeof b);
       bool ok = save_load(&b);
       if (!ok || memcmp(&a.p, &b.p, sizeof a.p)) bad++;
-      d = file_data(PT_SAVE_NAME, &n);
-      if (memcmp(d, good, n)) bad++;   /* (put back) */
     }
   }
-  CHECK(!bad, "%d damaged saves weren't mended from the copy", bad);
-  /* both damaged: a fresh start, never wrong numbers */
-  int wrong = 0;
-  for (uint32_t i = 0; i < cn; i += 3) {
-    d = file_data(PT_SAVE_NAME, &n);
-    memcpy(d, good, n);
-    d[100] ^= 0x10;
-    uint8_t *c = file_data(PT_COPY_NAME, &cn);
-    memcpy(c, copy, cn);
-    c[i] ^= 0x04;
-    memset(&b, 0, sizeof b);
+  CHECK(!bad, "%d damaged files read", bad);
+  /* cut short, a time out of range, checkpoint times out of order, a paint out of range: the line read; with no line,
+   * a fresh start */
+  for (int k = 0; k < 8; k++) {
+    pt_file e = good;
+    if (k % 4 == 1) e.p.best[3] = PT_MAX_TIME + 1;
+    if (k % 4 == 2) e.p.split[2][1] = 1;              /* (before the one before it) */
+    if (k % 4 == 3) e.p.paint = PT_PAINTS;
+    e.sum = pt_sum(&e, offsetof(pt_file, sum));
+    if (k == 4) forget(PT_COPY_NAME);
+    plat_save(PT_SAVE_NAME, &e, k % 4 ? sizeof e : sizeof e - 1);
     bool ok = save_load(&b);
-    if (ok && memcmp(&a.p, &b.p, sizeof a.p)) wrong++;
-    pt_profile z;
-    pt_fresh(&z);
-    if (!ok && memcmp(&b.p, &z, sizeof z)) wrong++;
+    CHECK(k < 4 ? ok && !memcmp(&a.p, &b.p, sizeof a.p) : !ok, "a bad file of its own (%d)", k);
   }
-  CHECK(!wrong, "%d damaged saves read as something else", wrong);
-  /* cut short, too long, another version, numbers out of range */
   forget_all();
+  /* a damaged line: a fresh start, never wrong numbers */
   save_write(&a);
-  forget(PT_COPY_NAME);
-  d = file_data(PT_SAVE_NAME, &n);
-  files[0].len = n - 1;
-  CHECK(!save_load(&b), "a save cut short was read");
-  forget_all();
-  pt_file e = a;
-  e.p.best[3] = PT_MAX_TIME + 1;
-  save_write(&e);
-  CHECK(!save_load(&b), "a time out of range was read");
-  e = a;
-  e.p.split[2][1] = 1;              /* (before the one before it) */
-  save_write(&e);
-  CHECK(!save_load(&b), "checkpoint times out of order were read");
-  e = a;
-  e.p.paint = PT_PAINTS;
-  save_write(&e);
-  CHECK(!save_load(&b), "a paint out of range was read");
-  /* only the copy: the save comes back from it */
-  forget_all();
+  CHECK(np_save_damage(PT_COPY_NAME, PT_SAVE_NAME) && !save_load(&b), "a damaged line was read");
+  pt_profile z;
+  pt_fresh(&z);
+  CHECK(!memcmp(&b.p, &z, sizeof z), "a damaged line: a fresh start");
+  /* a full storage: what was there stays */
   save_write(&a);
-  forget(PT_SAVE_NAME);
-  CHECK(save_load(&b) && !memcmp(&a.p, &b.p, sizeof a.p), "the copy didn't bring the save back");
-  CHECK(file_data(PT_SAVE_NAME, &n), "the save wasn't put back from its copy");
+  storage_full = true;
+  CHECK(!save_write(&o), "a write to a full storage said it worked");
+  storage_full = false;
+  CHECK(save_load(&b) && !memcmp(&a.p, &b.p, sizeof a.p), "a full storage: what was there stays");
   /* a full storage: the write says so, nothing breaks */
   forget_all();
   storage_full = true;
   CHECK(!save_write(&a), "a write to a full storage said it worked");
-  CHECK(!ghosts_put(0, 1000, good, 100), "a ghost written to a full storage said it worked");
+  CHECK(!ghosts_put(0, 1000, (const uint8_t *)&good, 100), "a ghost written to a full storage said it worked");
   storage_full = false;
   /* the app with a full storage: it races, finishes, says it couldn't save */
   forget_all();
@@ -603,7 +599,7 @@ static void test_random(int sessions) {
     pt_app_main();
     pt_file f;
     uint32_t n;
-    if (file_data(PT_SAVE_NAME, &n) && !save_load(&f)) bad++;
+    if (save_data(PT_COPY_NAME, PT_SAVE_NAME, &n) && !save_load(&f)) bad++;
   }
   CHECK(!bad, "%d random sessions left a bad save", bad);
   printf("random keys: %d sessions\n", sessions);
