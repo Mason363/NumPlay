@@ -101,11 +101,17 @@ static const struct {
   K(5, kb_Tan, eadk_key_tangent), K(5, kb_Chs, eadk_key_ans), /* (ans is 2nd (-) on the CE) */
 };
 
+/* The keypad scans by itself all along (its continuous mode): its rows are read as they are, not after a scan of
+ * their own (kb_Scan: 2 ms of waiting each time) */
+static uint8_t kb_mode; /* (TI-OS's, given back at the end) */
 static eadk_keyboard_state_t keys_now(void) {
-  kb_Scan();
+  if (kb_GetMode() != MODE_3_CONTINUOUS) kb_Scan(), kb_SetMode(MODE_3_CONTINUOUS);
   eadk_keyboard_state_t s = 0;
-  for (unsigned i = 0; i < sizeof KEYS / sizeof KEYS[0]; i++)
-    if (kb_Data[KEYS[i].group] & KEYS[i].bit) s |= (eadk_keyboard_state_t)1 << KEYS[i].key;
+  uint8_t d[8];
+  for (unsigned g = 1; g < 8; g++) d[g] = (uint8_t)kb_Data[g];
+  if (d[1] | d[2] | d[3] | d[4] | d[5] | d[6] | d[7])
+    for (unsigned i = 0; i < sizeof KEYS / sizeof KEYS[0]; i++)
+      if (d[KEYS[i].group] & KEYS[i].bit) s |= (eadk_keyboard_state_t)1 << KEYS[i].key;
   if (kb_On) s |= (eadk_keyboard_state_t)1 << eadk_key_home | (eadk_keyboard_state_t)1 << eadk_key_on_off, kb_ClearOnLatch();
   return s;
 }
@@ -235,11 +241,13 @@ void np_begin(void) {
   ticks0 = (uint32_t)clock();
   srandom(rtc_Time());
   kb_DisableOnLatch();
+  kb_mode = kb_GetMode();
 }
 int np_end(void) {
   if (loaded) keep(true);
   /* a key still down (enter on a Quit button) would act on the home screen: let go first, 2 seconds at most */
   for (uint64_t t = eadk_timing_millis(); eadk_keyboard_scan() && eadk_timing_millis() - t < 2000;) {}
+  kb_SetMode(kb_mode);
   os_ClrHomeFull();
   return 0;
 }
