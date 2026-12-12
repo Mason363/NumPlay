@@ -2,8 +2,9 @@
  * Erect one for Erect and Nightmare); freeplay lists Boyfriend's songs or Pico's, as the game's two freeplay
  * characters do (data/players: the characters each one owns). */
 #include "app.h"
+#include "../../common/np_text.h"
 
-const char *const DIFF_NAME[FNF_DIFFS] = {"EASY", "NORMAL", "HARD", "ERECT", "NIGHTMARE"};
+const char *const DIFF_NAME[FNF_DIFFS] = {T("EASY"), T("NORMAL"), T("HARD"), T("ERECT"), T("NIGHTMARE")};
 
 int app_owner(unsigned chr) {
   if (chr >= FNF_CHARS) return 0;

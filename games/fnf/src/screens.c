@@ -3,6 +3,7 @@
 #include <string.h>
 #include "app.h"
 #include "draw.h"
+#include "../../common/np_text.h"
 
 #define WHITE 0xFFFF
 #define FOCUS HEX(0xFFD43B)
@@ -155,27 +156,27 @@ static void title_strip(app_t *a) {
   if (M.gf_frame >= 0) blit_at(&M.gf, 218, 104, 32);
   blit_at(&M.logo[into < 160 ? 0 : 1], 100, 66, 32);
   int alpha = 20 + (int)(12 * (into < 294 ? 294 - into : into - 294) / 294);
-  bold_c(160, 194, "PRESS OK TO BEGIN", alpha, 230);
-  keyline("OK|start|Back|quit");
+  bold_c(160, 194, T("PRESS OK TO BEGIN"), alpha, 230);
+  keyline(T("OK|start|Back|quit"));
 }
 
-static const char *const MAIN_ITEMS[MAIN_COUNT] = {"STORY MODE", "FREEPLAY", "OPTIONS", "HOW TO PLAY", "CREDITS"};
+static const char *const MAIN_ITEMS[MAIN_COUNT] = {T("STORY MODE"), T("FREEPLAY"), T("OPTIONS"), T("HOW TO PLAY"), T("CREDITS")};
 
 static void main_strip(app_t *a) {
   bg_use(FNF_SPR_MENUBG);
   draw_bg(fnf_palette[fnf_sprite[FNF_SPR_MENUBG].pal], 0, 1);
   for (int i = 0; i < MAIN_COUNT; i++) item(160, 30 + i * 38, MAIN_ITEMS[i], a->sel == i);
-  keyline("Up Down|choose|OK|select|Back|title");
+  keyline(T("Up Down|choose|OK|select|Back|title"));
 }
 
-static const char *const WEEK_TITLE[FNF_LEVELS] = {"TUTORIAL", "WEEK 1", "WEEK 2", "WEEK 3", "WEEK 4",
-                                                   "WEEK 5", "WEEK 6", "WEEK 7", "WEEKEND 1", "LE SSERAFIM"};
+static const char *const WEEK_TITLE[FNF_LEVELS] = {T("TUTORIAL"), T("WEEK 1"), T("WEEK 2"), T("WEEK 3"), T("WEEK 4"),
+                                                   T("WEEK 5"), T("WEEK 6"), T("WEEK 7"), T("WEEKEND 1"), "LE SSERAFIM"};
 
 static void story_strip(app_t *a) {
   const fnf_progress_t *p = a->p;
   gfx_fill(0, gfx_y0, SCREEN_W, gfx_y1 - gfx_y0, 0);
   char b[64];
-  char *q = cat(b, "WEEK SCORE: ");
+  char *q = cat(b, T("WEEK SCORE: "));
   num(q, p->week_score[p->week][p->week_diff], false);
   gfx_text(&np_font_small, 6, 13, b, WHITE, 256);
   upper(b, fnf_level[p->week].name, sizeof b);
@@ -201,13 +202,13 @@ static void story_strip(app_t *a) {
     else bold_c(160, y + 2, WEEK_TITLE[w], 12, 200);
   }
   /* the tracks, and the difficulty */
-  gfx_text(&np_font_small, 14, 184, "TRACKS", PINK, 256);
+  gfx_text(&np_font_small, 14, 184, T("TRACKS"), PINK, 256);
   for (int i = 0; i < lv->n; i++) {
     upper(b, fnf_song[lv->song[i]].name, sizeof b);
     gfx_text(&np_font_small, 14, 197 + i * 9, b, PINK, 256);
   }
   diff_line(236, 186, DIFF_NAME[p->week_diff], 200);
-  keyline("Up Down|week|Left Right|difficulty|OK|play|Back|menu");
+  keyline(T("Up Down|week|Left Right|difficulty|OK|play|Back|menu"));
 }
 
 /* freeplay's colours, a week each (the game's FreeplayState) */
@@ -245,7 +246,7 @@ static void freeplay_strip(app_t *a) {
   /* the best score and the difficulty, top right */
   gfx_rrect(196, 4, 120, 46, 6, INK, 200);
   int chart = a->list_n ? app_chart(song, p->list, p->song_diff) : -1;
-  char *q = cat(b, "BEST ");
+  char *q = cat(b, T("BEST "));
   num(q, chart >= 0 ? p->chart[chart].score : 0, true);
   gfx_text_center(&np_font_small, 256, 16, b, WHITE, 256);
   q = cat(b, "< ");
@@ -253,7 +254,7 @@ static void freeplay_strip(app_t *a) {
   cat(q, " >");
   gfx_text_center(&np_font_body, 256, 31, b, FOCUS, 256);
   if (chart >= 0 && p->chart[chart].rank) {
-    static const char *const RANK[6] = {"LOSS", "GOOD", "GREAT", "EXCELLENT", "PERFECT", "PERFECT"};
+    static const char *const RANK[6] = {T("LOSS"), T("GOOD"), T("GREAT"), T("EXCELLENT"), T("PERFECT"), T("PERFECT")};
     q = cat(b, RANK[p->chart[chart].rank - 1]);
     q = cat(q, "  ");
     q = num(q, p->chart[chart].completion / 100, false);
@@ -261,34 +262,34 @@ static void freeplay_strip(app_t *a) {
     gfx_text_center(&np_font_small, 256, 45, b, p->chart[chart].rank >= 5 ? FOCUS : MUTED, 256);
   }
   gfx_text(&np_font_small, 8, 14, p->list == LIST_PICO ? "PICO" : "BOYFRIEND", WHITE, 256);
-  keyline(p->list == LIST_PICO ? "Up Down|song|Left Right|difficulty|shift|Boyfriend|OK|play"
-                               : "Up Down|song|Left Right|difficulty|shift|Pico|OK|play");
+  keyline(p->list == LIST_PICO ? T("Up Down|song|Left Right|difficulty|shift|Boyfriend|OK|play")
+                               : T("Up Down|song|Left Right|difficulty|shift|Pico|OK|play"));
 }
 
 static void options_body(app_t *a) {
   const fnf_progress_t *p = a->p;
   char b[48];
-  bold_c(160, 30, "OPTIONS", 32, 256);
-  char *q = cat(b, "DOWNSCROLL ");
-  cat(q, p->downscroll ? "ON" : "OFF");
+  bold_c(160, 30, T("OPTIONS"), 32, 256);
+  char *q = cat(b, T("DOWNSCROLL "));
+  cat(q, p->downscroll ? T("ON") : T("OFF"));
   item(160, 82, b, a->sel == OPT_DOWNSCROLL);
-  q = cat(b, "NOTE OFFSET ");
+  q = cat(b, T("NOTE OFFSET "));
   if (p->offset > 0) *q++ = '+';
   q = num(q, p->offset, false);
-  cat(q, " MS");
+  cat(q, T(" MS"));
   item(160, 126, b, a->sel == OPT_OFFSET);
-  small_c(160, 178, a->sel == OPT_DOWNSCROLL ? "The notes come down to the arrows at the bottom."
-                                              : "Raise it if your hits come out late.", WHITE);
-  keyline(a->sel == OPT_DOWNSCROLL ? "Up Down|choose|OK|on or off|Back|done" : "Up Down|choose|Left Right|change|Back|done");
+  small_c(160, 178, a->sel == OPT_DOWNSCROLL ? T("The notes come down to the arrows at the bottom.")
+                                              : T("Raise it if your hits come out late."), WHITE);
+  keyline(a->sel == OPT_DOWNSCROLL ? T("Up Down|choose|OK|on or off|Back|done") : T("Up Down|choose|Left Right|change|Back|done"));
 }
 
 static const char *const HELP[HELP_PAGES][4] = {
-    {"HOW TO PLAY", "Press each note's key as it reaches", "the arrows at the top of the screen:",
-     "Left Down Up Right, or 7 8 ( )."},
-    {"HOLDS AND MISSES", "Long notes: keep the key down to the end.", "A key with no note there costs health,",
-     "and so does a missed note."},
-    {"THE HEALTH BAR", "Yours is the green side. Empty it and", "it's game over. Sick, Good, Bad, Shit:",
-     "how close to the beat you hit."},
+    {T("HOW TO PLAY"), T("Press each note's key as it reaches"), T("the arrows at the top of the screen:"),
+     T("Left Down Up Right, or 7 8 ( ).")},
+    {T("HOLDS AND MISSES"), T("Long notes: keep the key down to the end."), T("A key with no note there costs health,"),
+     T("and so does a missed note.")},
+    {T("THE HEALTH BAR"), T("Yours is the green side. Empty it and"), T("it's game over. Sick, Good, Bad, Shit:"),
+     T("how close to the beat you hit.")},
 };
 
 static void help_body(app_t *a) {
@@ -299,51 +300,51 @@ static void help_body(app_t *a) {
   q = cat(q, " / ");
   num(q, HELP_PAGES, false);
   small_c(160, 210, b, MUTED);
-  keyline(a->first_run ? "OK|next|Back|skip" : "Left Right|pages|Back|close");
+  keyline(a->first_run ? T("OK|next|Back|skip") : T("Left Right|pages|Back|close"));
 }
 
 static void credits_strip(app_t *a) {
   (void)a;
   bg_use(FNF_SPR_MENUDESAT);
   draw_bg(fnf_palette[fnf_sprite[FNF_SPR_MENUDESAT].pal], 600, 1);
-  bold_c(160, 16, "CREDITS", 32, 240);
-  static const char *const L[] = {"Friday Night Funkin' by the Funkin' Crew:", "ninjamuffin99, PhantomArcade,",
-                                  "evilsk8r and Kawai Sprite.", "Its charts and pictures, not affiliated with them.",
-                                  "Calculator adaptation by Bobydeluxe.", "Made as part of NumPlay."};
+  bold_c(160, 16, T("CREDITS"), 32, 240);
+  static const char *const L[] = {T("Friday Night Funkin' by the Funkin' Crew:"), T("ninjamuffin99, PhantomArcade,"),
+                                  T("evilsk8r and Kawai Sprite."), T("Its charts and pictures, not affiliated with them."),
+                                  T("Calculator adaptation by Bobydeluxe."), T("Made as part of NumPlay.")};
   for (int i = 0; i < 6; i++) text_c(160, 66 + i * 24 + (i >= 4 ? 10 : 0), L[i], i == 0 || i == 4 ? FOCUS : WHITE);
-  keyline("Back|menu");
+  keyline(T("Back|menu"));
 }
 
 static void pause_body(app_t *a) {
-  static const char *const PAUSE_ITEMS[PAUSE_COUNT] = {"RESUME", "RESTART SONG", "EXIT TO MENU", "OPTIONS",
-                                                       "HOW TO PLAY", "QUIT GAME"};
+  static const char *const PAUSE_ITEMS[PAUSE_COUNT] = {T("RESUME"), T("RESTART SONG"), T("EXIT TO MENU"), T("OPTIONS"),
+                                                       T("HOW TO PLAY"), T("QUIT GAME")};
   const fnf_game_t *g = a->g;
   char b[64];
   upper(b, fnf_song[fnf_var[g->var].song].name, sizeof b);
   gfx_text_right(&np_font_body, 314, 16, b, WHITE, 256);
   gfx_text_right(&np_font_small, 314, 30, DIFF_NAME[fnf_chart[g->chart].diff], FOCUS, 256);
   for (int i = 0; i < PAUSE_COUNT; i++) item(160, 30 + i * 32, PAUSE_ITEMS[i], a->sel == i);
-  keyline("Up Down|choose|OK|select|Back|resume");
+  keyline(T("Up Down|choose|OK|select|Back|resume"));
 }
 
 static void quit_body(app_t *a) {
-  bold_c(160, 55, "QUIT THE GAME?", 32, 256);
-  item(160, 107, "KEEP PLAYING", a->sel == 0);
-  item(160, 145, "QUIT", a->sel == 1);
-  keyline("Up Down|choose|OK|select|Back|pause");
+  bold_c(160, 55, T("QUIT THE GAME?"), 32, 256);
+  item(160, 107, T("KEEP PLAYING"), a->sel == 0);
+  item(160, 145, T("QUIT"), a->sel == 1);
+  keyline(T("Up Down|choose|OK|select|Back|pause"));
 }
 
 static void results_strip(app_t *a) {
-  static const char *const RANK[6] = {"LOSS", "GOOD", "GREAT", "EXCELLENT", "PERFECT", "PERFECT!"};
+  static const char *const RANK[6] = {T("LOSS"), T("GOOD"), T("GREAT"), T("EXCELLENT"), T("PERFECT"), T("PERFECT!")};
   bg_use(FNF_SPR_MENUBG);
   draw_bg(fnf_palette[fnf_sprite[FNF_SPR_MENUBG].pal], 450, 1);
   bold_c(160, 10, RANK[a->result_rank], 32, 280);
   char b[48];
-  char *q = cat(b, "SCORE ");
+  char *q = cat(b, T("SCORE "));
   num(q, a->result_score, true);
   bold_c(160, 44, b, 32, 220);
-  if (a->result_new) small_c(160, 82, "NEW BEST!", FOCUS);
-  static const char *const LABEL[7] = {"TOTAL NOTES", "MAX COMBO", "SICK", "GOOD", "BAD", "SHIT", "MISSED"};
+  if (a->result_new) small_c(160, 82, T("NEW BEST!"), FOCUS);
+  static const char *const LABEL[7] = {T("TOTAL NOTES"), T("MAX COMBO"), "SICK", "GOOD", "BAD", "SHIT", T("MISSED")} /* (as the game shows them) */;
   int32_t v[7] = {a->result_total, a->result_max_combo, a->result_tally[0], a->result_tally[1], a->result_tally[2],
                   a->result_tally[3], a->result_tally[4]};
   static const uint32_t COLOR[7] = {0xFFFFFF, 0xFFFFFF, 0x89E59E, 0x89C9E5, 0xE6CF8A, 0xE68C8A, 0xC68AE6};
@@ -353,19 +354,19 @@ static void results_strip(app_t *a) {
     num(b, v[i], false);
     gfx_text_right(&np_font_body, 250, 107 + i * 14, b, gfx_rgb(COLOR[i]), 256);
   }
-  q = cat(b, "CLEAR ");
+  q = cat(b, T("CLEAR "));
   q = num(q, a->result_completion / 100, false);
   cat(q, "%");
   text_c(160, 218, b, WHITE);
-  keyline("OK|continue");
+  keyline(T("OK|continue"));
 }
 
 static void error_strip(app_t *a) {
   (void)a;
   gfx_fill(0, gfx_y0, SCREEN_W, gfx_y1 - gfx_y0, INK);
-  text_c(160, 110, "This song's data is damaged.", WHITE);
-  small_c(160, 130, "Install the game again from NumPlay's page.", MUTED);
-  keyline("OK|menu");
+  text_c(160, 110, T("This song's data is damaged."), WHITE);
+  small_c(160, 130, T("Install the game again from NumPlay's page."), MUTED);
+  keyline(T("OK|menu"));
 }
 
 /* ------------------------------------------------------------------------------------------------ in a song */
@@ -397,8 +398,8 @@ static void over_cb(void *ctx) {
   app_t *a = ((ctx_t *)ctx)->a;
   const fnf_death_t *d = over_death(a->g);
   over_strip();
-  if (!d || d->anim == FNF_NONE) bold_c(160, 30, "GAME OVER", 32, 256);
-  if (a->over_anim < 2) keyline("OK|retry|Back|menu");
+  if (!d || d->anim == FNF_NONE) bold_c(160, 30, T("GAME OVER"), 32, 256);
+  if (a->over_anim < 2) keyline(T("OK|retry|Back|menu"));
   strip_darken(over_fade(a), a->fade_steps);
 }
 

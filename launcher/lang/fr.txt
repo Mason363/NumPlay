@@ -189,3 +189,6 @@ Based on Flappy Dunk by Voodoo	D'après Flappy Dunk de Voodoo
 UNO	UNO
 Match the cards, shout UNO	Associe les cartes, crie UNO
 Based on UNO by Mattel	D'après UNO de Mattel
+Friday Night Funkin'	Friday Night Funkin'
+Win the rap battles, note by note	Gagne les battles de rap, note après note
+Based on Friday Night Funkin' by the Funkin' Crew	D'après Friday Night Funkin' du Funkin' Crew

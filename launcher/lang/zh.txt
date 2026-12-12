@@ -188,3 +188,6 @@ Based on Flappy Dunk by Voodoo	改编自 Voodoo 的 Flappy Dunk
 UNO	UNO
 Match the cards, shout UNO	出相配的牌，大喊 UNO
 Based on UNO by Mattel	改编自 Mattel 的 UNO
+Friday Night Funkin'	Friday Night Funkin'
+Win the rap battles, note by note	一个音符一个音符地赢下说唱对决
+Based on Friday Night Funkin' by the Funkin' Crew	改编自 Funkin' Crew 的 Friday Night Funkin'

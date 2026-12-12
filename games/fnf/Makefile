@@ -21,12 +21,17 @@ L = ../../launcher/src
 SRC = src/main.c src/app.c src/game.c src/draw.c src/screens.c src/save.c src/inflate.c src/plat_eadk.c \
       $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c $(GEN)/data.c
 HEADERS = $(wildcard src/*.h) $(GEN)/ids.h $(L)/gfx.h $(L)/font.h $(L)/np.h ../common/epsilon_app.h \
-          ../common/epsilon_files.h ../common/np_saves.h
+          ../common/epsilon_files.h
+# (in another language, the 12-pixel font's letters of the game's own texts: lang/xfont.h, tools/lang.py)
+XFONT = $(wildcard lang/xfont.h)
+XFONT_FLAG = $(if $(XFONT),-DNP_XFONT='"$(CURDIR)/$(XFONT)"')
+HEADERS += $(XFONT) ../common/np_text.h
 
 CFLAGS = -std=gnu11 $(shell $(NWLINK) eadk-cflags-device) -DPLATFORM_DEVICE=1 -DEPSILON_XL=1 -I$(L) -Isrc -I$(GEN)
 CFLAGS += -Os -Wall -Wextra -Wno-unused-parameter -fno-math-errno -fsingle-precision-constant
 CFLAGS += -fno-tree-loop-distribute-patterns -flto -fno-fat-lto-objects -fwhole-program -fvisibility=internal
 CFLAGS += -ffunction-sections -fdata-sections
+CFLAGS += $(XFONT_FLAG)
 LDFLAGS = -Wl,--relocatable -nostartfiles --specs=nano.specs
 LDFLAGS += -Wl,-e,main -Wl,-u,eadk_app_name -Wl,-u,eadk_app_icon -Wl,-u,eadk_api_level
 LDFLAGS += -Wl,--gc-sections -flinker-output=nolto-rel
@@ -67,8 +72,9 @@ data: $(GEN)/data.c
 HOST_SRC = tests/play.c src/app.c src/game.c src/draw.c src/screens.c src/save.c src/inflate.c \
            $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c $(GEN)/data.c
 HOST_FLAGS = -std=gnu11 -O2 -g -Wall -Wextra -Wno-unused-parameter -ffp-contract=off -Isrc -I$(L) -I$(GEN) -DHOST
+HOST_FLAGS += $(XFONT_FLAG)
 host: build/play
-build/play: $(HOST_SRC) src/main.c $(wildcard src/*.h) $(GEN)/ids.h
+build/play: $(HOST_SRC) src/main.c $(wildcard src/*.h) $(GEN)/ids.h $(XFONT)
 	$(Q) mkdir -p build
 	$(Q) cc $(HOST_FLAGS) -fsanitize=address,undefined -fno-sanitize-recover=undefined $(HOST_SRC) -lm -o $@
 	@echo "HOST    $@"

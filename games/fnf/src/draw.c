@@ -4,6 +4,7 @@
 #include <string.h>
 #include "draw.h"
 #include "inflate.h"
+#include "../../common/np_text.h"
 
 void plat_push(int x, int y, int w, int h, const uint16_t *px);
 void np_push(int x, int y, int w, int h, const color_t *px) { plat_push(x, y, w, h, px); }
@@ -170,8 +171,68 @@ bool bold_load(void) {
   return bold_ready;
 }
 
+#if NP_TEXT_EXTRA
+/* In another language: an accented letter is the bold capital with an accent over it, a Chinese one the 12-pixel
+ * font's grown, both white in a black outline like the bold letters; put in a mask first, so that each pixel is
+ * blended once, as the letters are */
+enum { MASK = 48 };
+static uint8_t mask[MASK * MASK];
+static int mask_x, mask_y;
+static void mask_px(int x, int y, void *ctx) {
+  (void)ctx;
+  x -= mask_x, y -= mask_y;
+  if (x >= 0 && y >= 0 && x < MASK && y < MASK) mask[y * MASK + x] = 2;
+}
+static int bold_cjk_scale(int scale256) { return FNF_BOLD_HEIGHT * scale256 / 256 >= 30 ? 3 : 2; }
+/* the next letter: its bold glyph (c), or c < 0 and cp for a Chinese one; acc, an accent over the glyph */
+static const char *bold_next(const char *s, int *c, uint32_t *cp, int *acc) {
+  *cp = np_utf8(&s), *acc = 0, *c = (int)*cp;
+  if (*cp >= 0x80) {
+    char base, second;
+    *c = -1;
+    if (*cp < 0x2100 && (*acc = np_latin(*cp, &base, &second), base)) *c = (unsigned char)base;
+  }
+  return s;
+}
+static void bold_mark(int x, int y, int alpha, int scale256, int c, uint32_t cp, int acc) {
+  int h = FNF_BOLD_HEIGHT * scale256 / 256, k = bold_cjk_scale(scale256), pad = c < 0 ? k : 1;
+  if (y - h >= gfx_y1 || y + 2 * h <= gfx_y0) return;
+  memset(mask, 0, sizeof mask);
+  if (c < 0) {
+    mask_x = x, mask_y = y + (h - 11 * k) / 2 - pad;
+    np_xdraw(cp, x + k, mask_y + pad, k, mask_px, 0);
+  } else {
+    /* the accent a little bigger than the 12-pixel font's, centred on the letter, just over it (a cedilla under) */
+    const pic_t *g = &bold[c - 32];
+    int ka = (h + 3) / 6, cx = x + (g->x + g->w / 2) * scale256 / 256;
+    int top = y + g->y * scale256 / 256, bottom = top + g->h * scale256 / 256;
+    mask_x = cx - 5 * ka / 2 - pad, mask_y = (acc == NP_ACC_CEDIL ? bottom - ka : top - 2 * ka + 1) - pad;
+    np_accent(acc, mask_x + pad, mask_y + pad, ka, mask_px, 0);
+  }
+  for (int i = 0; i < MASK * MASK; i++)
+    if (mask[i] == 2)
+      for (int dy = -pad; dy <= pad; dy++)
+        for (int dx = -pad; dx <= pad; dx++) {
+          int px = i % MASK + dx, py = i / MASK + dy;
+          if (px >= 0 && py >= 0 && px < MASK && py < MASK && !mask[py * MASK + px]) mask[py * MASK + px] = 1;
+        }
+  for (int i = 0; i < MASK * MASK; i++)
+    if (mask[i]) gfx_fill_alpha(mask_x + i % MASK, mask_y + i / MASK, 1, 1, mask[i] == 2 ? 0xFFFF : 0, alpha * 8);
+}
+#endif
+
 int bold_width(const char *s, int scale256) {
   int w = 0;
+#if NP_TEXT_EXTRA
+  while (*s) {
+    int c, acc;
+    uint32_t cp;
+    s = bold_next(s, &c, &cp, &acc);
+    if (c >= 32 && c < 127) w += fnf_bold[c - 32].advance * scale256 / 256;
+    else if (c < 0) w += np_xadvance(cp, bold_cjk_scale(scale256)) + 2 * bold_cjk_scale(scale256);
+  }
+  return w;
+#endif
   for (; *s; s++) {
     unsigned c = (unsigned char)*s;
     if (c >= 32 && c < 127) w += fnf_bold[c - 32].advance;
@@ -180,8 +241,19 @@ int bold_width(const char *s, int scale256) {
 }
 
 void bold_text(int x, int y, const char *s, int alpha, int scale256) {
-  for (; *s; s++) {
-    unsigned c = (unsigned char)*s;
+  while (*s) {
+#if NP_TEXT_EXTRA
+    int c, acc;
+    uint32_t cp;
+    s = bold_next(s, &c, &cp, &acc);
+    if (c < 0) {
+      bold_mark(x, y, alpha, scale256, c, cp, 0);
+      x += np_xadvance(cp, bold_cjk_scale(scale256)) + 2 * bold_cjk_scale(scale256);
+      continue;
+    }
+#else
+    unsigned c = (unsigned char)*s++;
+#endif
     if (c < 32 || c >= 127) continue;
     const pic_t *g = &bold[c - 32];
     if (g->px) {
@@ -189,6 +261,9 @@ void bold_text(int x, int y, const char *s, int alpha, int scale256) {
       else blit_scaled(g, x + g->x * scale256 / 256, y + g->y * scale256 / 256, g->w * scale256 / 256,
                        g->h * scale256 / 256, alpha);
     }
+#if NP_TEXT_EXTRA
+    if (acc && g->px) bold_mark(x, y, alpha, scale256, c, cp, acc);
+#endif
     x += fnf_bold[c - 32].advance * scale256 / 256;
   }
 }
@@ -488,7 +563,8 @@ static void strip_scene(const scene_t *sc) {
     *--p = (char)('0' + u % 10), u /= 10, digits++;
   } while (u);
   if (neg) *--p = '-';
-  char line[48] = "Score: ";
+  char line[48];
+  strcpy(line, T("Score: "));
   strcat(line, p);
   int tx = hud_tx(85 + 150 - 48, h), ty = hud_ty(bar_y + 11, h);
   for (int oy = -1; oy <= 1; oy++)

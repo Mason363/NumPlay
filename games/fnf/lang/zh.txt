@@ -1,0 +1,86 @@
+# Friday Night Funkin' in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py)
+PRESS OK TO BEGIN	按 OK 开始
+OK|start|Back|quit	OK|开始|返回|退出
+STORY MODE	故事模式
+FREEPLAY	自由模式
+OPTIONS	选项
+HOW TO PLAY	玩法
+CREDITS	制作人员
+Up Down|choose|OK|select|Back|title	上下|选择|OK|确定|返回|标题
+TUTORIAL	教程
+WEEK 1	第 1 周
+WEEK 2	第 2 周
+WEEK 3	第 3 周
+WEEK 4	第 4 周
+WEEK 5	第 5 周
+WEEK 6	第 6 周
+WEEK 7	第 7 周
+WEEKEND 1	周末 1
+WEEK SCORE: 	本周得分：
+TRACKS	曲目
+Up Down|week|Left Right|difficulty|OK|play|Back|menu	上下|周|左右|难度|OK|开始|返回|菜单
+BEST 	最高分 
+LOSS	失败
+GOOD	良好
+GREAT	很棒
+EXCELLENT	优秀
+PERFECT	完美
+PERFECT!	完美！
+Up Down|song|Left Right|difficulty|shift|Boyfriend|OK|play	上下|曲目|左右|难度|shift|Boyfriend|OK|开始
+Up Down|song|Left Right|difficulty|shift|Pico|OK|play	上下|曲目|左右|难度|shift|Pico|OK|开始
+DOWNSCROLL 	下落模式 
+ON	开
+OFF	关
+NOTE OFFSET 	音符偏移 
+ MS	 毫秒
+The notes come down to the arrows at the bottom.	音符向下落到底部的箭头。
+Raise it if your hits come out late.	击打偏晚时就调高它。
+Up Down|choose|OK|on or off|Back|done	上下|选择|OK|开关|返回|完成
+Up Down|choose|Left Right|change|Back|done	上下|选择|左右|调整|返回|完成
+Press each note's key as it reaches	每个音符到达屏幕顶部的箭头时，
+the arrows at the top of the screen:	按下它对应的键：
+Left Down Up Right, or 7 8 ( ).	左 下 上 右，或 7 8 ( )。
+HOLDS AND MISSES	长按与失误
+Long notes: keep the key down to the end.	长音符：按住按键直到结束。
+A key with no note there costs health,	没有音符时按键会扣血，
+and so does a missed note.	漏掉音符也会。
+THE HEALTH BAR	生命条
+Yours is the green side. Empty it and	绿色那边是你的。它空了，
+it's game over. Sick, Good, Bad, Shit:	游戏就结束。Sick、Good、Bad、Shit：
+how close to the beat you hit.	表示你离节拍有多近。
+OK|next|Back|skip	OK|下一页|返回|跳过
+Left Right|pages|Back|close	左右|翻页|返回|关闭
+Friday Night Funkin' by the Funkin' Crew:	Friday Night Funkin' 由 Funkin' Crew 制作：
+ninjamuffin99, PhantomArcade,	ninjamuffin99、PhantomArcade、
+evilsk8r and Kawai Sprite.	evilsk8r 和 Kawai Sprite。
+Its charts and pictures, not affiliated with them.	谱面和图像来自原作，与他们无关。
+Calculator adaptation by Bobydeluxe.	计算器版由 Bobydeluxe 改编。
+Made as part of NumPlay.	NumPlay 的一部分。
+Back|menu	返回|菜单
+RESUME	继续
+RESTART SONG	重新开始
+EXIT TO MENU	返回菜单
+QUIT GAME	退出游戏
+Up Down|choose|OK|select|Back|resume	上下|选择|OK|确定|返回|继续
+QUIT THE GAME?	退出游戏？
+KEEP PLAYING	继续玩
+QUIT	退出
+Up Down|choose|OK|select|Back|pause	上下|选择|OK|确定|返回|暂停
+SCORE 	得分 
+NEW BEST!	新纪录！
+TOTAL NOTES	音符总数
+MAX COMBO	最大连击
+MISSED	漏掉
+CLEAR 	完成度 
+OK|continue	OK|继续
+This song's data is damaged.	这首歌的数据已损坏。
+Install the game again from NumPlay's page.	请从 NumPlay 的页面重新安装游戏。
+OK|menu	OK|菜单
+GAME OVER	游戏结束
+OK|retry|Back|menu	OK|重试|返回|菜单
+EASY	简单
+NORMAL	普通
+HARD	困难
+ERECT	ERECT
+NIGHTMARE	噩梦
+Score: 	得分：

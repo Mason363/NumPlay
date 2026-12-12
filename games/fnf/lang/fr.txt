@@ -1,0 +1,86 @@
+# Friday Night Funkin' in French: the English text as in the source, a tab, the translation (see tools/lang.py)
+PRESS OK TO BEGIN	APPUIE SUR OK
+OK|start|Back|quit	OK|commencer|Retour|quitter
+STORY MODE	MODE HISTOIRE
+FREEPLAY	JEU LIBRE
+OPTIONS	OPTIONS
+HOW TO PLAY	COMMENT JOUER
+CREDITS	CRÉDITS
+Up Down|choose|OK|select|Back|title	Haut Bas|choisir|OK|valider|Retour|titre
+TUTORIAL	TUTORIEL
+WEEK 1	SEMAINE 1
+WEEK 2	SEMAINE 2
+WEEK 3	SEMAINE 3
+WEEK 4	SEMAINE 4
+WEEK 5	SEMAINE 5
+WEEK 6	SEMAINE 6
+WEEK 7	SEMAINE 7
+WEEKEND 1	WEEKEND 1
+WEEK SCORE: 	SCORE : 
+TRACKS	MORCEAUX
+Up Down|week|Left Right|difficulty|OK|play|Back|menu	Flèches|semaine, difficulté|OK|jouer|Retour|menu
+BEST 	RECORD 
+LOSS	DÉFAITE
+GOOD	BIEN
+GREAT	TRÈS BIEN
+EXCELLENT	EXCELLENT
+PERFECT	PARFAIT
+PERFECT!	PARFAIT !
+Up Down|song|Left Right|difficulty|shift|Boyfriend|OK|play	Flèches|morceau, difficulté|shift|Boyfriend|OK|jouer
+Up Down|song|Left Right|difficulty|shift|Pico|OK|play	Flèches|morceau, difficulté|shift|Pico|OK|jouer
+DOWNSCROLL 	NOTES EN BAS : 
+ON	OUI
+OFF	NON
+NOTE OFFSET 	DÉCALAGE 
+ MS	 MS
+The notes come down to the arrows at the bottom.	Les notes descendent vers les flèches en bas.
+Raise it if your hits come out late.	Augmente-le si tes coups arrivent en retard.
+Up Down|choose|OK|on or off|Back|done	Haut Bas|choisir|OK|oui ou non|Retour|fini
+Up Down|choose|Left Right|change|Back|done	Haut Bas|choisir|Gauche Droite|changer|Retour|fini
+Press each note's key as it reaches	Appuie sur la touche de chaque note
+the arrows at the top of the screen:	quand elle atteint les flèches en haut :
+Left Down Up Right, or 7 8 ( ).	Gauche Bas Haut Droite, ou 7 8 ( ).
+HOLDS AND MISSES	TENUES ET RATÉS
+Long notes: keep the key down to the end.	Notes longues : tiens la touche jusqu'au bout.
+A key with no note there costs health,	Une touche sans note coûte de la vie,
+and so does a missed note.	tout comme une note ratée.
+THE HEALTH BAR	LA BARRE DE VIE
+Yours is the green side. Empty it and	Ton côté est le vert. S'il se vide,
+it's game over. Sick, Good, Bad, Shit:	c'est perdu. Sick, Good, Bad, Shit :
+how close to the beat you hit.	ta précision sur le rythme.
+OK|next|Back|skip	OK|suivant|Retour|passer
+Left Right|pages|Back|close	Gauche Droite|pages|Retour|fermer
+Friday Night Funkin' by the Funkin' Crew:	Friday Night Funkin' par le Funkin' Crew :
+ninjamuffin99, PhantomArcade,	ninjamuffin99, PhantomArcade,
+evilsk8r and Kawai Sprite.	evilsk8r et Kawai Sprite.
+Its charts and pictures, not affiliated with them.	Ses partitions et images, sans lien avec eux.
+Calculator adaptation by Bobydeluxe.	Adaptation pour calculatrice par Bobydeluxe.
+Made as part of NumPlay.	Fait dans le cadre de NumPlay.
+Back|menu	Retour|menu
+RESUME	REPRENDRE
+RESTART SONG	RECOMMENCER
+EXIT TO MENU	MENU
+QUIT GAME	QUITTER
+Up Down|choose|OK|select|Back|resume	Haut Bas|choisir|OK|valider|Retour|reprendre
+QUIT THE GAME?	QUITTER ?
+KEEP PLAYING	CONTINUER
+QUIT	QUITTER
+Up Down|choose|OK|select|Back|pause	Haut Bas|choisir|OK|valider|Retour|pause
+SCORE 	SCORE 
+NEW BEST!	NOUVEAU RECORD !
+TOTAL NOTES	NOTES
+MAX COMBO	COMBO MAX
+MISSED	RATÉES
+CLEAR 	RÉUSSITE 
+OK|continue	OK|continuer
+This song's data is damaged.	Les données de ce morceau sont abîmées.
+Install the game again from NumPlay's page.	Réinstalle le jeu depuis la page de NumPlay.
+OK|menu	OK|menu
+GAME OVER	PERDU
+OK|retry|Back|menu	OK|réessayer|Retour|menu
+EASY	FACILE
+NORMAL	NORMAL
+HARD	DIFFICILE
+ERECT	ERECT
+NIGHTMARE	CAUCHEMAR
+Score: 	Score : 
