@@ -16,7 +16,7 @@ PYTHON ?= python3
 GAMESRC ?= $(HOME)/Documents/Assets/gamesrc/doodlejump
 
 SRC = src/main.c src/game.c src/draw.c src/gfx.c src/data.c src/plat_eadk.c
-HEADERS = src/dj.h src/data.h src/gfx.h src/plat.h ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_lz.h
+HEADERS = src/dj.h src/data.h src/gfx.h src/plat.h ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h ../common/np_lz.h
 
 CFLAGS = -std=gnu11 $(shell $(NWLINK) eadk-cflags-device) -DPLATFORM_DEVICE=1 -DEPSILON_XL=1 -Isrc
 CFLAGS += -O2 -Wall -Wextra -Wno-unused-parameter -fno-math-errno -fsingle-precision-constant

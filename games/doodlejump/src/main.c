@@ -4,16 +4,16 @@
  * The screens are the original's: the title with its buttons, the page (game.c, draw.c), the pause, game over,
  * and the scores and stats. Made as part of NumPlay. */
 #include <stddef.h>
-#include "../../common/np_lz.h"
+#include "../../common/np_saves.h"
 #include "dj.h"
 #include "gfx.h"
 #include "plat.h"
 
 /* ---------------------------------------------------------------- the save
  * doodlejump.sav: the scores, the stats, and the climb in progress (kept when you leave). Version 1 (Doodle Jump
- * inside NumPlay) kept the best score only: it comes back as the first of the scores. A copy goes into
- * doodlejump_saves.py, which installing the app again keeps; with neither file, NumPlay's own copy of the old save
- * (numplay_saves.py) is read. */
+ * inside NumPlay) kept the best score only: it comes back as the first of the scores. It is a line of
+ * doodlejump_saves.py (games/common/np_saves.h), which installing the app again keeps; with none, NumPlay's own copy
+ * of the old save (numplay_saves.py) is read. */
 #define SAVE_NAME "doodlejump.sav"
 #define COPY_NAME "doodlejump_saves.py"
 #define NUMPLAY_COPY "numplay_saves.py"
@@ -40,110 +40,43 @@ static uint32_t fnv(const uint8_t *d, uint32_t n) {
 #define SUM_FROM offsetof(save_t, best)
 static uint32_t save_sum(const save_t *s) { return fnv((const uint8_t *)s + SUM_FROM, sizeof *s - SUM_FROM); }
 
-/* a save's bytes into sv: version 2 as it is, version 1's best score and guide; false if neither */
-static bool take(const uint8_t *d, uint32_t n) {
-  static save_t t;
-  if (n == sizeof t && d[0] == 'D' && d[1] == VERSION) {
-    for (uint32_t i = 0; i < n; i++) ((uint8_t *)&t)[i] = d[i];
-    if (save_sum(&t) != t.sum || t.w.score > 100000000u) return false;
-    sv = t;
-    return true;
+/* a save's bytes: version 2, or version 1 */
+static bool save_ok(const void *data, uint32_t n) {
+  const uint8_t *d = data;
+  if (n == sizeof(save_t) && d[0] == 'D' && d[1] == VERSION) {
+    const save_t *t = data;
+    return save_sum(t) == t->sum && t->w.score <= 100000000u;
   }
   if (n == OLD_SIZE && d[0] == 'D' && d[1] == 1) { /* its sum: over the words after it */
     uint32_t h = 0x811C9DC5u, w;
     for (uint32_t i = 8; i < n; i += 4) w = (uint32_t)(d[i] | d[i + 1] << 8 | d[i + 2] << 16 | (uint32_t)d[i + 3] << 24), h = (h ^ w) * 0x01000193u;
-    if (h != (uint32_t)(d[4] | d[5] << 8 | d[6] << 16 | (uint32_t)d[7] << 24)) return false;
-    for (uint32_t i = 0; i < sizeof sv; i++) ((uint8_t *)&sv)[i] = 0;
-    sv.best[0] = (uint32_t)(d[8] | d[9] << 8 | d[10] << 16 | (uint32_t)d[11] << 24);
-    sv.flags = d[2] & 2;
-    return true;
+    return h == (uint32_t)(d[4] | d[5] << 8 | d[6] << 16 | (uint32_t)d[7] << 24);
   }
   return false;
 }
-
-static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-static int b64v(uint8_t c) {
-  for (int i = 0; i < 64; i++)
-    if ((uint8_t)b64[i] == c) return i;
-  return c == '=' ? 0 : -1;
-}
-/* decodes n characters of base64 into out (cap bytes); the bytes, or -1 */
-static int32_t unb64(const uint8_t *in, uint32_t n, uint8_t *out, uint32_t cap) {
-  uint32_t o = 0;
-  if (n % 4) return -1;
-  for (uint32_t i = 0; i < n; i += 4) {
-    int v[4];
-    for (int k = 0; k < 4; k++)
-      if ((v[k] = b64v(in[i + k])) < 0) return -1;
-    uint32_t w = (uint32_t)(v[0] << 18 | v[1] << 12 | v[2] << 6 | v[3]);
-    int m = 3 - (in[i + 3] == '=') - (in[i + 2] == '=');
-    for (int k = 0; k < m; k++) {
-      if (o >= cap) return -1;
-      out[o++] = (uint8_t)(w >> (16 - 8 * k));
-    }
-  }
-  return (int32_t)o;
-}
-
-/* the line of a copy for SAVE_NAME: "#>doodlejump.sav:base64" (as it is) or "#=doodlejump.sav:size:base64" (packed) */
-static bool take_copy(const char *file) {
-  uint32_t n;
-  const uint8_t *c = plat_load(file, &n);
-  static uint8_t buf[sizeof(save_t) + 8], packed[NP_LZ_BOUND(sizeof(save_t)) + 8];
-  static const char name[] = SAVE_NAME ":";
-  if (!c) return false;
-  for (uint32_t i = 0; i + 2 + sizeof name < n; i++) {
-    if (c[i] != '#' || (c[i + 1] != '>' && c[i + 1] != '=') || (i && c[i - 1] != '\n' && c[i - 1] != 0)) continue;
-    uint32_t k = 0;
-    while (name[k] && c[i + 2 + k] == (uint8_t)name[k]) k++;
-    if (name[k]) continue;
-    const uint8_t *l = c + i + 2 + k;
-    uint32_t left = n - (uint32_t)(l - c), size = 0;
-    if (c[i + 1] == '=') { /* its size, then ':' */
-      while (left && *l >= '0' && *l <= '9' && size < 0x10000) size = size * 10 + (uint32_t)(*l++ - '0'), left--;
-      if (!left || *l != ':' || size > sizeof buf) return false;
-      l++, left--;
-    }
-    uint32_t m = 0;
-    while (m < left && l[m] != '\n' && l[m] != 0) m++;
-    int32_t got;
-    if (size) {
-      got = unb64(l, m, packed, sizeof packed);
-      if (got < 0 || np_lz_unpack(packed, (uint32_t)got, buf, sizeof buf) != (int32_t)size) return false;
-      got = (int32_t)size;
-    } else if ((got = unb64(l, m, buf, sizeof buf)) < 0) return false;
-    return take(buf, (uint32_t)got);
-  }
-  return false;
+/* ...into sv: version 2 as it is, version 1's best score and guide; false if neither */
+static bool take(const uint8_t *d, uint32_t n) {
+  if (!save_ok(d, n)) return false;
+  for (uint32_t i = 0; i < sizeof sv; i++) ((uint8_t *)&sv)[i] = 0;
+  if (n == sizeof sv) for (uint32_t i = 0; i < n; i++) ((uint8_t *)&sv)[i] = d[i];
+  else sv.best[0] = (uint32_t)(d[8] | d[9] << 8 | d[10] << 16 | (uint32_t)d[11] << 24), sv.flags = d[2] & 2;
+  return true;
 }
 
 static void load(void) {
-  uint32_t n;
-  const uint8_t *d = plat_load(SAVE_NAME, &n);
-  for (uint32_t i = 0; i < sizeof sv; i++) ((uint8_t *)&sv)[i] = 0;
-  if (d && take(d, n)) return;
-  if (take_copy(COPY_NAME) || take_copy(NUMPLAY_COPY)) return;
-  for (uint32_t i = 0; i < sizeof sv; i++) ((uint8_t *)&sv)[i] = 0;
+  static union {
+    save_t s;
+    uint8_t old[OLD_SIZE];
+  } in;
+  int32_t n = np_save_load(COPY_NAME, SAVE_NAME, &in, sizeof in, save_ok);
+  if (n < 0) n = np_save_read(NUMPLAY_COPY, SAVE_NAME, &in, sizeof in);
+  if (n < 0 || !take((const uint8_t *)&in, (uint32_t)n))
+    for (uint32_t i = 0; i < sizeof sv; i++) ((uint8_t *)&sv)[i] = 0;
 }
 
 static void save(void) {
-  static const char head[] = "#>" SAVE_NAME ":";
-  static uint8_t copy[1 + sizeof head + (sizeof(save_t) + 2) / 3 * 4 + 2];
   sv.magic = 'D', sv.version = VERSION, sv.w = W, sv.sum = save_sum(&sv);
-  plat_save(SAVE_NAME, &sv, sizeof sv);
-  uint8_t *p = copy;
-  const uint8_t *f = (const uint8_t *)&sv;
-  *p++ = 0; /* (a script's first byte: not imported) */
-  for (uint32_t i = 0; i < sizeof head - 1; i++) *p++ = (uint8_t)head[i];
-  for (uint32_t i = 0; i < sizeof sv; i += 3, p += 4) {
-    uint32_t left = sizeof sv - i;
-    uint32_t v = (uint32_t)f[i] << 16 | (left > 1 ? (uint32_t)f[i + 1] << 8 : 0) | (left > 2 ? f[i + 2] : 0);
-    p[0] = (uint8_t)b64[v >> 18 & 63], p[1] = (uint8_t)b64[v >> 12 & 63];
-    p[2] = left > 1 ? (uint8_t)b64[v >> 6 & 63] : '=', p[3] = left > 2 ? (uint8_t)b64[v & 63] : '=';
-  }
-  *p++ = '\n';
-  *p++ = 0; /* (a script's text ends with a zero) */
-  plat_save(COPY_NAME, copy, (uint32_t)(p - copy));
+  np_save_write(COPY_NAME, SAVE_NAME, &sv, sizeof sv);
 }
 
 /* a climb has ended: its score among the best, and the stats */

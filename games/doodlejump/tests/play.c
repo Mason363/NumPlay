@@ -5,12 +5,14 @@
  *                       alone carried past 100000 points 200 times, always with a way up that needs no bomb; a bot
  *                       climbs 300 times and must get past 12000 points in 100 of them; random keys for 300 climbs
  *                       and 40 sessions of the whole app break nothing; the title scores nothing; saves come back
- *                       (from the file, its copy in doodlejump_saves.py, and version 1's from NumPlay's copy)
+ *                       (a line of doodlejump_saves.py, an older version's file taken in, version 1's from NumPlay's
+ *                       copy)
  *   play shots DIR      the screens, as pictures (DIR/NAME.ppm)
  *   play film DIR N     N frames of the bot's climb in the app, a picture each (DIR/f_NNNN.ppm) */
 #define main dj_main
 #include "../src/main.c"
 #undef main
+#include "../../common/np_lz.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -44,7 +46,9 @@ static rec_t *find(const char *name) {
     if (disk[i].len && !strcmp(disk[i].name, name)) return &disk[i];
   return NULL;
 }
+static bool storage_full;
 bool plat_save(const char *name, const void *data, uint32_t len) {
+  if (storage_full) return false;
   rec_t *r = find(name);
   for (int i = 0; !r && i < 8; i++)
     if (!disk[i].len) r = &disk[i];
@@ -58,10 +62,15 @@ const uint8_t *plat_load(const char *name, uint32_t *len) {
   *len = r->len;
   return r->data;
 }
-static void forget(const char *name) {
+bool plat_remove(const char *name) {
   rec_t *r = find(name);
   if (r) r->len = 0;
+  return true;
 }
+#define forget plat_remove
+#define NP_SAVES_IMPL
+#define NP_SAVES_PLAT
+#include "../../common/np_saves.h"
 uint32_t plat_random(void) { return seed = seed * 1664525u + 1013904223u; }
 void plat_begin(void) {}
 int plat_end(void) { return 0; }
@@ -352,6 +361,7 @@ static void make_old(uint32_t best) { /* version 1: 'D', 1, flags, face, sum, be
   memcpy(old_save + 4, &h, 4);
 }
 static void b64_line(char *o, const char *tag, const uint8_t *d, uint32_t n) {
+  static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
   o += snprintf(o, 64, "%s", tag);
   for (uint32_t i = 0; i < n; i += 3, o += 4) {
     uint32_t left = n - i, v = (uint32_t)d[i] << 16 | (left > 1 ? d[i + 1] << 8 : 0) | (left > 2 ? d[i + 2] : 0);
@@ -367,29 +377,37 @@ static void saves(void) {
   script = s1;
   run(script_keys);
   uint32_t n;
-  const uint8_t *d = plat_load(SAVE_NAME, &n);
-  CHECK(d && n == sizeof(save_t) && d[0] == 'D' && d[1] == 2 && (d[2] & 3) == 3, "the climb not kept");
+  static save_t line;
+  const uint8_t *d = (const uint8_t *)&line;
+  CHECK(np_save_read(COPY_NAME, SAVE_NAME, &line, sizeof line) == sizeof line && d[0] == 'D' && d[1] == 2 &&
+            (d[2] & 3) == 3 && !find(SAVE_NAME), "the climb not kept in a line of doodlejump_saves.py");
   world_t kept = W;
   CHECK(kept.score > 40, "no height in the kept climb: %u", kept.score);
   const uint8_t *c = plat_load(COPY_NAME, &n);
-  CHECK(c && c[0] == 0 && c[n - 1] == 0 && n > sizeof(save_t), "no copy, or it doesn't end with a zero");
+  CHECK(c && c[0] == 0 && c[n - 1] == 0, "the script doesn't end with a zero");
   /* back paused on the same climb */
   static const uint32_t s2[][3] = {{1500, 1600, K_HOME}, {0, 0, 0}};
   script = s2;
   run(script_keys);
   CHECK(!memcmp(&W, &kept, sizeof W) && screen == SC_PAUSE, "the climb didn't come back as it was");
-  /* only the copy left (installed again): the same */
-  forget(SAVE_NAME);
+  /* an older version's file alone: read, then taken in */
+  forget(COPY_NAME);
+  plat_save(SAVE_NAME, &line, sizeof line);
   run(script_keys);
-  CHECK(!memcmp(&W, &kept, sizeof W), "the copy didn't bring the climb back");
-  /* damaged: the copy */
-  rec_t *r = find(SAVE_NAME);
-  r->data[100] ^= 4;
+  CHECK(!memcmp(&W, &kept, sizeof W) && !find(SAVE_NAME), "an older version's file didn't bring the climb back");
+  /* a damaged file of its own: the line read */
+  plat_save(SAVE_NAME, &line, sizeof line);
+  find(SAVE_NAME)->data[100] ^= 4;
   load();
-  CHECK(!memcmp(&sv.w, &kept, sizeof W), "a damaged save, and the copy not read");
+  CHECK(!memcmp(&sv.w, &kept, sizeof W), "a damaged file, and the line not read");
+  /* a full storage: what was there stays */
+  storage_full = true, sv.best[0] = 1, save(), storage_full = false;
+  load();
+  CHECK(!memcmp(&sv.w, &kept, sizeof W), "a full storage lost the line");
   /* both damaged: afresh */
-  r->data[100] ^= 4, r->data[120] ^= 1;
-  find(COPY_NAME)->data[60] ^= 1;
+  plat_save(SAVE_NAME, &line, sizeof line);
+  find(SAVE_NAME)->data[120] ^= 1;
+  CHECK(np_save_damage(COPY_NAME, SAVE_NAME), "no line to damage");
   load();
   CHECK(sv.best[0] == 0 && !(sv.flags & 1), "a damaged file should start afresh");
   /* version 1, inside NumPlay: its best and its guide */
@@ -567,9 +585,8 @@ int main(int argc, char **argv) {
   for (int g = 0; g < 40; g++) {
     memset(disk, 0, sizeof disk);
     run(fuzz_keys);
-    uint32_t n;
-    const uint8_t *d = plat_load(SAVE_NAME, &n);
-    CHECK(d && n == sizeof(save_t), "the app left no save");
+    static save_t s;
+    CHECK(np_save_read(COPY_NAME, SAVE_NAME, &s, sizeof s) == sizeof s, "the app left no save");
   }
   title_scores_nothing();
   saves();
