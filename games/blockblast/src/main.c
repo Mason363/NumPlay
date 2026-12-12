@@ -13,6 +13,7 @@
 #include "../../common/np_text.h"
 #ifdef __TICE__
 #include <string.h>
+#include <wchar.h>
 #endif
 
 #if NP_MODULE /* (np_file_read and np_file_write: NumPlay's, launcher/src/np.h) */
@@ -251,11 +252,28 @@ static void block(int x, int y, int s, int c) {
   const int a[] = {x, y, s, c};
   gfx_call(block_at, a, 4, x, y, s, s);
 }
+/* the pixels of a row from x0 to x1 (the columns drawn only) */
+static void seg(color_t *row, int x0, int x1, color_t c) {
+  x0 = x0 > gfx_x0 ? x0 : gfx_x0, x1 = x1 < gfx_x1 ? x1 : gfx_x1;
+  if (x1 - x0 == 1) row[x0] = c;
+  else if (x1 > x0) wmemset((wchar_t *)row + x0, (wchar_t)c, (size_t)(x1 - x0));
+}
 static void block_at(const int *a) {
   int x = a[0], y = a[1], s = a[2], c = a[3];
+  const color_t *k = shade[c];
+  /* a row at a time, what the fills below leave: a pixel takes the bevel it's in (the nearest edge, the bottom
+     over the top, the right over the left), the face inside */
+  int b = s > 14 ? 4 : 2, v1 = y + s < gfx_y1 ? s : gfx_y1 - y;
+  color_t *row = gfx_buf + (y > gfx_y0 ? y - gfx_y0 : 0) * SCREEN_W;
+  for (int v = y > gfx_y0 ? 0 : gfx_y0 - y; v < v1; v++, row += SCREEN_W) {
+    int d = v < s - 1 - v ? v : s - 1 - v, l = d < b ? d : b;
+    seg(row, x, x + l, k[2]);
+    seg(row, x + l, x + s - l, d >= b ? k[4] : v == s - 1 - d ? k[0] : k[3]);
+    seg(row, x + s - l, x + s, k[1]);
+  }
+}
 #else
 static void block(int x, int y, int s, int c) {
-#endif
   const color_t *k = shade[c];
   gfx_fill(x, y, s, s, k[4]);
   for (int i = 0, b = s > 14 ? 4 : 2; i < b; i++) {
@@ -266,6 +284,7 @@ static void block(int x, int y, int s, int c) {
     gfx_fill(x + s - 1 - i, y + i + 1, 1, e - 2, k[1]);
   }
 }
+#endif
 
 static void crown(int x, int y, int k, color_t c) {
   gfx_fill(x, y + 3 * k, 8 * k, 4 * k, c);
