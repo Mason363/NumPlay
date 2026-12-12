@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Plays Subway Surfers on a computer (tests/play.c, built with the sanitizers) and checks it:
 
-- a first start shows how to play, then the title; Home saves (subway.sav and its copy, subway_saves.py);
+- a first start shows how to play, then the title; Home saves (subway.sav, a line of subway_saves.py);
 - runs played by the bot on many seeds: no fault, the world keeps coming, the score and coins add up;
 - long runs where nothing hurts: minutes of track at full speed, tunnels, stations, every power-up; the runner never
   jumps through a low roof;
 - the shop: upgrades, items, characters and boards bought, coins taken, all kept;
-- the save comes back from its copy when the file is gone (as after installing apps);
+- an older version's file is taken into the script;
 - Save me: keys spent, the run goes on; pause and Quit game: the coins are kept.
 
 Usage: check.py build/play"""
@@ -16,6 +16,9 @@ import struct
 import subprocess
 import sys
 import tempfile
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))
+import np_saves  # noqa: E402
 
 PLAY = sys.argv[1] if len(sys.argv) > 1 else "build/play"
 # subway.sav: magic, size, then the progress (game.h)
@@ -40,8 +43,13 @@ def play(saves, *args):
     return stats
 
 
+def raw(saves):
+    assert not os.path.exists(os.path.join(saves, "subway.sav")), "subway.sav left"
+    return np_saves.lines(os.path.join(saves, "subway_saves.py"))["subway.sav"]
+
+
 def save(saves):
-    data = open(os.path.join(saves, "subway.sav"), "rb").read()
+    data = raw(saves)
     if len(data) != struct.calcsize(FMT):
         raise AssertionError(f"subway.sav is {len(data)} bytes")
     return dict(zip(FIELDS, struct.unpack(FMT, data)))
@@ -64,8 +72,8 @@ def first_start(d):
     play(d, "--frames", "200", "--keys", "30:ok,150:home")
     s = save(d)
     assert s["magic"] == 0x31425553 and s["help"] == 1, s
-    copy = open(os.path.join(d, "subway_saves.py"), "rb").read()
-    assert copy[0] == 0 and b"#>subway.sav:" in copy, copy[:80]
+    script = open(os.path.join(d, "subway_saves.py"), "rb").read()
+    assert script[0] == 0 and script[-1] == 0, script[:80]
     # the next start: no how to play, straight to the title (OK plays at once)
     st = play(d, "--frames", "400", "--keys", "30:ok,350:home")
     assert st["dist"] > 30, st
@@ -127,7 +135,9 @@ def copy_restore(d):
     play(d, "--frames", "500", "--keys", "30:ok,90:ok,450:home", "--bot", "100")
     before = save(d)
     assert before["runs"] == 1 and before["coins"] > 0, before
-    os.remove(os.path.join(d, "subway.sav"))
+    data = raw(d)
+    os.remove(os.path.join(d, "subway_saves.py"))
+    open(os.path.join(d, "subway.sav"), "wb").write(data)
     play(d, "--frames", "60")
     after = save(d)
     assert after == before, (before, after)
@@ -152,7 +162,7 @@ check("first start", first_start)
 check("bot runs", bot_runs)
 check("long runs", long_runs)
 check("shop", shop)
-check("save copy", copy_restore)
+check("an older version's file", copy_restore)
 check("save me", save_me)
 check("pause, quit game", pause_quit)
 sys.exit(1 if failed else 0)
