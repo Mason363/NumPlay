@@ -109,7 +109,7 @@ def load_table(part, code):
         return table
     for n, line in enumerate(open(p, encoding="utf-8"), 1):
         line = line.rstrip("\n")
-        if not line or line.startswith("#"):
+        if not line or line.startswith("#") and "\t" not in line:   # (a comment; "# Impostors<TAB>..." is a text)
             continue
         if "\t" not in line:
             raise SystemExit(f"{p}:{n}: no tab between the English and the translation")

@@ -6,6 +6,7 @@
 #include "game.h"
 #include "gfx.h"
 #include "world.h"
+#include "../../common/np_text.h"
 
 void hud_keys(const char *s);
 void art_player(int color, float x, float y, float scale, bool flip, int alpha);
@@ -24,28 +25,29 @@ const char *line_text(const Line *l, char *b, int n) {
   const char *a = l->a < MAXP ? COLOR_NAMES[g.p[l->a].color] : "";
   const char *r = l->b < N_ROOMS ? ROOM_NAMES[l->b] : "";
   switch (l->kind) {
-  case L_BODY_IN: snprintf(b, (size_t)n, "%s is dead. Body in %s", a, r); break;
-  case L_NEAR_BODY: snprintf(b, (size_t)n, "%s was near the body in %s", a, r); break;
-  case L_SAW_KILL: snprintf(b, (size_t)n, "I saw %s kill in %s!", a, r); break;
-  case L_SAW_VENT: snprintf(b, (size_t)n, "%s vented in %s!", a, r); break;
+  case L_BODY_IN: snprintf(b, (size_t)n, T("%s is dead. Body in %s"), a, r); break;
+  case L_NEAR_BODY: snprintf(b, (size_t)n, T("%s was near the body in %s"), a, r); break;
+  case L_SAW_KILL: snprintf(b, (size_t)n, T("I saw %s kill in %s!"), a, r); break;
+  case L_SAW_VENT: snprintf(b, (size_t)n, T("%s vented in %s!"), a, r); break;
   case L_WAS_IN:
-    if (l->a == R_HALLWAY) snprintf(b, (size_t)n, "I was doing tasks");
-    else snprintf(b, (size_t)n, "I was in %s doing tasks", l->a < N_ROOMS ? ROOM_NAMES[l->a] : "");
+    if (l->a == R_HALLWAY) snprintf(b, (size_t)n, T("I was doing tasks"));
+    else snprintf(b, (size_t)n, T("I was in %s doing tasks"), l->a < N_ROOMS ? ROOM_NAMES[l->a] : "");
     break;
   case L_WITH:
-    if (l->b == R_HALLWAY) snprintf(b, (size_t)n, "I was with %s", a);
-    else snprintf(b, (size_t)n, "I was with %s in %s", a, r);
+    if (l->b == R_HALLWAY) snprintf(b, (size_t)n, T("I was with %s"), a);
+    else snprintf(b, (size_t)n, T("I was with %s in %s"), a, r);
     break;
-  case L_SUS: snprintf(b, (size_t)n, "%s is sus", a); break;
-  case L_WHO: snprintf(b, (size_t)n, "Who?"); break;
-  case L_WHERE: snprintf(b, (size_t)n, "Where?"); break;
-  case L_SKIP: snprintf(b, (size_t)n, "Skip"); break;
-  case L_NOT_ME: snprintf(b, (size_t)n, "Not me"); break;
-  case L_SCANNED: snprintf(b, (size_t)n, "%s scanned, they're safe", a); break;
-  case L_BUTTON: snprintf(b, (size_t)n, "I called it. Anyone sus?"); break;
+  case L_SUS: snprintf(b, (size_t)n, T("%s is sus"), a); break;
+  case L_WHO: snprintf(b, (size_t)n, T("Who?")); break;
+  case L_WHERE: snprintf(b, (size_t)n, T("Where?")); break;
+  case L_SKIP: snprintf(b, (size_t)n, T("Skip")); break;
+  case L_NOT_ME: snprintf(b, (size_t)n, T("Not me")); break;
+  case L_SCANNED: snprintf(b, (size_t)n, T("%s scanned, they're safe"), a); break;
+  case L_BUTTON: snprintf(b, (size_t)n, T("I called it. Anyone sus?")); break;
   case L_SAW_WITH:
-    if (l->b == R_HALLWAY || g.reported == NONE) snprintf(b, (size_t)n, "%s was with %s", a, COLOR_NAMES[g.p[g.reported < MAXP ? g.reported : 0].color]);
-    else snprintf(b, (size_t)n, "%s was with %s in %s", a, COLOR_NAMES[g.p[g.reported].color], r);
+    if (l->b == R_HALLWAY || g.reported == NONE)
+      snprintf(b, (size_t)n, T("%s was with %s"), a, COLOR_NAMES[g.p[g.reported < MAXP ? g.reported : 0].color]);
+    else snprintf(b, (size_t)n, T("%s was with %s in %s"), a, COLOR_NAMES[g.p[g.reported].color], r);
     break;
   default: b[0] = 0;
   }
@@ -100,16 +102,16 @@ static const struct {
   uint8_t kind, who, room;
   const char *text;
 } QC[] = {
-    {L_SUS, 1, 0, "[player] is sus"},
-    {L_SAW_KILL, 1, 1, "I saw [player] kill in [room]!"},
-    {L_SAW_VENT, 1, 1, "[player] vented in [room]!"},
-    {L_WITH, 1, 1, "I was with [player] in [room]"},
-    {L_SCANNED, 1, 0, "[player] scanned, they're safe"},
-    {L_WAS_IN, 0, 1, "I was in [room] doing tasks"},
-    {L_WHERE, 0, 0, "Where?"},
-    {L_WHO, 0, 0, "Who?"},
-    {L_SKIP, 0, 0, "Skip"},
-    {L_NOT_ME, 0, 0, "Not me"},
+    {L_SUS, 1, 0, T("[player] is sus")},
+    {L_SAW_KILL, 1, 1, T("I saw [player] kill in [room]!")},
+    {L_SAW_VENT, 1, 1, T("[player] vented in [room]!")},
+    {L_WITH, 1, 1, T("I was with [player] in [room]")},
+    {L_SCANNED, 1, 0, T("[player] scanned, they're safe")},
+    {L_WAS_IN, 0, 1, T("I was in [room] doing tasks")},
+    {L_WHERE, 0, 0, T("Where?")},
+    {L_WHO, 0, 0, T("Who?")},
+    {L_SKIP, 0, 0, T("Skip")},
+    {L_NOT_ME, 0, 0, T("Not me")},
 };
 #define N_QC (int)(sizeof QC / sizeof QC[0])
 static uint8_t qc_step, qc_sel, qc_phrase, qc_who; /* step: 0 the chat, 1 the phrase, 2 the player, 3 the room */
@@ -231,9 +233,9 @@ void meeting_tick(uint32_t keys, uint32_t pressed) {
 }
 
 static const char *stage_text(char *b, int n) {
-  if (g.meet_stage == 0) snprintf(b, (size_t)n, "Voting Begins In: %ds", (int)ceilf(g.opt.discuss - g.meet_t));
-  else if (g.meet_stage == 1) snprintf(b, (size_t)n, "Voting Ends In: %ds", (int)ceilf(g.opt.vote * 5 - g.meet_t));
-  else snprintf(b, (size_t)n, "Proceeding In: %ds", (int)ceilf(5 - g.meet_t));
+  if (g.meet_stage == 0) snprintf(b, (size_t)n, T("Voting Begins In: %ds"), (int)ceilf(g.opt.discuss - g.meet_t));
+  else if (g.meet_stage == 1) snprintf(b, (size_t)n, T("Voting Ends In: %ds"), (int)ceilf(g.opt.vote * 5 - g.meet_t));
+  else snprintf(b, (size_t)n, T("Proceeding In: %ds"), (int)ceilf(5 - g.meet_t));
   return b;
 }
 
@@ -282,7 +284,7 @@ void meeting_draw(void) {
   if (g.line_shown && qc_step) {
     /* the quick chat: the phrases, the players or the rooms */
     gfx_fill(15, 20, 270, 187, rgb565(0x0E1A2B), 236);
-    if (qc_step == 1) gfx_text(FONT_BIG, 150, 36, "Quick Chat", 0xFFFF, 0x0000, 1, 1);
+    if (qc_step == 1) gfx_text(FONT_BIG, 150, 36, T("Quick Chat"), 0xFFFF, 0x0000, 1, 1);
     else gfx_text(FONT_MID, 150, 36, QC[qc_phrase].text, 0xFFFF, 0x0000, 1, 1);
     uint8_t who[MAXP];
     int n = qc_step == 1 ? N_QC : qc_step == 2 ? qc_players(who) : N_ROOMS, half = (n + 1) / 2;
@@ -297,21 +299,21 @@ void meeting_draw(void) {
       } else
         gfx_text(FONT_SMALL, x, y, ROOM_NAMES[k], c, 0x0000, 1, 0);
     }
-    hud_keys("arrows choose   OK say   Back back");
+    hud_keys(T("arrows choose   OK say   Back back"));
     return;
   }
   if (g.line_shown) {
     /* the chat: the last lines said */
     gfx_fill(15, 20, 270, 187, rgb565(0x0E1A2B), 236);
-    gfx_text(FONT_BIG, 150, 36, "Chat", 0xFFFF, 0x0000, 1, 1);
+    gfx_text(FONT_BIG, 150, 36, T("Chat"), 0xFFFF, 0x0000, 1, 1);
     int first = g.nlines > 10 ? g.nlines - 10 : 0;
     for (int k = first; k < g.nlines; k++) chat_line(&g.lines[k], 20, 56 + (k - first) * 15, 0xDEFB);
-    if (!g.nlines) gfx_text(FONT_MID, 150, 110, "Nobody has said anything yet", 0xBDF7, 0, 0, 1);
-    hud_keys(can_talk() ? "OK quick chat   toolbox or Back close" : "toolbox or Back close chat");
+    if (!g.nlines) gfx_text(FONT_MID, 150, 110, T("Nobody has said anything yet"), 0xBDF7, 0, 0, 1);
+    hud_keys(can_talk() ? T("OK quick chat   toolbox or Back close") : T("toolbox or Back close chat"));
     return;
   }
   if (can_vote)
-    hud_keys(confirm ? "OK vote   Back cancel" : "arrows choose   OK vote   toolbox chat");
+    hud_keys(confirm ? T("OK vote   Back cancel") : T("arrows choose   OK vote   toolbox chat"));
   else
-    hud_keys(g.meet_stage == 0 ? "discussion   toolbox chat" : "toolbox chat");
+    hud_keys(g.meet_stage == 0 ? T("discussion   toolbox chat") : T("toolbox chat"));
 }

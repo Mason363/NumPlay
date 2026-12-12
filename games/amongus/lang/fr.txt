@@ -1,0 +1,273 @@
+# Among Us in French: the 2021.3.31 game's own French where it has the text
+Red	Rouge
+Blue	Bleu
+Green	Vert
+Pink	Rose
+Orange	Orange
+Yellow	Jaune
+Black	Noir
+White	Blanc
+Purple	Violet
+Brown	Marron
+Cyan	Cyan
+Lime	Citron
+Swipe Card	Glisser carte
+Fix Wiring	Réparer câblage
+Clear Asteroids	Détruire astéroïdes
+Align Engine Output	Aligner moteur
+Submit Scan	Envoyer scan
+Inspect Sample	Examiner échantillon
+Fuel Engines	Faire le plein
+Start Reactor	Démarrer réacteur
+Empty Chute	Vider vide-ordures
+Empty Garbage	Sortir poubelles
+Upload Data	Transférer données
+Calibrate Distributor	Calibrer distributeur
+Chart Course	Tracer trajectoire
+Clean O2 Filter	Nettoyer filtre O2
+Unlock Manifolds	Débloquer claviatures
+Stabilize Steering	Stabiliser contrôles
+Prime Shields	Activer boucliers
+Divert Power to Shields	Dévier courant vers Boucliers
+Divert Power to Weapons	Dévier courant vers Armes
+Divert Power to Communications	Dévier courant vers Radio
+Divert Power to Upper Engine	Dévier courant vers Moteur supérieur
+Divert Power to O2	Dévier courant vers O2
+Divert Power to Navigation	Dévier courant vers Navigation
+Divert Power to Lower Engine	Dévier courant vers Moteur inférieur
+Divert Power to Security	Dévier courant vers Sécurité
+Download Data	Télécharger données
+Accept Diverted Power	Accepter courant dévié
+Who Is The Impostor?	Qui est l'imposteur ?
+No one was ejected. (Tie)	Personne n'a été éjecté. (Égalité)
+No one was ejected. (Skipped)	Personne n'a été éjecté. (Passe)
+%s was ejected.	%s a été éjecté(e).
+%s was The Impostor.	%s était l'imposteur.
+%s was not The Impostor.	%s n'était pas l'imposteur.
+%d Impostor remains.	Il reste %d imposteur.
+%d Impostors remain.	Il reste %d imposteurs.
+arrows move   hold OK on a leaf to grab it	flèches bouger   tiens OK sur une feuille pour la prendre
+drag it out to the left	tire-la vers la gauche
+arrows choose   OK press, from 1 to 10   Back close	flèches choisir   OK appuyer, de 1 à 10   Retour fermer
+arrows move the crosshair to the middle   Back close	flèches mettre le viseur au centre   Retour fermer
+arrows choose   OK prime a red one   Back close	flèches choisir   OK activer un rouge   Retour fermer
+Divert power to %s	Dévier courant vers %s
+hold up to push the lit slider   Back close	tiens haut pour pousser le curseur allumé   Retour fermer
+OK flip the switch   Back close	OK basculer l'interrupteur   Retour fermer
+Hold to stop meltdown	Maintenir pour stopper fusion
+Reactor stabilized	Réacteur stabilisé
+Waiting for second user	En attente du 2e utilisateur
+hold OK on the hand   Back close	tiens OK sur la main   Retour fermer
+left right choose   OK flip (or 1-5)   Back close	gauche droite choisir   OK basculer (ou 1-5)   Retour fermer
+left right turn the dial onto the signal   Back close	gauche droite caler le bouton sur le signal   Retour fermer
+BAD	ERREUR
+type the code with the digits   OK enter   Back close	tape le code avec les chiffres   OK valider   Retour fermer
+COMMS SABOTAGED	RADIO SABOTÉE
+Back close	Retour fermer
+EMERGENCY MEETINGS CANNOT	IMPOSSIBLE DE TENIR DES RÉUNIONS
+CREWMEMBER %s HAS	LE COÉQUIPIER %s A
+BE CALLED DURING CRISES	D'URGENCE PENDANT UNE CRISE
+EMERGENCY COOLDOWN: %ds	TEMPS MORT URGENCE : %ds
+%d EMERGENCY MEETINGS LEFT	%d RÉUNION(S) D'URGENCE
+OK press the button   Back close	OK appuyer sur le bouton   Retour fermer
+Hallway	Couloir
+Storage	Cargo
+Cafeteria	Cafétéria
+Reactor	Réacteur
+Upper Engine	Moteur supérieur
+Navigation	Navigation
+Admin	Admin
+Electrical	Électricité
+O2	O2
+Shields	Boucliers
+MedBay	Infirmerie
+Security	Sécurité
+Weapons	Armes
+Lower Engine	Moteur inférieur
+Communications	Radio
+Please swipe card	Glissez la carte
+Too fast. Try again.	Trop rapide. Réessayez.
+Too slow. Try again.	Trop lent. Réessayez.
+Accepted. Thank you.	Accepté. Merci.
+Bad read. Try again.	Illisible. Réessayez.
+Please insert card	Insérez la carte
+OK take the card out   Back close	OK sortir la carte   Retour fermer
+hold right to swipe   Back close	tiens droite pour glisser   Retour fermer
+up down choose a wire   OK pick it up   Back close	haut bas choisir un fil   OK le prendre   Retour fermer
+up down choose where   OK plug it in	haut bas choisir où   OK le brancher
+Destroyed: %d	Détruits : %d
+arrows aim   OK fire   Back close	flèches viser   OK tirer   Retour fermer
+up down move the slider to the middle   Back close	haut bas mettre le curseur au milieu   Retour fermer
+Waiting for %s...	En attente de %s...
+Scan complete	Scan effectué
+Scanning...	Scan en cours...
+stay still while the scan runs   Back close	ne bouge pas pendant le scan   Retour fermer
+Press to start	Appuyer pour lancer
+Adding reagent.	Ajout des réactifs.
+%ds remaining	%d s restantes
+Thank you!	Merci !
+Select anomaly.	Choisir anomalie.
+OK start   Back close	OK lancer   Retour fermer
+left right choose the odd one   OK select	gauche droite choisir l'intrus   OK valider
+Back close (it keeps going)	Retour fermer (ça continue)
+hold OK to fill   Back close	tiens OK pour remplir   Retour fermer
+repeat it: 7 8 9 / 4 5 6 / 1 2 3, or arrows and OK	répète-le : 7 8 9 / 4 5 6 / 1 2 3, ou flèches et OK
+watch the lights   Back close	regarde les lumières   Retour fermer
+hold down to pull the lever   Back close	tiens bas pour tirer le levier   Retour fermer
+My Tablet	Ma tablette
+Headquarters	QG
+Complete	Terminé
+Estimated Time: %ds	Temps estimé : %ds
+OK upload   Back close	OK transférer   Retour fermer
+OK download   Back close	OK télécharger   Retour fermer
+wait for the transfer	attends la fin du transfert
+Calibration failed	Échec du calibrage
+OK when the dial lines up with its contact   Back close	OK quand le cadran touche son contact   Retour fermer
+hold right to fly the course   Back close	tiens droite pour suivre la route   Retour fermer
+Comms	Radio
+Reactor Meltdown	Fusion du réacteur
+Oxygen	Oxygène
+Lights	Lampes
+Doors	Portes
+%s doors	Portes : %s
+Comms Sabotaged	Radio sabotée
+arrows choose   OK sabotage   toolbox or Back close	flèches choisir   OK saboter   outils ou Retour fermer
+toolbox or Back close	outils ou Retour fermer
+%s: %s %ds	%s : %s %d s
+%s: %s (%d/%d)	%s : %s (%d/%d)
+%s: %s	%s : %s
+Reactor Meltdown in %d (%d/2)	Fusion du réacteur dans %d (%d/2)
+Oxygen depleted in %d (%d/2)	Oxygène épuisé dans %d (%d/2)
+Fix Lights (%d%%)	Réparer lampes (%d %%)
+TOTAL TASKS COMPLETED	TÂCHES ACCOMPLIES
+Sabotage and kill everyone.	Sabotez et tuez tout le monde.
+Fake Tasks:	Tâches factices :
+You're dead, finish your tasks	Vous êtes mort, finissez vos tâches
+report	signaler
+vent	conduit
+admin	admin
+cameras	caméras
+use	utiliser
+sabotage	saboter
+arrows other vents   OK leave   toolbox sabotage   Back pause	flèches autres conduits   OK sortir   outils saboter   Retour pause
+OK %s   EXE kill   toolbox sabotage   Back pause	OK %s   EXE tuer   outils saboter   Retour pause
+arrows walk   OK %s   toolbox %s   Back pause	flèches marcher   OK %s   outils %s   Retour pause
+map	carte
+Bots	Bots
+Your Role	Ton rôle
+Your Color	Ta couleur
+# Impostors	Nbre d'imposteurs
+Confirm Ejects	Confirmer éjections
+# Emergency Meetings	Réunions d'urgence
+Anonymous Votes	Votes anonymes
+Emergency Cooldown	Temps mort Urgence
+Discussion Time	Temps de discussion
+Voting Time	Temps de vote
+Player Speed	Vitesse joueurs
+Crewmate Vision	Vision coéquipiers
+Impostor Vision	Vision imposteurs
+Kill Cooldown	Temps mort Frags
+Kill Distance	Distance frags
+Task Bar Updates	MàJ barre des tâches
+Visual Tasks	Tâches visuelles
+# Common Tasks	Tâches communes
+# Long Tasks	Tâches longues
+# Short Tasks	Tâches courtes
+Random	Aléatoire
+Crewmate	Coéquipier
+Impostor	Imposteur
+On	Oui
+Off	Non
+Short	Court
+Medium	Moyen
+Long	Long
+Always	Toujours
+Meetings	Réunions
+Never	Jamais
+Game Settings	Réglages de la partie
+Map: The Skeld	Carte : The Skeld
+Start	Démarrer
+up down choose   left right change   Back title	haut bas choisir   gauche droite changer   Retour titre
+OK start   up down settings   Back title	OK démarrer   haut bas réglages   Retour titre
+Play	Jouer
+How to Play	Comment jouer
+up down choose   OK go   Back quit	haut bas choisir   OK valider   Retour quitter
+Crewmates	Coéquipiers
+Do your tasks around the ship.	Fais tes tâches dans le vaisseau.
+Find the Impostor and vote them out.	Trouve l'imposteur et vote contre lui.
+The task bar fills as tasks get done.	Chaque tâche faite remplit la barre.
+Report a body or press the button to meet.	Signale un cadavre ou appelle une réunion.
+Impostors	Imposteurs
+Kill the crewmates, one at a time.	Tue les coéquipiers, un par un.
+Sabotage the ship and use the vents.	Sabote le vaisseau, prends les conduits.
+Fake tasks and don't get caught.	Simule des tâches sans te faire prendre.
+Win when the crew is as few as you.	Gagne à nombre égal avec l'équipage.
+Arrows	Flèches
+walk	marcher
+use, report, vent	utiliser, signaler, conduit
+kill	tuer
+Toolbox	Outils
+map, sabotage, chat	carte, saboter, chat
+Back	Retour
+pause	pause
+Home	Accueil
+save and quit	sauver et quitter
+Keys	Touches
+OK next   left back a page   Back close	OK suivant   gauche page d'avant   Retour fermer
+OK done   left back a page   Back close	OK fini   gauche page d'avant   Retour fermer
+Quit the game?	Quitter la partie ?
+No	Non
+Yes	Oui
+left right choose   OK confirm   Back no	gauche droite choisir   OK confirmer   Retour non
+Paused	Pause
+Resume	Reprendre
+Quit game	Quitter
+up down choose   OK go   Back resume   Home save and quit	haut bas choisir   OK valider   Retour jouer   Accueil sauver, quitter
+ among us	 parmi nous
+There is 	Il y a 
+There are 	Il y a 
+%d Impostor	%d imposteur
+%d Impostors	%d imposteurs
+Victory	Victoire
+Defeat	Défaite
+Crewmates voted out the Impostors	L'équipage a éjecté les imposteurs
+Crewmates finished their tasks	L'équipage a fini ses tâches
+Impostors killed the crew	Les imposteurs ont tué l'équipage
+Impostors sabotaged the ship	Les imposteurs ont saboté le vaisseau
+OK play again   Back title	OK rejouer   Retour titre
+%s is dead. Body in %s	%s est mort. Corps : %s
+%s was near the body in %s	%s était près du corps (%s)
+I saw %s kill in %s!	J'ai vu %s tuer (%s) !
+%s vented in %s!	%s a pris un conduit (%s) !
+I was doing tasks	Je faisais mes tâches
+I was in %s doing tasks	Je faisais mes tâches (%s)
+I was with %s	J'étais avec %s
+I was with %s in %s	J'étais avec %s (%s)
+%s is sus	%s est suspect
+Who?	Qui ?
+Where?	Où ?
+Skip	Passer
+Not me	Pas moi
+%s scanned, they're safe	%s a fait le scan, il est clean
+I called it. Anyone sus?	J'ai appelé. Un suspect ?
+%s was with %s	%s était avec %s
+%s was with %s in %s	%s était avec %s (%s)
+[player] is sus	[joueur] est suspect
+I saw [player] kill in [room]!	J'ai vu [joueur] tuer ([salle]) !
+[player] vented in [room]!	[joueur] a pris un conduit ([salle]) !
+I was with [player] in [room]	J'étais avec [joueur] ([salle])
+[player] scanned, they're safe	[joueur] a fait le scan, il est clean
+I was in [room] doing tasks	Je faisais mes tâches ([salle])
+Voting Begins In: %ds	Début des votes dans : %d s
+Voting Ends In: %ds	Fin des votes dans : %d s
+Proceeding In: %ds	Procédure dans : %d s
+Quick Chat	Chat rapide
+arrows choose   OK say   Back back	flèches choisir   OK dire   Retour retour
+Chat	Chat
+Nobody has said anything yet	Personne n'a encore rien dit
+OK quick chat   toolbox or Back close	OK chat rapide   outils ou Retour fermer
+toolbox or Back close chat	outils ou Retour fermer le chat
+OK vote   Back cancel	OK voter   Retour annuler
+arrows choose   OK vote   toolbox chat	flèches choisir   OK voter   outils chat
+discussion   toolbox chat	discussion   outils chat
+toolbox chat	outils chat

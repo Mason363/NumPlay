@@ -3,10 +3,11 @@
 #include <string.h>
 #include "ship.h"
 #include "world.h"
+#include "../../common/np_text.h"
 
-const char *const ROOM_NAMES[N_ROOMS] = {"Hallway",   "Storage", "Cafeteria", "Reactor",  "Upper Engine",
-                                         "Navigation", "Admin",  "Electrical", "O2",      "Shields",
-                                         "MedBay",    "Security", "Weapons",  "Lower Engine", "Communications"};
+const char *const ROOM_NAMES[N_ROOMS] = {T("Hallway"),   T("Storage"), T("Cafeteria"), T("Reactor"),  T("Upper Engine"),
+                                         T("Navigation"), T("Admin"),  T("Electrical"), T("O2"),   T("Shields"),
+                                         T("MedBay"),    T("Security"), T("Weapons"),  T("Lower Engine"), T("Communications")};
 
 /* segments already looked at in this query (a query number per segment) */
 static uint16_t stamp_w[N_WALL], stamp_s[N_SHADOW];

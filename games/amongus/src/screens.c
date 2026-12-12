@@ -5,6 +5,7 @@
 #include <string.h>
 #include "game.h"
 #include "gfx.h"
+#include "../../common/np_text.h"
 #include "plat.h"
 #include "view.h"
 #include "world.h"
@@ -36,21 +37,23 @@ enum {
   N_OPT
 };
 static const char *const OPT_NAMES[N_OPT] = {
-    "Bots",          "Your Role",       "Your Color",       "# Impostors",     "Confirm Ejects",
-    "# Emergency Meetings", "Anonymous Votes", "Emergency Cooldown", "Discussion Time", "Voting Time",
-    "Player Speed",  "Crewmate Vision", "Impostor Vision",  "Kill Cooldown",   "Kill Distance",
-    "Task Bar Updates", "Visual Tasks", "# Common Tasks",  "# Long Tasks",    "# Short Tasks"};
+    T("Bots"),          T("Your Role"),       T("Your Color"),       T("# Impostors"),     T("Confirm Ejects"),
+    T("# Emergency Meetings"), T("Anonymous Votes"), T("Emergency Cooldown"), T("Discussion Time"), T("Voting Time"),
+    T("Player Speed"),  T("Crewmate Vision"), T("Impostor Vision"),  T("Kill Cooldown"),   T("Kill Distance"),
+    T("Task Bar Updates"), T("Visual Tasks"), T("# Common Tasks"),  T("# Long Tasks"),    T("# Short Tasks")};
 
 static void opt_value(int k, char *b, int n) {
   const Options *o = &g.opt;
   switch (k) {
   case OPT_BOTS: snprintf(b, (size_t)n, "%d", o->bots); break;
-  case OPT_ROLE: snprintf(b, (size_t)n, "%s", o->role == 0 ? "Random" : o->role == 1 ? "Crewmate" : "Impostor"); break;
+  case OPT_ROLE:
+    snprintf(b, (size_t)n, "%s", o->role == 0 ? T("Random") : o->role == 1 ? T("Crewmate") : T("Impostor"));
+    break;
   case OPT_COLOR: snprintf(b, (size_t)n, "%s", COLOR_NAMES[o->color]); break;
   case OPT_IMPS: snprintf(b, (size_t)n, "%d", o->impostors); break;
-  case OPT_CONFIRM: snprintf(b, (size_t)n, "%s", o->confirm ? "On" : "Off"); break;
+  case OPT_CONFIRM: snprintf(b, (size_t)n, "%s", o->confirm ? T("On") : T("Off")); break;
   case OPT_MEETINGS: snprintf(b, (size_t)n, "%d", o->meetings); break;
-  case OPT_ANON: snprintf(b, (size_t)n, "%s", o->anon ? "On" : "Off"); break;
+  case OPT_ANON: snprintf(b, (size_t)n, "%s", o->anon ? T("On") : T("Off")); break;
   case OPT_MEETCD: snprintf(b, (size_t)n, "%ds", o->meet_cd); break;
   case OPT_DISCUSS: snprintf(b, (size_t)n, "%ds", o->discuss); break;
   case OPT_VOTE: snprintf(b, (size_t)n, "%ds", o->vote * 5); break;
@@ -58,11 +61,13 @@ static void opt_value(int k, char *b, int n) {
   case OPT_CREWV: snprintf(b, (size_t)n, "%d.%02dx", o->crew_vision / 4, o->crew_vision % 4 * 25); break;
   case OPT_IMPV: snprintf(b, (size_t)n, "%d.%02dx", o->imp_vision / 4, o->imp_vision % 4 * 25); break;
   case OPT_KILLCD: snprintf(b, (size_t)n, o->kill_cd & 1 ? "%d.5s" : "%ds", o->kill_cd / 2); break;
-  case OPT_KILLD: snprintf(b, (size_t)n, "%s", o->kill_dist == 0 ? "Short" : o->kill_dist == 1 ? "Medium" : "Long"); break;
-  case OPT_TASKBAR:
-    snprintf(b, (size_t)n, "%s", o->taskbar == 0 ? "Always" : o->taskbar == 1 ? "Meetings" : "Never");
+  case OPT_KILLD:
+    snprintf(b, (size_t)n, "%s", o->kill_dist == 0 ? T("Short") : o->kill_dist == 1 ? T("Medium") : T("Long"));
     break;
-  case OPT_VISUAL: snprintf(b, (size_t)n, "%s", o->visual ? "On" : "Off"); break;
+  case OPT_TASKBAR:
+    snprintf(b, (size_t)n, "%s", o->taskbar == 0 ? T("Always") : o->taskbar == 1 ? T("Meetings") : T("Never"));
+    break;
+  case OPT_VISUAL: snprintf(b, (size_t)n, "%s", o->visual ? T("On") : T("Off")); break;
   case OPT_COMMON: snprintf(b, (size_t)n, "%d", o->common); break;
   case OPT_LONG: snprintf(b, (size_t)n, "%d", o->longt); break;
   case OPT_SHORT: snprintf(b, (size_t)n, "%d", o->shortt); break;
@@ -127,8 +132,8 @@ static void lobby_draw(void) {
   art_stars(g.screen_t, 0.3f);
   gfx_fill(30, 8, 260, 216, rgb565(0x0E1A2B), 230);
   gfx_rect(30, 8, 260, 216, 2, rgb565(0x9AB3C9));
-  gfx_text(FONT_BIG, 160, 28, "Game Settings", WHITE, 0, 0, 1);
-  gfx_text(FONT_SMALL, 160, 41, "Map: The Skeld", rgb565(0x9AB3C9), 0, 0, 1);
+  gfx_text(FONT_BIG, 160, 28, T("Game Settings"), WHITE, 0, 0, 1);
+  gfx_text(FONT_SMALL, 160, 41, T("Map: The Skeld"), rgb565(0x9AB3C9), 0, 0, 1);
   char b[24];
   for (int r = 0; r < 9; r++) {
     int k = lobby_top + r;
@@ -137,7 +142,7 @@ static void lobby_draw(void) {
       bool s = g.sel == N_OPT;
       gfx_fill(110, y + 1, 100, 15, s ? rgb565(0x44D844) : rgb565(0x23452A), 256);
       gfx_rect(110, y + 1, 100, 15, 1, WHITE);
-      gfx_text(FONT_MID, 160, y + 13, "Start", WHITE, 0, 0, 1);
+      gfx_text(FONT_MID, 160, y + 13, T("Start"), WHITE, 0, 0, 1);
       break;
     }
     bool s = g.sel == k;
@@ -151,7 +156,8 @@ static void lobby_draw(void) {
       gfx_text(FONT_MID, 284, y + 13, ">", 0xFFE0, 0, 0, 1);
     }
   }
-  hud_keys(g.sel < N_OPT ? "up down choose   left right change   Back title" : "OK start   up down settings   Back title");
+  hud_keys(g.sel < N_OPT ? T("up down choose   left right change   Back title")
+                         : T("OK start   up down settings   Back title"));
 }
 
 /* ---- the title (MainMenu) ---- */
@@ -176,21 +182,22 @@ static void menu_button(int y, const char *s, bool on) {
 
 static void title_draw(void) {
   art_title();
-  menu_button(150, "Play", g.sel == 0);
-  menu_button(178, "How to Play", g.sel == 1);
-  hud_keys("up down choose   OK go   Back quit");
+  menu_button(150, T("Play"), g.sel == 0);
+  menu_button(178, T("How to Play"), g.sel == 1);
+  hud_keys(T("up down choose   OK go   Back quit"));
 }
 
 /* ---- How to Play ---- */
 
 static const char *const HOWTO[2][5] = {
-    {"Crewmates", "Do your tasks around the ship.", "Find the Impostor and vote them out.",
-     "The task bar fills as tasks get done.", "Report a body or press the button to meet."},
-    {"Impostors", "Kill the crewmates, one at a time.", "Sabotage the ship and use the vents.",
-     "Fake tasks and don't get caught.", "Win when the crew is as few as you."},
+    {T("Crewmates"), T("Do your tasks around the ship."), T("Find the Impostor and vote them out."),
+     T("The task bar fills as tasks get done."), T("Report a body or press the button to meet.")},
+    {T("Impostors"), T("Kill the crewmates, one at a time."), T("Sabotage the ship and use the vents."),
+     T("Fake tasks and don't get caught."), T("Win when the crew is as few as you.")},
 };
-static const char *const KEYS[][2] = {{"Arrows", "walk"},     {"OK", "use, report, vent"}, {"EXE", "kill"},
-                                      {"Toolbox", "map, sabotage, chat"}, {"Back", "pause"}, {"Home", "save and quit"}};
+static const char *const KEYS[][2] = {{T("Arrows"), T("walk")},     {"OK", T("use, report, vent")},
+                                      {"EXE", T("kill")},           {T("Toolbox"), T("map, sabotage, chat")},
+                                      {T("Back"), T("pause")},      {T("Home"), T("save and quit")}};
 static void howto_tick(uint32_t pressed) {
   bool out = false;
   if (pressed & (K_RIGHT | K_OK | K_EXE)) {
@@ -220,7 +227,7 @@ static void howto_draw(void) {
     for (int k = 0; k < 3; k++) gfx_spr(pic(B[g.sel][k]), 140 + 44 * k, 82, false, NULL, 256);
     for (int k = 1; k < 5; k++) gfx_text(FONT_MID, 160, 104 + 21 * k, p[k], WHITE, 0, 0, 1);
   } else {
-    gfx_text(FONT_HUGE, 160, 46, "Keys", WHITE, 0, 0, 1);
+    gfx_text(FONT_HUGE, 160, 46, T("Keys"), WHITE, 0, 0, 1);
     for (int k = 0; k < 6; k++) {
       gfx_text(FONT_MID, 150, 76 + 20 * k, KEYS[k][0], 0xFFE0, 0, 0, 2);
       gfx_text(FONT_MID, 162, 76 + 20 * k, KEYS[k][1], WHITE, 0, 0, 0);
@@ -229,7 +236,7 @@ static void howto_draw(void) {
   char b[16];
   snprintf(b, sizeof b, "%d/3", g.sel + 1);
   gfx_text(FONT_SMALL, 160, 208, b, rgb565(0x9AB3C9), 0, 0, 1);
-  hud_keys(g.sel < 2 ? "OK next   left back a page   Back close" : "OK done   left back a page   Back close");
+  hud_keys(g.sel < 2 ? T("OK next   left back a page   Back close") : T("OK done   left back a page   Back close"));
 }
 
 /* ---- pause ---- */
@@ -267,21 +274,21 @@ static void pause_draw(void) {
   if (g.sel >= 10) {
     gfx_fill(60, 80, 200, 80, rgb565(0x0E1A2B), 240);
     gfx_rect(60, 80, 200, 80, 2, WHITE);
-    gfx_text(FONT_BIG, 160, 108, "Quit the game?", WHITE, 0, 0, 1);
+    gfx_text(FONT_BIG, 160, 108, T("Quit the game?"), WHITE, 0, 0, 1);
     for (int k = 0; k < 2; k++) {
       bool on = g.sel == 10 + k;
       gfx_fill(80 + k * 90, 122, 70, 22, on ? WHITE : 0x0000, on ? 256 : 150);
       gfx_rect(80 + k * 90, 122, 70, 22, 2, WHITE);
-      gfx_text(FONT_BIG, 115 + k * 90, 138, k ? "No" : "Yes", on ? 0x0000 : WHITE, 0, 0, 1);
+      gfx_text(FONT_BIG, 115 + k * 90, 138, k ? T("No") : T("Yes"), on ? 0x0000 : WHITE, 0, 0, 1);
     }
-    hud_keys("left right choose   OK confirm   Back no");
+    hud_keys(T("left right choose   OK confirm   Back no"));
     return;
   }
-  gfx_text(FONT_HUGE, 160, 70, "Paused", WHITE, 0x0000, 1, 1);
-  menu_button(92, "Resume", g.sel == 0);
-  menu_button(120, "How to Play", g.sel == 1);
-  menu_button(148, "Quit game", g.sel == 2);
-  hud_keys("up down choose   OK go   Back resume   Home save and quit");
+  gfx_text(FONT_HUGE, 160, 70, T("Paused"), WHITE, 0x0000, 1, 1);
+  menu_button(92, T("Resume"), g.sel == 0);
+  menu_button(120, T("How to Play"), g.sel == 1);
+  menu_button(148, T("Quit game"), g.sel == 2);
+  hud_keys(T("up down choose   OK go   Back resume   Home save and quit"));
 }
 
 /* ---- the round's own screens ---- */
@@ -303,16 +310,16 @@ static void intro_draw(void) {
     if (i != g.me && (!M->imp || g.p[i].imp)) who[n++] = (uint8_t)i;
   art_lineup(who, n, t - 1.6f);
   if (M->imp) {
-    gfx_text(FONT_HUGE, 160, 52, "Impostor", IMP_RED, 0x0000, 2, 1);
+    gfx_text(FONT_HUGE, 160, 52, T("Impostor"), IMP_RED, 0x0000, 2, 1);
   } else {
-    gfx_text(FONT_HUGE, 160, 52, "Crewmate", CREW_BLUE, 0x0000, 2, 1);
+    gfx_text(FONT_HUGE, 160, 52, T("Crewmate"), CREW_BLUE, 0x0000, 2, 1);
     int k = 0;
     for (int i = 0; i < g.nplayers; i++) k += g.p[i].imp;
     /* "There is 1 Impostor among us", the Impostors in red */
-    char a[16], b[16];
-    const char *c = " among us";
-    snprintf(a, sizeof a, "There %s ", k == 1 ? "is" : "are");
-    snprintf(b, sizeof b, "%d Impostor%s", k, k == 1 ? "" : "s");
+    char a[32], b[32];
+    const char *c = T(" among us");
+    snprintf(a, sizeof a, "%s", k == 1 ? T("There is ") : T("There are "));
+    snprintf(b, sizeof b, k == 1 ? T("%d Impostor") : T("%d Impostors"), k);
     int wa = gfx_text_width(FONT_MID, a), wb = gfx_text_width(FONT_MID, b), wc = gfx_text_width(FONT_MID, c);
     int x = 160 - (wa + wb + wc) / 2;
     gfx_text(FONT_MID, x, 74, a, WHITE, 0x0000, 1, 0);
@@ -331,12 +338,13 @@ static void end_draw(void) {
     if ((g.p[i].imp != 0) == (g.winner == 1)) who[n++] = (uint8_t)i;
   art_lineup(who, n, g.screen_t);
   /* (Victory in the winners' colour: blue for the crew, red for the Impostors) */
-  gfx_text(FONT_HUGE, 160, 52, won ? "Victory" : "Defeat", won && g.winner == 0 ? CREW_BLUE : IMP_RED, 0x0000, 2, 1);
-  static const char *const WHY[2][4] = {{"Crewmates voted out the Impostors", "", "Crewmates finished their tasks", ""},
-                                         {"", "Impostors killed the crew", "", "Impostors sabotaged the ship"}};
+  gfx_text(FONT_HUGE, 160, 52, won ? T("Victory") : T("Defeat"), won && g.winner == 0 ? CREW_BLUE : IMP_RED, 0x0000, 2, 1);
+  static const char *const WHY[2][4] = {
+      {T("Crewmates voted out the Impostors"), "", T("Crewmates finished their tasks"), ""},
+      {"", T("Impostors killed the crew"), "", T("Impostors sabotaged the ship")}};
   const char *why = WHY[g.winner & 1][g.end_reason & 3];
   if (*why) gfx_text(FONT_MID, 160, 74, why, WHITE, 0x0000, 1, 1);
-  if (g.screen_t > 2) hud_keys("OK play again   Back title");
+  if (g.screen_t > 2) hud_keys(T("OK play again   Back title"));
 }
 
 /* ---- the turn and the drawing ---- */

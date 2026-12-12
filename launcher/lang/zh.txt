@@ -226,3 +226,6 @@ Five Nights at Freddy's	Five Nights at Freddy's
 Survive five nights	熬过五个夜晚
 FNAF World	FNAF World
 Battle through the world	一路战斗，穿越世界
+Among Us	Among Us
+Find the Impostor, or be one	找出内鬼，或成为内鬼
+Based on Among Us by Innersloth	改编自 Innersloth 的 Among Us

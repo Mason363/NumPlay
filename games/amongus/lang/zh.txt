@@ -1,0 +1,273 @@
+# Among Us in Chinese
+Red	红色
+Blue	蓝色
+Green	绿色
+Pink	粉色
+Orange	橙色
+Yellow	黄色
+Black	黑色
+White	白色
+Purple	紫色
+Brown	棕色
+Cyan	青色
+Lime	黄绿色
+Swipe Card	刷卡
+Fix Wiring	修理线路
+Clear Asteroids	清除小行星
+Align Engine Output	校准引擎输出
+Submit Scan	提交扫描
+Inspect Sample	检查样本
+Fuel Engines	给引擎加油
+Start Reactor	启动反应堆
+Empty Chute	清空滑槽
+Empty Garbage	清空垃圾
+Upload Data	上传数据
+Calibrate Distributor	校准分配器
+Chart Course	规划航线
+Clean O2 Filter	清洁氧气过滤器
+Unlock Manifolds	解锁歧管
+Stabilize Steering	稳定航向
+Prime Shields	启动护盾
+Divert Power to Shields	转移电力至护盾室
+Divert Power to Weapons	转移电力至武器室
+Divert Power to Communications	转移电力至通讯室
+Divert Power to Upper Engine	转移电力至上引擎
+Divert Power to O2	转移电力至氧气室
+Divert Power to Navigation	转移电力至导航室
+Divert Power to Lower Engine	转移电力至下引擎
+Divert Power to Security	转移电力至监控室
+Download Data	下载数据
+Accept Diverted Power	接收转移的电力
+Who Is The Impostor?	谁是内鬼？
+No one was ejected. (Tie)	无人被驱逐。（平票）
+No one was ejected. (Skipped)	无人被驱逐。（跳过）
+%s was ejected.	%s被驱逐了。
+%s was The Impostor.	%s是内鬼。
+%s was not The Impostor.	%s不是内鬼。
+%d Impostor remains.	还剩%d名内鬼。
+%d Impostors remain.	还剩%d名内鬼。
+arrows move   hold OK on a leaf to grab it	方向键 移动   在叶子上按住 OK 抓住它
+drag it out to the left	把它拖到左边
+arrows choose   OK press, from 1 to 10   Back close	方向键 选择   OK 按下，从 1 到 10   返回 关闭
+arrows move the crosshair to the middle   Back close	方向键 把准星移到中间   返回 关闭
+arrows choose   OK prime a red one   Back close	方向键 选择   OK 启动红色的   返回 关闭
+Divert power to %s	转移电力至%s
+hold up to push the lit slider   Back close	按住上 推动亮起的推杆   返回 关闭
+OK flip the switch   Back close	OK 拨动开关   返回 关闭
+Hold to stop meltdown	按住以阻止熔毁
+Reactor stabilized	反应堆已稳定
+Waiting for second user	等待第二位玩家
+hold OK on the hand   Back close	在手上按住 OK   返回 关闭
+left right choose   OK flip (or 1-5)   Back close	左右 选择   OK 拨动（或 1-5）   返回 关闭
+left right turn the dial onto the signal   Back close	左右 把旋钮转到信号上   返回 关闭
+BAD	错误
+type the code with the digits   OK enter   Back close	用数字键输入密码   OK 确认   返回 关闭
+COMMS SABOTAGED	通讯被破坏
+Back close	返回 关闭
+EMERGENCY MEETINGS CANNOT	危机期间
+CREWMEMBER %s HAS	船员%s还有
+BE CALLED DURING CRISES	无法召开紧急会议
+EMERGENCY COOLDOWN: %ds	紧急会议冷却：%d秒
+%d EMERGENCY MEETINGS LEFT	%d次紧急会议
+OK press the button   Back close	OK 按下按钮   返回 关闭
+Hallway	走廊
+Storage	储藏室
+Cafeteria	餐厅
+Reactor	反应堆
+Upper Engine	上引擎
+Navigation	导航室
+Admin	管理室
+Electrical	电力室
+O2	氧气室
+Shields	护盾室
+MedBay	医疗室
+Security	监控室
+Weapons	武器室
+Lower Engine	下引擎
+Communications	通讯室
+Please swipe card	请刷卡
+Too fast. Try again.	太快了，请重试。
+Too slow. Try again.	太慢了，请重试。
+Accepted. Thank you.	已接受，谢谢。
+Bad read. Try again.	读卡失败，请重试。
+Please insert card	请插入卡片
+OK take the card out   Back close	OK 取出卡片   返回 关闭
+hold right to swipe   Back close	按住右 刷卡   返回 关闭
+up down choose a wire   OK pick it up   Back close	上下 选择电线   OK 拿起   返回 关闭
+up down choose where   OK plug it in	上下 选择位置   OK 插上
+Destroyed: %d	已摧毁：%d
+arrows aim   OK fire   Back close	方向键 瞄准   OK 开火   返回 关闭
+up down move the slider to the middle   Back close	上下 把滑块移到中间   返回 关闭
+Waiting for %s...	等待%s……
+Scan complete	扫描完成
+Scanning...	扫描中……
+stay still while the scan runs   Back close	扫描时保持不动   返回 关闭
+Press to start	按下开始
+Adding reagent.	正在添加试剂。
+%ds remaining	剩余%d秒
+Thank you!	谢谢！
+Select anomaly.	选出异常样本。
+OK start   Back close	OK 开始   返回 关闭
+left right choose the odd one   OK select	左右 选出异常的   OK 确定
+Back close (it keeps going)	返回 关闭（会继续进行）
+hold OK to fill   Back close	按住 OK 加油   返回 关闭
+repeat it: 7 8 9 / 4 5 6 / 1 2 3, or arrows and OK	照着按：7 8 9 / 4 5 6 / 1 2 3，或方向键和 OK
+watch the lights   Back close	看好灯光   返回 关闭
+hold down to pull the lever   Back close	按住下 拉下拉杆   返回 关闭
+My Tablet	我的平板
+Headquarters	总部
+Complete	完成
+Estimated Time: %ds	预计时间：%d秒
+OK upload   Back close	OK 上传   返回 关闭
+OK download   Back close	OK 下载   返回 关闭
+wait for the transfer	等待传输完成
+Calibration failed	校准失败
+OK when the dial lines up with its contact   Back close	指针对准触点时按 OK   返回 关闭
+hold right to fly the course   Back close	按住右 沿航线飞行   返回 关闭
+Comms	通讯室
+Reactor Meltdown	反应堆熔毁
+Oxygen	氧气
+Lights	灯光
+Doors	门
+%s doors	%s的门
+Comms Sabotaged	通讯被破坏
+arrows choose   OK sabotage   toolbox or Back close	方向键 选择   OK 破坏   工具箱或返回 关闭
+toolbox or Back close	工具箱或返回 关闭
+%s: %s %ds	%s：%s %d秒
+%s: %s (%d/%d)	%s：%s（%d/%d）
+%s: %s	%s：%s
+Reactor Meltdown in %d (%d/2)	反应堆将在%d秒后熔毁（%d/2）
+Oxygen depleted in %d (%d/2)	氧气将在%d秒后耗尽（%d/2）
+Fix Lights (%d%%)	修复灯光（%d%%）
+TOTAL TASKS COMPLETED	任务总进度
+Sabotage and kill everyone.	破坏并杀死所有人。
+Fake Tasks:	假任务：
+You're dead, finish your tasks	你死了，完成你的任务
+report	报告
+vent	管道
+admin	管理地图
+cameras	监控
+use	使用
+sabotage	破坏
+arrows other vents   OK leave   toolbox sabotage   Back pause	方向键 其他管道   OK 离开   工具箱 破坏   返回 暂停
+OK %s   EXE kill   toolbox sabotage   Back pause	OK %s   EXE 击杀   工具箱 破坏   返回 暂停
+arrows walk   OK %s   toolbox %s   Back pause	方向键 行走   OK %s   工具箱 %s   返回 暂停
+map	地图
+Bots	机器人
+Your Role	你的角色
+Your Color	你的颜色
+# Impostors	内鬼数量
+Confirm Ejects	确认驱逐
+# Emergency Meetings	紧急会议次数
+Anonymous Votes	匿名投票
+Emergency Cooldown	紧急会议冷却
+Discussion Time	讨论时间
+Voting Time	投票时间
+Player Speed	玩家速度
+Crewmate Vision	船员视野
+Impostor Vision	内鬼视野
+Kill Cooldown	击杀冷却
+Kill Distance	击杀距离
+Task Bar Updates	任务栏更新
+Visual Tasks	可见任务
+# Common Tasks	公共任务数
+# Long Tasks	长任务数
+# Short Tasks	短任务数
+Random	随机
+Crewmate	船员
+Impostor	内鬼
+On	开
+Off	关
+Short	短
+Medium	中
+Long	长
+Always	总是
+Meetings	会议时
+Never	从不
+Game Settings	游戏设置
+Map: The Skeld	地图：The Skeld
+Start	开始
+up down choose   left right change   Back title	上下 选择   左右 更改   返回 标题
+OK start   up down settings   Back title	OK 开始   上下 设置   返回 标题
+Play	开始游戏
+How to Play	玩法
+up down choose   OK go   Back quit	上下 选择   OK 确定   返回 退出
+Crewmates	船员
+Do your tasks around the ship.	在飞船各处完成你的任务。
+Find the Impostor and vote them out.	找出内鬼，投票驱逐。
+The task bar fills as tasks get done.	完成任务会填满任务栏。
+Report a body or press the button to meet.	报告尸体或按下按钮召开会议。
+Impostors	内鬼
+Kill the crewmates, one at a time.	逐个杀死船员。
+Sabotage the ship and use the vents.	破坏飞船，钻管道。
+Fake tasks and don't get caught.	假装做任务，别被抓到。
+Win when the crew is as few as you.	船员不比内鬼多时获胜。
+Arrows	方向键
+walk	行走
+use, report, vent	使用、报告、管道
+kill	击杀
+Toolbox	工具箱
+map, sabotage, chat	地图、破坏、聊天
+Back	返回
+pause	暂停
+Home	主页
+save and quit	保存并退出
+Keys	按键
+OK next   left back a page   Back close	OK 下一页   左 上一页   返回 关闭
+OK done   left back a page   Back close	OK 完成   左 上一页   返回 关闭
+Quit the game?	退出游戏？
+No	否
+Yes	是
+left right choose   OK confirm   Back no	左右 选择   OK 确认   返回 否
+Paused	已暂停
+Resume	继续
+Quit game	退出游戏
+up down choose   OK go   Back resume   Home save and quit	上下 选择   OK 确定   返回 继续   主页 保存并退出
+ among us	
+There is 	我们之中有
+There are 	我们之中有
+%d Impostor	%d名内鬼
+%d Impostors	%d名内鬼
+Victory	胜利
+Defeat	失败
+Crewmates voted out the Impostors	船员投票驱逐了内鬼
+Crewmates finished their tasks	船员完成了所有任务
+Impostors killed the crew	内鬼杀光了船员
+Impostors sabotaged the ship	内鬼破坏了飞船
+OK play again   Back title	OK 再玩一局   返回 标题
+%s is dead. Body in %s	%s死了。尸体在%s
+%s was near the body in %s	%s在%s的尸体旁边
+I saw %s kill in %s!	我看到%s在%s杀人！
+%s vented in %s!	%s在%s钻了管道！
+I was doing tasks	我在做任务
+I was in %s doing tasks	我在%s做任务
+I was with %s	我和%s在一起
+I was with %s in %s	我和%s在%s
+%s is sus	%s很可疑
+Who?	谁？
+Where?	在哪？
+Skip	跳过
+Not me	不是我
+%s scanned, they're safe	%s做了扫描，是好人
+I called it. Anyone sus?	会议是我叫的。谁可疑？
+%s was with %s	%s和%s在一起
+%s was with %s in %s	%s和%s在%s
+[player] is sus	[玩家]很可疑
+I saw [player] kill in [room]!	我看到[玩家]在[房间]杀人！
+[player] vented in [room]!	[玩家]在[房间]钻了管道！
+I was with [player] in [room]	我和[玩家]在[房间]
+[player] scanned, they're safe	[玩家]做了扫描，是好人
+I was in [room] doing tasks	我在[房间]做任务
+Voting Begins In: %ds	投票开始倒计时：%d秒
+Voting Ends In: %ds	投票结束倒计时：%d秒
+Proceeding In: %ds	即将继续：%d秒
+Quick Chat	快捷聊天
+arrows choose   OK say   Back back	方向键 选择   OK 发送   返回 返回
+Chat	聊天
+Nobody has said anything yet	还没有人发言
+OK quick chat   toolbox or Back close	OK 快捷聊天   工具箱或返回 关闭
+toolbox or Back close chat	工具箱或返回 关闭聊天
+OK vote   Back cancel	OK 投票   返回 取消
+arrows choose   OK vote   toolbox chat	方向键 选择   OK 投票   工具箱 聊天
+discussion   toolbox chat	讨论中   工具箱 聊天
+toolbox chat	工具箱 聊天

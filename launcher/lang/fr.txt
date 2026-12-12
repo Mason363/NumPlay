@@ -227,3 +227,6 @@ Five Nights at Freddy's	Five Nights at Freddy's
 Survive five nights	Survis cinq nuits
 FNAF World	FNAF World
 Battle through the world	Bats-toi à travers le monde
+Among Us	Among Us
+Find the Impostor, or be one	Trouve l'imposteur, ou sois-le
+Based on Among Us by Innersloth	D'après Among Us d'Innersloth

@@ -7,6 +7,7 @@
 #include "plat.h"
 #include "res.h"
 #include "world.h"
+#include "../../common/np_text.h"
 
 Game g;
 bool autopilot;   /* (tests: the bots' brain plays the player too) */
@@ -17,41 +18,41 @@ const uint32_t BODY_COLORS[N_COLORS] = {0xC61111, 0x132ED1, 0x117F2D, 0xED54BA, 
                                         0x3F474E, 0xD6E0F0, 0x6B2FBB, 0x71491E, 0x38FEDC, 0x50EF39};
 const uint32_t SHADOW_COLORS[N_COLORS] = {0x7A0838, 0x09158E, 0x0A4D2E, 0xAB2BAD, 0xB33E15, 0xC38823,
                                           0x1E1F26, 0x8394BF, 0x3B177C, 0x5E2615, 0x24A8BE, 0x15A742};
-const char *const COLOR_NAMES[N_COLORS] = {"Red",   "Blue",  "Green",  "Pink",  "Orange", "Yellow",
-                                           "Black", "White", "Purple", "Brown", "Cyan",   "Lime"};
+const char *const COLOR_NAMES[N_COLORS] = {T("Red"),   T("Blue"),  T("Green"),  T("Pink"),  T("Orange"), T("Yellow"),
+                                           T("Black"), T("White"), T("Purple"), T("Brown"), T("Cyan"),   T("Lime")};
 #define VISOR 0x95CADC
 
 /* ShipStatus' CommonTasks, LongTasks, NormalTasks */
 const TaskDef TASK_DEFS[] = {
-    {T_SWIPE_CARD, R_ADMIN, 1, 0, 0, "Swipe Card"},
-    {T_FIX_WIRING, R_ELECTRICAL, 3, 0, 0, "Fix Wiring"},
-    {T_CLEAR_ASTEROIDS, R_WEAPONS, 20, 1, 0, "Clear Asteroids"},
-    {T_ALIGN_ENGINE, R_UPPER_ENGINE, 2, 1, 0, "Align Engine Output"},
-    {T_SUBMIT_SCAN, R_MEDBAY, 1, 1, 0, "Submit Scan"},
-    {T_INSPECT_SAMPLE, R_MEDBAY, 1, 1, 0, "Inspect Sample"},
-    {T_FUEL_ENGINES, R_STORAGE, 4, 1, 0, "Fuel Engines"},
-    {T_START_REACTOR, R_REACTOR, 5, 1, 0, "Start Reactor"},
-    {T_EMPTY_CHUTE, R_O2, 2, 1, 0, "Empty Chute"},
-    {T_EMPTY_GARBAGE, R_CAFETERIA, 2, 1, 0, "Empty Garbage"},
-    {T_UPLOAD_DATA, R_COMMS, 2, 2, 0, "Upload Data"},
-    {T_CALIBRATE, R_ELECTRICAL, 1, 2, 0, "Calibrate Distributor"},
-    {T_CHART_COURSE, R_NAV, 1, 2, 0, "Chart Course"},
-    {T_CLEAN_O2, R_O2, 1, 2, 0, "Clean O2 Filter"},
-    {T_UNLOCK_MANIFOLDS, R_REACTOR, 1, 2, 0, "Unlock Manifolds"},
-    {T_UPLOAD_DATA, R_ELECTRICAL, 2, 2, 0, "Upload Data"},
-    {T_STABILIZE, R_NAV, 1, 2, 0, "Stabilize Steering"},
-    {T_UPLOAD_DATA, R_WEAPONS, 2, 2, 0, "Upload Data"},
-    {T_PRIME_SHIELDS, R_SHIELDS, 1, 2, 0, "Prime Shields"},
-    {T_UPLOAD_DATA, R_CAFETERIA, 2, 2, 0, "Upload Data"},
-    {T_UPLOAD_DATA, R_NAV, 2, 2, 0, "Upload Data"},
-    {T_DIVERT_POWER, R_ELECTRICAL, 2, 2, R_SHIELDS, "Divert Power to Shields"},
-    {T_DIVERT_POWER, R_ELECTRICAL, 2, 2, R_WEAPONS, "Divert Power to Weapons"},
-    {T_DIVERT_POWER, R_ELECTRICAL, 2, 2, R_COMMS, "Divert Power to Communications"},
-    {T_DIVERT_POWER, R_ELECTRICAL, 2, 2, R_UPPER_ENGINE, "Divert Power to Upper Engine"},
-    {T_DIVERT_POWER, R_ELECTRICAL, 2, 2, R_O2, "Divert Power to O2"},
-    {T_DIVERT_POWER, R_ELECTRICAL, 2, 2, R_NAV, "Divert Power to Navigation"},
-    {T_DIVERT_POWER, R_ELECTRICAL, 2, 2, R_LOWER_ENGINE, "Divert Power to Lower Engine"},
-    {T_DIVERT_POWER, R_ELECTRICAL, 2, 2, R_SECURITY, "Divert Power to Security"},
+    {T_SWIPE_CARD, R_ADMIN, 1, 0, 0, T("Swipe Card")},
+    {T_FIX_WIRING, R_ELECTRICAL, 3, 0, 0, T("Fix Wiring")},
+    {T_CLEAR_ASTEROIDS, R_WEAPONS, 20, 1, 0, T("Clear Asteroids")},
+    {T_ALIGN_ENGINE, R_UPPER_ENGINE, 2, 1, 0, T("Align Engine Output")},
+    {T_SUBMIT_SCAN, R_MEDBAY, 1, 1, 0, T("Submit Scan")},
+    {T_INSPECT_SAMPLE, R_MEDBAY, 1, 1, 0, T("Inspect Sample")},
+    {T_FUEL_ENGINES, R_STORAGE, 4, 1, 0, T("Fuel Engines")},
+    {T_START_REACTOR, R_REACTOR, 5, 1, 0, T("Start Reactor")},
+    {T_EMPTY_CHUTE, R_O2, 2, 1, 0, T("Empty Chute")},
+    {T_EMPTY_GARBAGE, R_CAFETERIA, 2, 1, 0, T("Empty Garbage")},
+    {T_UPLOAD_DATA, R_COMMS, 2, 2, 0, T("Upload Data")},
+    {T_CALIBRATE, R_ELECTRICAL, 1, 2, 0, T("Calibrate Distributor")},
+    {T_CHART_COURSE, R_NAV, 1, 2, 0, T("Chart Course")},
+    {T_CLEAN_O2, R_O2, 1, 2, 0, T("Clean O2 Filter")},
+    {T_UNLOCK_MANIFOLDS, R_REACTOR, 1, 2, 0, T("Unlock Manifolds")},
+    {T_UPLOAD_DATA, R_ELECTRICAL, 2, 2, 0, T("Upload Data")},
+    {T_STABILIZE, R_NAV, 1, 2, 0, T("Stabilize Steering")},
+    {T_UPLOAD_DATA, R_WEAPONS, 2, 2, 0, T("Upload Data")},
+    {T_PRIME_SHIELDS, R_SHIELDS, 1, 2, 0, T("Prime Shields")},
+    {T_UPLOAD_DATA, R_CAFETERIA, 2, 2, 0, T("Upload Data")},
+    {T_UPLOAD_DATA, R_NAV, 2, 2, 0, T("Upload Data")},
+    {T_DIVERT_POWER, R_ELECTRICAL, 2, 2, R_SHIELDS, T("Divert Power to Shields")},
+    {T_DIVERT_POWER, R_ELECTRICAL, 2, 2, R_WEAPONS, T("Divert Power to Weapons")},
+    {T_DIVERT_POWER, R_ELECTRICAL, 2, 2, R_COMMS, T("Divert Power to Communications")},
+    {T_DIVERT_POWER, R_ELECTRICAL, 2, 2, R_UPPER_ENGINE, T("Divert Power to Upper Engine")},
+    {T_DIVERT_POWER, R_ELECTRICAL, 2, 2, R_O2, T("Divert Power to O2")},
+    {T_DIVERT_POWER, R_ELECTRICAL, 2, 2, R_NAV, T("Divert Power to Navigation")},
+    {T_DIVERT_POWER, R_ELECTRICAL, 2, 2, R_LOWER_ENGINE, T("Divert Power to Lower Engine")},
+    {T_DIVERT_POWER, R_ELECTRICAL, 2, 2, R_SECURITY, T("Divert Power to Security")},
 };
 const int N_TASK_DEFS = sizeof TASK_DEFS / sizeof TASK_DEFS[0];
 
@@ -90,8 +91,8 @@ bool task_done(const Task *t) { return t->step >= task_steps(t); }
 
 const char *task_name(const Task *t) {
   const TaskDef *d = &TASK_DEFS[t->def];
-  if (d->type == T_UPLOAD_DATA && t->step == 0) return "Download Data";
-  if (d->type == T_DIVERT_POWER && t->step == 1) return "Accept Diverted Power";
+  if (d->type == T_UPLOAD_DATA && t->step == 0) return T("Download Data");
+  if (d->type == T_DIVERT_POWER && t->step == 1) return T("Accept Diverted Power");
   return d->name;
 }
 

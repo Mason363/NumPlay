@@ -2,6 +2,7 @@
 #include <math.h>
 #include <string.h>
 #include "gfx.h"
+#include "../../common/np_text.h"
 
 uint16_t *gfx_band;
 int gfx_y0;
@@ -271,8 +272,8 @@ void gfx_disc(float cx, float cy, float r, uint16_t c, int alpha) {
 
 /* ---- text ---- */
 
-static void glyph(const Font *f, const Glyph *g, int x, int y, uint16_t color) {
-  const uint8_t *bits = font_bits(f) + g->off;
+static void glyph_at(const uint8_t *bits, const Glyph *g, int x, int y, uint16_t color) {
+  bits += g->off;
   int gx = x + g->x, gy = y + g->y;
   for (int r = 0; r < g->h; r++) {
     int yy = gy + r;
@@ -289,6 +290,119 @@ static void glyph(const Font *f, const Glyph *g, int x, int y, uint16_t color) {
   }
 }
 
+#if NP_TEXT_EXTRA
+/* In another language: a letter at a time (UTF-8), French ones from src/fontx.h (tools/fontx.py), Chinese ones from
+   the 12-pixel font (twice as big in FONT_HUGE). */
+#include "fontx.h"
+/* s's next letter: its glyph and the bits it points in, or NULL for a Chinese one (or none: *cp 0 at the end) */
+static const Glyph *letter(int fid, const char **s, uint32_t *cp, const uint8_t **bits) {
+  const Font *f = font(fid);
+  uint32_t c = np_utf8(s);
+  if (c == 0xA0) c = ' ';   /* (no-break space) */
+  *cp = c;
+  if (c >= f->first && c < (uint32_t)f->first + f->count) return *bits = font_bits(f), &font_glyphs(f)[c - f->first];
+  for (int k = 0; k < FX_N; k++)
+    if (fx_codes[k] == c) return *bits = fx_bits, &fx_glyphs[fid][k];
+  return NULL;
+}
+static int xscale(int fid) { return font(fid)->height >= 24 ? 2 : 1; }
+typedef struct { uint16_t c; } xpen_t;
+static void xpen(int x, int y, void *ctx) {
+  if ((unsigned)x < SCREEN_W && y >= gfx_y0 && y < gfx_y0 + BAND)
+    gfx_band[(y - gfx_y0) * SCREEN_W + x] = ((xpen_t *)ctx)->c;
+}
+int gfx_text_width(int fid, const char *s) {
+  int w = 0;
+  while (*s && *s != '\n') {
+    uint32_t cp;
+    const uint8_t *bits;
+    const Glyph *g = letter(fid, &s, &cp, &bits);
+    w += g ? g->adv : np_xadvance(cp, xscale(fid));
+  }
+  return w;
+}
+
+int gfx_text(int fid, int x, int y, const char *s, uint16_t color, uint16_t outline, int thick, int align) {
+  const Font *f = font(fid);
+  int w = gfx_text_width(fid, s), k = xscale(fid);
+  x -= align == 1 ? w / 2 : align == 2 ? w : 0;
+  if (y + thick + 8 < gfx_y0 || y - f->ascent - thick > gfx_y0 + BAND) return w;
+  int top = y - f->ascent + (f->height - 12 * k) / 2;   /* (a Chinese letter's) */
+  for (int pass = thick ? 0 : 1; pass < 2; pass++) {
+    int px = x;
+    for (const char *p = s; *p && *p != '\n';) {
+      uint32_t cp;
+      const uint8_t *bits;
+      const Glyph *g = letter(fid, &p, &cp, &bits);
+      if (!g) {
+        xpen_t pen = {pass ? color : outline};
+        if (pass == 0) {
+          for (int oy = -thick; oy <= thick; oy++)
+            for (int ox = -thick; ox <= thick; ox++)
+              if ((ox || oy) && ox * ox + oy * oy <= thick * thick + 1) np_xdraw(cp, px + ox, top + oy, k, xpen, &pen);
+        } else
+          np_xdraw(cp, px, top, k, xpen, &pen);
+        px += np_xadvance(cp, k);
+        continue;
+      }
+      if (g->w) {
+        if (pass == 0) {
+          for (int oy = -thick; oy <= thick; oy++)
+            for (int ox = -thick; ox <= thick; ox++)
+              if ((ox || oy) && ox * ox + oy * oy <= thick * thick + 1) glyph_at(bits, g, px + ox, y + oy, outline);
+        } else glyph_at(bits, g, px, y, color);
+      }
+      px += g->adv;
+    }
+  }
+  return w;
+}
+
+/* (a line may end before a Chinese letter too, but not before a closing mark or after an opening one) */
+static bool mark_in(const char *p, const char *marks) {
+  uint32_t c = np_utf8(&p);
+  for (const char *m = marks; *m;)
+    if (np_utf8(&m) == c) return true;
+  return false;
+}
+
+int gfx_text_wrap(int fid, int x, int y, int w, int lh, const char *s, uint16_t color, uint16_t outline, int thick,
+                  int align) {
+  char line[160];
+  int n = 0;
+  while (*s) {
+    /* the longest run that fits, up to where a line may end */
+    int len = 0, fit = 0, prev = 0;
+    while (s[len] && s[len] != '\n') {
+      bool brk = s[len] == ' ' ||
+                 ((uint8_t)s[len] >= 0xE0 && !mark_in(s + len, "、。，！？；：）》」』…”’") && !mark_in(s + prev, "（《「『“‘"));
+      if (len && brk) {
+        memcpy(line, s, (size_t)len);
+        line[len] = 0;
+        if (gfx_text_width(fid, line) > w && fit) break;
+        fit = len;
+      }
+      const char *p = s + len;
+      np_utf8(&p);
+      if (p - s >= (int)sizeof line) break;
+      prev = len, len = (int)(p - s);
+    }
+    if (!s[len] || s[len] == '\n') {   /* (the rest, if it fits) */
+      memcpy(line, s, (size_t)len);
+      line[len] = 0;
+      if (!fit || gfx_text_width(fid, line) <= w) fit = len;
+    }
+    if (!fit) fit = len;
+    memcpy(line, s, (size_t)fit);
+    line[fit] = 0;
+    gfx_text(fid, x, y + n * lh, line, color, outline, thick, align);
+    n++;
+    s += fit;
+    while (*s == ' ' || *s == '\n') s++;
+  }
+  return n;
+}
+#else
 int gfx_text_width(int fid, const char *s) {
   const Font *f = font(fid);
   const Glyph *gs = font_glyphs(f);
@@ -304,6 +418,7 @@ int gfx_text_width(int fid, const char *s) {
 int gfx_text(int fid, int x, int y, const char *s, uint16_t color, uint16_t outline, int thick, int align) {
   const Font *f = font(fid);
   const Glyph *gs = font_glyphs(f);
+  const uint8_t *bits = font_bits(f);
   int w = gfx_text_width(fid, s);
   x -= align == 1 ? w / 2 : align == 2 ? w : 0;
   if (y + thick + 8 < gfx_y0 || y - f->ascent - thick > gfx_y0 + BAND) return w;
@@ -317,8 +432,8 @@ int gfx_text(int fid, int x, int y, const char *s, uint16_t color, uint16_t outl
         if (pass == 0) {
           for (int oy = -thick; oy <= thick; oy++)
             for (int ox = -thick; ox <= thick; ox++)
-              if ((ox || oy) && ox * ox + oy * oy <= thick * thick + 1) glyph(f, g, px + ox, y + oy, outline);
-        } else glyph(f, g, px, y, color);
+              if ((ox || oy) && ox * ox + oy * oy <= thick * thick + 1) glyph_at(bits, g, px + ox, y + oy, outline);
+        } else glyph_at(bits, g, px, y, color);
       }
       px += g->adv;
     }
@@ -353,3 +468,4 @@ int gfx_text_wrap(int fid, int x, int y, int w, int lh, const char *s, uint16_t 
   }
   return n;
 }
+#endif

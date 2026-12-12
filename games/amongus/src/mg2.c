@@ -7,6 +7,7 @@
 #include "mg.h"
 #include "view.h"
 #include "world.h"
+#include "../../common/np_text.h"
 
 #define WHITE 0xFFFF
 #define BLACK 0x0000
@@ -94,7 +95,7 @@ static void leaves_draw(void) {
   /* the hand (the game's controller cursor: a green ring and its dot) */
   gfx_disc(M->a, M->b, 13, rgb565(0x00FF0D), M->sel == NONE ? 70 : 120);
   gfx_disc(M->a, M->b, 3, rgb565(0x00FF0D), 256);
-  mg_keys(M->sel == NONE ? "arrows move   hold OK on a leaf to grab it" : "drag it out to the left");
+  mg_keys(M->sel == NONE ? T("arrows move   hold OK on a leaf to grab it") : T("drag it out to the left"));
 }
 
 /* ---- Unlock Manifolds (UnlockManifoldsMinigame: 1 to 10 in order) ---- */
@@ -135,7 +136,7 @@ static void manifolds_draw(void) {
     if (M->c > 0) gfx_spr_tint(p, x, y, 0xF800, 110);
     if (k == M->sel && !M->done) gfx_rect(x - 16, y - 16, 33, 33, 2, 0xFFE0);
   }
-  mg_keys("arrows choose   OK press, from 1 to 10   Back close");
+  mg_keys(T("arrows choose   OK press, from 1 to 10   Back close"));
 }
 
 /* ---- Stabilize Steering (NavigationMinigame: the crosshair to the middle) ---- */
@@ -170,7 +171,7 @@ static void steering_draw(void) {
     if (fabsf((float)(x - MG_X)) < w) gfx_fill(x, yy, 1, 1, c, 256);
   }
   gfx_spr(pic(PIC_MG_STEERING_CROSS), x, y, false, NULL, 256);
-  mg_keys("arrows move the crosshair to the middle   Back close");
+  mg_keys(T("arrows move the crosshair to the middle   Back close"));
 }
 
 /* ---- Prime Shields (ShieldMinigame: the red ones to white) ---- */
@@ -214,7 +215,7 @@ static void shields_draw(void) {
     if (!(M->n >> k & 1)) gfx_spr_tint(pic(PIC_MG_SHIELDS_HEX), x, y, 0xF800, 200);
     if (k == M->sel && !M->done) gfx_rect(x - 10, y - 10, 21, 21, 2, 0xFFE0);
   }
-  mg_keys("arrows choose   OK prime a red one   Back close");
+  mg_keys(T("arrows choose   OK prime a red one   Back close"));
 }
 
 /* ---- Divert Power (DivertPowerMinigame: the target's slider up) and Accept Diverted Power ---- */
@@ -249,9 +250,9 @@ static void divert_draw(void) {
     if (k == tg && !M->done) gfx_rect(x - 12, MG_DIVERT_SWITCH_Y - (int)(f * 46) - 10, 24, 20, 2, 0xFFE0);
   }
   char b[48];
-  snprintf(b, sizeof b, "Divert power to %s", ROOM_NAMES[DIVERT_ROOMS[tg]]);
+  snprintf(b, sizeof b, T("Divert power to %s"), ROOM_NAMES[DIVERT_ROOMS[tg]]);
   gfx_text(FONT_SMALL, MG_X, 214, b, WHITE, BLACK, 1, 1);
-  mg_keys("hold up to push the lit slider   Back close");
+  mg_keys(T("hold up to push the lit slider   Back close"));
 }
 
 static void accept_tick(uint32_t pressed) {
@@ -273,7 +274,7 @@ static void accept_draw(void) {
     }
   }
   gfx_pic(pic(PIC_MG_ACCEPT_SWITCH), MG_ACCEPT_SWITCH_X, MG_ACCEPT_SWITCH_Y, 1, 1, M->phase ? 0 : -0.7f, NULL, 256);
-  mg_keys("OK flip the switch   Back close");
+  mg_keys(T("OK flip the switch   Back close"));
 }
 
 /* ---- Reset Reactor (ReactorMinigame: both hands at once) ---- */
@@ -291,9 +292,9 @@ static void hands_draw(void) {
     gfx_fill(91, y, 132, 4, WHITE, 180);
   }
   mg_bg(BLOB_MG_HANDS);
-  const char *s = !held ? "Hold to stop meltdown" : other ? "Reactor stabilized" : "Waiting for second user";
+  const char *s = !held ? T("Hold to stop meltdown") : other ? T("Reactor stabilized") : T("Waiting for second user");
   gfx_text(FONT_MID, MG_X, 37, s, BLACK, 0, 0, 1);
-  mg_keys("hold OK on the hand   Back close");
+  mg_keys(T("hold OK on the hand   Back close"));
 }
 
 /* ---- Fix Lights (SwitchMinigame: all five up) ---- */
@@ -324,7 +325,7 @@ static void lights_draw(void) {
   int on = 0;
   for (int k = 0; k < 5; k++) on += g.switches >> k & 1;
   gfx_fill(77, 74, (int)(166 * on / 5), 14, rgb565(0xFCFF5C), 256);
-  mg_keys("left right choose   OK flip (or 1-5)   Back close");
+  mg_keys(T("left right choose   OK flip (or 1-5)   Back close"));
 }
 
 /* ---- Fix Comms (TuneRadioMinigame: the dial onto the signal) ---- */
@@ -370,7 +371,7 @@ static void comms_draw(void) {
   bool ok = d < 0.06f || M->done;
   gfx_disc(247, 140, 4, ok ? rgb565(0x400000) : 0xF800, 256);
   gfx_disc(259, 141, 4, ok ? 0x07E0 : rgb565(0x003000), 256);
-  mg_keys("left right turn the dial onto the signal   Back close");
+  mg_keys(T("left right turn the dial onto the signal   Back close"));
 }
 
 /* ---- Restore Oxygen (KeypadGame: the code on the note) ---- */
@@ -407,10 +408,10 @@ static void keypad_draw(void) {
   /* the display */
   for (int k = 0; k < M->n; k++) b[k] = (char)('0' + M->order[k]);
   b[M->n] = 0;
-  if (M->c > 0 && ((int)(M->c * 8) & 1)) snprintf(b, sizeof b, "BAD");
+  if (M->c > 0 && ((int)(M->c * 8) & 1)) snprintf(b, sizeof b, T("BAD"));
   if (M->phase) snprintf(b, sizeof b, "OK");
   gfx_text(FONT_BIG, 132, 35, b, M->phase ? 0x07E0 : M->c > 0 ? 0xF800 : 0x07E0, 0, 0, 0);
-  mg_keys("type the code with the digits   OK enter   Back close");
+  mg_keys(T("type the code with the digits   OK enter   Back close"));
 }
 
 /* ---- the cameras (SurveillanceMinigame: four views) ---- */
@@ -429,12 +430,12 @@ static void cams_draw(void) {
             uint32_t r = noise();
             gfx_band[(yy - gfx_y0) * SCREEN_W + xx] = (r & 0x100) ? 0x8C71 : 0x2104;
           }
-      if (fmodf(M->t, 2) < 1) gfx_text(FONT_SMALL, x + w / 2, y + h / 2 + 4, "COMMS SABOTAGED", WHITE, BLACK, 1, 1);
+      if (fmodf(M->t, 2) < 1) gfx_text(FONT_SMALL, x + w / 2, y + h / 2 + 4, T("COMMS SABOTAGED"), WHITE, BLACK, 1, 1);
       continue;
     }
     view_camera((V2){CAMS[k].x, CAMS[k].y}, (float)h / (2 * CAMS[k].size), x, y, w, h);
   }
-  mg_keys("Back close");
+  mg_keys(T("Back close"));
 }
 
 /* ---- the emergency button (EmergencyMinigame) ---- */
@@ -459,16 +460,17 @@ static void emergency_draw(void) {
   gfx_spr(pic(PIC_MG_EMERGENCY_BUBBLE), MG_EMERGENCY_BUBBLE_X, MG_EMERGENCY_BUBBLE_Y, false, NULL, 256);
   char a[64], b[48];
   b[0] = 0;
-  if (g.sab == SAB_REACTOR || g.sab == SAB_O2) snprintf(a, sizeof a, "EMERGENCY MEETINGS CANNOT");
-  else snprintf(a, sizeof a, "CREWMEMBER %s HAS", COLOR_NAMES[P->color]);
+  if (g.sab == SAB_REACTOR || g.sab == SAB_O2) snprintf(a, sizeof a, T("EMERGENCY MEETINGS CANNOT"));
+  else snprintf(a, sizeof a, T("CREWMEMBER %s HAS"), COLOR_NAMES[P->color]);
   for (char *c = a; *c; c++)
     if (*c >= 'a' && *c <= 'z') *c = (char)(*c - 32);
-  if (g.sab == SAB_REACTOR || g.sab == SAB_O2) snprintf(b, sizeof b, "BE CALLED DURING CRISES");
-  else if (g.emergency_cd > 0) snprintf(b, sizeof b, "EMERGENCY COOLDOWN: %ds", (int)ceilf(g.emergency_cd));
-  else snprintf(b, sizeof b, "%d EMERGENCY MEETINGS LEFT", P->alive ? P->emergencies : 0);
-  gfx_text(FONT_SMALL, MG_X, 172, a, BLACK, 0, 0, 1);
-  gfx_text(FONT_SMALL, MG_X, 186, b, BLACK, 0, 0, 1);
-  mg_keys("OK press the button   Back close");
+  if (g.sab == SAB_REACTOR || g.sab == SAB_O2) snprintf(b, sizeof b, T("BE CALLED DURING CRISES"));
+  else if (g.emergency_cd > 0) snprintf(b, sizeof b, T("EMERGENCY COOLDOWN: %ds"), (int)ceilf(g.emergency_cd));
+  else snprintf(b, sizeof b, T("%d EMERGENCY MEETINGS LEFT"), P->alive ? P->emergencies : 0);
+  /* (lower in another language: the Chinese letters are taller) */
+  gfx_text(FONT_SMALL, MG_X, NP_TEXT_EXTRA ? 176 : 172, a, BLACK, 0, 0, 1);
+  gfx_text(FONT_SMALL, MG_X, NP_TEXT_EXTRA ? 192 : 186, b, BLACK, 0, 0, 1);
+  mg_keys(T("OK press the button   Back close"));
 }
 
 /* ---- the second half's dispatch ---- */

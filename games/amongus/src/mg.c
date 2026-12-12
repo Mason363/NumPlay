@@ -6,6 +6,7 @@
 #include "mg.h"
 #include "view.h"
 #include "world.h"
+#include "../../common/np_text.h"
 
 void hud_keys(const char *s);
 
@@ -109,7 +110,8 @@ void mg_draw(void) {
 
 static void card_tick(uint32_t keys, uint32_t pressed) {
   /* phase 0 in the wallet, 1 at the reader, 2 swiping, 3 a bad read shown */
-  if (M->phase == 0 && (pressed & K_OK)) M->phase = 1, M->a = CARD_X0, snprintf(M->text, sizeof M->text, "Please swipe card");
+  if (M->phase == 0 && (pressed & K_OK))
+    M->phase = 1, M->a = CARD_X0, snprintf(M->text, sizeof M->text, T("Please swipe card"));
   else if (M->phase == 1 && (keys & K_RIGHT)) M->phase = 2, M->b = 0, M->c = 0;
   else if (M->phase == 2) {
     M->b += DT;
@@ -121,17 +123,17 @@ static void card_tick(uint32_t keys, uint32_t pressed) {
     }
     if (M->a >= CARD_X1) {
       M->a = CARD_X1;
-      if (M->b < 0.33f) snprintf(M->text, sizeof M->text, "Too fast. Try again.");
-      else if (M->b > 0.6f) snprintf(M->text, sizeof M->text, "Too slow. Try again.");
+      if (M->b < 0.33f) snprintf(M->text, sizeof M->text, T("Too fast. Try again."));
+      else if (M->b > 0.6f) snprintf(M->text, sizeof M->text, T("Too slow. Try again."));
       else {
-        snprintf(M->text, sizeof M->text, "Accepted. Thank you.");
+        snprintf(M->text, sizeof M->text, T("Accepted. Thank you."));
         M->flags = 2;
         mg_finish();
         return;
       }
       M->phase = 3, M->flags = 1, M->c = 0;
     } else if (!(keys & K_RIGHT) && M->c > 0) {
-      snprintf(M->text, sizeof M->text, "Bad read. Try again.");
+      snprintf(M->text, sizeof M->text, T("Bad read. Try again."));
       M->phase = 3, M->flags = 1, M->c = 0;
     }
   } else if (M->phase == 3) {
@@ -156,8 +158,8 @@ static void card_draw(void) {
   if (M->flags != 1) gfx_spr_tint(pic(PIC_MG_CARD_RED), MG_CARD_RED_X, MG_CARD_RED_Y, BLACK, 160);
   gfx_spr(pic(PIC_MG_CARD_GREEN), MG_CARD_GREEN_X, MG_CARD_GREEN_Y, false, NULL, 256);
   if (M->flags != 2) gfx_spr_tint(pic(PIC_MG_CARD_GREEN), MG_CARD_GREEN_X, MG_CARD_GREEN_Y, BLACK, 160);
-  gfx_text(FONT_MID, 74, 26, M->phase == 0 ? "Please insert card" : M->text, rgb565(0x4CFF4C), 0, 0, 0);
-  mg_keys(M->phase == 0 ? "OK take the card out   Back close" : "hold right to swipe   Back close");
+  gfx_text(FONT_MID, 80, 28, M->phase == 0 ? T("Please insert card") : M->text, rgb565(0x4CFF4C), 0, 0, 0);
+  mg_keys(M->phase == 0 ? T("OK take the card out   Back close") : T("hold right to swipe   Back close"));
 }
 
 /* ---- Fix Wiring (WireMinigame): red, blue, yellow, magenta ---- */
@@ -238,7 +240,8 @@ static void wires_draw(void) {
   float q[6] = {(float)x - 6, (float)y - 7, (float)x - 6, (float)y + 7, (float)x + 6, (float)y};
   if (M->phase) q[0] = q[2] = (float)x + 6, q[4] = (float)x - 6;
   gfx_poly(q, 3, rgb565(0x05FF00), 256);
-  mg_keys(M->phase == 0 ? "up down choose a wire   OK pick it up   Back close" : "up down choose where   OK plug it in");
+  mg_keys(M->phase == 0 ? T("up down choose a wire   OK pick it up   Back close")
+                        : T("up down choose where   OK plug it in"));
 }
 
 /* ---- Clear Asteroids (WeaponsMinigame: 20 to destroy) ---- */
@@ -321,9 +324,9 @@ static void ast_draw(void) {
   gfx_spr(pic(PIC_MG_ASTEROIDS_RETICLE), (int)M->a, (int)M->b, false, NULL, 256);
   char b[32];
   const Task *t = &g.p[g.me].tasks[M->task];
-  snprintf(b, sizeof b, "Destroyed: %d", t->step);
+  snprintf(b, sizeof b, T("Destroyed: %d"), t->step);
   gfx_text(FONT_MID, AST_X0 + 6, AST_Y1 - 6, b, rgb565(0x7CFC7C), BLACK, 1, 0);
-  mg_keys("arrows aim   OK fire   Back close");
+  mg_keys(T("arrows aim   OK fire   Back close"));
 }
 
 /* ---- Align Engine Output (AlignGame: the slider on its arc, YRange +-2.13) ---- */
@@ -352,7 +355,7 @@ static void align_draw(void) {
   gfx_line(70, MG_Y, 205, MG_Y, 1, M->done ? rgb565(0x37FF37) : rgb565(0xFF4040), 200);
   float R = 230, dx = R - sqrtf(R * R - y * y);
   gfx_spr(pic(PIC_MG_ALIGN_SLIDER), MG_ALIGN_SLIDER_X - (int)dx, MG_Y - (int)y, false, NULL, 256);
-  mg_keys("up down move the slider to the middle   Back close");
+  mg_keys(T("up down move the slider to the middle   Back close"));
 }
 
 /* ---- Submit Scan (MedScanMinigame: one at a time on the scanner) ---- */
@@ -390,8 +393,8 @@ static void scan_draw(void) {
   mg_bg(BLOB_MG_SCAN);
   const Player *P = &g.p[g.me];
   char b[64];
-  if (M->phase == 0) snprintf(b, sizeof b, "Waiting for %s...", COLOR_NAMES[g.p[M->sel].color]);
-  else snprintf(b, sizeof b, M->done ? "Scan complete" : "Scanning...");
+  if (M->phase == 0) snprintf(b, sizeof b, T("Waiting for %s..."), COLOR_NAMES[g.p[M->sel].color]);
+  else snprintf(b, sizeof b, M->done ? T("Scan complete") : T("Scanning..."));
   gfx_text(FONT_MID, 72, 191, b, WHITE, 0, 0, 0);
   if (M->phase) {
     /* the readout and the bar */
@@ -405,7 +408,7 @@ static void scan_draw(void) {
     if (f > 1) f = 1;
     gfx_fill(70, 160, (int)(180 * f), 10, rgb565(0x00C017), 256);
   }
-  mg_keys("stay still while the scan runs   Back close");
+  mg_keys(T("stay still while the scan runs   Back close"));
 }
 
 /* ---- Inspect Sample (SampleMinigame: 60 s for the reagent) ---- */
@@ -460,13 +463,13 @@ static void sample_draw(void) {
   }
   gfx_spr(pic(PIC_MG_SAMPLE_CONFIRM), MG_SAMPLE_CONFIRM_X, MG_SAMPLE_CONFIRM_Y, false, NULL, 256);
   char b[40];
-  if (M->phase == 0) snprintf(b, sizeof b, "Press to start");
-  else if (M->phase == 1) snprintf(b, sizeof b, "Adding reagent.");
-  else if (M->phase == 2) snprintf(b, sizeof b, "%ds remaining", (int)ceilf(t->timer));
-  else snprintf(b, sizeof b, M->done ? "Thank you!" : "Select anomaly.");
+  if (M->phase == 0) snprintf(b, sizeof b, T("Press to start"));
+  else if (M->phase == 1) snprintf(b, sizeof b, T("Adding reagent."));
+  else if (M->phase == 2) snprintf(b, sizeof b, T("%ds remaining"), (int)ceilf(t->timer));
+  else snprintf(b, sizeof b, M->done ? T("Thank you!") : T("Select anomaly."));
   gfx_text(FONT_SMALL, MG_X, 204, b, rgb565(0x7CFC7C), 0, 0, 1);
-  mg_keys(M->phase == 0 ? "OK start   Back close"
-                        : M->phase == 3 ? "left right choose the odd one   OK select" : "Back close (it keeps going)");
+  mg_keys(M->phase == 0 ? T("OK start   Back close")
+                        : M->phase == 3 ? T("left right choose the odd one   OK select") : T("Back close (it keeps going)"));
 }
 
 /* ---- Fuel Engines (RefuelStage: hold 3 s; the can in Storage, then each engine) ---- */
@@ -497,7 +500,7 @@ static void fuel_draw(void) {
   if (!M->done) gfx_spr_tint(pic(PIC_MG_FUEL1_LIGHT), MG_FUEL1_LIGHT_X, MG_FUEL1_LIGHT_Y, BLACK, 140);
   gfx_spr(pic(PIC_MG_FUEL1_LIGHT), MG_FUEL1_LIGHT_X + 22, MG_FUEL1_LIGHT_Y, false, NULL, 256);
   gfx_spr_tint(pic(PIC_MG_FUEL1_LIGHT), MG_FUEL1_LIGHT_X + 22, MG_FUEL1_LIGHT_Y, M->done ? 0x07E0 : 0x0200, 220);
-  mg_keys("hold OK to fill   Back close");
+  mg_keys(T("hold OK to fill   Back close"));
 }
 
 /* ---- Start Reactor (SimonSaysGame: 5 rounds, one more light each) ---- */
@@ -577,7 +580,7 @@ static void simon_draw(void) {
       if (!show) gfx_spr_tint(pic(PIC_X_SSLIGHTS1 + k), x, y, BLACK, 140);
     }
   }
-  mg_keys(M->phase == 1 ? "repeat it: 7 8 9 / 4 5 6 / 1 2 3, or arrows and OK" : "watch the lights   Back close");
+  mg_keys(M->phase == 1 ? T("repeat it: 7 8 9 / 4 5 6 / 1 2 3, or arrows and OK") : T("watch the lights   Back close"));
 }
 
 /* ---- Empty Garbage / Empty Chute (EmptyGarbageMinigame: pull the lever and hold) ---- */
@@ -624,7 +627,7 @@ static void garbage_draw(void) {
   }
   gfx_spr(pic(PIC_MG_GARBAGE_BARS), MG_GARBAGE_BARS_X, MG_GARBAGE_BARS_Y, false, NULL, 256);
   gfx_spr(pic(PIC_MG_GARBAGE_HANDLE), MG_GARBAGE_HANDLE_X, MG_GARBAGE_HANDLE_Y + (int)(M->a * 52), false, NULL, 256);
-  mg_keys("hold down to pull the lever   Back close");
+  mg_keys(T("hold down to pull the lever   Back close"));
 }
 
 /* ---- Upload / Download Data (UploadDataGame) ---- */
@@ -651,7 +654,7 @@ static void upload_draw(void) {
     float f = fmodf(M->b, 1.2f) / 1.2f;
     gfx_pic(pic(PIC_X_DATATRANSFER_FILEFILL), 110 + f * 100, 92 - sinf(f * 3.14159f) * 30, 0.35f, 0.35f, 0, NULL, 256);
   }
-  const char *src = up ? "My Tablet" : ROOM_NAMES[TASK_DEFS[t->def].room], *dst = up ? "Headquarters" : "My Tablet";
+  const char *src = up ? T("My Tablet") : ROOM_NAMES[TASK_DEFS[t->def].room], *dst = up ? T("Headquarters") : T("My Tablet");
   gfx_text(FONT_SMALL, 98, 125, src, BLACK, 0, 0, 1);
   gfx_text(FONT_SMALL, 222, 125, dst, BLACK, 0, 0, 1);
   if (M->phase == 0) {
@@ -665,11 +668,11 @@ static void upload_draw(void) {
     char b[40];
     snprintf(b, sizeof b, "%d%%", (int)(f * 100));
     gfx_text(FONT_SMALL, 244, 142, b, WHITE, 0, 0, 0);
-    if (M->done) snprintf(b, sizeof b, "Complete");
-    else snprintf(b, sizeof b, "Estimated Time: %ds", (int)ceilf(8.5f - M->b));
+    if (M->done) snprintf(b, sizeof b, T("Complete"));
+    else snprintf(b, sizeof b, T("Estimated Time: %ds"), (int)ceilf(8.5f - M->b));
     gfx_text(FONT_SMALL, 84, 154, b, WHITE, 0, 0, 0);
   }
-  mg_keys(M->phase == 0 ? (up ? "OK upload   Back close" : "OK download   Back close") : "wait for the transfer");
+  mg_keys(M->phase == 0 ? (up ? T("OK upload   Back close") : T("OK download   Back close")) : T("wait for the transfer"));
 }
 
 /* ---- Calibrate Distributor (SweepMinigame: stop each dial on its contact) ---- */
@@ -712,8 +715,8 @@ static void calib_draw(void) {
     }
     if (k == M->n && !M->done) gfx_rect(201, (int)(60 + 59.3f * k) - 10, 20, 20, 2, rgb565(0x00FF00));
   }
-  if (M->c > 0) mg_status("Calibration failed", 214, 0xF800);
-  mg_keys("OK when the dial lines up with its contact   Back close");
+  if (M->c > 0) mg_status(T("Calibration failed"), 214, 0xF800);
+  mg_keys(T("OK when the dial lines up with its contact   Back close"));
 }
 
 /* ---- Chart Course (CourseMinigame: along the dotted course) ---- */
@@ -761,7 +764,7 @@ static void course_draw(void) {
   float l = sqrtf((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)), f = M->n < 3 ? M->a / l : 1;
   float ang = atan2f(y1 - y0, x1 - x0) + 1.5707963f;
   gfx_pic(pic(PIC_MG_COURSE_SHIP), x0 + (x1 - x0) * f, y0 + (y1 - y0) * f, 1, 1, ang, NULL, 256);
-  mg_keys("hold right to fly the course   Back close");
+  mg_keys(T("hold right to fly the course   Back close"));
 }
 
 /* ---- the first half's dispatch ---- */

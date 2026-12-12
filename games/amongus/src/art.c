@@ -6,6 +6,7 @@
 #include <string.h>
 #include "game.h"
 #include "gfx.h"
+#include "../../common/np_text.h"
 #include "view.h"
 
 /* the starfield (StarGen): stars drifting by */
@@ -65,7 +66,7 @@ void art_lineup(const uint8_t *who, int n, float t) {
 void art_meeting_bg(void) {
   gfx_fill(0, gfx_y0, SCREEN_W, BAND, rgb565(0x10141C), 256);
   gfx_tiles((const TilePic *)unpacked(BLOB_MEETING, 0), 160, 114);
-  gfx_text(FONT_BIG, 150, 35, "Who Is The Impostor?", 0xFFFF, 0x0000, 1, 1);
+  gfx_text(FONT_BIG, 150, 35, T("Who Is The Impostor?"), 0xFFFF, 0x0000, 1, 1);
 }
 
 /* a player's plate (PlayerVoteArea): the head, the name, I Voted, the megaphone of who called it, the X of the dead */
@@ -172,17 +173,25 @@ void art_eject(float t) {
     float x = -30 + t * 60, ang = t * 2.2f;
     gfx_pic(pic(PIC_IDLE), x, 120, 1.4f, 1.4f, ang, color_pal[g.p[e].color], 256);
   }
-  if (e == NONE) snprintf(b, sizeof b, "No one was ejected. (%s)", g.tie ? "Tie" : "Skipped");
-  else if (!g.opt.confirm) snprintf(b, sizeof b, "%s was ejected.", COLOR_NAMES[g.p[e].color]);
-  else snprintf(b, sizeof b, "%s was %sThe Impostor.", COLOR_NAMES[g.p[e].color], g.p[e].imp ? "" : "not ");
+  if (e == NONE) snprintf(b, sizeof b, "%s", g.tie ? T("No one was ejected. (Tie)") : T("No one was ejected. (Skipped)"));
+  else if (!g.opt.confirm) snprintf(b, sizeof b, T("%s was ejected."), COLOR_NAMES[g.p[e].color]);
+  else
+    snprintf(b, sizeof b, g.p[e].imp ? T("%s was The Impostor.") : T("%s was not The Impostor."), COLOR_NAMES[g.p[e].color]);
   int n = (int)((t - 0.6f) * 22);
   if (n < 0) n = 0;
   char shown[64];
+#if NP_TEXT_EXTRA
+  {   /* (typed a letter at a time) */
+    const char *q = b;
+    for (int k = 0; k < n && *q; k++) np_utf8(&q);
+    n = (int)(q - b);
+  }
+#endif
   snprintf(shown, sizeof shown, "%.*s", n, b);
   gfx_text(FONT_BIG, 160, 120, shown, 0xFFFF, 0, 0, 1);
   if (g.opt.confirm && t > 3.5f) {
     int k = living(true);
-    snprintf(b, sizeof b, "%d Impostor%s remain%s.", k, k == 1 ? "" : "s", k == 1 ? "s" : "");
+    snprintf(b, sizeof b, k == 1 ? T("%d Impostor remains.") : T("%d Impostors remain."), k);
     gfx_text(FONT_MID, 160, 142, b, 0xFFFF, 0, 0, 1);
   }
 }

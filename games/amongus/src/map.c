@@ -5,6 +5,7 @@
 #include <string.h>
 #include "game.h"
 #include "gfx.h"
+#include "../../common/np_text.h"
 #include "view.h"
 #include "world.h"
 
@@ -146,10 +147,20 @@ static void draw_map_pic(uint32_t base, uint32_t light) {
 }
 
 static void draw_names(void) {
+  int xs[N_ROOMS], ws[N_ROOMS];
+  for (int r = 1; r < N_ROOMS; r++)
+    xs[r] = (int)mx(room_x[r]), ws[r] = gfx_text_width(FONT_SMALL, r == R_COMMS ? T("Comms") : ROOM_NAMES[r]);
+  /* (two names side by side, too long to fit: each moved out by half) */
+  for (int a = 1; a < N_ROOMS; a++)
+    for (int b = 1; b < N_ROOMS; b++) {
+      int ya = (int)my(room_y[a]), yb = (int)my(room_y[b]), over = xs[a] + ws[a] / 2 + 3 - (xs[b] - ws[b] / 2);
+      if (a == b || xs[a] > xs[b] || ya - yb > 11 || yb - ya > 11 || over <= 0) continue;
+      if (xs[a] + ws[a] / 2 > xs[b] + ws[b] / 2) continue;
+      xs[a] -= (over + 1) / 2, xs[b] += over / 2;
+    }
   for (int r = 1; r < N_ROOMS; r++) {
-    const char *s = ROOM_NAMES[r];
-    if (r == R_COMMS) s = "Comms";
-    int x = (int)mx(room_x[r]), y = (int)my(room_y[r]), w = gfx_text_width(FONT_SMALL, s);
+    const char *s = r == R_COMMS ? T("Comms") : ROOM_NAMES[r];
+    int x = xs[r], y = (int)my(room_y[r]), w = ws[r];
     if (x + w / 2 > SCREEN_W - 3) x = SCREEN_W - 3 - w / 2;
     gfx_text(FONT_SMALL, x, y + 4, s, 0xFFFF, 0x0000, 1, 1);
   }
@@ -219,8 +230,8 @@ static void sab_name(char *b, int n) {
   float cd;
   const SabButton *B = &SAB_BUTTONS[g.sel < N_SAB_BUTTONS ? g.sel : 0];
   int ready = button_ready(g.sel, &cd);
-  static const char *const NAMES[] = {"Reactor Meltdown", "Oxygen", "Lights", "Comms", "Doors"};
-  if (B->kind == SB_DOORS) snprintf(b, (size_t)n, "%s doors", ROOM_NAMES[B->room]);
+  static const char *const NAMES[] = {T("Reactor Meltdown"), T("Oxygen"), T("Lights"), T("Comms"), T("Doors")};
+  if (B->kind == SB_DOORS) snprintf(b, (size_t)n, T("%s doors"), ROOM_NAMES[B->room]);
   else snprintf(b, (size_t)n, "%s", NAMES[B->kind]);
   if (!ready && cd > 0)
     snprintf(b + strlen(b), (size_t)n - strlen(b), " %ds", (int)ceilf(cd * 30));
@@ -229,7 +240,7 @@ static void sab_name(char *b, int n) {
 /* admin: a little white crewmate for each body and living player in a room */
 static void admin_counts(void) {
   if (g.sab == SAB_COMMS) {
-    if (fmodf(g.t, 1.2f) < 0.8f) gfx_text(FONT_BIG, 160, 122, "Comms Sabotaged", 0xF800, 0x0000, 1, 1);
+    if (fmodf(g.t, 1.2f) < 0.8f) gfx_text(FONT_BIG, 160, 122, T("Comms Sabotaged"), 0xF800, 0x0000, 1, 1);
     return;
   }
   int n[N_ROOMS] = {0};
@@ -261,20 +272,20 @@ void map_draw(int mode) {
   if (mode != O_SABMAP) draw_names();
   if (mode == O_ADMIN) {
     admin_counts();
-    hud_keys("Back close");
+    hud_keys(T("Back close"));
     return;
   }
   task_marks();
   if (mode == O_SABMAP) sab_buttons();
   here_point();
   if (g.sab == SAB_COMMS && mode == O_MAP && fmodf(g.t, 1.2f) < 0.8f)
-    gfx_text(FONT_BIG, 160, 22, "Comms Sabotaged", 0xF800, 0x0000, 1, 1);
+    gfx_text(FONT_BIG, 160, 22, T("Comms Sabotaged"), 0xF800, 0x0000, 1, 1);
   if (mode == O_SABMAP) {
     char b[64], k[96];
     sab_name(b, sizeof b);
     gfx_text(FONT_BIG, 160, 22, b, 0xFFFF, 0x0000, 1, 1);
-    snprintf(k, sizeof k, "arrows choose   OK sabotage   toolbox or Back close");
+    snprintf(k, sizeof k, T("arrows choose   OK sabotage   toolbox or Back close"));
     hud_keys(k);
   } else
-    hud_keys("toolbox or Back close");
+    hud_keys(T("toolbox or Back close"));
 }
