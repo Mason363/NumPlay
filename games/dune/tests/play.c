@@ -38,7 +38,9 @@ void plat_begin(void) {}
 int plat_end(void) { return 0; }
 
 static struct { char name[32]; uint8_t data[8192]; uint32_t len; bool on; } files[4];
+static bool storage_full;
 bool plat_save(const char *name, const void *data, uint32_t len) {
+  if (storage_full) return false;
   int k = -1;
   for (int i = 0; i < 4; i++)
     if (files[i].on && !strcmp(files[i].name, name)) k = i;
@@ -53,10 +55,15 @@ const uint8_t *plat_load(const char *name, uint32_t *len) {
     if (files[i].on && !strcmp(files[i].name, name)) return *len = files[i].len, files[i].data;
   return 0;
 }
-static void forget(const char *name) {
+bool plat_remove(const char *name) {
   for (int i = 0; i < 4; i++)
     if (files[i].on && !strcmp(files[i].name, name)) files[i].on = false;
+  return true;
 }
+#define forget plat_remove
+#define NP_SAVES_IMPL
+#define NP_SAVES_PLAT
+#include "../../common/np_saves.h"
 
 static void shot(const char *path) {
   FILE *f = fopen(path, "wb");
@@ -418,43 +425,49 @@ static void saves(void) {
     dn_step(&r, h, false), dn_step(&back, h, false);
   }
   CHECK(!memcmp(&back, &r, DN_RUN_SAVED), "run diverged after loading");
-  /* the file gone: the copy in the script brings it back */
-  forget(DN_SAVE_NAME);
+  uint32_t n;
+  CHECK(!plat_load(DN_SAVE_NAME, &n) && plat_load(DN_COPY_NAME, &n), "a line of dune_saves.py, no file");
+  printf("saves: %u bytes, its line %u\n", (unsigned)sizeof(dn_file), (unsigned)np_save_room(DN_COPY_NAME, DN_SAVE_NAME));
+  /* an older version's file (its copy in the script): read, then taken in */
+  static uint8_t keep[8192];
+  n = (uint32_t)np_save_read(DN_COPY_NAME, DN_SAVE_NAME, keep, sizeof keep);
+  save_write(&p, 0);
+  plat_save(DN_SAVE_NAME, keep, n);
   memset(&q, 0, sizeof q);
   has = save_load(&q, &back);
-  CHECK(has && q.coins == 1234, "copy back");
-  uint32_t n;
-  CHECK(plat_load(DN_SAVE_NAME, &n) != 0, "save restored from the copy");
-  const uint8_t *cp = plat_load(DN_COPY_NAME, &n);
-  printf("saves: %u bytes, its copy %u\n", (unsigned)sizeof(dn_file), n);
-  (void)cp;
-  /* every byte damaged in turn: refused, a clean start, never a crash */
+  CHECK(has && q.coins == 1234 && !plat_load(DN_SAVE_NAME, &n), "an older version's file: read, taken in");
+  /* a full storage: not saved, what was there stays */
+  storage_full = true;
+  CHECK(!save_write(&p, 0), "a full storage: not saved");
+  storage_full = false;
+  CHECK(save_load(&q, &back) && q.coins == 1234, "a full storage: what was there stays");
+  /* every byte of a file of its own damaged in turn: refused, the line read; with no line, a clean start */
   save_write(&p, &r);
-  uint8_t keep[8192];
-  const uint8_t *dd = plat_load(DN_SAVE_NAME, &n);
-  memcpy(keep, dd, n);
-  int refused = 0;
+  n = (uint32_t)np_save_read(DN_COPY_NAME, DN_SAVE_NAME, keep, sizeof keep);
+  int refused = 0, lined = 0;
   for (uint32_t i = 0; i < n; i++) {
     uint8_t bad[8192];
     memcpy(bad, keep, n);
     bad[i] ^= (uint8_t)(1 + i % 255);
     plat_save(DN_SAVE_NAME, bad, n);
-    forget(DN_COPY_NAME);
+    if (i % 16 == 0) {
+      lined += save_load(&q, &back) && q.coins == 1234 && !memcmp(&back, &r, DN_RUN_SAVED);
+      continue;
+    }
+    plat_save(DN_COPY_NAME, "", 1);   /* (no line) */
     memset(&q, 0xAB, sizeof q);
     has = save_load(&q, &back);
     refused += q.best == 0 && q.coins == 0 && q.balls == 1 && !has;
+    save_write(&p, &r), forget(DN_SAVE_NAME);
   }
-  CHECK(refused == (int)n, "damaged saves refused: %d of %u", refused, n);
+  CHECK(refused + lined == (int)n, "damaged files refused: %d of %u, the line read %d times", refused, n, lined);
   plat_save(DN_SAVE_NAME, keep, n - 1), forget(DN_COPY_NAME);
   save_load(&q, &back);
   CHECK(q.coins == 0, "short save");
-  /* a damaged copy too */
-  save_write(&p, 0);
+  /* a damaged line */
   forget(DN_SAVE_NAME);
-  for (int i = 0; i < 4; i++)
-    if (files[i].on && !strcmp(files[i].name, DN_COPY_NAME)) files[i].data[files[i].len - 9] ^= 0x15;
-  save_load(&q, &back);
-  CHECK(q.coins == 0 || q.coins == 1234, "damaged copy");
+  save_write(&p, 0);
+  CHECK(np_save_damage(DN_COPY_NAME, DN_SAVE_NAME) && !save_load(&q, &back) && q.coins == 0, "a damaged line: a clean start");
   printf("saves: every damaged byte refused\n");
 }
 
@@ -502,15 +515,11 @@ static void fuzz(void) {
     script = fuzz_keys, frame_no = 0, quit_at = 150 + dn_rand(&fuzz_rng) % 2000;
     if (s % 10 == 0) prof.coins = 0;
     dn_app_main();
-    uint32_t n;
-    const uint8_t *d = plat_load(DN_SAVE_NAME, &n);
-    CHECK(d && n == sizeof(dn_file), "session %d: no save", s);
-    if (d) {
-      static dn_file f;
-      static dn_run scratch_;
-      memcpy(&f, d, sizeof f);
-      CHECK(dn_file_ok(&f, &scratch_), "session %d: the save doesn't read back", s);
-    }
+    static dn_file f;
+    static dn_run scratch_;
+    int32_t n = np_save_read(DN_COPY_NAME, DN_SAVE_NAME, &f, sizeof f);
+    CHECK(n == sizeof(dn_file), "session %d: no save", s);
+    if (n == sizeof f) CHECK(dn_file_ok(&f, &scratch_), "session %d: the save doesn't read back", s);
   }
   CHECK(dn_clipped == 0, "text past the screen's edge: %d", dn_clipped);
   printf("fuzz: %d sessions of random keys, each quit with Home and its save read back\n", sessions);

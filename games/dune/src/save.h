@@ -1,6 +1,6 @@
 /* What's kept: the best, the coins, the balls and landscapes bought and in use, and a run left with Home, in
- * dune.sav, and a copy of it in a Python script, dune_saves.py (installing apps from the NumWorks website keeps
- * only scripts, so the save comes back from it). */
+ * dune.sav, a line of the Python script dune_saves.py (games/common/np_saves.h: installing apps from the NumWorks
+ * website keeps only scripts). */
 #ifndef DN_SAVE_H
 #define DN_SAVE_H
 #include "game.h"
@@ -28,6 +28,6 @@ typedef struct {
 uint32_t dn_sum(const void *data, uint32_t n);
 bool dn_file_ok(const dn_file *f, dn_run *scratch);
 void dn_profile_new(dn_profile *p);
-bool save_load(dn_profile *p, dn_run *r);    /* the save, its copy, or a fresh start; true if a run came back */
+bool save_load(dn_profile *p, dn_run *r);    /* the save, or a fresh start; true if a run came back */
 bool save_write(const dn_profile *p, const dn_run *r);
 #endif
