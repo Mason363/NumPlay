@@ -206,3 +206,6 @@ Based on Famidash by TFDSoft	改编自 TFDSoft 的 Famidash
 circloO	circloO
 Roll the ball, grow the circle	滚动小球，让圆圈变大
 Based on circloO by Florian van Strien	改编自 Florian van Strien 的 circloO
+Sonic the Hedgehog	刺猬索尼克
+Run through six zones	冲过六个区域
+Based on the game by Sonic Team	改编自 Sonic Team 的《刺猬索尼克》

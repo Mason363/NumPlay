@@ -207,3 +207,6 @@ Based on Famidash by TFDSoft	D'après Famidash de TFDSoft
 circloO	circloO
 Roll the ball, grow the circle	Fais rouler la balle, agrandis le cercle
 Based on circloO by Florian van Strien	D'après circloO de Florian van Strien
+Sonic the Hedgehog	Sonic the Hedgehog
+Run through six zones	Traverse six zones à toute allure
+Based on the game by Sonic Team	D'après le jeu de Sonic Team

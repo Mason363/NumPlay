@@ -1,0 +1,32 @@
+# Sonic the Hedgehog in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py); zone names stay the game's own
+SONIC THE HEDGEHOG	刺猬索尼克
+HOW TO PLAY	玩法
+ARROWS	方向键
+RUN, LOOK UP, DUCK	跑、向上看、蹲下
+DOWN, RUNNING	跑动时按下
+ROLL	翻滚
+JUMP	跳跃
+BACK	返回
+START, PAUSE	START、暂停
+HOME	主页
+SAVE AND QUIT	保存并退出
+COLLECT RINGS: HIT WITH RINGS, YOU	收集金环：带着金环被击中时，
+ONLY LOSE THEM. 100 RINGS: 1 UP.	只会失去金环。100 个金环：1 UP。
+END AN ACT WITH 50 RINGS AND JUMP	带着 50 个金环通过一个 ACT，
+INTO THE GIANT RING: SPECIAL STAGE.	跳进巨大金环：特殊关卡。
+FIND THE 6 CHAOS EMERALDS!	找齐 6 颗混沌翡翠！
+PRESS OK	按 OK
+> CONTINUE	> 继续
+  CONTINUE	  继续
+> NEW GAME	> 新游戏
+  NEW GAME	  新游戏
+PAUSE	暂停
+> RESUME	> 继续
+  RESUME	  继续
+> QUIT GAME	> 退出游戏
+  QUIT GAME	  退出游戏
+QUIT THE GAME?	退出游戏？
+> YES	> 是
+  YES	  是
+> NO	> 否
+  NO	  否
