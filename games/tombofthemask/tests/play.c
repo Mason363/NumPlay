@@ -60,9 +60,23 @@ const uint8_t *plat_load(const char *name, uint32_t *len) {
     if (files[i].on && !strcmp(files[i].name, name)) return *len = files[i].len, files[i].data;
   return 0;
 }
-static void forget(const char *name) {
+bool plat_remove(const char *name) {
   for (int i = 0; i < 4; i++)
     if (files[i].on && !strcmp(files[i].name, name)) files[i].on = false;
+  return true;
+}
+#define forget plat_remove
+#define NP_SAVES_IMPL
+#define NP_SAVES_PLAT
+#include "../../common/np_saves.h"
+/* a save as the game wrote it (a line of its script), in a buffer of the test's */
+static uint8_t *save_data(const char *script, const char *name, uint32_t *len) {
+  static uint8_t buf[2][16384];
+  static int turn;
+  int32_t n = np_save_read(script, name, buf[turn ^= 1], sizeof buf[0]);
+  if (n < 0 || n > (int32_t)sizeof buf[0]) return 0;
+  *len = (uint32_t)n;
+  return buf[turn];
 }
 static uint8_t *file_data(const char *name, uint32_t *len) {
   for (int i = 0; i < 4; i++)
@@ -424,32 +438,38 @@ static void saves(void) {
   CHECK(save_write(&a), "written");
   CHECK(save_load(&b) && !memcmp(&a, &b, sizeof a), "read back exactly");
   saved[0] = a;
-  /* damaged: one byte changed, cut short, a wrong version, a bad value: a fresh start (the copy is gone too) */
   uint32_t n;
-  uint8_t *d = file_data(TM_SAVE_NAME, &n);
-  forget(TM_COPY_NAME);
-  d[20] ^= 0x40;
-  CHECK(!save_load(&b) && b.coins == 0 && b.masks == 1, "a damaged save is refused");
-  save_write(&a), forget(TM_COPY_NAME);
-  d = file_data(TM_SAVE_NAME, &n);
-  files[0].len = n - 5;
-  for (int i = 0; i < 4; i++)
-    if (files[i].on && !strcmp(files[i].name, TM_SAVE_NAME)) files[i].len = n - 5;
-  CHECK(!save_load(&b) && b.coins == 0, "a short save is refused");
-  save_write(&a), forget(TM_COPY_NAME);
-  d = file_data(TM_SAVE_NAME, &n);
-  tm_file *fl = (tm_file *)d;
-  fl->version++;
-  fl->sum = tm_sum(fl, offsetof(tm_file, sum));
-  CHECK(!save_load(&b), "another version is refused");
-  tm_progress bad = a;
-  bad.mask = 9;   /* not bought */
-  save_write(&bad), forget(TM_COPY_NAME);
-  CHECK(!save_load(&b), "a mask not bought is refused");
-  /* the copy in the Python script brings it back */
-  save_write(&a);
+  CHECK(!file_data(TM_SAVE_NAME, &n) && file_data(TM_COPY_NAME, &n), "a line of tombofthemask_saves.py, no file");
+  /* an older version's file (its copy in the script): read, then taken in */
+  tm_progress o = a;
+  o.coins = 5;
+  static tm_file f;
+  memset(&f, 0, sizeof f);
+  f.magic = TM_MAGIC, f.version = TM_VERSION, f.size = sizeof f, f.p = o;
+  f.sum = tm_sum(&f, offsetof(tm_file, sum));
+  plat_save(TM_SAVE_NAME, &f, sizeof f);
+  CHECK(save_load(&b) && !memcmp(&o, &b, sizeof o) && !file_data(TM_SAVE_NAME, &n), "an older version's file: read, taken in");
+  /* a file of its own damaged: one byte changed, cut short, a wrong version, a mask not bought: refused, the line read;
+   * with no line, a fresh start */
+  for (int k = 0; k < 8; k++) {
+    tm_file d = f;
+    if (k % 4 == 0) ((uint8_t *)&d)[20] ^= 0x40;
+    if (k % 4 == 2) d.version++, d.sum = tm_sum(&d, offsetof(tm_file, sum));
+    if (k % 4 == 3) d.p.mask = 9, d.sum = tm_sum(&d, offsetof(tm_file, sum));   /* not bought */
+    if (k >= 4) forget(TM_COPY_NAME);
+    plat_save(TM_SAVE_NAME, &d, k % 4 == 1 ? sizeof d - 5 : sizeof d);
+    bool got = save_load(&b);
+    CHECK(k < 4 ? got && !memcmp(&o, &b, sizeof o) : !got && b.coins == 0 && b.masks == 1, "a bad file of its own (%d)", k);
+  }
   forget(TM_SAVE_NAME);
-  CHECK(save_load(&b) && !memcmp(&a, &b, sizeof a) && file_data(TM_SAVE_NAME, &n), "the copy brings the save back");
+  /* a full storage: not written, what was there stays */
+  save_write(&o);
+  storage_full = true;
+  CHECK(!save_write(&a), "a full storage: not written");
+  storage_full = false;
+  CHECK(save_load(&b) && !memcmp(&o, &b, sizeof o), "a full storage: what was there stays");
+  /* a damaged line: a fresh start */
+  CHECK(np_save_damage(TM_COPY_NAME, TM_SAVE_NAME) && !save_load(&b) && b.coins == 0, "a damaged line: a fresh start");
   tm_new_progress(&saved[1]);
   saved[2] = a, saved[2].coins = 0, saved[2].reached = 199, saved[2].xp = 9000000, saved[2].shields = 10;
   saved[2].masks = 0xFFFF, saved[2].mask = 15, saved[2].best = 4000000000u;
@@ -482,7 +502,7 @@ static void fuzz(unsigned sessions) {
     storage_full = false;
     tm_progress p;
     uint32_t n;
-    bool any = file_data(TM_SAVE_NAME, &n) != 0;
+    bool any = save_data(TM_COPY_NAME, TM_SAVE_NAME, &n) != 0;
     CHECK(!any || save_load(&p), "session %u left a bad save", s);
     CHECK(!tm_clipped, "session %u: text off the screen: %s", s, tm_clipped_text);
   }

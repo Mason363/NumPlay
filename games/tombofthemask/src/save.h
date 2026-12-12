@@ -1,6 +1,6 @@
 /* What's kept (coins, the best score, the level's points, stars, stages, masks, upgrades, shields, missions, the
- * chest), in tombofthemask.sav, and a copy of it in a Python script, tombofthemask_saves.py (installing apps from
- * the NumWorks website keeps only scripts, so the save comes back from it). */
+ * chest), in tombofthemask.sav, a line of the Python script tombofthemask_saves.py (games/common/np_saves.h:
+ * installing apps from the NumWorks website keeps only scripts). */
 #ifndef TM_SAVE_H
 #define TM_SAVE_H
 #include "game.h"
@@ -19,6 +19,6 @@ typedef struct {
 
 uint32_t tm_sum(const void *data, uint32_t n);
 bool tm_file_ok(const tm_file *f);
-bool save_load(tm_progress *p);    /* the save, its copy, or a fresh start; false: a fresh start */
+bool save_load(tm_progress *p);    /* the save, or a fresh start; false: a fresh start */
 bool save_write(const tm_progress *p);
 #endif
