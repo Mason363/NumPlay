@@ -192,3 +192,6 @@ Based on UNO by Mattel	D'après UNO de Mattel
 Friday Night Funkin'	Friday Night Funkin'
 Win the rap battles, note by note	Gagne les battles de rap, note après note
 Based on Friday Night Funkin' by the Funkin' Crew	D'après Friday Night Funkin' du Funkin' Crew
+Angry Birds	Angry Birds
+Fling the birds at the pigs	Lance les oiseaux sur les cochons
+Based on Angry Birds by Rovio	D'après Angry Birds de Rovio

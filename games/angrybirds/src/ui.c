@@ -7,6 +7,7 @@
 #include "plat.h"
 #include "save.h"
 #include "ui.h"
+#include "../../common/np_text.h"
 #include "world.h"
 
 #define EP_CHROME 5
@@ -468,9 +469,9 @@ static void scene_title(void *ctx) {
   draw_pic(P_MENU_BG, 0, 0);
   const Pic *logo = res_pic(P_LOGO);
   draw_pic(P_LOGO, (SCREEN_W - logo->w) / 2, 14);
-  button(100, 120, 120, 30, "Play", sel == 0);
-  button(100, 160, 120, 30, "How to play", sel == 1);
-  key_line("OK choose  -  Back quit");
+  button(100, 120, 120, 30, T("Play"), sel == 0);
+  button(100, 160, 120, 30, T("How to play"), sel == 1);
+  key_line(T("OK choose  -  Back quit"));
 }
 
 static void scene_episodes(void *ctx) {
@@ -479,7 +480,7 @@ static void scene_episodes(void *ctx) {
   gfx_fill(0, 0, SCREEN_W, 22, COL_PANEL);
   int page = sel / 6;
   char t[40], *p = t;
-  p = put(p, "Episodes  ");
+  p = put(p, T("Episodes  "));
   p = num(p, (uint32_t)page + 1);
   p = put(p, " / 2");
   gfx_text_center(&np_font_body, SCREEN_W / 2, 15, t, COL_CREAM, 256);
@@ -500,7 +501,7 @@ static void scene_episodes(void *ctx) {
     gfx_text(&np_font_small, x + 33, y + 83, t, COL_INK, 256);
     if (!open) draw_pic(P_LEVELSELECTION_LOCK, x + 39, y + 22);
   }
-  key_line("Arrows choose  -  OK open  -  Back title");
+  key_line(T("Arrows choose  -  OK open  -  Back title"));
 }
 
 static void scene_levels(void *ctx) {
@@ -537,23 +538,23 @@ static void scene_levels(void *ctx) {
   gfx_fill(0, SCREEN_H - 40, SCREEN_W, 22, COL_PANEL_LIGHT);
   p = t;
   if (level_open(l)) {
-    p = put(p, "Best ");
+    p = put(p, T("Best "));
     p = num(p, P.best[l]);
     if (P.eagle[l]) {
-      p = put(p, "    Mighty Eagle ");
+      p = put(p, T("    Mighty Eagle "));
       p = num(p, P.eagle[l]);
       put(p, "%");
     }
   } else {
-    put(p, episode == EP_CHROME ? "A golden egg opens it" : "Locked");
+    put(p, episode == EP_CHROME ? T("A golden egg opens it") : T("Locked"));
   }
   gfx_text_center(&np_font_small, SCREEN_W / 2, SCREEN_H - 25, t, COL_CREAM, 256);
-  key_line("Arrows choose  -  OK play  -  Back episodes");
+  key_line(T("Arrows choose  -  OK play  -  Back episodes"));
 }
 
 static void hud(void) {
   char t[40], *p = t;
-  p = put(t, "Score ");
+  p = put(t, T("Score "));
   num(p, g.score);
   gfx_text_right(&np_font_body, SCREEN_W - 6, 15, t, 0, 140);
   gfx_text_right(&np_font_body, SCREEN_W - 7, 14, t, COL_WHITE, 256);
@@ -565,29 +566,29 @@ static void hud(void) {
   if (!g.eagle_used && g.state == ST_PLAY) {
     draw_pic(P_BIRD_SARDINE, 6, 18);
     p = t;
-    if (eagle_ready()) put(p, "1 Mighty Eagle");
+    if (eagle_ready()) put(p, T("1 Mighty Eagle"));
     else {
       p = num(p, (uint32_t)eagle_minutes());
-      put(p, " min");
+      put(p, T(" min"));
     }
     gfx_text(&np_font_small, 29, 30, t, COL_WHITE, 256);
   }
   if (g.state == ST_BONUS || g.state == ST_WON) return;
   if (game_in_flight()) {
     key_line(g.obj[g.flying].cls == C_RED || g.obj[g.flying].cls == C_REDBIG || g.obj[g.flying].cls == C_SARDINE
-                 ? "Back pause"
-                 : "OK power  -  Back pause");
+                 ? T("Back pause")
+                 : T("OK power  -  Back pause"));
   } else if (game_can_launch()) {
     p = put(t, "");
     p = num(p, (uint32_t)lroundf(g.angle * 180 / PI_F < 0 ? -g.angle * 180 / PI_F : g.angle * 180 / PI_F));
-    p = put(p, g.angle < 0 ? " down  " : " up  ");
+    p = put(p, g.angle < 0 ? T(" down  ") : T(" up  "));
     p = num(p, (uint32_t)lroundf(g.power * 100));
     put(p, "%");
     gfx_rrect(4, SCREEN_H - 36, gfx_text_width(&np_font_small, t) + 10, 16, 5, COL_PANEL, 200);
     gfx_text(&np_font_small, 9, SCREEN_H - 24, t, COL_CREAM, 256);
-    key_line("OK fire  -  Arrows aim  -  Shift look  -  Back pause");
+    key_line(T("OK fire  -  Arrows aim  -  Shift look  -  Back pause"));
   } else {
-    key_line("Shift look  -  Back pause");
+    key_line(T("Shift look  -  Back pause"));
   }
 }
 
@@ -607,10 +608,10 @@ static void scene_pause(void *ctx) {
   draw_world(&view);
   gfx_fill_alpha(0, 0, SCREEN_W, SCREEN_H, 0, 110);
   panel(70, 18, 180, 196);
-  gfx_text_center(&np_font_title, SCREEN_W / 2, 44, "Paused", COL_CREAM, 256);
-  static const char *const items[5] = {"Resume", "Restart", "Levels", "How to play", "Quit game"};
+  gfx_text_center(&np_font_title, SCREEN_W / 2, 44, T("Paused"), COL_CREAM, 256);
+  static const char *const items[5] = {T("Resume"), T("Restart"), T("Levels"), T("How to play"), T("Quit game")};
   for (int i = 0; i < 5; i++) button(92, 56 + i * 31, 136, 24, items[i], sel == i);
-  key_line("Up Down choose  -  OK  -  Back resume");
+  key_line(T("Up Down choose  -  OK  -  Back resume"));
 }
 
 static void scene_result(void *ctx) {
@@ -621,69 +622,69 @@ static void scene_result(void *ctx) {
   bool won = g.state == ST_WON;
   char t[40], *p;
   if (result_eagle >= 0) {
-    gfx_text_center(&np_font_title, SCREEN_W / 2, 42, "Mighty Eagle", COL_CREAM, 256);
+    gfx_text_center(&np_font_title, SCREEN_W / 2, 42, T("Mighty Eagle"), COL_CREAM, 256);
     p = num(t, (uint32_t)result_eagle);
-    put(p, "% destruction");
+    put(p, T("% destruction"));
     gfx_text_center(&np_font_body, SCREEN_W / 2, 80, t, COL_FOCUS, 256);
     if (result_eagle >= 100) draw_pic(P_LEVELEND_FEATHER, SCREEN_W / 2 - 15, 88);
   } else {
-    gfx_text_center(&np_font_title, SCREEN_W / 2, 42, won ? "Level cleared!" : "Level failed", COL_CREAM, 256);
+    gfx_text_center(&np_font_title, SCREEN_W / 2, 42, won ? T("Level cleared!") : T("Level failed"), COL_CREAM, 256);
     int st = won ? game_stars(level, g.score) : 0;
     const Pic *sp = res_pic(P_LEVELOVERWIN_STARS_BIG_0 + st);
     draw_pic(P_LEVELOVERWIN_STARS_BIG_0 + st, (SCREEN_W - sp->w) / 2, 52);
   }
-  p = put(t, "Score ");
+  p = put(t, T("Score "));
   num(p, g.score);
   gfx_text_center(&np_font_body, SCREEN_W / 2, 132, t, COL_CREAM, 256);
-  p = put(t, result_new_best ? "New best!" : "Best ");
+  p = put(t, result_new_best ? T("New best!") : T("Best "));
   if (!result_new_best) num(p, P.best[level]);
   gfx_text_center(&np_font_small, SCREEN_W / 2, 150, t, result_new_best ? COL_FOCUS : COL_MUTED, 256);
   static const int pics[3] = {P_LEVELOVERWIN_BUTTON_RESTART, P_LEVELOVERWIN_BUTTON_MENU, P_LEVELOVERWIN_BUTTON_NEXTLEVEL};
-  static const char *const names[3] = {"Restart", "Levels", "Next"};
+  static const char *const names[3] = {T("Restart"), T("Levels"), T("Next")};
   for (int i = 0; i < 3; i++) {
     int x = 76 + i * 64, y = 160;
     if (sel == i) gfx_rrect(x - 5, y - 4, 44, 52, 8, COL_FOCUS, 256);
     draw_pic(pics[i], x, y);
     gfx_text_center(&np_font_small, x + 17, y + 46, names[i], sel == i ? COL_INK : COL_CREAM, 256);
   }
-  key_line("Left Right choose  -  OK");
+  key_line(T("Left Right choose  -  OK"));
 }
 
 static const char *const HELP[] = {
-  "Knock out every pig with the birds.",
-  "Up and Down aim, Left and Right pull.",
-  "OK fires. OK again in flight: its power.",
-  "Yellow speeds up, blue splits in three,",
-  "black explodes, white drops an egg,",
-  "green turns back like a boomerang.",
-  "Birds you don't use: 10000 points each.",
-  "1: the Mighty Eagle clears the level,",
-  "once an hour of play (more on that level).",
-  "Shift looks at the pigs. Back pauses.",
+  T("Knock out every pig with the birds."),
+  T("Up and Down aim, Left and Right pull."),
+  T("OK fires. OK again in flight: its power."),
+  T("Yellow speeds up, blue splits in three,"),
+  T("black explodes, white drops an egg,"),
+  T("green turns back like a boomerang."),
+  T("Birds you don't use: 10000 points each."),
+  T("1: the Mighty Eagle clears the level,"),
+  T("once an hour of play (more on that level)."),
+  T("Shift looks at the pigs. Back pauses."),
 };
 
 static void scene_help(void *ctx) {
   (void)ctx;
   draw_pic(P_MENU_BG, 0, 0);
   panel(10, 12, 300, 204);
-  gfx_text_center(&np_font_title, SCREEN_W / 2, 40, "How to play", COL_CREAM, 256);
+  gfx_text_center(&np_font_title, SCREEN_W / 2, 40, T("How to play"), COL_CREAM, 256);
   for (unsigned i = 0; i < sizeof HELP / sizeof *HELP; i++)
     gfx_text(&np_font_small, 22, 62 + (int)i * 15, HELP[i], COL_CREAM, 256);
-  key_line("OK back");
+  key_line(T("OK back"));
 }
 
 static void scene_guide(void *ctx) {
   (void)ctx;
   draw_pic(P_MENU_BG, 0, 0);
   panel(20, 30, 280, 170);
-  gfx_text_center(&np_font_title, SCREEN_W / 2, 56, "Ready?", COL_CREAM, 256);
-  gfx_text_center(&np_font_body, SCREEN_W / 2, 84, "Up and Down aim the slingshot,", COL_CREAM, 256);
-  gfx_text_center(&np_font_body, SCREEN_W / 2, 102, "Left and Right pull it.", COL_CREAM, 256);
-  gfx_text_center(&np_font_body, SCREEN_W / 2, 128, "OK fires the bird.", COL_FOCUS, 256);
-  gfx_text_center(&np_font_body, SCREEN_W / 2, 146, "OK again while it flies:", COL_CREAM, 256);
-  gfx_text_center(&np_font_body, SCREEN_W / 2, 164, "its power.", COL_CREAM, 256);
-  gfx_text_center(&np_font_small, SCREEN_W / 2, 188, "Back pauses. Home saves and quits.", COL_MUTED, 256);
-  key_line("OK start");
+  gfx_text_center(&np_font_title, SCREEN_W / 2, 56, T("Ready?"), COL_CREAM, 256);
+  gfx_text_center(&np_font_body, SCREEN_W / 2, 84, T("Up and Down aim the slingshot,"), COL_CREAM, 256);
+  gfx_text_center(&np_font_body, SCREEN_W / 2, 102, T("Left and Right pull it."), COL_CREAM, 256);
+  gfx_text_center(&np_font_body, SCREEN_W / 2, 128, T("OK fires the bird."), COL_FOCUS, 256);
+  gfx_text_center(&np_font_body, SCREEN_W / 2, 146, T("OK again while it flies:"), COL_CREAM, 256);
+  gfx_text_center(&np_font_body, SCREEN_W / 2, 164, T("its power."), COL_CREAM, 256);
+  gfx_text_center(&np_font_small, SCREEN_W / 2, 188, T("Back pauses. Home saves and quits."), COL_MUTED, 256);
+  key_line(T("OK start"));
 }
 
 static void scene_story(void *ctx) {
@@ -698,7 +699,7 @@ static void scene_story(void *ctx) {
   else x = (SCREEN_W - p->w) / 2;
   if (p->h > SCREEN_H - 18) y = -(int)lroundf((p->h - (SCREEN_H - 18)) * k);
   draw_pic(pic, x, y);
-  key_line("OK continue");
+  key_line(T("OK continue"));
 }
 
 static void scene_quit(void *ctx) {
@@ -710,10 +711,10 @@ static void scene_quit(void *ctx) {
     draw_pic(P_MENU_BG, 0, 0);
   }
   panel(50, 50, 220, 130);
-  gfx_text_center(&np_font_title, SCREEN_W / 2, 80, "Quit game?", COL_CREAM, 256);
-  button(80, 96, 160, 28, "Keep playing", sel == 0);
-  button(80, 134, 160, 28, "Quit", sel == 1);
-  key_line("Up Down choose  -  OK");
+  gfx_text_center(&np_font_title, SCREEN_W / 2, 80, T("Quit game?"), COL_CREAM, 256);
+  button(80, 96, 160, 28, T("Keep playing"), sel == 0);
+  button(80, 134, 160, 28, T("Quit"), sel == 1);
+  key_line(T("Up Down choose  -  OK"));
 }
 
 static void scene_message(void *ctx) {
@@ -721,15 +722,15 @@ static void scene_message(void *ctx) {
   draw_pic(P_MENU_BG, 0, 0);
   panel(20, 50, 280, 130);
   if (screen == S_SAVE_ERROR) {
-    gfx_text_center(&np_font_title, SCREEN_W / 2, 82, "Storage is full", COL_CREAM, 256);
-    gfx_text_center(&np_font_body, SCREEN_W / 2, 112, "Delete a script in Python, or reset", COL_CREAM, 256);
-    gfx_text_center(&np_font_body, SCREEN_W / 2, 130, "a game in NumPlay's Settings.", COL_CREAM, 256);
-    key_line("OK try again  -  Back quit without saving");
+    gfx_text_center(&np_font_title, SCREEN_W / 2, 82, T("Storage is full"), COL_CREAM, 256);
+    gfx_text_center(&np_font_body, SCREEN_W / 2, 112, T("Delete a script in Python, or reset"), COL_CREAM, 256);
+    gfx_text_center(&np_font_body, SCREEN_W / 2, 130, T("a game in NumPlay's Settings."), COL_CREAM, 256);
+    key_line(T("OK try again  -  Back quit without saving"));
   } else {
-    gfx_text_center(&np_font_title, SCREEN_W / 2, 82, "Too big", COL_CREAM, 256);
-    gfx_text_center(&np_font_body, SCREEN_W / 2, 112, "This level needs more memory", COL_CREAM, 256);
-    gfx_text_center(&np_font_body, SCREEN_W / 2, 130, "than this calculator gives games.", COL_CREAM, 256);
-    key_line("OK back");
+    gfx_text_center(&np_font_title, SCREEN_W / 2, 82, T("Too big"), COL_CREAM, 256);
+    gfx_text_center(&np_font_body, SCREEN_W / 2, 112, T("This level needs more memory"), COL_CREAM, 256);
+    gfx_text_center(&np_font_body, SCREEN_W / 2, 130, T("than this calculator gives games."), COL_CREAM, 256);
+    key_line(T("OK back"));
   }
 }
 

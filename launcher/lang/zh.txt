@@ -191,3 +191,6 @@ Based on UNO by Mattel	改编自 Mattel 的 UNO
 Friday Night Funkin'	Friday Night Funkin'
 Win the rap battles, note by note	一个音符一个音符地赢下说唱对决
 Based on Friday Night Funkin' by the Funkin' Crew	改编自 Funkin' Crew 的 Friday Night Funkin'
+Angry Birds	愤怒的小鸟
+Fling the birds at the pigs	把小鸟弹向猪
+Based on Angry Birds by Rovio	改编自 Rovio 的《愤怒的小鸟》

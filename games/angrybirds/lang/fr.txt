@@ -1,0 +1,64 @@
+# Angry Birds in French: the English text as in the source, a tab, the translation (see tools/lang.py)
+    Mighty Eagle 	    Mighty Eagle 
+ down  	 bas  
+ min	 min
+ up  	 haut  
+% destruction	% de destruction
+1 Mighty Eagle	1 Mighty Eagle
+1: the Mighty Eagle clears the level,	1 : le Mighty Eagle finit le niveau,
+A golden egg opens it	Un œuf d'or l'ouvre
+Arrows choose  -  OK open  -  Back title	Flèches choisir  -  OK ouvrir  -  Retour titre
+Arrows choose  -  OK play  -  Back episodes	Flèches choisir  -  OK jouer  -  Retour épisodes
+Back pause	Retour pause
+Back pauses. Home saves and quits.	Retour met en pause. Accueil enregistre et quitte.
+Best 	Record 
+Birds you don't use: 10000 points each.	Oiseaux non utilisés : 10000 points chacun.
+Delete a script in Python, or reset	Supprime un script Python, ou réinitialise
+Episodes  	Épisodes  
+How to play	Comment jouer
+Keep playing	Continuer
+Knock out every pig with the birds.	Élimine tous les cochons avec les oiseaux.
+Left Right choose  -  OK	Gauche Droite choisir  -  OK
+Left and Right pull it.	Gauche et Droite le tendent.
+Level cleared!	Niveau réussi !
+Level failed	Niveau raté
+Levels	Niveaux
+Locked	Verrouillé
+Mighty Eagle	Mighty Eagle
+New best!	Nouveau record !
+Next	Suivant
+OK again while it flies:	OK encore pendant son vol :
+OK back	OK retour
+OK choose  -  Back quit	OK choisir  -  Retour quitter
+OK continue	OK continuer
+OK fire  -  Arrows aim  -  Shift look  -  Back pause	OK tirer  -  Flèches viser  -  Shift voir  -  Retour pause
+OK fires the bird.	OK lance l'oiseau.
+OK fires. OK again in flight: its power.	OK tire. OK encore en vol : son pouvoir.
+OK power  -  Back pause	OK pouvoir  -  Retour pause
+OK start	OK commencer
+OK try again  -  Back quit without saving	OK réessayer  -  Retour quitter sans enregistrer
+Paused	Pause
+Play	Jouer
+Quit game	Quitter le jeu
+Quit game?	Quitter le jeu ?
+Quit	Quitter
+Ready?	Prêt ?
+Restart	Rejouer
+Resume	Reprendre
+Score 	Score 
+Shift look  -  Back pause	Shift voir  -  Retour pause
+Shift looks at the pigs. Back pauses.	Shift montre les cochons. Retour met en pause.
+Storage is full	Stockage plein
+This level needs more memory	Ce niveau demande plus de mémoire
+Too big	Trop gros
+Up Down choose  -  OK  -  Back resume	Haut Bas choisir  -  OK  -  Retour reprendre
+Up Down choose  -  OK	Haut Bas choisir  -  OK
+Up and Down aim the slingshot,	Haut et Bas visent avec le lance-pierre,
+Up and Down aim, Left and Right pull.	Haut et Bas visent, Gauche et Droite tendent.
+Yellow speeds up, blue splits in three,	Le jaune accélère, le bleu se divise en trois,
+a game in NumPlay's Settings.	un jeu dans les Réglages de NumPlay.
+black explodes, white drops an egg,	le noir explose, le blanc lâche un œuf,
+green turns back like a boomerang.	le vert revient comme un boomerang.
+its power.	son pouvoir.
+once an hour of play (more on that level).	une fois par heure de jeu (à volonté sur ce niveau).
+than this calculator gives games.	que la calculatrice n'en donne aux jeux.

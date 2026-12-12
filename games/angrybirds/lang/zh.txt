@@ -1,0 +1,64 @@
+# Angry Birds in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py)
+    Mighty Eagle 	    神鹰 
+ down  	 向下  
+ min	 分钟
+ up  	 向上  
+% destruction	% 已摧毁
+1 Mighty Eagle	1 只神鹰
+1: the Mighty Eagle clears the level,	1：神鹰直接清空关卡，
+A golden egg opens it	金蛋可以解锁
+Arrows choose  -  OK open  -  Back title	方向键 选择  -  OK 打开  -  返回 标题
+Arrows choose  -  OK play  -  Back episodes	方向键 选择  -  OK 开始  -  返回 章节
+Back pause	返回 暂停
+Back pauses. Home saves and quits.	返回键暂停，主页键保存并退出。
+Best 	最高分 
+Birds you don't use: 10000 points each.	没用上的小鸟：每只 10000 分。
+Delete a script in Python, or reset	请删除一个 Python 脚本，
+Episodes  	章节  
+How to play	玩法
+Keep playing	继续玩
+Knock out every pig with the birds.	用小鸟打倒所有的猪。
+Left Right choose  -  OK	左右 选择  -  OK
+Left and Right pull it.	左右键拉动弹弓。
+Level cleared!	过关！
+Level failed	闯关失败
+Levels	关卡
+Locked	未解锁
+Mighty Eagle	神鹰
+New best!	新纪录！
+Next	下一关
+OK again while it flies:	飞行中再按 OK：
+OK back	OK 返回
+OK choose  -  Back quit	OK 选择  -  返回 退出
+OK continue	OK 继续
+OK fire  -  Arrows aim  -  Shift look  -  Back pause	OK 发射  -  方向键 瞄准  -  Shift 查看  -  返回 暂停
+OK fires the bird.	OK 发射小鸟。
+OK fires. OK again in flight: its power.	OK 发射。飞行中再按 OK：发动技能。
+OK power  -  Back pause	OK 技能  -  返回 暂停
+OK start	OK 开始
+OK try again  -  Back quit without saving	OK 重试  -  返回 不保存就退出
+Paused	暂停
+Play	开始
+Quit game	退出游戏
+Quit game?	退出游戏？
+Quit	退出
+Ready?	准备好了吗？
+Restart	重来
+Resume	继续
+Score 	得分 
+Shift look  -  Back pause	Shift 查看  -  返回 暂停
+Shift looks at the pigs. Back pauses.	Shift 查看猪群。返回键暂停。
+Storage is full	存储空间已满
+This level needs more memory	这一关需要的内存
+Too big	太大了
+Up Down choose  -  OK  -  Back resume	上下 选择  -  OK  -  返回 继续
+Up Down choose  -  OK	上下 选择  -  OK
+Up and Down aim the slingshot,	上下键瞄准弹弓，
+Up and Down aim, Left and Right pull.	上下键瞄准，左右键拉弓。
+Yellow speeds up, blue splits in three,	黄鸟加速，蓝鸟一分为三，
+a game in NumPlay's Settings.	或在 NumPlay 的设置里重置一个游戏。
+black explodes, white drops an egg,	黑鸟爆炸，白鸟扔下一颗蛋，
+green turns back like a boomerang.	绿鸟像回旋镖一样折返。
+its power.	发动它的技能。
+once an hour of play (more on that level).	每玩一小时可用一次（同一关可随时再用）。
+than this calculator gives games.	超出了这台计算器给游戏的内存。
