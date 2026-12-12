@@ -2,6 +2,8 @@
 #include <eadk.h>
 #include "../../common/epsilon_app.h"
 #include "../../common/epsilon_files.h"
+#define NP_SAVES_IMPL
+#include "../../common/np_saves.h"
 #include "bt.h"
 #include "plat.h"
 

@@ -3,7 +3,7 @@
  *   play test DIR          every attack against a second reading of jcw87's scripts (expect.h), the heart's, the
  *                          damage's and the things' numbers against the spec, a bot through the whole fight to the
  *                          win (the same fight to the same hash on every computer), Practice, Endless and Single
- *                          attack, saves (kept, damaged, from the copy, storage full) and 300 sessions of the whole
+ *                          attack, saves (kept, taken in, damaged, storage full) and 300 sessions of the whole
  *                          app with random keys
  *   play quick DIR         only the attacks, the numbers and the saves
  *   play bot DIR           only the bot's fight (BOT_VERBOSE=1: attack by attack)
@@ -62,10 +62,14 @@ const uint8_t *plat_load(const char *name, uint32_t *len) {
     if (files[i].on && !strcmp(files[i].name, name)) return *len = files[i].len, files[i].data;
   return 0;
 }
-static void forget(const char *name) {
+bool plat_remove(const char *name) {
   for (int i = 0; i < 4; i++)
     if (files[i].on && !strcmp(files[i].name, name)) files[i].on = false;
+  return true;
 }
+#define NP_SAVES_IMPL
+#define NP_SAVES_PLAT
+#include "../../common/np_saves.h"
 static uint8_t *file_data(const char *name, uint32_t *len) {
   for (int i = 0; i < 4; i++)
     if (files[i].on && !strcmp(files[i].name, name)) return *len = files[i].len, files[i].data;
@@ -448,51 +452,56 @@ static void test_modes(void) {
 }
 
 /* ---------------------------------------------------------------- saves */
+static bt_file file_of(int best) {
+  bt_file f;
+  memset(&f, 0, sizeof f);
+  f.magic = BT_MAGIC, f.version = BT_VERSION, f.size = sizeof f, f.p.best = (uint8_t)best;
+  f.sum = bt_sum(&f, offsetof(bt_file, sum));
+  return f;
+}
+
 static void test_saves(void) {
   memset(files, 0, sizeof files);
   bt_progress p, q;
+  uint32_t n;
   CHECK(!save_load(&p) && p.best == 0 && p.wins == 0, "no save: a fresh start");
   p.best = 17, p.wins = 3, p.guide = 1, p.endless[1] = 12;
   CHECK(save_write(&p), "a save");
   memset(&q, 0, sizeof q);
   CHECK(save_load(&q) && !memcmp(&p, &q, sizeof p), "a save read back");
-  uint32_t n;
-  uint8_t *d = file_data(BT_SAVE_NAME, &n);
-  CHECK(d && n == sizeof(bt_file), "badtime.sav: %u bytes", n);
-  /* damaged ways: each is refused, then the copy brings it back */
-  for (int k = 0; k < 6; k++) {
-    save_write(&p);
-    d = file_data(BT_SAVE_NAME, &n);
-    if (k == 0) d[0] ^= 0xFF;                       /* not ours */
-    if (k == 1) d[4] = 9;                           /* another version */
-    if (k == 2) d[9] ^= 1;                          /* the checksum's wrong */
-    if (k == 3) files[0].len = 10;                  /* cut short */
-    if (k == 4) {                                   /* sums right, but best 99 */
-      bt_file f;
-      memcpy(&f, d, sizeof f);
-      f.p.best = 99;
-      f.sum = bt_sum(&f, offsetof(bt_file, sum));
-      memcpy(d, &f, sizeof f);
-    }
-    if (k == 5) forget(BT_SAVE_NAME);               /* gone (a reinstall) */
-    memset(&q, 0, sizeof q);
-    CHECK(save_load(&q) && !memcmp(&p, &q, sizeof p), "damaged save %d: back from the copy", k);
-    d = file_data(BT_SAVE_NAME, &n);
-    CHECK(d && n == sizeof(bt_file) && bt_file_ok((const bt_file *)d), "damaged save %d: written back", k);
+  CHECK(!file_data(BT_SAVE_NAME, &n) && file_data(BT_COPY_NAME, &n), "a line of badtime_saves.py, no file of its own");
+  /* an older version's file (its copy in the script): read, then taken into the script */
+  bt_file f = file_of(9);
+  plat_save(BT_SAVE_NAME, &f, sizeof f);
+  CHECK(save_load(&q) && q.best == 9 && !file_data(BT_SAVE_NAME, &n), "an older version's file read and taken in");
+  CHECK(save_load(&q) && q.best == 9, "read back from the script");
+  /* a damaged file of its own (5 ways): the line read */
+  for (int k = 0; k < 5; k++) {
+    f = file_of(9);
+    if (k == 0) f.magic ^= 0xFF;                         /* not ours */
+    if (k == 1) f.version = 9;                           /* another version */
+    if (k == 2) f.sum ^= 1;                              /* the checksum's wrong */
+    if (k == 4) f.p.best = 99, f.sum = bt_sum(&f, offsetof(bt_file, sum));   /* sums right, but best 99 */
+    plat_save(BT_SAVE_NAME, &f, k == 3 ? 10 : sizeof f); /* (3: cut short) */
+    f = file_of(5);
+    np_save_write(BT_COPY_NAME, "x.sav", &f, sizeof f);  /* (another line) */
+    CHECK(save_load(&q) && q.best == 9, "damaged file %d: the line read", k);
   }
-  /* both broken: a fresh start, no crash */
-  save_write(&p);
-  d = file_data(BT_SAVE_NAME, &n), d[2] ^= 0x55;
-  uint8_t *c = file_data(BT_COPY_NAME, &n);
-  CHECK(c && n > 20, "badtime_saves.py");
-  if (c) for (uint32_t i = 0; i < n; i++) if (c[i] == ':') c[i + 3] = '!';
-  memset(&q, 0xAA, sizeof q);
-  CHECK(!save_load(&q) && q.best == 0 && q.wins == 0, "both damaged: a fresh start");
-  /* storage full: the game goes on */
+  /* storage full: not saved, what was there stays */
   storage_full = true;
+  p.best = 20;
   CHECK(!save_write(&p), "storage full: not saved");
   storage_full = false;
-  printf("saves: kept, damaged (6 ways) and back from the copy, storage full\n");
+  CHECK(save_load(&q) && q.best == 9, "storage full: what was there stays");
+  /* a damaged line: a fresh start, no crash */
+  uint8_t *c = file_data(BT_COPY_NAME, &n);
+  for (uint32_t i = 0; c && i + 12 < n; i++)
+    if (!memcmp(c + i, "badtime.sav:", 12))
+      for (uint32_t k = i; k < n; k++)
+        if (c[k] == '\n') c[k - 1] = '!', k = n;
+  memset(&q, 0xAA, sizeof q);
+  CHECK(!save_load(&q) && q.best == 0 && q.wins == 0, "a damaged line: a fresh start");
+  printf("saves: kept in badtime_saves.py, an older version's taken in, damaged (6 ways), storage full\n");
 }
 
 /* ---------------------------------------------------------------- the whole app, random keys */
@@ -522,9 +531,8 @@ static void test_random(void) {
     rnd_state = 0x1234567u + (uint32_t)s * 7919u, session_seed = (uint32_t)s;
     script = random_keys, frame_no = 0, quit_at = 900 + (uint32_t)(s % 7) * 150, clock_ms = 0;
     bt_app_main();
-    uint32_t n;
-    const uint8_t *d = file_data(BT_SAVE_NAME, &n);
-    CHECK(d && n == sizeof(bt_file) && bt_file_ok((const bt_file *)d), "session %d: the save's fine", s);
+    bt_file f;
+    CHECK(np_save_read(BT_COPY_NAME, BT_SAVE_NAME, &f, sizeof f) == sizeof f && bt_file_ok(&f), "session %d: the save's fine", s);
   }
   script = 0;
   printf("random keys: %d sessions, saves fine\n", sessions);

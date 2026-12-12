@@ -1,6 +1,6 @@
-/* What's kept (the furthest attack reached, the wins, how to play read, Endless' best runs), in badtime.sav, and a
- * copy of it in a Python script, badtime_saves.py (installing apps from the NumWorks website keeps only scripts,
- * so the save comes back from it). */
+/* What's kept (the furthest attack reached, the wins, how to play read, Endless' best runs): badtime.sav, a line of
+ * the Python script badtime_saves.py (games/common/np_saves.h: installing apps from the NumWorks website keeps only
+ * scripts). */
 #ifndef BT_SAVE_H
 #define BT_SAVE_H
 #include <stdbool.h>
@@ -30,6 +30,6 @@ _Static_assert(sizeof(bt_file) == 24, "badtime.sav: 24 bytes");
 void bt_fresh(bt_progress *p);
 uint32_t bt_sum(const void *data, uint32_t n);
 bool bt_file_ok(const bt_file *f);
-bool save_load(bt_progress *p);    /* the save, its copy, or a fresh start; false: a fresh start */
+bool save_load(bt_progress *p);    /* the save, or a fresh start (false) */
 bool save_write(const bt_progress *p);
 #endif

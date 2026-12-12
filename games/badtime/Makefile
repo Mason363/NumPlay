@@ -24,7 +24,7 @@ PYTHON ?= python3
 HOT = src/sim.c src/draw.c src/fight.c
 COLD = src/main.c src/save.c src/text.c src/art.c src/attacks.c $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c
 COLD_OBJ = $(patsubst %.c,$(BUILD_DIR)/cold/%.o,$(notdir $(COLD)))
-HEADERS = $(wildcard src/*.h) $(L)/gfx.h $(L)/font.h $(L)/np.h ../common/epsilon_app.h ../common/epsilon_files.h
+HEADERS = $(wildcard src/*.h) $(L)/gfx.h $(L)/font.h $(L)/np.h ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h
 
 CFLAGS = -std=gnu11 $(shell $(NWLINK) eadk-cflags-device) -DPLATFORM_DEVICE=1 -DEPSILON_XL=1 -I$(L) -Isrc
 CFLAGS += -Wall -Wextra -Wno-unused-parameter -fno-math-errno -ffp-contract=off
@@ -82,7 +82,7 @@ HOST_SRC = tests/play.c src/sim.c src/fight.c src/draw.c src/save.c src/text.c s
            $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c
 HOST_FLAGS = -std=gnu11 -O2 -g -Wall -Wextra -Wno-unused-parameter -ffp-contract=off -Isrc -I$(L) -DHOST
 host: build/play
-build/play: $(HOST_SRC) src/main.c $(wildcard src/*.h) tests/expect.h
+build/play: $(HOST_SRC) src/main.c $(wildcard src/*.h) tests/expect.h ../common/np_saves.h
 	$(Q) mkdir -p build
 	$(Q) cc $(HOST_FLAGS) -fsanitize=address,undefined -fno-sanitize-recover=undefined $(HOST_SRC) -lm -o $@
 	@echo "HOST    $@"
