@@ -10,7 +10,9 @@
  *                  pixels (2..320) of c, a screen's width apart
  *   CE_PATTERN_ASM the body of a naked void f(color_t *p, unsigned w, unsigned h, const color_t *pat, unsigned s):
  *                  h rows (1..255) of w pixels (4..320), a screen's width apart, row j the 4 colours at pat + 4 j over
- *                  and over from colour s (0..3) on */
+ *                  and over from colour s (0..3) on
+ *   CE_LUT_ASM     the body of a naked void f(color_t *o, const uint8_t *r, unsigned n, const color_t *pal): n pixels
+ *                  (1..255), o[i] = pal[r[i]], r's values 0..7, the 8 colours of pal within a 256-byte page */
 #ifndef NP_CE_DRAW_H
 #define NP_CE_DRAW_H
 #include <stdint.h>
@@ -239,6 +241,31 @@ enum { CE_T_R = 0, CE_T_B = 256, CE_T_GHI = 512, CE_T_GLO = 768, CE_T_GH = 1024,
   "add hl, sp\n" \
   "ld sp, hl\n" \
   "pop ix\n" \
+  "ret\n"
+
+#define CE_LUT_ASM \
+  "ld iy, 0\n" \
+  "add iy, sp\n" \
+  "ld de, (iy + 3)\n" \
+  "ld bc, (iy + 12)\n" \
+  "ld h, c\n"             /* (pal's page in b and above, its first byte there in h) */ \
+  "ld l, (iy + 9)\n" \
+  "ld iy, (iy + 6)\n" \
+  "1:\n" \
+  "ld a, (iy + 0)\n" \
+  "inc iy\n" \
+  "add a, a\n" \
+  "add a, h\n" \
+  "ld c, a\n" \
+  "ld a, (bc)\n" \
+  "ld (de), a\n" \
+  "inc de\n" \
+  "inc c\n" \
+  "ld a, (bc)\n" \
+  "ld (de), a\n" \
+  "inc de\n" \
+  "dec l\n" \
+  "jr nz, 1b\n" \
   "ret\n"
 
 static void ce_tables(uint8_t *m, uint16_t c, unsigned t) {

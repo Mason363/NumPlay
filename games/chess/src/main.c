@@ -40,6 +40,7 @@ static C buf[900];
 #ifdef __TICE__ /* the TI-84 Plus CE: its own mixing (the same colours, without a 24-bit int's overflow) */
 #include "../../../platform/ti84ce/ce_draw.h"
 __attribute__((naked)) static C ce_mix(C a, C b, unsigned t) { __asm__(CE_MIX_ASM); }
+__attribute__((naked)) static void ce_lut(C *o, const uint8_t *r, unsigned n, const C *pal) { __asm__(CE_LUT_ASM); }
 static C mix(C a, C b, int t) { return ce_mix(a, b, (unsigned)t); }
 #else
 static C mix(C a, C b, int t) {
@@ -165,8 +166,27 @@ static int spx(int t, int x, int y) {
   return ((SPRD[i >> 3] | SPRD[(i >> 3) + 1] << 8) >> (i & 7)) & 7;
 }
 
+#ifdef __TICE__ /* (the TI-84 Plus CE: each piece's classes read out once, pixel by pixel, then looked up) */
+static uint8_t smap[6][900], smapped;
+static const uint8_t *piece_map(int t) {
+  if (t < 1 || t > 6) return 0;
+  uint8_t *m = smap[t - 1];
+  if (!(smapped >> t & 1)) {
+    for (int y = 0; y < 30; y++)
+      for (int x = 0; x < 30; x++) m[y * 30 + x] = (uint8_t)spx(t, x, y);
+    smapped |= (uint8_t)(1 << t);
+  }
+  return m;
+}
+#endif
+
 static C shade(int pc, int x, int y, C bg) {
+#ifdef __TICE__
+  const uint8_t *m = piece_map(TYPE(pc));
+  int k = m ? m[y * 30 + x] : spx(TYPE(pc), x, y);
+#else
   int k = spx(TYPE(pc), x, y);
+#endif
   if (!k) return bg;
   const C *p = PCOL[COLOR(pc) > 1 ? x > 14 : COLOR(pc)];
   C c[4] = {bg, p[0], p[1], p[2]};
@@ -370,6 +390,42 @@ static unsigned sq_key(int s) {
 #define NOT_SHOWN 0xFFFF
 static uint16_t shown[120];
 
+#ifdef __TICE__
+/* the TI-84 Plus CE: a square with only a piece on it (and the cursor), from the few colours it can show: by half
+   (x > 14) and class, as shade() and the cursor's frame give them, each row looked up */
+static void sq_plain(int pc, C base, int light, int cursor) {
+  static uint8_t room[128];
+  static const uint8_t none[30];
+  unsigned lo = (unsigned)(uintptr_t)room & 0xFF;
+  C *pal = (C *)(room + (lo > 192 ? 256 - lo : 0)), *bor = pal + 16; /* (within a page: ce_lut) */
+  const uint8_t *m = pc ? piece_map(TYPE(pc)) : 0;
+  for (int h = 0; h < 2; h++)
+    for (int q = 0; q < 8; q++) {
+      C c = base;
+      if (q && m) {
+        const C *p = PCOL[COLOR(pc) > 1 ? h : COLOR(pc)];
+        C cc[4] = {base, p[0], p[1], p[2]};
+        c = mix(cc[SHADE[q][0]], cc[SHADE[q][1]], SHADE[q][2]);
+      }
+      pal[8 * h + q] = c;
+      if (cursor) bor[8 * h + q] = light ? mix(c, INK, 13) : mix(c, WHITE, 22);
+      if (!m) break;
+    }
+  C *o = buf;
+  for (int y = 0; y < 30; y++, o += 30) {
+    const uint8_t *r = m ? m + 30 * y : none;
+    if (!cursor) {
+      ce_lut(o, r, 15, pal), ce_lut(o + 15, r + 15, 15, pal + 8);
+    } else if (y < 3 || y > 26) {
+      ce_lut(o, r, 15, bor), ce_lut(o + 15, r + 15, 15, bor + 8);
+    } else {
+      ce_lut(o, r, 3, bor), ce_lut(o + 3, r + 3, 12, pal);
+      ce_lut(o + 15, r + 15, 12, pal + 8), ce_lut(o + 27, r + 27, 3, bor + 8);
+    }
+  }
+}
+#endif
+
 static void draw_sq(int s) {
   unsigned k = sq_key(s);
   int X = sqx(s), Y = sqy(s), light = ((s >> 4) + s) & 1, pc = k & 31, mark = k >> 5 & 3, chk = k >> 7 & 1;
@@ -377,6 +433,30 @@ static void draw_sq(int s) {
   if (k >> 9 & 1) base = light ? HL_L : HL_D;
   if (k >> 10 & 1) base = mix(base, HINT, 18);
   if (k >> 11 & 1) base = mix(base, RED, 20);
+#ifdef __TICE__
+  if (!chk && !mark) { /* (the moving piece and the cursor's frame over that, as below) */
+    int cursor = k >> 8 & 1;
+    sq_plain(pc, base, light, cursor && !anim_pc);
+    if (anim_pc) {
+      const uint8_t *am = piece_map(TYPE(anim_pc));
+      int x0 = anim_x > X ? anim_x - X : 0, x1 = anim_x < X ? anim_x - X + 30 : 30;
+      int y0 = anim_y > Y ? anim_y - Y : 0, y1 = anim_y < Y ? anim_y - Y + 30 : 30;
+      for (int y = y0; y < y1; y++)
+        for (int x = x0, u = X + x - anim_x, v = Y + y - anim_y; x < x1; x++, u++)
+          if (!am || am[30 * v + u]) buf[30 * y + x] = shade(anim_pc, u, v, buf[30 * y + x]);
+      if (cursor)
+        for (int y = 0; y < 30; y++)
+          for (int x = 0; x < 30; x++)
+            if (x < 3 || x > 26 || y < 3 || y > 26) {
+              C *o = &buf[30 * y + x];
+              *o = light ? mix(*o, INK, 13) : mix(*o, WHITE, 22);
+            }
+    }
+    eadk_display_push_rect((eadk_rect_t){X, Y, 30, 30}, buf);
+    shown[s] = anim_pc ? NOT_SHOWN : (uint16_t)k;
+    return;
+  }
+#endif
   for (int y = 0; y < 30; y++)
     for (int x = 0; x < 30; x++) {
       C c = base;
