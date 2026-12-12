@@ -22,6 +22,6 @@ _Static_assert(sizeof(SaveFile) == 32, "the save's size");
 
 void sr_fresh(SaveFile *f);
 bool sr_file_ok(const SaveFile *f);
-int sr_load(SaveFile *f);   /* 1 the save, 2 its copy (written back as the save), 0 nothing good: a fresh start */
+int sr_load(SaveFile *f);   /* 1 the save, 0 nothing good: a fresh start */
 bool sr_save(SaveFile *f);
 #endif

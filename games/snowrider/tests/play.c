@@ -10,6 +10,7 @@
 #include "../src/sr.h"
 #include "../src/r3d.h"
 #include "../src/save.h"
+#include "../../common/np_saves.h"
 
 extern uint32_t host_time;
 void host_shot(const char *path);
@@ -156,7 +157,7 @@ static void test_jump(const char *dir) {
 /* the pause's Quit game asks first: No goes back to the pause, Yes leaves the game, saved */
 static void test_quit(const char *dir) {
   char p[512];
-  snprintf(p, sizeof p, "%s/snowrider.sav", dir);
+  snprintf(p, sizeof p, "%s/snowrider_saves.py", dir);
   remove(p);
   restart(dir);
   play_from_menu();
@@ -194,23 +195,31 @@ static void test_saves(const char *dir) {
   CHECK(mode == M_END, "a run ended");
   int b = best, g = gifts;
   CHECK(b == score && guide_read, "best %d of score %d, guide read %d", b, score, guide_read);
-  /* the save, then the copy alone (installed again), then a damaged save with its copy, then both damaged */
+  /* the save, a line of snowrider_saves.py; an older version's file, taken in; a damaged file with the line; a damaged
+   * line */
   restart(dir);
   CHECK(best == b && gifts == g && guide_read && plays == 1, "read back: best %d gifts %d plays %d", best, gifts, plays);
-  remove(p);
-  restart(dir);
-  CHECK(best == b && plays == 1, "from the copy: best %d", best);
-  FILE *f = fopen(p, "r+b");
-  CHECK(f != NULL, "saved again");
-  if (f) fseek(f, 9, SEEK_SET), fputc(0x77, f), fclose(f);
-  restart(dir);
-  CHECK(best == b, "a damaged save, the copy read: best %d", best);
-  f = fopen(q, "r+b");
-  if (f) fseek(f, 120, SEEK_SET), fputc('!', f), fclose(f);
+  FILE *f = fopen(p, "rb");
+  CHECK(f == NULL, "a line of snowrider_saves.py, no file");
+  if (f) fclose(f);
+  SaveFile sf;
+  CHECK(np_save_read("snowrider_saves.py", "snowrider.sav", &sf, sizeof sf) == sizeof sf, "the line read");
   f = fopen(p, "wb");
-  if (f) fwrite("SNR1", 1, 4, f), fclose(f);
+  if (f) fwrite(&sf, 1, sizeof sf, f), fclose(f);
   restart(dir);
-  CHECK(best == 0 && owned == 1 && skin == 0, "both damaged: a fresh start");
+  f = fopen(p, "rb");
+  CHECK(best == b && plays == 1 && !f, "an older version's file: read, taken in: best %d", best);
+  if (f) fclose(f);
+  ((uint8_t *)&sf)[9] ^= 0x77;
+  f = fopen(p, "wb");
+  if (f) fwrite(&sf, 1, sizeof sf, f), fclose(f);
+  restart(dir);
+  CHECK(best == b, "a damaged file, the line read: best %d", best);
+  remove(p);
+  f = fopen(q, "r+b");
+  if (f) fseek(f, 20, SEEK_SET), fputc('!', f), fclose(f);
+  restart(dir);
+  CHECK(best == 0 && owned == 1 && skin == 0, "a damaged line: a fresh start");
   /* buying a sled with gifts */
   gifts = 60;
   press(SK_OK);

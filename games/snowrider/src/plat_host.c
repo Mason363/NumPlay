@@ -29,6 +29,12 @@ bool plat_save(const char *name, const void *data, uint32_t len) {
   fclose(f);
   return ok;
 }
+bool plat_remove(const char *name) {
+  char p[512];
+  snprintf(p, sizeof p, "%s/%s", save_dir, name);
+  remove(p);
+  return true;
+}
 /* (each file read gets its own buffer: callers may hold two at once) */
 static uint8_t loaded[4][1 << 16];
 static int next_load;
@@ -42,6 +48,9 @@ const uint8_t *plat_load(const char *name, uint32_t *len) {
   fclose(f);
   return b;
 }
+#define NP_SAVES_IMPL
+#define NP_SAVES_PLAT
+#include "../../common/np_saves.h"
 uint32_t plat_random(void) {
   host_seed ^= host_seed << 13;
   host_seed ^= host_seed >> 17;

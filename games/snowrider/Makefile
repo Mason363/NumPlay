@@ -20,7 +20,7 @@ BUILD_DIR = output
 
 L = ../../launcher/src
 SRC = $(filter-out src/plat_host.c,$(wildcard src/*.c)) $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c
-HEADERS = $(wildcard src/*.h) ../common/epsilon_app.h ../common/epsilon_files.h $(L)/gfx.h $(L)/font.h
+HEADERS = $(wildcard src/*.h) ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h $(L)/gfx.h $(L)/font.h
 
 CFLAGS = -std=gnu11 $(shell $(NWLINK) eadk-cflags-device) -DPLATFORM_DEVICE=1 -DEPSILON_XL=1 -I$(L)
 CFLAGS += -O2 -Wall -Wextra -Wno-unused-parameter -fno-math-errno -fsingle-precision-constant
