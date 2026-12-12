@@ -1,6 +1,6 @@
-/* What's kept: the records, the next run's prizes and a run left with Home, in jetpackjoyride.sav, and a copy
- * of it in a Python script, jetpackjoyride_saves.py (installing apps from the NumWorks website keeps only
- * scripts, so the save comes back from it). */
+/* What's kept: the records, the next run's prizes and a run left with Home, in jetpackjoyride.sav, a line of the
+ * Python script jetpackjoyride_saves.py (games/common/np_saves.h: installing apps from the NumWorks website keeps
+ * only scripts). */
 #ifndef JJ_SAVE_H
 #define JJ_SAVE_H
 #include "jj.h"
@@ -30,6 +30,6 @@ typedef struct {
 uint32_t jj_sum(const void *data, uint32_t n);
 bool jj_file_ok(const jj_file *f);
 bool jj_file_v1(const uint8_t *d, uint32_t n, jj_profile *p);   /* a version 1 save: its records, its run banked */
-void save_load(jj_profile *p, jj_run *r);   /* the save, its copy, or a fresh start */
+void save_load(jj_profile *p, jj_run *r);   /* the save, or a fresh start */
 bool save_write(const jj_profile *p, const jj_run *r);
 #endif

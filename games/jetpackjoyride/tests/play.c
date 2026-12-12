@@ -39,7 +39,9 @@ int plat_end(void) { return 0; }
 
 /* files: a few named records in memory */
 static struct { char name[32]; uint8_t data[4096]; uint32_t len; bool on; } files[4];
+static bool storage_full;
 bool plat_save(const char *name, const void *data, uint32_t len) {
+  if (storage_full) return false;
   int k = -1;
   for (int i = 0; i < 4; i++)
     if (files[i].on && !strcmp(files[i].name, name)) k = i;
@@ -54,9 +56,23 @@ const uint8_t *plat_load(const char *name, uint32_t *len) {
     if (files[i].on && !strcmp(files[i].name, name)) return *len = files[i].len, files[i].data;
   return 0;
 }
-static void forget(const char *name) {
+bool plat_remove(const char *name) {
   for (int i = 0; i < 4; i++)
     if (files[i].on && !strcmp(files[i].name, name)) files[i].on = false;
+  return true;
+}
+#define forget plat_remove
+#define NP_SAVES_IMPL
+#define NP_SAVES_PLAT
+#include "../../common/np_saves.h"
+/* a save as the game wrote it (a line of its script), in a buffer of the test's */
+static uint8_t *save_data(const char *script, const char *name, uint32_t *len) {
+  static uint8_t buf[2][16384];
+  static int turn;
+  int32_t n = np_save_read(script, name, buf[turn ^= 1], sizeof buf[0]);
+  if (n < 0 || n > (int32_t)sizeof buf[0]) return 0;
+  *len = (uint32_t)n;
+  return buf[turn];
 }
 
 static void shot(const char *path) {
@@ -388,19 +404,39 @@ static void saves(void) {
     jj_step(&r, h), jj_step(&back, h);
   }
   CHECK(!memcmp(&back, &r, sizeof r), "run diverged after loading");
-  /* the file gone: the copy in the script brings it back */
-  forget(JJ_SAVE_NAME);
+  uint32_t n, m;
+  CHECK(!plat_load(JJ_SAVE_NAME, &m) && plat_load(JJ_COPY_NAME, &m), "a line of jetpackjoyride_saves.py, no file");
+  uint8_t keep[4096];
+  save_write(&p, &r);
+  n = (uint32_t)np_save_read(JJ_COPY_NAME, JJ_SAVE_NAME, keep, sizeof keep);
+  /* an older version's file (its copy in the script): read, then taken in */
+  jj_profile o = p;
+  o.best = 99;
+  save_write(&o, 0);
+  plat_save(JJ_SAVE_NAME, keep, n);
   memset(&q, 0, sizeof q);
   save_load(&q, &back);
-  CHECK(q.best == 1234 && q.has_run, "copy back");
-  uint32_t n;
-  CHECK(plat_load(JJ_SAVE_NAME, &n) != 0, "save restored from the copy");
-  /* every byte damaged in turn: refused (or, by chance, still valid), never a crash */
-  forget(JJ_COPY_NAME);
-  save_write(&p, &r);
-  uint8_t keep[4096];
-  const uint8_t *d = plat_load(JJ_SAVE_NAME, &n);
-  memcpy(keep, d, n);
+  CHECK(q.best == 1234 && q.has_run && !memcmp(&back, &r, sizeof r) && !plat_load(JJ_SAVE_NAME, &m),
+        "an older version's file: read, taken in");
+  /* a damaged file of its own: the line read */
+  uint8_t bad1[4096];
+  memcpy(bad1, keep, n);
+  bad1[n / 3] ^= 4;
+  plat_save(JJ_SAVE_NAME, bad1, n);
+  save_load(&q, &back);
+  CHECK(q.best == 1234 && q.has_run, "a damaged file of its own: the line read");
+  forget(JJ_SAVE_NAME);
+  /* a full storage: not written, what was there stays */
+  storage_full = true;
+  CHECK(!save_write(&o, 0), "a full storage: not written");
+  storage_full = false;
+  save_load(&q, &back);
+  CHECK(q.best == 1234 && q.has_run, "a full storage: what was there stays");
+  /* a damaged line: a fresh start */
+  CHECK(np_save_damage(JJ_COPY_NAME, JJ_SAVE_NAME), "a line damaged");
+  save_load(&q, &back);
+  CHECK(q.best == 0 && !q.has_run, "a damaged line: a fresh start");
+  /* every byte of a file of its own damaged in turn, no line: refused (or, by chance, still valid), never a crash */
   forget(JJ_COPY_NAME);
   int refused = 0;
   for (uint32_t i = 0; i < n; i++) {
@@ -432,14 +468,15 @@ static void saves(void) {
     if (from_copy) {
       static char txt[2048];
       static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-      int o = snprintf(txt, sizeof txt, "#>%s:", JJ_SAVE_NAME);
+      txt[0] = 0;   /* (a script's first byte: not imported) */
+      int o = 1 + snprintf(txt + 1, sizeof txt - 1, "#>%s:", JJ_SAVE_NAME);
       for (int i = 0; i < JJ_V1_SIZE; i += 3) {
         int left = JJ_V1_SIZE - i;
         uint32_t v = (uint32_t)v1[i] << 16 | (left > 1 ? (uint32_t)v1[i + 1] << 8 : 0) | (left > 2 ? v1[i + 2] : 0);
         txt[o++] = b64[v >> 18 & 63], txt[o++] = b64[v >> 12 & 63];
         txt[o++] = left > 1 ? b64[v >> 6 & 63] : '=', txt[o++] = left > 2 ? b64[v & 63] : '=';
       }
-      txt[o++] = '\n';
+      txt[o++] = '\n', txt[o++] = 0;
       plat_save(JJ_COPY_NAME, txt, (uint32_t)o);
     } else {
       plat_save(JJ_SAVE_NAME, v1, JJ_V1_SIZE);
@@ -448,9 +485,9 @@ static void saves(void) {
     save_load(&q, &back);
     CHECK(q.best == 1500 && q.coins == 577 && q.runs == 3 && q.guide_seen == 1 && !q.has_run, "version 1 save (%s): best %u coins %u",
           from_copy ? "copy" : "file", q.best, q.coins);
-    const uint8_t *d2 = plat_load(JJ_SAVE_NAME, &n);
+    const uint8_t *d2 = save_data(JJ_COPY_NAME, JJ_SAVE_NAME, &n);
     jj_file f2;
-    CHECK(d2 && n == sizeof f2, "version 1 save not written again");
+    CHECK(d2 && n == sizeof f2 && !plat_load(JJ_SAVE_NAME, &m), "version 1 save not written again");
     if (d2 && n == sizeof f2) {
       memcpy(&f2, d2, sizeof f2);
       CHECK(jj_file_ok(&f2) && f2.p.coins == 577, "rewritten save");
@@ -480,7 +517,7 @@ static void fuzz(void) {
     script = fuzz_keys, frame_no = 0, quit_at = 100 + jj_rand(&fuzz_rng) % 1200;
     jj_app_main();
     uint32_t n;
-    const uint8_t *d = plat_load(JJ_SAVE_NAME, &n);
+    const uint8_t *d = save_data(JJ_COPY_NAME, JJ_SAVE_NAME, &n);
     CHECK(d && n == sizeof(jj_file), "session %d: no save", s);
     if (d) {
       jj_file f;
@@ -525,7 +562,7 @@ static void spins(void) {
     script = spin_keys, frame_no = 0, quit_at = 900, last_msg = -1, last_screen = 0;
     jj_app_main();
     uint32_t n;
-    const uint8_t *d = plat_load(JJ_SAVE_NAME, &n);
+    const uint8_t *d = save_data(JJ_COPY_NAME, JJ_SAVE_NAME, &n);
     jj_file f;
     CHECK(d && n == sizeof f, "spin session %d: no save", s);
     if (!d) continue;
