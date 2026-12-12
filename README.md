@@ -261,12 +261,12 @@ Your model and software: **Settings**, then **About**. To update it: [my.numwork
 | [NumPlay-Matrices.nwa](https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay-Matrices.nwa) | Disguised as a math app, **Matrices** |
 | [NumPlay-French.nwa](https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay-French.nwa) | En français |
 | [NumPlay-Chinese.nwa](https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay-Chinese.nwa) | 简体中文 |
-| [UniversalPaperclips-French.nwa](https://github.com/Mason363/NumPlay/releases/latest/download/UniversalPaperclips-French.nwa) | Universal Paperclips en français. |
+| [Downloads page](https://github.com/Mason363/NumPlay/releases/latest) | Most games on their own, in French (`-French.nwa`) and Chinese (`-Chinese.nwa`) |
 | [NumPlay-Upsilon.nwa](https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay-Upsilon.nwa) | For **Upsilon**: the 24 games that fit |
 
 <img src="docs/media/home_invisible.png" width="240" alt="The home screen with NumPlay-Invisible: the spot after Settings looks empty"> <img src="docs/media/home_matrices.png" width="240" alt="The home screen with NumPlay-Matrices among the calculator's own apps">
 
-Install one instead of NumPlay.nwa: your progress carries over. Words in pictures, level and key names stay in English. The games on their own are in English only, but Universal Paperclips also comes in French.
+Install one instead of NumPlay.nwa: your progress carries over. Words in pictures, level and key names stay in English.
 
 **On Upsilon,** install with [Node.js](https://nodejs.org): `npx nwlink install-nwa NumPlay-Upsilon.nwa`. It needs an Upsilon from June 2026 or later; on an older one nwlink says "invalid length for memory", so [update it](https://getupsilon.web.app) first.
 
@@ -275,7 +275,7 @@ Install one instead of NumPlay.nwa: your progress carries over. Words in picture
 <details>
 <summary><b>Keeping your saves</b></summary>
 
-- **Installing apps erases saves**, but not Python scripts: each game keeps a copy in one (`numplay_saves.py` and others) and gets it back. Don't delete them.
+- **Installing apps erases saves**, but not Python scripts: NumPlay's games keep their saves in one (`numplay_saves.py`), each big game in its own. Don't delete them.
 - **A reset erases everything**, scripts included. If your calculator resets by itself, [tell me](https://github.com/Mason363/NumPlay/issues/new/choose) what you were playing.
 - **Back them up** in [NumPlay Studio's Saves](https://mason363.github.io/NumPlay/customize/?saves): it copies them each time you plug in, and puts them back after an update or a reset.
 - The calculator holds 42 KB of files: a big NumBlocks world can fill it.
@@ -323,7 +323,7 @@ Then read **[Make your own NumWorks game](docs/make-a-game.md)**. To help with N
 [Vote](https://github.com/Mason363/NumPlay/issues?q=is%3Aissue+is%3Aopen+label%3A%22on+roadmap%22+sort%3Areactions-%2B1-desc) 👍 for the next game. The most wanted come first.
 
 <details>
-<summary><b>Done earlier: 51 more</b></summary>
+<summary><b>Done earlier: 52 more</b></summary>
 
 - [x] Celeste
 - [x] Hollow Knight
@@ -388,10 +388,10 @@ Then read **[Make your own NumWorks game](docs/make-a-game.md)**. To help with N
 - [x] Deltarune: the Field, the Great Board and the start of the Forest
 - [x] Hollow Knight: Fungal Wastes
 - [x] circloO
+- [x] Kingdom Rush: the heroes
 
 </details>
 
-- [x] Kingdom Rush: the heroes
 - [x] Retro-Go: more ROMs fit
 - [x] Retro-Go: Game & Watch and Mega Drive
 - [x] Ragdoll Archers
@@ -401,6 +401,7 @@ Then read **[Make your own NumWorks game](docs/make-a-game.md)**. To help with N
 - [x] TI-84 Plus CE: faster games
 - [x] NumPlay Studio: install straight to the calculator
 - [x] NumPlay Studio: Game Boy games ready for the TI calculators
+- [x] Saves: one file a game instead of two
 - [ ] Hollow Knight: more of Hallownest past Mantis Village
 - [ ] Zombie Tsunami
 - [ ] Deltarune: the rest of Chapter 1, and each later chapter
@@ -445,7 +446,6 @@ Then read **[Make your own NumWorks game](docs/make-a-game.md)**. To help with N
 - [ ] Bread & Fred, for two players
 - [ ] Hill Climb Racing in 3D
 - [ ] NumDash: xStep to Fingerdash
-- [ ] Saves: one file a game instead of two
 
 ## Credits
 

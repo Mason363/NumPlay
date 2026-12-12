@@ -1,4 +1,4 @@
-<!-- README.md translated: 063c25e761d6ac947c4cd259f395497463552a11 -->
+<!-- README.md translated: 7abf1fe72114068f696d4a09ebcd94e42c6101fd -->
 <p align="center">
   <img src="docs/media/icon.png" width="96" alt="Icône de NumPlay">
 </p>
@@ -262,12 +262,12 @@ Ton modèle et ton logiciel : **Paramètres**, puis **À propos**. Pour le mettr
 | [NumPlay-Matrices.nwa](https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay-Matrices.nwa) | Déguisée en app de maths, **Matrices** |
 | [NumPlay-French.nwa](https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay-French.nwa) | En français |
 | [NumPlay-Chinese.nwa](https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay-Chinese.nwa) | En chinois simplifié |
-| [UniversalPaperclips-French.nwa](https://github.com/Mason363/NumPlay/releases/latest/download/UniversalPaperclips-French.nwa) | Universal Paperclips en français. |
+| [Page des téléchargements](https://github.com/Mason363/NumPlay/releases/latest) | La plupart des jeux à part, en français (`-French.nwa`) et en chinois (`-Chinese.nwa`) |
 | [NumPlay-Upsilon.nwa](https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay-Upsilon.nwa) | Pour **Upsilon** : les 24 jeux qui tiennent |
 
 <img src="docs/media/home_invisible.png" width="240" alt="L'écran d'accueil avec NumPlay-Invisible : la place après Paramètres semble vide"> <img src="docs/media/home_matrices.png" width="240" alt="L'écran d'accueil avec NumPlay-Matrices parmi les apps de la calculatrice">
 
-Installe-en une à la place de NumPlay.nwa : ta progression suit. Les mots dans les images et les noms de niveaux et de touches restent en anglais. Les jeux à part sont en anglais seulement, mais Universal Paperclips existe aussi en français.
+Installe-en une à la place de NumPlay.nwa : ta progression suit. Les mots dans les images et les noms de niveaux et de touches restent en anglais.
 
 **Sur Upsilon,** installe avec [Node.js](https://nodejs.org) : `npx nwlink install-nwa NumPlay-Upsilon.nwa`. Il faut un Upsilon de juin 2026 ou plus récent ; sur un plus ancien, nwlink dit "invalid length for memory", alors [mets-le à jour](https://getupsilon.web.app) d'abord.
 
@@ -276,7 +276,7 @@ Installe-en une à la place de NumPlay.nwa : ta progression suit. Les mots dans 
 <details>
 <summary><b>Garder tes sauvegardes</b></summary>
 
-- **Installer des apps efface les sauvegardes**, mais pas les scripts Python : chaque jeu en garde une copie dans l'un d'eux (`numplay_saves.py` et d'autres) et la récupère. Ne les supprime pas.
+- **Installer des apps efface les sauvegardes**, mais pas les scripts Python : les jeux de NumPlay gardent leurs sauvegardes dans l'un d'eux (`numplay_saves.py`), chaque gros jeu dans le sien. Ne les supprime pas.
 - **Une réinitialisation efface tout**, scripts compris. Si ta calculatrice se réinitialise toute seule, [dis-moi](https://github.com/Mason363/NumPlay/issues/new/choose) à quoi tu jouais.
 - **Sauvegarde-les** dans [les Saves de NumPlay Studio](https://mason363.github.io/NumPlay/customize/?saves) : il les copie chaque fois que tu branches la calculatrice, et les remet après une mise à jour ou une réinitialisation.
 - La calculatrice garde 42 Ko de fichiers : un grand monde NumBlocks peut tout remplir.
@@ -324,7 +324,7 @@ Puis lis **[Make your own NumWorks game](docs/make-a-game.md)** (en anglais). Po
 [Vote](https://github.com/Mason363/NumPlay/issues?q=is%3Aissue+is%3Aopen+label%3A%22on+roadmap%22+sort%3Areactions-%2B1-desc) 👍 pour le prochain jeu. Les plus demandés passent en premier.
 
 <details>
-<summary><b>Faits avant : 51 de plus</b></summary>
+<summary><b>Faits avant : 52 de plus</b></summary>
 
 - [x] Celeste
 - [x] Hollow Knight
@@ -389,10 +389,10 @@ Puis lis **[Make your own NumWorks game](docs/make-a-game.md)** (en anglais). Po
 - [x] Deltarune : le Field, le Great Board et le début de la Forest
 - [x] Hollow Knight: Fungal Wastes
 - [x] circloO
+- [x] Kingdom Rush : les héros
 
 </details>
 
-- [x] Kingdom Rush : les héros
 - [x] Retro-Go : plus de ROM tiennent
 - [x] Retro-Go : Game & Watch et Mega Drive
 - [x] Ragdoll Archers
@@ -402,6 +402,7 @@ Puis lis **[Make your own NumWorks game](docs/make-a-game.md)** (en anglais). Po
 - [x] TI-84 Plus CE : des jeux plus rapides
 - [x] NumPlay Studio : installer directement sur la calculatrice
 - [x] NumPlay Studio : les jeux Game Boy prêts pour les calculatrices TI
+- [x] Sauvegardes : un fichier par jeu au lieu de deux
 - [ ] Hollow Knight : plus d'Hallownest après Mantis Village
 - [ ] Zombie Tsunami
 - [ ] Deltarune : la suite du chapitre 1, et chaque chapitre suivant
@@ -446,7 +447,6 @@ Puis lis **[Make your own NumWorks game](docs/make-a-game.md)** (en anglais). Po
 - [ ] Bread & Fred, à deux
 - [ ] Hill Climb Racing en 3D
 - [ ] NumDash : de xStep à Fingerdash
-- [ ] Sauvegardes : un fichier par jeu au lieu de deux
 
 ## Crédits
 

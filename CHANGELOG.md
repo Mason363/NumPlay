@@ -2,6 +2,11 @@
 
 What's new in each version of NumPlay. Every file of every version is on the [downloads page](https://github.com/Mason363/NumPlay/releases).
 
+## 1.24.46: One save file a game, and more games in French and Chinese
+
+- **Saves:** NumPlay's games keep their saves in `numplay_saves.py`, each big game in its own script. Old save files move there the first time you play.
+- **Languages:** 33 more games in French and Chinese, and Celeste in French.
+
 ## 1.24.45: Studio installs on your calculator
 
 - **NumPlay Studio:** Install puts NumPlay straight on your NumWorks in Chrome and Edge, keeping your saves and other apps. When it asks, unplug the calculator and plug it back in.
