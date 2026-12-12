@@ -6,10 +6,10 @@
  *   NumPlay's own, your Python scripts and other apps' files;
  * - a backup each time the files read aren't the last backup's: every file but Epsilon's own, whether or not this
  *   page knows whose it is, kept in the browser (IndexedDB) and yours to download as a file;
- * - putting a backup back, game by game: what a game holds is its files and the saves that are only in a copy of
- *   them (a script), so a save waiting in its copy isn't taken for a missing one. A game put back has exactly the
- *   backup's files; NumPlay's copy is never written (NumPlay makes it again), only its lines for files that go
- *   are struck out;
+ * - putting a backup back, game by game: what a game holds is its files and its saves in lines of a script
+ *   (NumPlay's games keep theirs in numplay_saves.py, a big game a copy in its own), so a save in a line isn't
+ *   taken for a missing one. A game put back has exactly the backup's saves, each a file the calculator takes into
+ *   its script; NumPlay's script is never written, only its lines for saves that go are struck out;
  * - nothing written to a calculator whose files weren't backed up a moment before. */
 'use strict';
 (function (root) {
@@ -55,7 +55,7 @@
   const isGame = S.isGame;
   const rank = (id) => { const i = (kit.saves || []).findIndex((g) => g.id === id); return i >= 0 ? i : id === 'numplay' ? 1e6 : id === 'python' ? 1e6 + 1 : 1e6 + 2; };
   const inOrder = (map) => new Map([...map].sort((x, y) => rank(x[0]) - rank(y[0])));  // (the games as NumPlay has them, then the rest)
-  // what files hold, by owner (saves.js's holds: the saves that are only in a copy count)
+  // what files hold, by owner (saves.js's holds: the saves in lines count)
   const holds = (files) => inOrder(S.holds(files, who));
   // the files themselves, by owner: Map id -> [{ name, data }] (the calculator's list: what takes its room)
   function owned(files) {
@@ -64,7 +64,24 @@
     return inOrder(out);
   }
   const bytesOf = (list) => list.reduce((n, f) => n + f.name.length + 3 + f.data.length, 0);
-  const digest = S.holding;  // (what tells a backup from the next: the saves, not the copy NumPlay makes of them)
+  // the room each owner takes: its files, and its lines in NumPlay's script (out of NumPlay's), Map id -> bytes;
+  // and the saves in those lines
+  function room(files) {
+    const out = new Map(), lined = new Set(), add = (id, n) => out.set(id, (out.get(id) || 0) + n);
+    for (const f of files) {
+      const id = who(f.name);
+      if (!id) continue;
+      add(id, f.name.length + 3 + f.data.length);
+      if (f.name !== S.COPY) continue;
+      for (const l of S.copyLines(f.data)) {
+        const o = who(l.name), n = l.name.length + l.rest.length + 4;
+        lined.add(l.name);
+        if (o && o !== id) { add(o, n); add(id, -n); }
+      }
+    }
+    return { out, lined };
+  }
+  const digest = S.holding;  // (what tells a backup from the next: the saves, not NumPlay's script holding them)
 
   // ------------------------------------------------------------------ the backups, in the browser
   function openDb() {
@@ -112,7 +129,7 @@
     return keepBackup({ made: Date.now(), serial: calc.serial, model: calc.model, software: calc.software, studio: kit.version || null, files: kept });
   }
   function download(b, only) {
-    const files = only ? b.files.filter((f) => who(f.name) === only) : b.files;
+    const files = only ? [...(S.holds(b.files, who).get(only) || [])].map(([name, data]) => ({ name, data })) : b.files;
     const body = S.pack({ made: new Date(b.made).toISOString(), studio: b.studio, calculator: { model: b.model || null, software: b.software || null, id: String(b.serial || '').slice(-4) }, files });
     const a = el('a');
     a.download = (only ? title(only) + ' save ' : 'NumPlay saves ') + stamp(b.made) + '.json';
@@ -302,7 +319,7 @@
   const label = (b) => when(b.made);
   const mid = (t) => (/^(Just|Today|Yesterday)/.test(t) ? t[0].toLowerCase() + t.slice(1) : t);  // (inside a sentence)
   function renderFiles(box) {
-    const used = S.end(state.list) + 2, groups = owned(kept), content = holds(kept);
+    const used = S.end(state.list) + 2, groups = owned(kept), content = holds(kept), taken = room(kept);
     const meter = el('div', 'sv-meter'), fill = el('i');
     fill.style.width = Math.min(100, 100 * used / calc.size) + '%';
     meter.appendChild(fill);
@@ -323,15 +340,16 @@
     const list = el('div', 'sv-list');
     const ids = new Set([...groups.keys(), ...content.keys()]);
     for (const id of [...ids].sort((a, b) => rank(a) - rank(b))) {
-      const files = groups.get(id) || [], held = content.get(id) || new Map();
-      const waiting = [...held.keys()].filter((n) => !files.some((f) => f.name === n)).length;
-      const parts = files.length ? [kb(bytesOf(files))] : [];
-      if (id === 'numplay') parts.push(files.some((f) => f.name === S.COPY) ? 'its settings, and its copy of your saves' : 'its settings');
+      const files = groups.get(id) || [], held = content.get(id) || new Map(), size = taken.out.get(id) || 0;
+      // (a save only in a big game's copy: the game brings it back)
+      const waiting = [...held.keys()].filter((n) => !files.some((f) => f.name === n) && !taken.lined.has(n)).length;
+      const parts = size > 0 ? [kb(size)] : [];
+      if (id === 'numplay') parts.push('its settings');
       else if (id === 'python' || id === 'other') parts.push(plural(files.length, 'file'));
       if (waiting && isGame(id)) parts.push(files.length ? 'more in its copy' : 'in its copy, back when you open it');
       const sub = parts.join(' · ');
       const acts = [];
-      if (isGame(id) && files.length) {
+      if (isGame(id) && held.size) {
         acts.push(button('sv-icon', SVG.down, () => download({ made: Date.now(), serial: calc.serial, model: calc.model, software: calc.software, studio: kit.version, files: kept }, id), 'Download ' + title(id) + "'s save"));
         acts.push(button('sv-icon', SVG.bin, () => erase(id), 'Delete ' + title(id) + "'s save from the calculator"));
       }

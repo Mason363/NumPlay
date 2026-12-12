@@ -8,8 +8,8 @@
  * - a change turned into the few writes that make it over USB, in an order that leaves a list the calculator can
  *   read whatever happens between two of them (plan);
  * - Epsilon's memory of the last file it looked up, found the way the games find it before a file moves (cache);
- * - the copies of saves kept in Python scripts (launcher/src/storage.c's numplay_saves.py, and each big game's own),
- *   read, so a save that is only in its copy counts as there;
+ * - the saves kept in Python scripts, a line each (games/common/np_saves.h: numplay_saves.py for NumPlay's games,
+ *   <game>_saves.py for a big game's; before, copies of files), read: a save in a line counts as there;
  * - which game a file is of, and a backup as a file of its own.
  * Plain functions of bytes, for the browser and the test in Node. */
 'use strict';
@@ -337,16 +337,17 @@
   function keep(buf) {
     return (files(buf) || []).filter((f) => !EPSILON.includes(ext(f.name))).map((f) => ({ name: f.name, data: f.data.slice() }));
   }
-  // The saves a set of files stands for, name to bytes: the files themselves, and the saves that are only in a
-  // copy (a script with copy lines: NumPlay's, a big game's), which the calculator brings back from it. A file
-  // counts before a copy of it: it is the newer.
+  // The saves a set of files stands for, name to bytes: the files themselves, and the saves in the lines of a
+  // script (NumPlay's, a big game's). A file counts before a line of the same name: it is the newer, and the
+  // calculator takes it into the script.
   function saves(list) {
     const out = new Map(list.map((f) => [f.name, f.data]));
     for (const f of list) if (ext(f.name) === 'py') for (const [name, data] of copySaves(f.data)) if (!out.has(name)) out.set(name, data);
     return out;
   }
-  // What files hold, by owner (who: owners' function): Map id -> Map name -> bytes. The saves that are only in a
-  // copy count; NumPlay's copy itself doesn't (it holds nothing of its own), nor Epsilon's files.
+  // What files hold, by owner (who: owners' function): Map id -> Map name -> bytes. The saves in lines count;
+  // NumPlay's script itself doesn't (it holds nothing of its own: put back, each save is a file, which NumPlay
+  // takes into it), nor Epsilon's files.
   function holds(list, who) {
     const out = new Map();
     for (const [name, data] of saves(list)) {
@@ -382,7 +383,7 @@
     }
     return g;
   }
-  // the change that takes a game's saves off the calculator, its copy's lines too
+  // the change that takes a game's saves off the calculator, its lines in NumPlay's script too
   function takeOff(buf, id, who) {
     return { id, remove: (files(buf) || []).filter((f) => who(f.name) === id).map((f) => f.name), forget: (name) => who(name) === id };
   }

@@ -17,7 +17,7 @@ This page is for whoever works on NumPlay. It says what Saves does, why a new ga
 - **What fills the 42 KB**, game by game, with your Python scripts and other apps' files.
 - **A file opened as a backup**, one of its own or a `numplay_saves.py` saved by NumWorks' website or another tool.
 
-A save that is only in its copy (`numplay_saves.py`, or a big game's own `<game>_saves.py`) counts as there, since the game brings it back when it opens. So right after an update, nothing looks missing and nothing old is offered in its place.
+NumPlay's games keep their saves as lines of one script, `numplay_saves.py` (`games/common/np_saves.h`); a big game keeps a copy in its own `<game>_saves.py`. A save in a line counts as there. So right after an update, nothing looks missing and nothing old is offered in its place.
 
 ## Install
 
@@ -31,7 +31,7 @@ Studio's **Install** puts NumPlay on the calculator over WebUSB (`install.js`, o
 
 ## Why every new game is covered
 
-One list feeds everything. A game names its files in `games/games.json` (`"records"`), as it already must for NumPlay's reset and its copy of the saves.
+One list feeds everything. A game names its files in `games/games.json` (`"records"`), as it already must for NumPlay's reset and its script of saves.
 
 | From `records` | Made by | Used for |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ Three files in `customize/`, each with its own part.
 
 | File | Its part |
 | --- | --- |
-| `saves.js` | The files as bytes. Reads the list, changes it, plans the writes, reads the copies, tells whose file it is, packs a backup. No browser needed. |
+| `saves.js` | The files as bytes. Reads the list, changes it, plans the writes, reads the saves in scripts, tells whose file it is, packs a backup. No browser needed. |
 | `usb.js` | The calculator over WebUSB. Finds its files, reads them, makes a change and reads it back. |
 | `saves-ui.js` | The tab, and the backups kept in IndexedDB. |
 
@@ -92,9 +92,9 @@ If it can't be found (a software laid out differently), the page still adds file
 
 The same three words hold the size Epsilon may use. In exam mode it is smaller, and the page writes nothing.
 
-### NumPlay's copy
+### NumPlay's script
 
-The page never writes `numplay_saves.py`. NumPlay makes it again when it opens. When a game's save is taken off, its lines in the copy are struck out in place (one byte each, nothing moves), or NumPlay would bring the save back.
+The page never writes `numplay_saves.py`. A save put back is a file of its own, newer than its line: the game, or NumPlay when it opens, takes it into the script. When a game's save is taken off, its lines are struck out in place (one byte each, nothing moves), and NumPlay takes them out when it opens.
 
 ## The tests
 
@@ -109,11 +109,11 @@ It needs Node and a C compiler. CI runs it with the other tests (`tests/ci.py`),
 | Every game names its files | `games/games.json` against the rules above |
 | The list changes as the games change it | Thousands of random changes through `saves.js` and through `epsilon_files.h` itself, built for the computer (`tests/saves/files.c`). The bytes must match after each one |
 | A change never leaves a broken list or half a file | Every write of every plan is applied one at a time and the list read after each |
-| The copies of saves | `np_lz.h` itself packs, `saves.js` unpacks. And the launcher's real copy, written in the emulator |
+| The saves in scripts | `np_lz.h` itself packs, `saves.js` unpacks. `np_saves.h` itself writes, takes in and takes off saves at random, and `saves.js` reads them after each change. And the launcher's real script, in the emulator |
 | The calculator over USB | `tests/saves/fake_calculator.js` answers as Epsilon's DFU code does, state by state. Ten kinds of calculator and software |
 | The cable pulled | At every request of a change, about 1800 times. Whole files each time, Epsilon's memory never left pointing at a moved file, and the change again goes through |
 | What must be refused | Exam mode, a software whose memory can't be found, files that changed since they were read, a write that did nothing |
-| The launcher agrees | In the emulator. A save the page deleted stays deleted when NumPlay opens. Everything the page put back after a reset is there, and NumPlay's copy follows |
+| The launcher agrees | In the emulator. A save the page deleted stays deleted when NumPlay opens. Everything the page put back after a reset is there, taken into NumPlay's script |
 
 Install has its own test, `tests/test_install.py`, on the same fake calculator. It restarts as Epsilon 26.4.1 does: its files back to its defaults, and no USB until it is plugged in again.
 
@@ -185,7 +185,7 @@ If a step fails, the browser's console has the request that failed. Open an issu
 - **Upsilon** is read the same way (its header and its memory of the last file are told apart), but nobody has tried it on one.
 - **Exam mode** hides the files. The page reads what is left and writes nothing.
 - **Backups live in the browser.** Clearing its data clears them. The ones that matter should be downloaded.
-- **After a put back, open NumPlay once** before installing other apps. Until then NumPlay's copy of the saves isn't on the calculator.
+- **After a put back, open NumPlay once** before installing other apps. Until then the saves put back are files of their own, which an install deletes.
 
 ## Where things are
 
