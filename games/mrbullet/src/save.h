@@ -1,8 +1,8 @@
-/* Mr Bullet: what is kept, in mrbullet.sav, and a copy of it in a Python script, mrbullet_saves.py (installing
- * apps from the NumWorks website keeps only scripts, so the save comes back from it).
+/* Mr Bullet: what is kept, mrbullet.sav, a line of the Python script mrbullet_saves.py (games/common/np_saves.h:
+ * installing apps from the NumWorks website keeps only scripts).
  *
  * One format: a magic, a version, its size, then the progress, then a checksum of all before it. A file that is
- * damaged, cut short or from elsewhere is not read: the copy is tried, then a fresh start. */
+ * damaged, cut short or from elsewhere is not read: a fresh start. */
 #ifndef MB_SAVE_H
 #define MB_SAVE_H
 #include <stdbool.h>

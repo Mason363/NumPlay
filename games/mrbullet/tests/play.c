@@ -39,10 +39,11 @@ void np_push(int x, int y, int w, int h, const color_t *px) { plat_push(x, y, w,
 void *np_alloc(uint32_t size) { (void)size; return NULL; }   /* (gfx_init: not used) */
 static uint8_t files[2][8192];
 static uint32_t file_len[2];
+static bool storage_full;
 static int file_of(const char *name) { return strcmp(name, MB_SAVE_NAME) ? 1 : 0; }
 bool plat_save(const char *name, const void *data, uint32_t len) {
   int f = file_of(name);
-  if (len > sizeof files[f]) return false;
+  if (storage_full || len > sizeof files[f]) return false;
   memcpy(files[f], data, len);
   file_len[f] = len;
   return true;
@@ -53,6 +54,13 @@ const uint8_t *plat_load(const char *name, uint32_t *len) {
   *len = file_len[f];
   return files[f];
 }
+bool plat_remove(const char *name) {
+  file_len[file_of(name)] = 0;
+  return true;
+}
+#define NP_SAVES_IMPL
+#define NP_SAVES_PLAT
+#include "../../common/np_saves.h"
 void plat_begin(void) {}
 int plat_end(void) { return 0; }
 
@@ -435,8 +443,28 @@ static void saves(void) {
   p.stars[3] = 2, p.flags[3] = LV_CLEARED, p.last[1] = 330, p.guide = 1, p.mode = 1;
   CHECK(save_write(&p), "the save is written");
   CHECK(save_load(&q) && !memcmp(&p, &q, sizeof p), "the save comes back");
-  files[0][20] ^= 0x55;
-  CHECK(save_load(&q) && !memcmp(&p, &q, sizeof p), "a damaged save comes back from its copy");
+  uint32_t n;
+  CHECK(!plat_load(MB_SAVE_NAME, &n) && plat_load(MB_COPY_NAME, &n), "a line of mrbullet_saves.py, no file");
+  /* an older version's file (its copy in the script): read, then taken in */
+  SaveFile f;
+  CHECK(np_save_read(MB_COPY_NAME, MB_SAVE_NAME, &f, sizeof f) == sizeof f, "the line read");
+  Progress o = p;
+  o.stars[3] = 1;
+  save_write(&o);
+  plat_save(MB_SAVE_NAME, &f, sizeof f);
+  CHECK(save_load(&q) && !memcmp(&p, &q, sizeof p) && !plat_load(MB_SAVE_NAME, &n), "an older version's file: read, taken in");
+  /* a damaged file of its own: the line read */
+  ((uint8_t *)&f)[20] ^= 0x55;
+  plat_save(MB_SAVE_NAME, &f, sizeof f);
+  CHECK(save_load(&q) && !memcmp(&p, &q, sizeof p), "a damaged file of its own: the line read");
+  plat_remove(MB_SAVE_NAME);
+  /* a full storage: not written, what was there stays */
+  storage_full = true;
+  CHECK(!save_write(&o), "a full storage: not written");
+  storage_full = false;
+  CHECK(save_load(&q) && !memcmp(&p, &q, sizeof p), "a full storage: what was there stays");
+  /* a damaged line: a fresh start */
+  CHECK(np_save_damage(MB_COPY_NAME, MB_SAVE_NAME) && !save_load(&q), "a damaged line: a fresh start");
   file_len[0] = 0, file_len[1] = 0;
   CHECK(!save_load(&q), "no files: a fresh start");
 }
