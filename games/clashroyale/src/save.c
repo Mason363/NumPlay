@@ -1,13 +1,13 @@
-/* Saves: the profile (clashroyale.sav: the deck, trophies and tallies), the battle as it was when Home quit
- * (crresume.sav, packed, read once on the next start), and a copy of the profile in a Python script: installing
- * apps from the NumWorks website keeps only Python scripts, so the profile comes back from it when the file itself
- * is gone. The copy is a comment line "#>name:base64" (the way NumPlay and its big games keep theirs). */
+/* Saves: the profile (clashroyale.sav: the deck, trophies and tallies) and the battle as it was when Home quit
+ * (crresume.sav, read once on the next start), lines of a Python script, clashroyale_saves.py
+ * (games/common/np_saves.h): installing apps from the NumWorks website keeps only Python scripts. */
 #include <stddef.h>
 #include <string.h>
 #ifdef DEBUG_RESUME
 #include <stdio.h>
 #endif
 #include "../../common/np_lz.h"
+#include "../../common/np_saves.h"
 #include "data.h"
 #include "game.h"
 #include "plat.h"
@@ -32,76 +32,6 @@ static uint32_t fnv(const void *d, uint32_t n) {
   return h;
 }
 
-static const char copy_head[] = "";
-static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-
-static void copy_write(void) {
-  uint32_t len;
-  const uint8_t *d = plat_load(SAVE_NAME, &len);
-  plat_remove(COPY_NAME);
-  if (!d || !len) return;
-  uint32_t nl = (uint32_t)strlen(SAVE_NAME);
-  uint32_t total = 1 + (sizeof copy_head - 1) + 2 + nl + 1 + (len + 2) / 3 * 4 + 1 + 1;
-  uint8_t *o = plat_reserve(COPY_NAME, total), *p = o;
-  if (!o) return;
-  d = plat_load(SAVE_NAME, &len);   /* (the storage may have moved) */
-  if (!d) {
-    plat_remove(COPY_NAME);
-    return;
-  }
-  *p++ = 0;   /* (the script's status byte: not imported) */
-  memcpy(p, copy_head, sizeof copy_head - 1), p += sizeof copy_head - 1;
-  *p++ = '#', *p++ = '>';
-  memcpy(p, SAVE_NAME, nl), p += nl;
-  *p++ = ':';
-  for (uint32_t i = 0; i < len; i += 3, p += 4) {
-    /* (written out: GCC 15.2 for the calculator got a loop over the four wrong, see NumPlay's
-     * launcher/src/storage.c) */
-    uint32_t left = len - i, v = (uint32_t)d[i] << 16 | (left > 1 ? d[i + 1] << 8 : 0) | (left > 2 ? d[i + 2] : 0);
-    p[0] = (uint8_t)b64[v >> 18 & 63];
-    p[1] = (uint8_t)b64[v >> 12 & 63];
-    p[2] = left > 1 ? (uint8_t)b64[v >> 6 & 63] : '=';
-    p[3] = left > 2 ? (uint8_t)b64[v & 63] : '=';
-  }
-  *p++ = '\n';
-  *p++ = 0;
-  plat_reserved(COPY_NAME, (uint32_t)(p - o));
-}
-
-static int b64_value(uint8_t c) {
-  for (int i = 0; i < 64; i++)
-    if ((uint8_t)b64[i] == c) return i;
-  return -1;
-}
-
-/* the profile from the copy, into out (sizeof SaveFile); false if there is none */
-static bool copy_read(uint8_t *out) {
-  uint32_t n, nl = (uint32_t)strlen(SAVE_NAME);
-  const uint8_t *c = plat_load(COPY_NAME, &n);
-  if (!c) return false;
-  for (uint32_t i = 0; i + nl + 3 <= n; i++) {
-    if (c[i] != '#' || c[i + 1] != '>' || memcmp(c + i + 2, SAVE_NAME, nl) || c[i + 2 + nl] != ':') continue;
-    const uint8_t *l = c + i + 3 + nl;
-    uint32_t m = 0;
-    while (l + m < c + n && l[m] != '\n' && l[m]) m++;
-    if (m % 4 || m / 4 * 3 - (l[m - 1] == '=') - (l[m - 2] == '=') != sizeof(SaveFile)) return false;
-    uint32_t o = 0;
-    for (uint32_t k = 0; k < m; k += 4) {
-      int v[4];
-      for (int j = 0; j < 4; j++) {
-        v[j] = l[k + j] == '=' ? 0 : b64_value(l[k + j]);
-        if (v[j] < 0) return false;
-      }
-      uint32_t w = (uint32_t)(v[0] << 18 | v[1] << 12 | v[2] << 6 | v[3]);
-      if (o < sizeof(SaveFile)) out[o++] = (uint8_t)(w >> 16);
-      if (o < sizeof(SaveFile)) out[o++] = (uint8_t)(w >> 8);
-      if (o < sizeof(SaveFile)) out[o++] = (uint8_t)w;
-    }
-    return true;
-  }
-  return false;
-}
-
 static bool profile_ok(const SaveFile *s) {
   if (s->magic != MAGIC || s->version != VERSION || s->size != sizeof(SaveFile)) return false;
   if (s->sum != fnv(s, offsetof(SaveFile, sum))) return false;
@@ -113,25 +43,11 @@ static bool profile_ok(const SaveFile *s) {
   return s->p.trophies >= 0 && s->p.trophies < 100000;
 }
 
+static bool file_ok(const void *d, uint32_t n) { return n == sizeof(SaveFile) && profile_ok(d); }
+
 void save_load(void) {
-  uint32_t len;
-  SaveFile s;
-  const uint8_t *d = plat_load(SAVE_NAME, &len);
-  bool ok = false;
-  if (d && len == sizeof s) {
-    memcpy(&s, d, sizeof s);
-    ok = profile_ok(&s);
-  }
-  if (!ok) {
-    /* the copy, after the app was installed again */
-    uint8_t buf[sizeof(SaveFile)];
-    if (copy_read(buf)) {
-      memcpy(&s, buf, sizeof s);
-      ok = profile_ok(&s);
-      if (ok) plat_save(SAVE_NAME, &s, sizeof s);
-    }
-  }
-  if (ok) g.prof = s.p;
+  static SaveFile s;
+  if (np_save_load(COPY_NAME, SAVE_NAME, &s, sizeof s, file_ok) == sizeof s && profile_ok(&s)) g.prof = s.p;
 }
 
 void save_write(void) {
@@ -140,30 +56,19 @@ void save_write(void) {
   s.magic = MAGIC, s.version = VERSION, s.size = sizeof s;
   s.p = g.prof;
   s.sum = fnv(&s, offsetof(SaveFile, sum));
-  uint32_t len;
-  const uint8_t *old = plat_load(SAVE_NAME, &len);
-  if (old && len == sizeof s && !memcmp(old, &s, sizeof s)) return;
-  if (plat_save(SAVE_NAME, &s, sizeof s)) copy_write();
+  static SaveFile kept;
+  if (np_save_read(COPY_NAME, SAVE_NAME, &kept, sizeof kept) == sizeof kept && !memcmp(&kept, &s, sizeof s)) return;
+  np_save_write(COPY_NAME, SAVE_NAME, &s, sizeof s);
 }
 
 /* ------------------------------------------------------------------ the battle Home kept */
+/* (packed by np_saves.h: its table, 8 KB, on the stack; Home comes from the main loop, little is on it) */
 void resume_write(void) {
-  uint16_t table[NP_LZ_HASH];   /* (8 KB of stack: Home comes from the main loop, little is on it) */
   bt.magic = 0x31424352u, bt.size = sizeof bt;
-  uint32_t n = np_lz_pack((const uint8_t *)&bt, sizeof bt, NULL, table);
-#ifdef DEBUG_RESUME
-  printf("resume_write: %u packed to %u\n", (unsigned)sizeof bt, n);
-#endif
-  plat_remove(RESUME_NAME);
-  uint8_t *o = plat_reserve(RESUME_NAME, n + 8);
-  if (!o) return;
-  uint32_t head[2] = {fnv(&bt, sizeof bt), (uint32_t)sizeof bt};
-  memcpy(o, head, 8);
-  np_lz_pack((const uint8_t *)&bt, sizeof bt, o + 8, table);
-  plat_reserved(RESUME_NAME, n + 8);
+  np_save_write(COPY_NAME, RESUME_NAME, &bt, sizeof bt);
 }
 
-void resume_clear(void) { plat_remove(RESUME_NAME); }
+void resume_clear(void) { np_save_remove(COPY_NAME, RESUME_NAME); }
 
 /* a kept battle that can be played on: every index and number in its range */
 static bool battle_valid(const Battle *b) {
@@ -200,12 +105,13 @@ static bool battle_valid(const Battle *b) {
   return true;
 }
 
+static bool resume_ok(const void *d, uint32_t n) { return n == sizeof(Battle) && battle_valid(d); }
+
 bool resume_load(void) {
   uint32_t len;
   const uint8_t *d = plat_load(RESUME_NAME, &len);
-  if (!d) return false;
   bool ok = false;
-  if (len > 8) {
+  if (d && len > 8) { /* an older version's file: its sum and size, then packed */
     uint32_t head[2];
     memcpy(head, d, 8);
     /* (straight into the battle: nothing else uses it yet) */
@@ -214,8 +120,9 @@ bool resume_load(void) {
 #ifdef DEBUG_RESUME
     printf("resume: size %u/%u unpacked %d fnv %d valid %d\n", head[1], (unsigned)sizeof bt, un, fnv(&bt, sizeof bt) == head[0], battle_valid(&bt));
 #endif
-    if (!ok) memset(&bt, 0, sizeof bt);
   }
-  plat_remove(RESUME_NAME);
+  if (!ok) ok = np_save_load(COPY_NAME, RESUME_NAME, &bt, sizeof bt, resume_ok) == sizeof bt && battle_valid(&bt);
+  if (!ok) memset(&bt, 0, sizeof bt);
+  np_save_remove(COPY_NAME, RESUME_NAME);
   return ok;
 }

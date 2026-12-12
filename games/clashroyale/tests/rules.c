@@ -8,6 +8,8 @@
 #include "gfx.h"
 #include "plat.h"
 #include "res.h"
+#include "../../common/np_lz.h"
+#include "../../common/np_saves.h"
 
 extern const uint8_t cr_data[];
 const uint8_t *cr_bin;
@@ -282,11 +284,29 @@ static void test_play(void) {
   tap(K_OK);
   run(0, 60 * 8);
   shot("battle");
-  /* Home keeps the battle */
+  /* Home keeps the battle: a line of clashroyale_saves.py */
   run(K_HOME, 1);
   CHECK(!g.running, "Home quits");
+  static Battle kept;
+  uint32_t n;
+  CHECK(np_save_read("clashroyale_saves.py", "crresume.sav", &kept, sizeof kept) == sizeof kept &&
+            !plat_load("crresume.sav", &n) && !plat_load("clashroyale.sav", &n), "the battle a line, no file");
+  /* ...or, from an older version, a file of its own: its sum and size, then packed */
+  {
+    static uint16_t table[NP_LZ_HASH];
+    static uint8_t old[8 + NP_LZ_BOUND(sizeof kept)];
+    uint32_t h = 2166136261u;
+    for (uint32_t i = 0; i < sizeof kept; i++) h = (h ^ ((const uint8_t *)&kept)[i]) * 16777619u;
+    uint32_t head[2] = {h, (uint32_t)sizeof kept};
+    memcpy(old, head, 8);
+    uint32_t on = np_lz_pack((const uint8_t *)&kept, sizeof kept, old + 8, table);
+    np_save_remove("clashroyale_saves.py", "crresume.sav");
+    plat_save("crresume.sav", old, 8 + on);
+  }
   game_init();
-  CHECK(g.screen == SC_PAUSE, "the battle back, paused");
+  CHECK(g.screen == SC_PAUSE && !memcmp(&bt, &kept, sizeof kept), "the battle back, paused");
+  CHECK(!plat_load("crresume.sav", &n) && np_save_read("clashroyale_saves.py", "crresume.sav", &kept, 8) < 0,
+        "read once");
   tap(K_BACK);
   CHECK(g.screen == SC_BATTLE, "and on");
   bot_plays_both = true;
@@ -317,12 +337,22 @@ static void test_play(void) {
   tap(K_BACK);
   CHECK(g.screen == SC_TITLE, "back from the deck");
   run(K_HOME, 1);
-  /* the profile comes back, and from the copy alone */
+  /* the profile comes back; an older version's file is taken in; a full storage keeps what was there */
   game_init();
   CHECK(g.prof.trophies == troph && g.prof.guide, "the profile kept");
-  remove("build/host-saves/clashroyale.sav");
+  static uint8_t prof[256];
+  int32_t pn = np_save_read("clashroyale_saves.py", "clashroyale.sav", prof, sizeof prof);
+  CHECK(pn > 0, "the profile a line");
+  remove("build/host-saves/clashroyale_saves.py");
+  plat_save("clashroyale.sav", prof, (uint32_t)pn);
   game_init();
-  CHECK(g.prof.trophies == troph && g.prof.wins + g.prof.losses + g.prof.draws == 1, "the profile from the copy");
+  CHECK(g.prof.trophies == troph && g.prof.wins + g.prof.losses + g.prof.draws == 1 && !plat_load("clashroyale.sav", &n),
+        "an older version's file taken in");
+  g.prof.trophies++, host_storage_full = true;
+  save_write();
+  host_storage_full = false;
+  game_init();
+  CHECK(g.prof.trophies == troph, "a full storage: what was there stays");
 }
 
 /* a battle bot against bot as you would see it: build/shots/demo_*.ppm every 5 s */
@@ -359,7 +389,8 @@ static void test_fuzz(void) {
     if (g.running) run(K_HOME, 1);
   }
   CHECK(1, "fuzz");
-  /* a damaged resume file is dropped */
+  /* a damaged resume file, alone, is dropped */
+  np_save_remove("clashroyale_saves.py", "crresume.sav");
   FILE *f = fopen("build/host-saves/crresume.sav", "wb");
   for (int i = 0; i < 300; i++) fputc(i * 37, f);
   fclose(f);
