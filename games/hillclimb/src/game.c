@@ -12,7 +12,6 @@ static uint32_t held;
 static int pause_sel, pause_ask, end_t;
 
 void game_init(void) {
-  save_restore_copy();
   save_load();
   menu_enter(MODE_TITLE);
 }

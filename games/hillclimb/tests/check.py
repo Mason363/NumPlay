@@ -11,6 +11,9 @@ import struct
 import subprocess
 import sys
 import tempfile
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))
+import np_saves  # noqa: E402
 from concurrent.futures import ThreadPoolExecutor
 
 PLAY = sys.argv[1] if len(sys.argv) > 1 else "build/play"
@@ -61,6 +64,13 @@ def drive(st, v, frames=2400, levels="6,6,6,6"):
             f"{STAGES[st]} with the {VEHICLES[v]}")
     shutil.rmtree(d, ignore_errors=True)
     return st, v, s
+
+
+def saved(d):
+    """hillclimb.sav: a line of hillclimb_saves.py, no file"""
+    if os.path.exists(os.path.join(d, "hillclimb.sav")):
+        return None
+    return np_saves.lines(os.path.join(d, "hillclimb_saves.py")).get("hillclimb.sav")
 
 
 # the version 3 save (src/game.h): offsets in hillclimb.sav, after its 8-byte header
@@ -136,20 +146,17 @@ def main():
     s = run(["--frames", "1000", "--keys", keys], d, "menus")
     if s and check(s["running"] == 0, "Home did not quit"):
         check(s["saved"] > 0 and s["saved"] == s["total"], f"the run's coins were not kept on Home: {s}")
-        sav = os.path.join(d, "hillclimb.sav")
-        check(os.path.exists(sav), "no hillclimb.sav")
-        if os.path.exists(sav):
-            b = open(sav, "rb").read()
+        b = saved(d)
+        check(b is not None, "no hillclimb.sav, a line of hillclimb_saves.py")
+        if b is not None:
             check(len(b) == SAVE3 and b[:4] == b"HCR1" and struct.unpack_from("<H", b, OFF3["version"])[0] == 3,
                   f"hillclimb.sav is not version 3 ({len(b)} bytes)")
-        copy = open(os.path.join(d, "hillclimb_saves.py"), "rb").read() if os.path.exists(
-            os.path.join(d, "hillclimb_saves.py")) else b""
-        check(b"#>hillclimb.sav:" in copy, "hillclimb_saves.py does not hold the save")
-        # installing apps again erases everything but scripts: the save comes back from the copy
-        os.remove(os.path.join(d, "hillclimb.sav"))
-        s2 = run(["--frames", "60", "--keys", "50:home"], d, "the save from its copy")
-        if s2:
-            check(s2["saved"] == s["saved"], f"the coins did not come back from hillclimb_saves.py: {s2['saved']}")
+            # an older version's file: read, then taken into the script
+            os.remove(os.path.join(d, "hillclimb_saves.py"))
+            open(os.path.join(d, "hillclimb.sav"), "wb").write(b)
+            s2 = run(["--frames", "60", "--keys", "50:home"], d, "an older version's file")
+            if s2:
+                check(s2["saved"] == s["saved"] and saved(d) == b, f"an older version's file: {s2['saved']}")
     shutil.rmtree(d, ignore_errors=True)
 
     # buying: with 10,000 coins, the Hill Climber's engine to level 2 (4,000), then its suspension (4,000)
@@ -165,7 +172,7 @@ def main():
     s = run(["--frames", "260", "--coins", "150000", "--keys", keys], d, "buying the Tractor")
     if s:
         check(s["saved"] == 50000, f"the Tractor should cost 100,000 of 150,000: {s['saved']} left")
-        b = open(os.path.join(d, "hillclimb.sav"), "rb").read()
+        b = saved(d) or bytes(SAVE3)
         check(struct.unpack_from("<H", b, OFF3["vehicles"])[0] == 1 | 1 << 8, "the Tractor is not owned")
     shutil.rmtree(d, ignore_errors=True)
 
@@ -177,7 +184,7 @@ def main():
         open(os.path.join(d, "hillclimb.sav"), "wb").write(old_save(version, 123456, levels, 777, 3))
         s = run(["--frames", "40", "--keys", "30:home"], d, f"a version {version} save")
         if s:
-            b = open(os.path.join(d, "hillclimb.sav"), "rb").read()
+            b = saved(d) or b""
             u16 = lambda o: struct.unpack_from("<H", b, o)[0]
             u32 = lambda o: struct.unpack_from("<I", b, o)[0]
             lv = lambda v, u: b[OFF3["level"] + v * 4 + u]

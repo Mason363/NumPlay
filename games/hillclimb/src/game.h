@@ -97,7 +97,6 @@ void menu_enter(int mode);
 /* saves (save.c) */
 void save_load(void);
 bool save_write(void);
-void save_restore_copy(void);
 
 /* drawing helpers shared by the screens */
 void draw_coins_counter(int x, int y, uint32_t n, int align);
