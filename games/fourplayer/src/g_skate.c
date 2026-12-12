@@ -42,7 +42,7 @@ static void draw(void) {
     if (sx < -20 || sx > 340) continue;
     char s[6];
     num(s, (uint32_t)m);
-    gfx_text_center(&np_font_small, sx, top - 2, m == (int)LEN ? "FINISH" : s, HEX(0x4A4458), 256);
+    gfx_text_center(&np_font_small, sx, top - 2, m == (int)LEN ? T("FINISH") : s, HEX(0x4A4458), 256);
   }
   for (int p = 0; p < np; p++) {
     int y = top + p * LANE;
@@ -84,7 +84,6 @@ static int bot(int p) {
   return bot_tap(p, true);
 }
 
-const game_t g_skate = {"Skate Race", "Skate", "Tap  kick",
-                        "Every tap of your key is a kick. Tap as fast as you can: the first over the line takes the "
-                        "round.",
+const game_t g_skate = {T("Skate Race"), T("Skate"), T("Tap  kick"),
+                        T("Every tap of your key is a kick. Tap as fast as you can: the first over the line takes the round."),
                         0, start, step, draw, icon BOT(bot)};

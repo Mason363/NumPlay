@@ -172,7 +172,6 @@ static int bot(int p) {
   return bot_tap(p, want);
 }
 
-const game_t g_snakes = {"Snakes", "Snakes", "Tap  turn right",
-                         "Your snake never stops. Tap your key to turn right. Stars make you longer. Hit a wall or a "
-                         "snake, yours too, and you're out: the last snake left takes the round.",
+const game_t g_snakes = {T("Snakes"), T("Snakes"), T("Tap  turn right"),
+                         T("Your snake never stops. Tap your key to turn right. Stars make you longer. Hit a wall or a snake, yours too, and you're out: the last snake left takes the round."),
                          1, start, step, draw, icon BOT(bot)};

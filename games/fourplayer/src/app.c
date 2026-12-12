@@ -24,11 +24,16 @@ static const uint8_t PKEY[NMAX] = {FK_SHIFT, FK_BACKSPACE, FK_ZERO, FK_EXE, FK_S
 static const char *const KEYNAME[NMAX] = {"shift", "", "0", "EXE", "7", ")"};
 static const uint32_t FFA_RGB[4] = {0xF2453D, 0x2F7FF0, 0x2DB653, 0xF5B400};
 static const uint32_t TEAM_RGB[NMAX] = {0xF2453D, 0x2F7FF0, 0xFF8A1F, 0x1FC2D6, 0xF25FA8, 0x8E5CF0};
-static const char *const FFA_NAME[4] = {"Red", "Blue", "Green", "Yellow"};
-static const char *const TEAM_NAME[2] = {"Red team", "Blue team"};
+static const char *const FFA_NAME[4] = {T("Red"), T("Blue"), T("Green"), T("Yellow")};
+static const char *const TEAM_NAME[2] = {T("Red team"), T("Blue team")};
 #define NMODES 5
+#if NP_TEXT_ZH
+#define RULES_LINE 14 /* (Chinese lines a little apart) */
+#else
+#define RULES_LINE 12
+#endif
 static const uint8_t MODE_N[NMODES] = {2, 3, 4, 4, 6};
-static const char *const MODE_NAME[NMODES] = {"2 players", "3 players", "4 players", "2 v 2", "3 v 3"};
+static const char *const MODE_NAME[NMODES] = {T("2 players"), T("3 players"), T("4 players"), T("2 v 2"), T("3 v 3")};
 
 const char *keyname(int p) { return KEYNAME[p]; }
 int side(int p) { return teams ? p & 1 : p; }
@@ -236,7 +241,7 @@ static void play(uint32_t ms) {
 static void backdrop(void) { gfx_vgrad(0, 0, SCREEN_W, SCREEN_H, BG_TOP, BG_BOT); }
 static void keys_line(int y, const char *s) { say(&np_font_small, 160, y, s, SOFT); }
 static void title(int cx, int base) { /* 2 3 4 in three players' colours */
-  static const char *const W[4] = {"2", "3", "4", "Players"};
+  static const char *const W[4] = {"2", "3", "4", T("Players")};
   int w = 0, sp = 7;
   for (int i = 0; i < 4; i++) w += gfx_text_width(&np_font_title, W[i]) + (i < 3 ? sp : 0);
   int x = cx - w / 2;
@@ -303,7 +308,7 @@ static void chip(int x, int w, int s) {
   char t[6];
   box(x, 3, w, 17, 8, col[s]);
   if (teams) gfx_text(&np_font_small, x + 8, 15, TEAM_NAME[s], WHITE, 256);
-  else if (cpu(s)) gfx_text(&np_font_body, x + 8, 16, "CPU", WHITE, 256);
+  else if (cpu(s)) gfx_text(&np_font_body, x + 8, 16, T("CPU"), WHITE, 256);
   else keytag(x + 8 + keytag_w(s) / 2, 16, s, WHITE);
   num(t, (uint32_t)u.score[s]);
   gfx_text_right(&np_font_body, x + w - 7, 16, t, WHITE, 256);
@@ -315,7 +320,7 @@ static void hud(void) {
   for (int s = 0; s < ns; s++) /* keys on the left of the keypad on the left, the others on the right */
     if (!(s & 1)) chip(3 + (w + 3) * l++, w, s);
     else chip(SCREEN_W - 3 - w - (w + 3) * r++, w, s);
-  gfx_text_center(&np_font_small, (3 + (w + 3) * l + SCREEN_W - 3 - (w + 3) * r) / 2, 15, "Back  pause", SOFT, 256);
+  gfx_text_center(&np_font_small, (3 + (w + 3) * l + SCREEN_W - 3 - (w + 3) * r) / 2, 15, T("Back  pause"), SOFT, 256);
 }
 /* the players' keys by them during the countdown: over them, or to their left or right */
 static void key_tags(void) {
@@ -324,12 +329,12 @@ static void key_tags(void) {
     int w = keytag_w(p) + 10, side = u.tag_side[p], tx = (int)u.tag_x[p], ty = (int)u.tag_y[p];
     int x = side ? (side < 0 ? tx - 10 - w : tx + 10) : tx - w / 2, y = side ? ty - 8 : ty - 22;
     x = clampi(x, 2, SCREEN_W - 2 - w), y = clampi(y, TOP + 2, 220);
-    if (cpu(p)) w = gfx_text_width(&np_font_body, "CPU") + 10, x = side ? (side < 0 ? tx - 10 - w : tx + 10) : tx - w / 2,
+    if (cpu(p)) w = gfx_text_width(&np_font_body, T("CPU")) + 10, x = side ? (side < 0 ? tx - 10 - w : tx + 10) : tx - w / 2,
                 x = clampi(x, 2, SCREEN_W - 2 - w);
     box(x, y, w, 17, 6, col[p]);
     if (side) gfx_fill(side < 0 ? x + w : x - 2, y + 6, 2, 5, col[p]);
     else gfx_fill(x + w / 2 - 3, y + 17, 6, 2, col[p]);
-    if (cpu(p)) gfx_text_center(&np_font_body, x + w / 2, y + 13, "CPU", WHITE, 256);
+    if (cpu(p)) gfx_text_center(&np_font_body, x + w / 2, y + 13, T("CPU"), WHITE, 256);
     else keytag(x + w / 2, y + 13, p, WHITE);
   }
 }
@@ -356,7 +361,7 @@ static void scores(int y0, bool pop) {
     int y = y0 + s * (u.nsides > 3 ? 22 : 26);
     blob(66, y, 8, s, 0);
     int e = gfx_text(&np_font_body, 82, y + 5, side_name(s), s == u.winner ? GOLD : WHITE, 256);
-    if (!teams && cpu(s)) gfx_text(&np_font_body, e + 8, y + 5, "CPU", SOFT, 256);
+    if (!teams && cpu(s)) gfx_text(&np_font_body, e + 8, y + 5, T("CPU"), SOFT, 256);
     else if (!teams) keytag(e + 8 + keytag_w(s) / 2, y + 5, s, SOFT);
     pips(176, y, s, pop && s == u.winner);
   }
@@ -385,7 +390,7 @@ static void tiles(void) {
     gfx_fill_alpha(x + 1, y + 1, TW - 2, 36, 0, 60);
     if (g == MIX) mix_icon(x + 1, y + 2);
     else GAMES[g]->icon(x + 1, y + 2);
-    gfx_text_center(&np_font_small, x + TW / 2, y + 48, g == MIX ? "Mix" : GAMES[g]->shortname, WHITE, 256);
+    gfx_text_center(&np_font_small, x + TW / 2, y + 48, g == MIX ? T("Mix") : GAMES[g]->shortname, WHITE, 256);
   }
 }
 static void wins_line(int cx, int base) {
@@ -404,7 +409,7 @@ static void wins_line(int cx, int base) {
 }
 
 static void scene(void *ctx) {
-  char s[24];
+  char s[NP_TEXT_EXTRA ? 64 : 24];
   int sc = u.screen, base = sc >= S_PAUSE ? u.under : sc;
   if (base == S_MODE) {
     backdrop();
@@ -419,25 +424,25 @@ static void scene(void *ctx) {
       }
     }
     keypad(194, 44, np, 0);
-    char *e = sv.cpus ? num(s, sv.cpus) : s; /* the computer players */
-    for (const char *q = !sv.cpus ? "No computer" : sv.cpus == 1 ? " computer" : " computers"; *q; q++) *e++ = *q;
-    *e = 0;
+    char n[12]; /* the computer players */
+    num(n, sv.cpus);
+    fill(s, !sv.cpus ? T("No computer") : sv.cpus == 1 ? T("%s computer") : T("%s computers"), n);
     tri(190, 200, 2, SOFT), tri(310, 200, 0, SOFT);
     gfx_text_center(&np_font_body, 250, 205, s, sv.cpus ? GOLD : WHITE, 256);
-    keys_line(233, "OK  choose    left right  computers    Back  quit");
+    keys_line(233, T("OK  choose    left right  computers    Back  quit"));
   } else if (base == S_GAMES) {
     backdrop();
-    gfx_text(&np_font_body, 12, 24, "Pick a game", WHITE, 256);
-    gfx_text_right(&np_font_small, 308, 23, "OK  play    Back  players", SOFT, 256);
+    gfx_text(&np_font_body, 12, 24, T("Pick a game"), WHITE, 256);
+    gfx_text_right(&np_font_small, 308, 23, T("OK  play    Back  players"), SOFT, 256);
     tiles();
-    const char *name = sv.game == MIX ? "Mix: another game every round" : GAMES[sv.game]->name;
+    const char *name = sv.game == MIX ? T("Mix: another game every round") : GAMES[sv.game]->name;
     say(&np_font_body, 160, 218, name, GOLD);
     wins_line(160, 235);
   } else if (base == S_RULES) {
     backdrop();
     say(&np_font_title, 160, 28, G()->name, WHITE);
-    if (sv.game == MIX) gfx_text_right(&np_font_small, 312, 16, u.started ? "Mix: next game" : "Mix", GOLD, 256);
-    int y = gfx_paragraph(&np_font_small, 160, 46, 300, 12, G()->rules, SOFT, 256);
+    if (sv.game == MIX) gfx_text_right(&np_font_small, 312, 16, u.started ? T("Mix: next game") : T("Mix"), GOLD, 256);
+    int y = gfx_paragraph(&np_font_small, 160, 46, 300, RULES_LINE, G()->rules, SOFT, 256);
     int top = y < 84 ? 84 : y - 4;
     keypad(10, top, np, u.ready);
     int rows = np, gap = rows > 4 ? 19 : 24;
@@ -445,30 +450,30 @@ static void scene(void *ctx) {
       int p = teams ? (i < np / 2 ? 2 * i : 2 * (i - np / 2) + 1) : i, ry = top + 10 + i * gap + (teams && i >= np / 2 ? 4 : 0);
       bool r = u.ready >> p & 1;
       blob(140, ry, 7, p, 0);
-      if (cpu(p)) gfx_text_center(&np_font_body, 170, ry + 4, "CPU", lite[p], 256);
+      if (cpu(p)) gfx_text_center(&np_font_body, 170, ry + 4, T("CPU"), lite[p], 256);
       else keytag(170, ry + 4, p, lite[p]);
       if (cpu(p)) {
         box(196, ry - 9, 100, 18, 9, dark[p]);
-        gfx_text(&np_font_small, 210, ry + 4, "Computer", WHITE, 256);
+        gfx_text(&np_font_small, 210, ry + 4, T("Computer"), WHITE, 256);
       } else if (r) {
         box(196, ry - 9, 100, 18, 9, col[p]);
         tick_sign(210, ry, WHITE);
-        gfx_text(&np_font_small, 222, ry + 4, "Ready", WHITE, 256);
+        gfx_text(&np_font_small, 222, ry + 4, T("Ready"), WHITE, 256);
       } else {
         gfx_rrect_outline(196, ry - 9, 100, 18, 9, 1, DIM, 256);
-        gfx_text(&np_font_small, 206, ry + 4, "Press your key", SOFT, 256);
+        gfx_text(&np_font_small, 206, ry + 4, T("Press your key"), SOFT, 256);
       }
     }
     if (!u.started) { /* the target, until the match starts */
-      char *e = s;
-      for (const char *q = "First to "; *q; q++) *e++ = *q;
-      num(e, sv.target);
+      char n[12];
+      num(n, sv.target);
+      fill(s, T("First to %s"), n);
       int fy = top + 10 + rows * gap + 6;
       if (fy > 214) fy = 214;
       tri(144, fy, 2, SOFT), tri(296, fy, 0, SOFT);
       gfx_text_center(&np_font_body, 220, fy + 5, s, GOLD, 256);
     }
-    keys_line(233, u.started ? "OK  start    Back  menu" : "OK  start    Back  games");
+    keys_line(233, u.started ? T("OK  start    Back  menu") : T("OK  start    Back  games"));
   } else if (base == S_PLAY || base == S_SCORE || base == S_OVER) {
     G()->draw();
     if (rt <= 0 && base == S_PLAY) key_tags();
@@ -476,17 +481,17 @@ static void scene(void *ctx) {
     if (base == S_PLAY) {
       if (rt <= 0) countdown(-rt);
       else if (u.freeze > 0) countdown(u.freeze * (COUNTDOWN - 1) / 1200);
-      else if (rt < 600 && !u.decided) say(&np_font_title, 160, 136, "GO!", GOLD);
+      else if (rt < 600 && !u.decided) say(&np_font_title, 160, 136, T("GO!"), GOLD);
       if (u.decided && rt - u.end_t >= ENDING) { /* the round's winner */
         int32_t k = rt - u.end_t - ENDING;
         int y = 104 - (k < 160 ? (160 - k) / 8 : 0);
         gfx_rrect(60, y, 200, 58, 16, INK, 225);
         if (u.winner >= 0) {
           say(&np_font_title, 160, y + 28, side_name(u.winner), lite[u.winner]);
-          gfx_text_center(&np_font_body, 160, y + 46, "takes the round", WHITE, 256);
+          gfx_text_center(&np_font_body, 160, y + 46, T("takes the round"), WHITE, 256);
         } else {
-          say(&np_font_title, 160, y + 28, "Draw", WHITE);
-          gfx_text_center(&np_font_body, 160, y + 46, "Play it again", SOFT, 256);
+          say(&np_font_title, 160, y + 28, T("Draw"), WHITE);
+          gfx_text_center(&np_font_body, 160, y + 46, T("Play it again"), SOFT, 256);
         }
       }
     }
@@ -494,36 +499,36 @@ static void scene(void *ctx) {
     if (base == S_SCORE) {
       int h = 64 + u.nsides * (u.nsides > 3 ? 22 : 26);
       card(120 - h / 2, h);
-      char *e = s;
-      for (const char *q = u.winner >= 0 ? "Round " : "Draw, round "; *q; q++) *e++ = *q;
-      num(e, (uint32_t)u.round + 1);
+      char n[12];
+      num(n, (uint32_t)u.round + 1);
+      fill(s, u.winner >= 0 ? T("Round %s") : T("Draw, round %s"), n);
       say(&np_font_body, 160, 120 - h / 2 + 24, s, WHITE);
       scores(120 - h / 2 + 46, u.now - u.shown < 400);
-      keys_line(120 + h / 2 - 8, "OK  next");
+      keys_line(120 + h / 2 - 8, T("OK  next"));
     } else if (base == S_OVER) {
       int w = u.winner, h = 100 + u.nsides * (u.nsides > 3 ? 22 : 26);
       card(118 - h / 2, h);
       say(&np_font_title, 160, 118 - h / 2 + 32, side_name(w), lite[w]);
-      gfx_text_center(&np_font_body, 160, 118 - h / 2 + 50, "wins the match!", WHITE, 256);
+      gfx_text_center(&np_font_body, 160, 118 - h / 2 + 50, T("wins the match!"), WHITE, 256);
       scores(118 - h / 2 + 68, false);
-      static const char *const ITEM[2] = {"Rematch", "Other games"};
+      static const char *const ITEM[2] = {T("Rematch"), T("Other games")};
       for (int i = 0; i < 2; i++) button(48 + i * 116, 118 + h / 2 - 34, 108, ITEM[i], u.sel == i && sc == S_OVER);
     }
   }
   if (sc == S_PAUSE) {
-    static const char *const ITEM[4] = {"Resume", "Restart", "Other games", "Quit game"};
+    static const char *const ITEM[4] = {T("Resume"), T("Restart"), T("Other games"), T("Quit game")};
     gfx_fill_alpha(0, 0, SCREEN_W, SCREEN_H, 0, 120);
     card(36, 176);
-    say(&np_font_title, 160, 66, "Paused", WHITE);
+    say(&np_font_title, 160, 66, T("Paused"), WHITE);
     for (int i = 0; i < 4; i++) button(84, 80 + 32 * i, 152, ITEM[i], u.sel == i);
-    keys_line(232, "OK  choose    Back  resume");
+    keys_line(232, T("OK  choose    Back  resume"));
   } else if (sc == S_ASK) {
-    static const char *const ITEM[2] = {"No", "Yes"};
+    static const char *const ITEM[2] = {T("No"), T("Yes")};
     gfx_fill_alpha(0, 0, SCREEN_W, SCREEN_H, 0, 120);
     card(60, 120);
-    say(&np_font_title, 160, 92, "Quit game?", WHITE);
+    say(&np_font_title, 160, 92, T("Quit game?"), WHITE);
     for (int i = 0; i < 2; i++) button(84, 104 + 32 * i, 152, ITEM[i], u.sel == i);
-    keys_line(232, "OK  choose    Back  no");
+    keys_line(232, T("OK  choose    Back  no"));
   }
   (void)ctx;
 }

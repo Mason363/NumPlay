@@ -194,7 +194,6 @@ static int bot(int p) {
   return driving[p];
 }
 
-const game_t g_tanks = {"Tanks", "Tanks", "Hold  drive    Let go  fire",
-                        "Your tank turns on the spot. Hold your key to drive, let go to fire. Shells bounce off the "
-                        "walls. One hit and you're out: the last tank left takes the round.",
+const game_t g_tanks = {T("Tanks"), T("Tanks"), T("Hold  drive    Let go  fire"),
+                        T("Your tank turns on the spot. Hold your key to drive, let go to fire. Shells bounce off the walls. One hit and you're out: the last tank left takes the round."),
                         1, start, step, draw, icon BOT(bot)};

@@ -132,7 +132,7 @@ static void draw(void) {
     disc_a(ox + 3, oy - 4, 2, HEX(0x8C7BD8), 170), disc_a(ox - 4, oy + 2, 1.5f, HEX(0x5FC0C8), 150);
   }
   /* the laps, on the island */
-  gfx_text_center(&np_font_small, 160, 96, "LAP", HEX(0xBFE5C4), 256);
+  gfx_text_center(&np_font_small, 160, 96, T("LAP"), HEX(0xBFE5C4), 256);
   for (int p = 0; p < np; p++) {
     char s[6], *e = num(s, (uint32_t)lap(p));
     e[0] = '/', e[1] = (char)('0' + LAPS), e[2] = 0;
@@ -162,7 +162,6 @@ static int bot(int p) {
   return wrap_pi(want - c[p].h) < -0.06f;
 }
 
-const game_t g_race = {"Racing", "Racing", "Hold  turn left",
-                       "Your car drives itself. Hold your key to turn left: every bend turns left. Grass slows you, oil "
-                       "spins you. Three laps: the first one home takes the round.",
+const game_t g_race = {T("Racing"), T("Racing"), T("Hold  turn left"),
+                       T("Your car drives itself. Hold your key to turn left: every bend turns left. Grass slows you, oil spins you. Three laps: the first one home takes the round."),
                        0, start, step, draw, icon BOT(bot)};

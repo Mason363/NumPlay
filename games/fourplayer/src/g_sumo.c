@@ -118,7 +118,6 @@ static int bot(int p) {
   return bot_tap(p, aim);
 }
 
-const game_t g_sumo = {"Sumo", "Sumo", "Tap  dash",
-                       "Your arrow spins. Tap your key to dash where it points: the spin turns the other way. Push the "
-                       "others into the sea. The last one on the ice takes the round.",
+const game_t g_sumo = {T("Sumo"), T("Sumo"), T("Tap  dash"),
+                       T("Your arrow spins. Tap your key to dash where it points: the spin turns the other way. Push the others into the sea. The last one on the ice takes the round."),
                        1, start, step, draw, icon BOT(bot)};

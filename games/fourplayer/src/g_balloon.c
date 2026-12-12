@@ -76,7 +76,7 @@ static void draw(void) {
         float s[6] = {px, py, px + 4, py + 2, px + 1, py + 5};
         poly(s, 3, col[p]);
       }
-      if (b < 700) say(&np_font_title, (int)x, (int)by + 7, "POP", WHITE);
+      if (b < 700) say(&np_font_title, (int)x, (int)by + 7, T("POP"), WHITE);
       quad(x, 180, PI / 2 + 0.4f, -2, 8, 2.5f, dark[p]); /* what's left */
     }
     gfx_fill((int)x - 2, 196 + down - 18, 4, 18, HEX(0x8A8494)); /* the pump: its handle, its body */
@@ -107,7 +107,6 @@ static int bot(int p) {
   return bot_tap(p, true);
 }
 
-const game_t g_balloon = {"Balloons", "Balloons", "Tap  pump",
-                          "Tap your key to pump. Each balloon bursts at its own size, and nobody knows which. After 10 "
-                          "seconds the biggest balloon still whole takes the round.",
+const game_t g_balloon = {T("Balloons"), T("Balloons"), T("Tap  pump"),
+                          T("Tap your key to pump. Each balloon bursts at its own size, and nobody knows which. After 10 seconds the biggest balloon still whole takes the round."),
                           0, start, step, draw, icon BOT(bot)};

@@ -1,0 +1,103 @@
+# 2 3 4 Players in Chinese
+LAP	圈数
+Racing	赛车
+Hold  turn left	按住：左转
+Your car drives itself. Hold your key to turn left: every bend turns left. Grass slows you, oil spins you. Three laps: the first one home takes the round.	你的车会自己开。按住按键向左转：每个弯道都向左。草地会让你减速，油污会让你打滑。跑三圈：最先到达的人赢得本局。
+Frog Jump	青蛙跳
+Frogs	青蛙
+Hold  gather    Let go  jump	按住：蓄力    松开：跳跃
+Hold your key to gather a jump: the ring shows where you'll land. Let go to jump. Miss the lily pads and you swim back. The first frog across takes the round.	按住按键蓄力：圆圈显示你会落在哪里。松开就跳。没跳到荷叶上就得游回去。最先过河的青蛙赢得本局。
+Birds	小鸟
+Tap  flap	点按：扇翅膀
+Every tap of your key is a flap. Fly through the gaps: touch a column or the ground and you're out. The last bird flying takes the round.	每按一次键就扇一下翅膀。从缝隙中飞过：碰到柱子或地面就出局。最后还在飞的小鸟赢得本局。
+Grab the Fish	抓金鱼
+Fish	抓鱼
+Tap  swipe	点按：挥爪
+Things jump out of the pond. Tap your key to swipe: the first paw on a goldfish keeps it. Swipe at anything else and you're dizzy. Three goldfish take the round.	池塘里会跳出东西。按键挥爪：最先抓到金鱼的爪子得到它。抓到别的东西会头晕。抓到三条金鱼的人赢得本局。
+Snakes	贪吃蛇
+Tap  turn right	点按：右转
+Your snake never stops. Tap your key to turn right. Stars make you longer. Hit a wall or a snake, yours too, and you're out: the last snake left takes the round.	你的蛇不会停下。按键向右转。星星会让你变长。撞到墙或蛇（包括你自己）就出局：最后剩下的蛇赢得本局。
+Sumo	相扑
+Tap  dash	点按：冲刺
+Your arrow spins. Tap your key to dash where it points: the spin turns the other way. Push the others into the sea. The last one on the ice takes the round.	你的箭头会旋转。按键朝箭头方向冲刺，之后箭头反向旋转。把其他人推进海里。最后留在冰面上的人赢得本局。
+Gravity Run	重力跑
+Gravity	重力
+Tap  flip	点按：翻转重力
+You run on your own. Tap your key to flip your gravity, from the floor to the ceiling and back. Fall through a hole and you're out: the last runner left takes the round.	你会自动奔跑。按键翻转重力，在地面和天花板之间来回切换。掉进洞里就出局：最后剩下的跑者赢得本局。
+Jump Rope	跳绳
+Rope	跳绳
+Tap  jump	点按：跳跃
+A bar sweeps round the platform. Tap your key to jump over it. Caught on the ground, you're thrown off. The last one standing takes the round.	一根横杆绕着平台扫过。按键跳过它。在地面上被扫到就会被甩出去。最后站着的人赢得本局。
+FINISH	终点
+Skate Race	滑板赛
+Skate	滑板
+Tap  kick	点按：蹬地
+Every tap of your key is a kick. Tap as fast as you can: the first over the line takes the round.	每按一次键就蹬一下地。尽可能快地按：最先冲过终点线的人赢得本局。
+GOAL!	进球！
+Soccer	足球
+Your arrow spins. Tap your key to dash where it points and hit the ball. Two sides: the first goal takes the round. With three or four, let one in and you're out.	你的箭头会旋转。按键朝箭头方向冲刺，把球踢出去。两方对战时，先进球的一方赢得本局。三人或四人时，被进一球就出局。
+Tanks	坦克
+Hold  drive    Let go  fire	按住：前进    松开：开火
+Your tank turns on the spot. Hold your key to drive, let go to fire. Shells bounce off the walls. One hit and you're out: the last tank left takes the round.	你的坦克会原地转圈。按住按键前进，松开开火。炮弹会在墙上反弹。被击中一次就出局：最后剩下的坦克赢得本局。
+POP	砰
+Balloons	气球
+Tap  pump	点按：打气
+Tap your key to pump. Each balloon bursts at its own size, and nobody knows which. After 10 seconds the biggest balloon still whole takes the round.	按键打气。每个气球爆炸时的大小都不同，没人知道是多大。10 秒后，最大的完好气球赢得本局。
+Stop at %s	在 %s 停下
+No time	未停
+Stop	停
+Stop the Clock	停表
+Clock	停表
+Tap  stop	点按：停表
+The stopwatch hides after two seconds. Tap your key when you think it shows the time asked. The closest takes the round.	秒表两秒后就会隐藏。当你觉得它走到要求的时间时按键。最接近的人赢得本局。
+Paint	涂色
+Tap  curve the other way	点按：反向转弯
+Your roller never stops and always curves. Tap your key to curve the other way. After 30 seconds, the most floor in your colour takes the round.	你的滚筒不会停，并且一直在转弯。按键改变转弯方向。30 秒后，涂色地面最多的人赢得本局。
+Red	红色
+Blue	蓝色
+Green	绿色
+Yellow	黄色
+Red team	红队
+Blue team	蓝队
+2 players	2 人
+3 players	3 人
+4 players	4 人
+2 v 2	2 对 2
+3 v 3	3 对 3
+Players	人游戏
+CPU	电脑
+Back  pause	返回 暂停
+Mix	混合
+No computer	无电脑
+%s computer	%s 个电脑
+%s computers	%s 个电脑
+OK  choose    left right  computers    Back  quit	OK 选择    左右 电脑数量    返回 退出
+Pick a game	选择游戏
+OK  play    Back  players	OK 开始    返回 玩家
+Mix: another game every round	混合：每局换一个游戏
+Mix: next game	混合：下一个游戏
+Computer	电脑
+Ready	就绪
+Press your key	按下你的键
+First to %s	先赢 %s 局
+OK  start    Back  menu	OK 开始    返回 菜单
+OK  start    Back  games	OK 开始    返回 游戏
+GO!	开始！
+takes the round	赢得本局
+Draw	平局
+Play it again	再来一局
+Round %s	第 %s 局
+Draw, round %s	平局，第 %s 局
+OK  next	OK 继续
+wins the match!	赢得比赛！
+Rematch	再来一场
+Other games	其他游戏
+Resume	继续
+Restart	重新开始
+Quit game	退出游戏
+Paused	暂停
+OK  choose    Back  resume	OK 选择    返回 继续
+No	否
+Yes	是
+Quit game?	退出游戏？
+OK  choose    Back  no	OK 选择    返回 否

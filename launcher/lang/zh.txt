@@ -238,3 +238,6 @@ Based on the game by Supercell	改编自 Supercell 的游戏
 G-Switch 2	G-Switch 2
 Flip gravity at full speed	全速翻转重力
 Based on G-Switch 2 by Vasco Freitas	改编自 Vasco Freitas 的 G-Switch 2
+2 3 4 Players	2 3 4 人游戏
+One key each, 14 party games	每人一个键，14 款派对游戏
+Inspired by 2 3 4 Player Games by JindoBlu	灵感来自 JindoBlu 的 2 3 4 Player Games

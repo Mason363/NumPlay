@@ -37,13 +37,13 @@ static void time_text(char *s, int32_t ms) { /* 6.87 */
   e[0] = '.', e[1] = (char)('0' + c / 10), e[2] = (char)('0' + c % 10), e[3] = 0;
 }
 static void draw(void) {
-  char s[24];
+  char s[NP_TEXT_EXTRA ? 48 : 24];
   gfx_vgrad(0, TOP, SCREEN_W, SCREEN_H - TOP, 0x3A2F6E, 0x1A1538);
   int32_t now = rt < 0 ? 0 : rt;
   bool shown = now < SHOW || reveal_t >= 0;
-  char *e = s;
-  for (const char *q = "Stop at "; *q; q++) *e++ = *q;
-  time_text(e, target);
+  char t[12];
+  time_text(t, target);
+  fill(s, T("Stop at %s"), t);
   say(&np_font_body, 160, TOP + 20, s, GOLD);
   disc(CX, CY - 44, 6, HEX(0xC9C3E8)); /* the stopwatch */
   disc(CX + 2, CY + 3, 44, HEX(0x0F0C22));
@@ -78,10 +78,10 @@ static void draw(void) {
       time_text(d + 1, off(p));
       gfx_text_center(&np_font_small, (int)x, by + 12, d, WHITE, 256);
     } else if (reveal_t >= 0) {
-      say(&np_font_small, (int)x, by, "No time", WHITE);
+      say(&np_font_small, (int)x, by, T("No time"), WHITE);
     } else if (stopped[p] >= 0) {
       box((int)x - 20, by - 11, 40, 14, 7, col[p]);
-      gfx_text_center(&np_font_small, (int)x, by, "Stop", WHITE, 256);
+      gfx_text_center(&np_font_small, (int)x, by, T("Stop"), WHITE, 256);
     }
   }
 }
@@ -100,7 +100,6 @@ static int bot(int p) {
   return bot_tap(p, stopped[p] < 0 && rt >= when - 200 && rt <= when + 200 && rn(4) == 0);
 }
 
-const game_t g_clock = {"Stop the Clock", "Clock", "Tap  stop",
-                        "The stopwatch hides after two seconds. Tap your key when you think it shows the time asked. "
-                        "The closest takes the round.",
+const game_t g_clock = {T("Stop the Clock"), T("Clock"), T("Tap  stop"),
+                        T("The stopwatch hides after two seconds. Tap your key when you think it shows the time asked. The closest takes the round."),
                         0, start, step, draw, icon BOT(bot)};

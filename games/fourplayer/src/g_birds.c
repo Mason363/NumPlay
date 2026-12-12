@@ -101,7 +101,6 @@ static int bot(int p) {
   return bot_tap(p, y[p] > target + noise && vy[p] > -40);
 }
 
-const game_t g_birds = {"Birds", "Birds", "Tap  flap",
-                        "Every tap of your key is a flap. Fly through the gaps: touch a column or the ground and "
-                        "you're out. The last bird flying takes the round.",
+const game_t g_birds = {T("Birds"), T("Birds"), T("Tap  flap"),
+                        T("Every tap of your key is a flap. Fly through the gaps: touch a column or the ground and you're out. The last bird flying takes the round."),
                         1, start, step, draw, icon BOT(bot)};

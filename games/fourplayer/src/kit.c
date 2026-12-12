@@ -66,6 +66,16 @@ int bot_tap(int p, bool want) {
   return r;
 }
 
+char *fill(char *o, const char *s, const char *a) {
+  for (; *s; s++)
+    if (s[0] == '%' && s[1] == 's')
+      for (s++; *a;) *o++ = *a++;
+    else
+      *o++ = *s;
+  *o = 0;
+  return o;
+}
+
 char *num(char *o, uint32_t v) { /* v in o, then the end of it */
   char t[10];
   int n = 0;

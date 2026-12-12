@@ -8,6 +8,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "../../../launcher/src/gfx.h"
+#include "../../common/np_text.h"
 
 #define NMAX 6
 #define TICK 10    /* ms, a step of the games */
@@ -76,6 +77,7 @@ int keytag_w(int p);
 void tag_at(int p, float x, float y);
 void tag_by(int p, float x, float y, int side); /* (by its side: -1 to its left, 1 to its right) */
 char *num(char *o, uint32_t v);
+char *fill(char *o, const char *s, const char *a); /* s in o, its %s as a, then the end of it */
 
 /* ---- the minigames */
 typedef struct {

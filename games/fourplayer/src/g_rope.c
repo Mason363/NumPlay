@@ -105,7 +105,6 @@ static int bot(int p) {
   return bot_tap(p, soon < when);
 }
 
-const game_t g_rope = {"Jump Rope", "Rope", "Tap  jump",
-                       "A bar sweeps round the platform. Tap your key to jump over it. Caught on the ground, you're "
-                       "thrown off. The last one standing takes the round.",
+const game_t g_rope = {T("Jump Rope"), T("Rope"), T("Tap  jump"),
+                       T("A bar sweeps round the platform. Tap your key to jump over it. Caught on the ground, you're thrown off. The last one standing takes the round."),
                        1, start, step, draw, icon BOT(bot)};

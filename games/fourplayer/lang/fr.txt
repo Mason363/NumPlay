@@ -1,0 +1,103 @@
+# 2 3 4 Players in French
+LAP	TOUR
+Racing	Course
+Hold  turn left	Maintiens : tourne à gauche
+Your car drives itself. Hold your key to turn left: every bend turns left. Grass slows you, oil spins you. Three laps: the first one home takes the round.	Ta voiture roule toute seule. Maintiens ta touche pour tourner à gauche : tous les virages vont à gauche. L'herbe te ralentit, l'huile te fait déraper. Trois tours : le premier arrivé remporte la manche.
+Frog Jump	Saut de grenouille
+Frogs	Grenouilles
+Hold  gather    Let go  jump	Maintiens : élan    Lâche : saute
+Hold your key to gather a jump: the ring shows where you'll land. Let go to jump. Miss the lily pads and you swim back. The first frog across takes the round.	Maintiens ta touche pour prendre de l'élan : l'anneau montre où tu vas atterrir. Lâche pour sauter. Rate les nénuphars et tu reviens à la nage. La première grenouille de l'autre côté remporte la manche.
+Birds	Oiseaux
+Tap  flap	Appuie : bats des ailes
+Every tap of your key is a flap. Fly through the gaps: touch a column or the ground and you're out. The last bird flying takes the round.	Chaque appui sur ta touche est un battement d'ailes. Passe dans les trous : touche une colonne ou le sol et tu es éliminé. Le dernier oiseau en vol remporte la manche.
+Grab the Fish	Attrape le poisson
+Fish	Poissons
+Tap  swipe	Appuie : coup de patte
+Things jump out of the pond. Tap your key to swipe: the first paw on a goldfish keeps it. Swipe at anything else and you're dizzy. Three goldfish take the round.	Des choses sautent hors de l'étang. Appuie sur ta touche pour donner un coup de patte : la première patte sur un poisson rouge le garde. Frappe autre chose et tu es étourdi. Trois poissons rouges remportent la manche.
+Snakes	Serpents
+Tap  turn right	Appuie : tourne à droite
+Your snake never stops. Tap your key to turn right. Stars make you longer. Hit a wall or a snake, yours too, and you're out: the last snake left takes the round.	Ton serpent ne s'arrête jamais. Appuie sur ta touche pour tourner à droite. Les étoiles t'allongent. Touche un mur ou un serpent, le tien aussi, et tu es éliminé : le dernier serpent restant remporte la manche.
+Sumo	Sumo
+Tap  dash	Appuie : fonce
+Your arrow spins. Tap your key to dash where it points: the spin turns the other way. Push the others into the sea. The last one on the ice takes the round.	Ta flèche tourne. Appuie sur ta touche pour foncer là où elle pointe : elle tourne alors dans l'autre sens. Pousse les autres dans la mer. Le dernier sur la glace remporte la manche.
+Gravity Run	Course gravité
+Gravity	Gravité
+Tap  flip	Appuie : inverse la gravité
+You run on your own. Tap your key to flip your gravity, from the floor to the ceiling and back. Fall through a hole and you're out: the last runner left takes the round.	Tu cours tout seul. Appuie sur ta touche pour inverser ta gravité, du sol au plafond et retour. Tombe dans un trou et tu es éliminé : le dernier coureur restant remporte la manche.
+Jump Rope	Corde à sauter
+Rope	Corde
+Tap  jump	Appuie : saute
+A bar sweeps round the platform. Tap your key to jump over it. Caught on the ground, you're thrown off. The last one standing takes the round.	Une barre balaie la plateforme. Appuie sur ta touche pour sauter par-dessus. Pris au sol, tu es éjecté. Le dernier debout remporte la manche.
+FINISH	ARRIVÉE
+Skate Race	Course de skate
+Skate	Skate
+Tap  kick	Appuie : pousse
+Every tap of your key is a kick. Tap as fast as you can: the first over the line takes the round.	Chaque appui sur ta touche est une poussée. Appuie aussi vite que possible : le premier à passer la ligne remporte la manche.
+GOAL!	BUT !
+Soccer	Foot
+Your arrow spins. Tap your key to dash where it points and hit the ball. Two sides: the first goal takes the round. With three or four, let one in and you're out.	Ta flèche tourne. Appuie sur ta touche pour foncer là où elle pointe et frapper le ballon. À deux camps : le premier but remporte la manche. À trois ou quatre, encaisse un but et tu es éliminé.
+Tanks	Chars
+Hold  drive    Let go  fire	Maintiens : avance    Lâche : tire
+Your tank turns on the spot. Hold your key to drive, let go to fire. Shells bounce off the walls. One hit and you're out: the last tank left takes the round.	Ton char tourne sur place. Maintiens ta touche pour avancer, lâche-la pour tirer. Les obus rebondissent sur les murs. Touché une fois, tu es éliminé : le dernier char restant remporte la manche.
+POP	POP
+Balloons	Ballons
+Tap  pump	Appuie : gonfle
+Tap your key to pump. Each balloon bursts at its own size, and nobody knows which. After 10 seconds the biggest balloon still whole takes the round.	Appuie sur ta touche pour gonfler. Chaque ballon éclate à sa propre taille, et personne ne sait laquelle. Au bout de 10 secondes, le plus gros ballon encore entier remporte la manche.
+Stop at %s	Arrête à %s
+No time	Pas arrêté
+Stop	Stop
+Stop the Clock	Arrête le chrono
+Clock	Chrono
+Tap  stop	Appuie : arrête
+The stopwatch hides after two seconds. Tap your key when you think it shows the time asked. The closest takes the round.	Le chrono se cache après deux secondes. Appuie sur ta touche quand tu penses qu'il affiche le temps demandé. Le plus proche remporte la manche.
+Paint	Peinture
+Tap  curve the other way	Appuie : tourne dans l'autre sens
+Your roller never stops and always curves. Tap your key to curve the other way. After 30 seconds, the most floor in your colour takes the round.	Ton rouleau ne s'arrête jamais et tourne toujours. Appuie sur ta touche pour tourner dans l'autre sens. Au bout de 30 secondes, le plus de sol à ta couleur remporte la manche.
+Red	Rouge
+Blue	Bleu
+Green	Vert
+Yellow	Jaune
+Red team	Équipe rouge
+Blue team	Équipe bleue
+2 players	2 joueurs
+3 players	3 joueurs
+4 players	4 joueurs
+2 v 2	2 vs 2
+3 v 3	3 vs 3
+Players	Joueurs
+CPU	CPU
+Back  pause	Retour  pause
+Mix	Mélange
+No computer	Sans ordinateur
+%s computer	%s ordinateur
+%s computers	%s ordinateurs
+OK  choose    left right  computers    Back  quit	OK  choisir    gauche droite  ordinateurs    Retour  quitter
+Pick a game	Choisis un jeu
+OK  play    Back  players	OK  jouer    Retour  joueurs
+Mix: another game every round	Mélange : un autre jeu à chaque manche
+Mix: next game	Mélange : jeu suivant
+Computer	Ordinateur
+Ready	Prêt
+Press your key	Appuie dessus
+First to %s	Premier à %s
+OK  start    Back  menu	OK  commencer    Retour  menu
+OK  start    Back  games	OK  commencer    Retour  jeux
+GO!	PARTEZ !
+takes the round	remporte la manche
+Draw	Égalité
+Play it again	On la rejoue
+Round %s	Manche %s
+Draw, round %s	Égalité, manche %s
+OK  next	OK  suivant
+wins the match!	remporte le match !
+Rematch	Revanche
+Other games	Autres jeux
+Resume	Reprendre
+Restart	Recommencer
+Quit game	Quitter le jeu
+Paused	Pause
+OK  choose    Back  resume	OK  choisir    Retour  reprendre
+No	Non
+Yes	Oui
+Quit game?	Quitter le jeu ?
+OK  choose    Back  no	OK  choisir    Retour  non

@@ -175,7 +175,7 @@ static void draw(void) {
     blob(x, y, PR, p, a);
     tag_at(p, x, y - PR);
   }
-  if (rt - goal_t < 1100 && last_goal >= 0) say(&np_font_title, 160, 80, "GOAL!", WHITE);
+  if (rt - goal_t < 1100 && last_goal >= 0) say(&np_font_title, 160, 80, T("GOAL!"), WHITE);
 }
 
 static void icon(int x, int y) {
@@ -191,7 +191,6 @@ static int bot(int p) {
   return bot_tap(p, fabs_(wrap_pi(pl[p].a - want)) < 0.25f && rt - pl[p].dash_t >= COOL && rn(2) == 0);
 }
 
-const game_t g_soccer = {"Soccer", "Soccer", "Tap  dash",
-                         "Your arrow spins. Tap your key to dash where it points and hit the ball. Two sides: the first "
-                         "goal takes the round. With three or four, let one in and you're out.",
+const game_t g_soccer = {T("Soccer"), T("Soccer"), T("Tap  dash"),
+                         T("Your arrow spins. Tap your key to dash where it points and hit the ball. Two sides: the first goal takes the round. With three or four, let one in and you're out."),
                          1, start, step, draw, icon BOT(bot)};
