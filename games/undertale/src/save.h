@@ -3,7 +3,6 @@
 #define UT_SAVE_H
 #include <stdbool.h>
 #include "game.h"
-void save_restore_copy(void);
 bool save_write(void);
 bool save_write_auto(void);   /* the game's own SAVE at certain moments (sv's room and place set) */
 bool save_exists(void);

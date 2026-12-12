@@ -13,6 +13,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))
+import np_saves  # noqa: E402
+
 PLAY = sys.argv[1] if len(sys.argv) > 1 else "build/play"
 HERE = os.path.dirname(os.path.abspath(__file__))
 QUICK = "--quick" in sys.argv
@@ -172,13 +175,25 @@ check(s and flag(s, "PAP_DATE") == 2, f"the date did not end with Papyrus's numb
 d = tempfile.mkdtemp(prefix="undertale_check_")
 s = run(["--name", "Frisk", "--noenc", "--room", "8", "--at", "5012,4498", "--path", "u;z;w20;z;w30;x"], 300, saves=d,
         what="saving at the leaf pile")
-check(os.path.exists(d + "/undertale.sav") and os.path.exists(d + "/undertale_saves.py"), "the SAVE Point did not save")
+lines = np_saves.lines(d + "/undertale_saves.py")
+check("undertale.sav" in lines and not os.path.exists(d + "/undertale.sav"),
+      "the SAVE Point did not save, a line of undertale_saves.py")
 s = run(["--keys", "30:z,60:z,90:z,120:z"], 300, saves=d, what="Continue")
 check(s and s["mode"] == MODE_WORLD and s["room"] == 8, f"Continue did not go back to the leaf pile: {s}")
-# Home keeps the moment; the next start is back there
+# Home keeps the moment, a line of the script; the next start is back there, and the line gone
 s = run(["--keys", "30:z,60:z,90:z,120:z,130-170:right,200:home"], 300, saves=d, what="Home")
+check("utresume.sav" in np_saves.lines(d + "/undertale_saves.py"), "Home: no line utresume.sav")
 s = run([], 30, saves=d, what="back after Home")
 check(s and s["mode"] == MODE_WORLD and s["room"] == 8 and s["x"] > 5000, f"Home did not bring the game back: {s}")
+check("utresume.sav" not in np_saves.lines(d + "/undertale_saves.py"), "the kept moment is read once")
+# an older version's file: read, then taken into the script
+if "undertale.sav" in lines:
+    os.remove(d + "/undertale_saves.py")
+    open(d + "/undertale.sav", "wb").write(lines["undertale.sav"])
+    s = run(["--keys", "30:z,60:z,90:z,120:z"], 300, saves=d, what="an older version's file")
+    check(s and s["mode"] == MODE_WORLD and s["room"] == 8, f"an older version's file: not read: {s}")
+    check(np_saves.lines(d + "/undertale_saves.py").get("undertale.sav") == lines["undertale.sav"]
+          and not os.path.exists(d + "/undertale.sav"), "an older version's file: not taken in")
 shutil.rmtree(d, ignore_errors=True)
 
 # the whole Ruins, the friendly way: Flowey, Toriel's puzzles, the candy, the rocks, Napstablook, the switches,
