@@ -207,12 +207,14 @@ ASSERT(SIZEOF(.rodata.eadk_app_icon) > 0, "no icon (.rodata.eadk_app_icon)");
 
   // ------------------------------------------------------------------ installing
   // calc: an open calculator (usb.js); nwa: the app. opt: { run, eadk (ld/eadk.o's bytes), replace (more names of
-  // copies to replace), upsilon (whether the app runs on Upsilon's RAM), files(before) (called with the calculator's
-  // files, before anything is written: the page keeps them as a backup), note(record) (called with what an install
-  // cut short leaves to know, before anything is written, and null once it is all written: noted gives it back to the
-  // next install), also (files an install before didn't get to put back), progress({ phase, done, total }) (phase
-  // check: what is there; write and verify: done of total bytes; leave), usb and wait (navigator.usb, and how long to
-  // wait for the calculator to come back, in ms) }.
+  // copies to replace), upsilon (whether the app runs on Upsilon's RAM), planned(what) (called with what would be
+  // written where, { area, at, size, limit, last, keep, gone, clear, name, bytes }, before anything is: throwing stops
+  // it there, as tests/install/calculator.js does), files(before) (called with the calculator's files, before
+  // anything is written: the page keeps them as a backup), note(record) (called with what an install cut short leaves
+  // to know, before anything is written, and null once it is all written: noted gives it back to the next install),
+  // also (files an install before didn't get to put back), progress({ phase, done, total }) (phase check: what is
+  // there; write and verify: done of total bytes; leave), usb and wait (navigator.usb, and how long to wait for the
+  // calculator to come back, in ms) }.
   // Resolves, once NumPlay is on the calculator and DFU left, to { at, size, name, kept, replaced, files, back }:
   // files, the ones to put back; back resolves when the calculator is back, to { saves: 'kept' | 'put back' |
   // 'unknown', put: [names] }.
@@ -274,6 +276,7 @@ ASSERT(SIZEOF(.rodata.eadk_app_icon) > 0, "no icon (.rodata.eadk_app_icon)");
       clear = rd32(h, 0) === APP || (rd32(h, 0) === NONE && rd32(h, 28) === APP);
       if (clear && after + SECTOR > ar.end) throw fail('apps', "Something after NumPlay's place on the calculator can't be cleared. Nothing was written.");
     }
+    if (opt.planned) await opt.planned({ area: ar, at: p.at, size: p.size, limit: p.limit, last: p.last, keep: p.keep, gone: p.gone, clear: clear ? after : 0, name, bytes: bin });
     if (opt.files) await opt.files(before, calc);
     if (opt.note) opt.note({ serial: calc.serial, at: p.at, size: p.size, name });
 

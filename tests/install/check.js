@@ -213,5 +213,35 @@ async function cable(label, o, t) {
     { apps: ['Pong', 'NumPlay', 'Tetris'], at: 0x90210000, size: up(200000), limit: 0x90210000 + up(200000) });
   console.log('  the cable pulled at ' + moments + ' moments: every app listed is whole, the files stay, and the install again keeps the other apps');
 
+  // tests/install/calculator.js, the check on a real calculator, on fake ones
+  {
+    const C = require('./calculator.js'), os = require('os'), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'npcalc-'));
+    const o = { dir: tmp, wait: 3000, say: () => {} }, app = path.join(DIR, 'small.nwa'), note = path.join(tmp, 'install note.json');
+    const three = { apps: [{ name: 'Pong', size: 30000 }, { name: 'NumPlay', size: 200000 }, { name: 'Tetris', size: 20000 }] };
+    const fresh = (more) => { const f = new FakeCalculator(Object.assign({ flash: true, files: FILES }, three, more)); f.authorise(); return f; };
+    const names = (fake) => fake.apps().map((a) => a.name).join();
+    try {
+      let fake = new FakeCalculator(Object.assign({ flash: true, files: FILES }, three)), e = null;
+      try { await C.main(fake.usb, [app], o); } catch (x) { e = x; }
+      if (!e || e.exit !== 2) bad("calculator.js: a calculator that isn't on its connected screen not refused");
+      fake = fresh();
+      const area = fake.flashAt(fake.appsStart, fake.appsEnd - fake.appsStart);
+      const r = await C.main(fake.usb, [app], o);
+      if (!r.plan || r.plan.at !== 0x90210000 || r.plan.keep.map((a) => a.name).join() !== 'Pong,Tetris') bad('calculator.js: the plan read');
+      if (!same(fake.flashAt(fake.appsStart, area.length), area) || fs.readdirSync(tmp).length) bad('calculator.js: reads only, but something was written');
+      const w = await C.main(fake.usb, [app, '--write'], o);
+      if (fake.crashed || names(fake) !== 'Pong,NumPlay,Tetris' || fileNames(fake) !== SAVED || w.back.saves !== 'put back') bad('calculator.js --write: ' + (fake.crashed || names(fake) + ', ' + fileNames(fake)));
+      if (fs.readdirSync(tmp).filter((f) => /^(app area|files|NumPlay saves) /.test(f)).length !== 3 || fs.existsSync(note)) bad('calculator.js --write: what it keeps');
+      fake = fresh();
+      e = null;
+      try { await C.main(fake.usb, [app, '--write'], Object.assign({}, o, { say: (l) => { if (/write 50%/.test(l)) fake.unplug(); } })); } catch (x) { e = x; }
+      if (!e || e.code !== 'gone' || !fs.existsSync(note)) bad('calculator.js --write, the cable pulled: ' + (e ? e.code : 'not stopped'));
+      fake.plug();
+      await C.main(fake.usb, [app, '--write'], o);
+      if (fake.crashed || names(fake) !== 'Pong,NumPlay,Tetris' || fileNames(fake) !== SAVED || fs.existsSync(note)) bad('calculator.js --write again: ' + (fake.crashed || names(fake)));
+    } catch (x) { bad('calculator.js: ' + x.message); } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+    console.log('  tests/install/calculator.js on fake calculators: reads only, installs and reads back, stops when the cable is pulled');
+  }
+
   if (failures) { console.log(failures + ' failures'); process.exit(1); }
 })().catch((e) => { console.error(e); process.exit(1); });
