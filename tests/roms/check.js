@@ -91,6 +91,19 @@ no('a prefix too long', () => R.tiboy(R.game('a.gb', good), 'ABCDEF'));
 no('a prefix not starting with a letter', () => R.tiboy(R.game('a.gb', good), '1ABC'));
 console.log('  ' + refusals + ' refused: files that are no Game Boy game, games too big, bad names');
 
+// what each emulator won't start, from the header
+const kind = (c, r) => {
+  const b = good.slice();
+  b[0x147] = c; b[0x149] = r; b[0x14D] = 0;
+  for (let i = 0x134; i <= 0x14C; i++) b[0x14D] = (b[0x14D] - b[i] - 1) & 255;
+  return R.game('a.gb', b);
+};
+const says = [['ti84ce', 0x00, 0, ''], ['ti84ce', 0x1B, 3, ''], ['ti84ce', 0x13, 4, ''], ['ti84ce', 0x08, 2, 'cart'], ['ti84ce', 0x20, 0, 'cart'],
+  ['ti84ce', 0xFF, 0, 'cart'], ['nspire', 0x08, 2, ''], ['nspire', 0x1E, 3, ''], ['nspire', 0xFE, 0, ''], ['nspire', 0x06, 4, ''],
+  ['nspire', 0x1B, 4, 'memory'], ['nspire', 0x03, 5, 'memory'], ['nspire', 0x04, 0, 'cart'], ['nspire', 0xFC, 0, 'cart']];
+for (const [t, c, r, want] of says) if (R.refuses(t, kind(c, r)) !== want) bad(t + ', cartridge ' + c.toString(16) + ' with RAM ' + r + ': ' + (R.refuses(t, kind(c, r)) || 'plays') + ', not ' + (want || 'plays'));
+console.log('  ' + says.length + ' headers: the cartridges and RAM each emulator plays');
+
 // names
 const g1 = R.game('Super Game (World).gbc', made(0x8000, 3)), g2 = R.game('Super Game (World).gbc', made(0x8000, 3));
 if (g1.system !== 'gbc' || R.game('x.gb', made(0x8000, 2)).system !== 'gb') bad('the system, from the header');

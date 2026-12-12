@@ -61,6 +61,13 @@
     },
   };
 
+  // Game Boy games of your own on the TI-84 Plus CE and the TI-Nspire (roms.js makes them the files each takes): in
+  // TI-Boy CE (tiboyce/: its release's files, sent with them, and its license) and in Retro-Go, which reads them all
+  // into the calculator's memory as it starts, 8 MB of them at most (a guess: tools/nspire_emu.py lists that much, the
+  // calculator's own free memory is unchecked)
+  const TIBOY = { files: ['TIBOYCE.8xp', 'TIBoyDat.8xv', 'TIBoySkn.8xv'], bytes: 518 + 44120 + 7153 };
+  const GB_RAM = 8 * MiB;
+
   const $ = (s) => document.querySelector(s);
   const el = (tag, cls, attrs) => {
     const e = document.createElement(tag);
@@ -86,9 +93,11 @@
     picked: new Set(), order: [], roms: [], apps: [], carts: [], making: [], cap: 'std', lang: 'en',
     app: { icon: 'NumPlay', name: 'NumPlay', open: 'numplay', secret: 0, hint: true },
     calc: 'numworks', port: {},  // (the games picked for each other calculator)
+    gb: { ti84ce: [], nspire: [] },  // (and the Game Boy games added there: { key, calc, g, name, sys, bytes, why, on, btn })
   };
   let custom = null;       // an icon of your own: { url, obj }
-  let romKey = 0, appKey = 0, cartKey = 0;
+  let ownAccept = '', ownWhat = '';  // (what "Add game files" takes on the NumWorks, and says it takes)
+  let romKey = 0, appKey = 0, cartKey = 0, gbKey = 0;
 
   // ------------------------------------------------------------------ sizes
   const spaces = () => kit.spaces && kit.spaces.length ? kit.spaces :
@@ -103,17 +112,18 @@
   const flash = (id) => game(id).flash;
   // (a game's size, told in three: small under 100 KB, middle under 1 MB, big from 1 MB, over half the calculator;
   // from its own size, so it doesn't change with the language)
-  const sizeOf = (id) => (byId[id].flash >= MiB ? 'l' : byId[id].flash >= 100 * 1024 ? 'm' : 's');
+  const sizeOf = (id) => sizeBy(byId[id].flash);
+  const sizeBy = (n) => (n >= MiB ? 'l' : n >= 100 * 1024 ? 'm' : 's');
   const big = (id) => sizeOf(id) === 'l';
   // (the mark under an icon: a line 3px under it, short for a small game, longer for a middle one, and for a big one
   // its whole bottom edge, wrapped part way up its round corners. In the icon button's own coordinates)
   const MARKS = { s: 'M22.5 64.5L32.5 64.5', m: 'M15.5 64.5L39.5 64.5', l: 'M-1.48 57.38A16.7 16.7 0 0 0 12.2 64.5L42.8 64.5A16.7 16.7 0 0 0 56.48 57.38' };
-  function sizeMark(id) {
+  function sizeMark(id, s = sizeOf(id)) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     svg.setAttribute('class', 'sz');
     svg.setAttribute('viewBox', '0 0 55 64');
     svg.setAttribute('aria-hidden', 'true');
-    path.setAttribute('d', MARKS[sizeOf(id)]);
+    path.setAttribute('d', MARKS[s]);
     svg.appendChild(path);
     return svg;
   }
@@ -149,7 +159,7 @@
   let before = null;  // your games while one of those is picked, back when it's taken out
   // what's on the calculator, each a block: on another one, the games picked for it, each its file's size
   const items = () => (other() ? portPicks().map((id) => ({ key: id, id, name: byId[id].title, bytes: portList()[id].size,
-    color: hex(byId[id].top), icon: byId[id].icon ? KIT + 'icons/' + id + '.png' : null })) : nwItems());
+    color: hex(byId[id].top), icon: byId[id].icon ? KIT + 'icons/' + id + '.png' : null })).concat(gbItems()) : nwItems());
   function nwItems() {
     if (rgAlone())
       return [{ key: rg.id, id: rg.id, name: rg.title, bytes: rgApp(), color: hex(rg.top), icon: rg.icon ? KIT + 'icons/' + rg.id + '.png' : null }]
@@ -297,20 +307,26 @@
   // there (flyToggle), or without that comes up in its place.
   let arranged = false, moving = null;
   function arrange() {
-    const o = other(), mine = o ? portPicks() : ordered();
-    const rest = shelfOrder.filter((id) => !mine.includes(id));
-    const want = [['#in', mine], ['#small', rest.filter((id) => !big(id))], ['#big', rest.filter(big)]];
-    const same = ([box, ids]) => { const k = [...$(box).children]; return k.length === ids.length && ids.every((id, i) => k[i] === buttons.get(id)); };
+    const o = other(), mine = o ? portPicks() : ordered(), gb = gbs(), on = gb.filter((r) => r.on), n = mine.length + on.length;
+    const rest = shelfOrder.filter((id) => !mine.includes(id)), bs = (ids) => ids.map((id) => buttons.get(id));
+    // (your Game Boy games on another calculator: after your games, or under Your own when they're out. The other
+    // calculators' aren't on the page)
+    for (const t of Object.keys(st.gb)) if (t !== st.calc || !gbCalc()) for (const r of st.gb[t]) r.btn.remove();
+    const want = [['#in', bs(mine).concat(on.map((r) => r.btn))], ['#small', bs(rest.filter((id) => !big(id)))], ['#big', bs(rest.filter(big))]];
+    if (gb.length) want.push(['#in-more', gb.filter((r) => !r.on).map((r) => r.btn)]);
+    const kids = (box) => [...$(box).children].filter((k) => box !== '#in-more' || k.classList.contains('gb'));
+    const same = ([box, els]) => { const k = kids(box); return k.length === els.length && els.every((e, i) => k[i] === e); };
     // (the groups' names and counts, and what a search hides and shows: before anything is measured to slide)
     const heads = () => {
       $('#in-head').textContent = o ? 'Your games' : 'In your NumPlay';
-      $('#n-in').textContent = mine.length;
-      $('#in-hint').hidden = o || mine.length < 2;
-      if (cleared && (mine.length || cleared.calc !== st.calc)) { clearTimeout(cleared.timer); cleared = null; }  // (a game added since: no Undo)
-      if (!cleared) { $('#clear').textContent = 'Clear'; $('#clear').hidden = !mine.length; }
+      $('#n-in').textContent = n;
+      $('#in-hint').hidden = o || n < 2;
+      if (o) $('#n-own').textContent = gb.length - on.length || '';
+      if (cleared && (n || cleared.calc !== st.calc)) { clearTimeout(cleared.timer); cleared = null; }  // (a game added since: no Undo)
+      if (!cleared) { $('#clear').textContent = 'Clear'; $('#clear').hidden = !n; }
       searchApply();
     };
-    const set = () => { for (const [box, ids] of want) for (const id of ids) $(box).appendChild(buttons.get(id)); heads(); };
+    const set = () => { for (const [box, els] of want) for (const e of els) $(box).appendChild(e); heads(); };
     if (want.every(same)) heads();
     else if (!arranged || dragging) set();
     else {
@@ -330,6 +346,7 @@
   let cleared = null;
   function clearAll() {
     const b = $('#clear');
+    if (installing) return;
     stopArrival();
     deselect();
     if (cleared) {  // (Undo)
@@ -337,14 +354,14 @@
       cleared = null;
       clearTimeout(was.timer);
       if (was.calc !== st.calc) return render();
-      if (other()) st.port[st.calc] = new Set(was.picked);
+      if (other()) { st.port[st.calc] = new Set(was.picked); for (const r of was.gb) r.on = true; }
       else { st.picked = new Set(was.picked); before = was.before; }
       return render();
     }
-    const picked = other() ? st.port[st.calc] : st.picked;
-    if (!picked.size) return;
-    cleared = { calc: st.calc, picked: [...picked], before, timer: setTimeout(() => { cleared = null; render(); }, 6000) };
-    if (other()) st.port[st.calc] = new Set();
+    const picked = other() ? st.port[st.calc] : st.picked, gb = gbs().filter((r) => r.on);
+    if (!picked.size && !gb.length) return;
+    cleared = { calc: st.calc, picked: [...picked], gb, before, timer: setTimeout(() => { cleared = null; render(); }, 6000) };
+    if (other()) { st.port[st.calc] = new Set(); for (const r of gb) r.on = false; }
     else { st.picked = new Set(); before = null; }
     render();
     b.textContent = 'Undo';
@@ -414,7 +431,7 @@
   const REST = ['#1f8073', '#0b2a33'];
   let pointed = null;  // a game's id, or one of your own files: { title, tag, bytes, top, bottom, remove }
   const lum = (h) => { const n = parseInt(h.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
-  const restLine = () => (other() ? CALCS[st.calc].name : st.app.name.trim() || 'NumPlay').toUpperCase();
+  const restLine = () => ($('#usb').classList.contains('home') ? 'APPLICATIONS' : other() ? CALCS[st.calc].name : st.app.name.trim() || 'NumPlay').toUpperCase();
   const isIn = (id) => (other() ? st.port[st.calc].has(id) : st.picked.has(id));
   function point(what, b) {
     if (what) stopArrival();  // (its clip goes over the screen)
@@ -429,7 +446,7 @@
   }
   // pressing an icon shows its game; pressing it again, Escape, or the way back on the stage, shows your NumPlay
   function select(what, b) {
-    if (tab !== 'games') return;  // (a block on the screen pressed from Saves)
+    if (tab !== 'games' || installing) return;  // (a block on the screen pressed from Saves; the screen installing)
     const again = pointed === what;
     hidePreview();
     point(again ? null : what, again ? null : b);
@@ -486,11 +503,17 @@
     stage.classList.toggle('pointing', !!g);
     stage.classList.toggle('saving', saving);
     const used = usedBytes(), cap = capacity(), picks = o ? portPicks() : ordered();
-    const files = o || s ? 0 : st.apps.filter((x) => x.media).length, n = o ? picks.length : s ? 1 : entries() - (files ? 1 : 0);
+    const files = o || s ? 0 : st.apps.filter((x) => x.media).length, n = o ? picks.length + gbs().filter((r) => r.on).length : s ? 1 : entries() - (files ? 1 : 0);
     const count = n + (n === 1 ? ' game' : ' games') + (files ? ', ' + files + (files === 1 ? ' file' : ' files') : ''), yours = o ? 'your games' : 'NumPlay';
     let title, tag = null, a = count, b = '', no = false, would = 0, act = '';
     if (saving) { title = 'Your saves'; tag = 'Backed up when you plug in. Put back after a reset.'; }
-    else if (g && mine) { title = g.title; tag = g.tag; a = g.bytes ? size(g.bytes) : ''; act = 'Take out'; }  // (no size yet: being made)
+    else if (g && mine && mine.gb) {  // (a Game Boy game of yours on another calculator: in your games or out, as a game is)
+      const r = mine.gb, room = r.on ? null : gbRoom(r);
+      title = g.title; tag = g.tag; a = size(r.bytes);
+      act = r.on ? 'Take out of your games' : 'Add to your games';
+      if (r.on) b = 'In your games';
+      else { no = !!room.why || room.over > 0; b = room.why || (no ? 'Needs ' + size(room.over) + ' more' : 'Fits'); would = room.why ? 0 : room.adds; }
+    } else if (g && mine) { title = g.title; tag = g.tag; a = g.bytes ? size(g.bytes) : ''; act = 'Take out'; }  // (no size yet: being made)
     else if (g) {
       const id = pointed, on = isIn(id);
       const bytes = o ? portList()[id].size : alone(id) ? game(id).alone.size : flash(id);
@@ -527,8 +550,10 @@
     if (icon.getAttribute('src') !== src) icon.src = src;
     icon.classList.toggle('custom', !lone && st.app.icon === 'custom');
     fitTitle();
-    // the space: what's used, the part the game shown would take, and how much is left (counted to, not jumped to)
+    // the space: what's used, the part the game shown would take, and how much is left (counted to, not jumped to);
+    // while NumPlay is installed, what's written (installUsb)
     const left = cap - used, wait = spaceAt;
+    if (installing) return;
     $('#m-fill').style.transitionDelay = $('#m-would').style.transitionDelay = wait ? wait + 'ms' : '';
     if (!arriving) $('#m-fill').style.width = Math.min(100, 100 * used / cap) + '%';  // (arriving, the arrival fills it)
     $('#m-would').style.width = Math.max(0, Math.min(100 - 100 * used / cap, 100 * would / cap)) + '%';
@@ -559,7 +584,7 @@
     $('#dock-used').textContent = g ? a + (b ? ', ' + b.charAt(0).toLowerCase() + b.slice(1) : '') : (Math.abs(left) / MiB).toFixed(2) + ' MB ' + (left < 0 ? 'too much' : 'left');
     dl.textContent = g ? (act.startsWith('Add') ? 'Add' : 'Take out') : o ? 'Download' : 'Install';
     dl.classList.toggle('no', !!g && no);
-    dl.disabled = !g && o && !picks.length;
+    dl.disabled = !g && o && !n;
   }
 
   // ------------------------------------------------------------------ what a press does, shown
@@ -634,6 +659,14 @@
     const what = pointed;
     if (!what) return;
     if (typeof what === 'string') return flyToggle(what);
+    if (what.gb) {  // (in or out of your games, as a game is; one there's no room for says why)
+      const r = what.gb, held = document.activeElement === $('#w-act') || document.activeElement === $('#dock-install');
+      if (!r.on && gbRoom(r).no) return refuseGb(r);
+      deselect();
+      toggleGb(r);
+      if (held) r.btn.focus({ preventScroll: true });
+      return;
+    }
     const held = document.activeElement === $('#w-act');
     deselect();
     what.remove();
@@ -732,6 +765,7 @@
     setTimeout(() => render(), 500);
   }
   function toggle(id, quiet, at) {  // (at: your games in order with this one among them, when it was dropped there)
+    if (installing) return;  // (what's going on the calculator stays as it is till it's on)
     if (other()) return togglePort(id);
     const s = solo(), b = quiet ? null : buttons.get(id);
     if (st.picked.has(id)) {
@@ -872,6 +906,83 @@
   }
   function removeRom(r) {
     st.roms = st.roms.filter((x) => x !== r);
+    render();
+  }
+
+  // ------------------------------------------------------------------ Game Boy games on the TI calculators
+  // On the TI-84 Plus CE and the TI-Nspire, a Game Boy game dropped there is one of your games, as its cartridge: in
+  // your games when there's room for it, under Your own when it's out, gray there when it can't come in (pressing it
+  // says why). In the zip it is the files its emulator takes (roms.js), and the emulator comes with it.
+  const gbCalc = (t = st.calc) => t === 'ti84ce' || (t === 'nspire' && !!(rg && portList('nspire') && portList('nspire')[rg.id]));
+  const gbs = () => (other() && gbCalc() ? st.gb[st.calc] : []);
+  const gbEmu = () => (st.calc === 'ti84ce' ? { key: '_tiboy', name: 'TI-Boy CE', bytes: TIBOY.bytes, color: '#3a3a3c' }
+    : { key: '_rg', name: rg.title, bytes: portList('nspire')[rg.id].size, color: hex(rg.top), icon: rg.icon ? KIT + 'icons/' + rg.id + '.png' : null });
+  function gbItems() {
+    const on = gbs().filter((r) => r.on);
+    return on.length ? [gbEmu()].concat(on.map((r) => ({ key: 'gb' + r.key, name: r.name, bytes: r.bytes, color: SYS[r.sys].color, tag: SYS[r.sys].tag }))) : [];
+  }
+  // (one that's out: what it would add, with its emulator for the first; the bytes past the calculator's space then;
+  // and what else keeps it out, said short and in full)
+  function gbRoom(r) {
+    const others = gbs().filter((x) => x.on && x !== r), adds = r.bytes + (others.length ? 0 : gbEmu().bytes);
+    let why = r.why, long = r.long;
+    if (!why && st.calc === 'nspire' && others.reduce((a, x) => a + x.g.bytes.length, r.g.bytes.length) > GB_RAM) {
+      why = 'Retro-Go holds 8 MB of games';
+      long = 'Retro-Go holds 8 MB of games at most. Take one out first';
+    }
+    const over = usedBytes() + adds - capacity();
+    return { adds, over, why, long, no: !!why || over > 0 };
+  }
+  function refuseGb(r, from) {
+    const x = gbRoom(r);
+    for (const e of [document.querySelector('.meter'), from || $('#w-act'), from ? null : $('#dock-install')]) bump(e, 'shake');
+    if (x.why) toast(x.long); else overflow(x.over);
+  }
+  function toggleGb(r) {
+    if (!r.on && gbRoom(r).no) return refuseGb(r);
+    r.on = !r.on;
+    render();
+  }
+  function gbButton(r) {
+    const sys = SYS[r.sys], b = r.btn = el('button', 'app own rom gb', { type: 'button', 'data-k': 'g' + r.key, 'data-tip': r.name });
+    const c = b.appendChild(el('span', 'cart')), label = c.appendChild(el('span'));
+    c.style.background = sys.shell;
+    label.style.background = sys.color;
+    label.textContent = sys.tag;
+    b.dataset.size = sizeBy(r.bytes);
+    b.appendChild(sizeMark(null, b.dataset.size));
+    r.what = { title: r.name, tag: sys.name + ' game, in ' + (r.calc === 'ti84ce' ? 'TI-Boy CE' : 'Retro-Go'), bytes: r.bytes, top: sys.color, bottom: '#17171a', gb: r };
+    b.addEventListener('click', (e) => {
+      select(r.what, b);
+      // (by keyboard: on to its button, so Enter again adds it or takes it out)
+      if (!e.detail && pointed === r.what) ($('#dock').classList.contains('show') ? $('#dock-install') : $('#w-act')).focus({ preventScroll: true });
+    });
+  }
+  async function addGb(files) {
+    const t = st.calc, drop = $('#add');
+    try { if (!window.npRoms) await script('roms.js'); } catch (e) { toast("That didn't load, try again"); return; }
+    const R = window.npRoms;
+    for (const f of files) {
+      let g;
+      try {
+        if (!/\.gbc?$/i.test(f.name)) throw Object.assign(new Error(f.name + " isn't a Game Boy game (.gb or .gbc)"), { code: 'rom' });
+        g = R.game(f.name, new Uint8Array(await f.arrayBuffer()));
+      } catch (e) {
+        if (e.code !== 'rom') console.error(e);
+        bump(drop, 'shake');
+        toast(e.code === 'rom' ? e.message : f.name + " couldn't be read");
+        continue;
+      }
+      const r = { key: ++gbKey, calc: t, g, name: romName(f.name), sys: g.system === 'gbc' ? 2 : 1, why: '', long: '', on: false };
+      try { r.bytes = R.size(t, g); } catch (e) { r.bytes = g.bytes.length; r.why = 'TI-Boy CE plays 4 MB at most'; r.long = e.message; }
+      const no = !r.why && R.refuses(t, g), emu = t === 'nspire' ? 'Retro-Go' : 'TI-Boy CE';
+      if (no === 'memory') { r.why = 'Needs more memory than Retro-Go has'; r.long = r.name + ' needs more memory than Retro-Go has'; }
+      if (no === 'cart') { r.why = emu + " can't play this kind of cartridge"; r.long = r.name + ' is a kind of cartridge ' + emu + " can't play"; }
+      gbButton(r);
+      st.gb[t].push(r);
+      if (st.calc !== t) continue;  // (another calculator picked meanwhile: it waits under Your own)
+      if (gbRoom(r).no) refuseGb(r, drop); else r.on = true;
+    }
     render();
   }
 
@@ -1128,7 +1239,7 @@
   // a change to the shelf: what it moves slides from where it is seen to its new place (not with reduced motion)
   function slide(change) {
     if (still()) return change();
-    const all = [...buttons.values()].concat([...document.querySelectorAll('#games .sec, #games .foot, #in-more .app, #add, #in-files .app, #add-files')]);
+    const all = [...buttons.values()].concat([...document.querySelectorAll('#games .sec, #games .foot, #in-more .app, #in .gb, #add, #in-files .app, #add-files')]);
     const before = new Map(all.filter((e) => e.offsetParent).map((e) => { const r = e.getBoundingClientRect(); return [e, [r.left + scrollX, r.top + scrollY]]; }));
     change();
     for (const [e, was] of before) {
@@ -1660,6 +1771,7 @@
   }
   async function go(btn, sheet) {
     if (other()) return portGo(btn);
+    if (sheet && usbOk()) return installUsb(btn);
     if (btn.classList.contains('busy')) return;
     btn.classList.add('busy');
     const key = btn.closest('.key3d, .fkey');
@@ -1678,6 +1790,7 @@
   }
   function prefetch() {
     if (other()) return;
+    if (usbOk()) loadInstaller().catch(() => {});
     if (solo()) { fetchBytes(KIT + 'apps/' + solo() + '.nwa.gz').catch(() => {}); return; }
     loadTools().catch(() => {});
     loadKit(st.lang).then(() => {
@@ -1687,6 +1800,161 @@
       if (st.roms.length) fetchObj(objPath(rg.id)).catch(() => {});
       if (st.carts.length) fetchObj(objPath(pk.id)).catch(() => {});
     }).catch(() => {});
+  }
+
+  // ------------------------------------------------------------------ installing straight on the calculator
+  // Where the browser has WebUSB (Chrome, Edge), Install puts NumPlay on the NumWorks itself, as NumWorks' installer
+  // does (install.js, over usb.js). The browser's list of devices opens at once, NumPlay is made meanwhile, and the
+  // calculator's screen asks for it; then the space above Install is what's written, and NumPlay's blocks come on the
+  // screen one by one as their bytes go; at the end the screen is the calculator's home with NumPlay picked. Its
+  // files are backed up first (Saves keeps them) and put back once it has restarted. Elsewhere, Install downloads.
+  const usbOk = () => !!(navigator.usb && window.isSecureContext);
+  const NOTE = 'numplay-install-cut', NAMED = 'numplay-installed';
+  let installing = null;   // the install under way: { blocks: [{ e, at, bg }] the screen's, shown once at of the bytes are written }
+  let putting = null;      // the calculator's files going back after one
+  const owed = new Map();  // files a calculator didn't get back, by its serial number: the next install puts them back
+  let installer = null;
+  const loadInstaller = () => installer || (installer = Promise.all([saves().then(() => script('install.js')), fetchBytes('ld/eadk.o'), loadTools()])
+    .catch((e) => { installer = null; throw e; }));
+  const TICK = '<svg class="tick" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.6 3.6 7.4-8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function instButtons(state) {  // busy: Installing, dimmed; done: On your calculator (the dock: Installed), with a check
+    for (const b of [$('#install'), $('#dock-install')]) {
+      b.classList.toggle('busy', state === 'busy');
+      if (state === 'busy') b.textContent = 'Installing';
+      else if (state === 'done') b.innerHTML = TICK + (b.id === 'install' ? 'On your calculator' : 'Installed');
+    }
+    if (!state) $('#install').textContent = 'Install on my calculator';
+  }
+  // the screen: 'plug' (it asks for the calculator), 'fill' (NumPlay's blocks, none in yet), 'home' (the calculator's
+  // home, with the app picked: { name, icon }), or '' (the space, as it is)
+  function usbScreen(mode, app) {
+    const u = $('#usb'), map = $('#usb-map');
+    u.className = 'usb' + (mode ? ' ' + mode : '');
+    map.textContent = '';
+    if (mode === 'fill') {  // (a copy of the space as it is, every block of NumPlay's free, in the order they're written)
+      const keyOf = new Map([...tiles].map(([k, e]) => [e, k])), copy = new Map(), all = items();
+      for (const e of $('#map').children) map.appendChild(copy.set(keyOf.get(e), e.cloneNode(true)).get(keyOf.get(e)));
+      const sum = all.reduce((a, it) => a + it.bytes, 0) || 1;
+      let at = 0;
+      installing.blocks = all.map((it) => {
+        const e = copy.get(it.key);
+        at += it.bytes;
+        if (!e) return null;
+        const b = { e, at: at / sum, bg: e.style.background };
+        e.style.background = '';
+        e.classList.add('free');
+        for (const k of e.children) k.style.visibility = 'hidden';
+        return b;
+      }).filter(Boolean);
+    }
+    if (mode === 'home') {
+      $('#usb-icon').src = app.icon;
+      $('#usb-name').textContent = app.name;
+    }
+    $('#status-line').textContent = restLine();
+  }
+  // so much of n written: the space above Install fills with it, and the blocks in by then come on the screen
+  function written(done, n) {
+    const mbs = (b) => (b / MiB).toFixed(2) + ' MB', meter = document.querySelector('.meter');
+    leftRun++;  // (no count of the space left goes on)
+    meter.classList.remove('over');
+    meter.classList.add('writing');
+    $('#m-fill').style.width = (100 * done / n) + '%';
+    $('#m-would').style.width = '0%';
+    $('#m-left').textContent = mbs(done);
+    $('#m-of').textContent = 'of ' + mbs(n) + ' on your calculator';
+    const line = $('#m-of').parentElement;
+    if (line.scrollWidth > line.clientWidth) $('#m-of').textContent = 'of ' + mbs(n);  // (a narrow stage: one line still)
+    $('#m-bar').setAttribute('aria-label', mbs(done) + ' of ' + mbs(n) + ' on your calculator');
+    $('#dock-used').textContent = mbs(done) + ' of ' + mbs(n);
+    for (const b of (installing && installing.blocks) || []) {
+      if (b.in || done < b.at * n - 1) continue;
+      b.in = true;
+      b.e.classList.remove('free');
+      b.e.style.background = b.bg;
+      for (const k of b.e.children) k.style.visibility = '';
+      if (!still() && b.e.animate) b.e.animate(POP, { duration: 240, easing: SPRING });
+    }
+  }
+  // what an error says, short
+  function sayUsb(e) {
+    if (e && /more than/.test(e.message)) return e.message;  // (NumPlay doesn't fit what you picked)
+    if (e && e.code === 'gone') return 'The calculator was unplugged. Plug it in and try again';
+    if (e && e.code === 'busy') return "The browser didn't let this page use USB. Close other tabs using the calculator and try again";
+    if (e && e.code && e.message) return e.message.replace(/\.$/, '');
+    return "Couldn't install NumPlay, try again";
+  }
+  // (the games run on Upsilon's RAM: the link says so for NumPlay's own, the kit for each game)
+  const upsilonOk = () => (solo() ? !!byId[solo()].upsilon : rgAlone() ? !!rg.upsilon :
+    ordered().every((id) => byId[id].upsilon) && (!st.roms.length || !!rg.upsilon) && (!st.carts.length || !!pk.upsilon) && !st.apps.length);
+  const named = () => (store(NAMED) || '').split('\n').filter(Boolean);
+  async function installUsb(btn) {
+    if (installing) return;
+    // (the list of devices, in the press: the browser shows it only then)
+    let ask;
+    try { ask = navigator.usb.requestDevice({ filters: [{ vendorId: 0x0483, productId: 0xA291 }] }); } catch (e) { ask = Promise.reject(e); }
+    stopArrival();
+    deselect();
+    closePops();
+    installing = { blocks: [] };
+    const key = btn.closest('.key3d, .fkey');
+    if (key) key.classList.add('down');
+    instButtons('busy');
+    usbScreen('plug');
+    const one = solo(), made = build(), ready = loadInstaller();
+    made.catch(() => {});
+    ready.catch(() => {});
+    try {
+      let device;
+      try { device = await ask; } catch (e) {
+        if (e && e.name === 'NotFoundError') return;  // (none picked)
+        throw Object.assign(e || new Error('USB'), { code: 'busy' });
+      }
+      const out = await made, [, eadk, t] = await ready;
+      if (putting) await putting;  // (an install before still putting its files back)
+      usbScreen('fill');
+      const calc = await npUsb.open(device);
+      let res;
+      try {
+        let noted = null;
+        try { noted = JSON.parse(store(NOTE) || 'null'); } catch (e) { /* (none) */ }
+        res = await npInstall.install(calc, out.bytes, {
+          run: (tool, args, files) => run(tool === 'ld' ? t.ld : t.oc, args, files).then((r) => ({ code: r.code, log: r.log, file: (n) => r.m.FS.readFile(n) })),
+          eadk, upsilon: upsilonOk(), replace: one || rgAlone() ? [] : npInstall.NAMES.concat(named()),
+          files: (before, c) => npSavesUi.keep(c, before),
+          note: (rec) => store(NOTE, rec ? JSON.stringify(rec) : ''), noted,
+          also: owed.get(calc.serial) || [],
+          progress: (p) => { if (p.phase === 'write') written(p.done, p.total); },
+          usb: navigator.usb,
+        });
+      } catch (e) {
+        await calc.close().catch(() => {});
+        throw e;
+      }
+      // on it: the calculator's home, NumPlay picked; its files go back once it's back
+      written(res.size, res.size);
+      if (!one && !rgAlone()) store(NAMED, [res.name].concat(named().filter((n) => n !== res.name)).slice(0, 8).join('\n'));
+      owed.delete(calc.serial);
+      usbScreen('home', { name: res.name, icon: one ? KIT + 'icons/' + one + '.png' : rgAlone() ? KIT + 'icons/' + rg.id + '.png' : iconUrl() });
+      instButtons('done');
+      putting = res.back.then((b) => {
+        if (b.saves !== 'unknown' || !res.files.length) return;
+        owed.set(calc.serial, res.files);
+        toast("The calculator's saves didn't go back on it. Saves has them");
+      }).catch(() => {}).then(() => { putting = null; });
+      await wait(2600);
+    } catch (e) {
+      if (!e || !e.code) console.error(e);  // (not one install.js and usb.js tell)
+      toast(sayUsb(e));
+    } finally {
+      installing = null;
+      if (key) key.classList.remove('down');
+      document.querySelector('.meter').classList.remove('writing');
+      instButtons('');
+      usbScreen('');
+      leftNow = null;
+      render();
+    }
   }
 
   // ------------------------------------------------------------------ the app's own settings
@@ -1836,6 +2104,13 @@
       }
     }
     document.documentElement.classList.toggle('other', o);
+    // (Your own: Game Boy games on the TI-84 Plus CE and the TI-Nspire, the rest nowhere but on the NumWorks)
+    const gb = o && gbCalc();
+    document.documentElement.classList.toggle('gb', gb);
+    $('#add .add-text').textContent = gb ? 'Add Game Boy games' : 'Add game files';
+    $('#add-what').textContent = gb ? '.gb or .gbc' : ownWhat;
+    $('#own-file').accept = gb ? '.gb,.gbc' : ownAccept;
+    $('#veil span').textContent = gb ? 'Drop to add to your games' : 'Drop to add to your NumPlay';
     for (const [gid, b] of buttons) b.classList.toggle('away', !onCalc(gid));
     $('#calc-chip-label').textContent = c.name;
     $('#calc-chip').dataset.tip = c.name + '|your calculator';
@@ -1885,9 +2160,15 @@
       b.setAttribute('aria-label', byId[id].title + (on ? ', in your games' : no ? ', no room' : ''));
       b.classList.toggle('nofit', no);
     }
+    $('#in-more').classList.remove('out');  // (a NumWorks game on its own leaves nothing out here)
+    for (const r of gbs()) {
+      const x = gbRoom(r), no = !r.on && x.no;
+      r.btn.classList.toggle('nofit', no);
+      r.btn.setAttribute('aria-label', r.name + (r.on ? ', in your games' : no ? ', ' + (x.why || 'no room') : ''));
+    }
     arrange();
     const ids = portPicks();
-    $('#install').disabled = !ids.length;
+    $('#install').disabled = !ids.length && !gbs().some((r) => r.on);
     store('numplay-port-' + st.calc, ids.join(','));
     words();
     save();
@@ -1919,6 +2200,7 @@
       b.addEventListener('click', () => {
         closePops();
         if (id === st.calc) return;
+        if (installing) return toast('Wait till NumPlay is on your calculator');
         setCalc(id);
         store('numplay-calc', id);
         try {  // (the address names it, so it can be shared)
@@ -1980,29 +2262,62 @@
     ev.setUint32(16, at, true);
     return new Blob(out.concat(dir, [end]), { type: 'application/zip' });
   }
-  // its README.txt: how to install them (but unzipping), and which file is which game
-  function readme(t, ids) {
+  // (with Game Boy games: where they go, and how they're played, before and after the last step)
+  const GB_STEPS = {
+    ti84ce: [['Game Boy games: run TIBOYCE, then pick one']],
+    nspire: [["Make a folder retrogo in My Documents and send the files of the zip's retrogo folder into it"], ['Game Boy games: open retrogo (the document, not the folder), then pick one']],
+  };
+  // (Game Boy games alone: the emulator is all there is to send and open)
+  const GB_ALONE = {
+    ti84ce: [['Unzip @zip'], ['Send the files with ', ['TI Connect CE', TICONNECT]], ['Press prgm, pick TIBOYCE, press enter, then pick a game']],
+    nspire: [CALCS.nspire.steps[0], ['Unzip @zip'], ['Send retrogo.tns with TI-Nspire Link'], GB_STEPS.nspire[0],
+      ['Open retrogo (the document, not the folder), then pick a game']],
+  };
+  const portSteps = (t, gb, kit) => {
+    const s = CALCS[t].steps, more = gb ? GB_STEPS[t] || [] : [];
+    if (more.length && !kit) return GB_ALONE[t];
+    return more.length ? s.slice(0, -1).concat(more.slice(0, -1), s.slice(-1), more.slice(-1)) : s;
+  };
+  // its README.txt: how to install them (but unzipping), and which file is which game (gb: your Game Boy games'
+  // files, [{ names, title }])
+  function readme(t, ids, gb = []) {
     const c = CALCS[t], list = portList(t);
     const line = (segs) => segs.map((s) => (typeof s === 'string' ? s : s[0] + ' (' + s[1] + ')')).join('');
-    const steps = c.steps.filter((s) => !s.some((x) => typeof x === 'string' && x.includes('@zip')));
-    const files = ids.map((id) => [portFiles(list[id]).join(' '), byId[id].title]);
+    const steps = portSteps(t, gb.length, ids.length).filter((s) => !s.some((x) => typeof x === 'string' && x.includes('@zip')));
+    const emu = !gb.length ? [] : t === 'ti84ce' ? [[TIBOY.files.join(' '), 'TI-Boy CE, which plays the Game Boy games']]
+      : [[portFiles(list[rg.id]).join(' '), 'Retro-Go, which plays the Game Boy games']];
+    const files = ids.map((id) => [portFiles(list[id]).join(' '), byId[id].title]).concat(emu, gb.map((x) => [x.names.join(' '), x.title]));
     const w = Math.max(...files.map(([f]) => f.length)) + 3;
     return ['NumPlay for the ' + c.name, '', 'How to install them']
       .concat(steps.map((s, i) => (i + 1) + '. ' + line(s)), c.warn ? ['', line(c.warn)] : [], ['', 'The games'],
-        files.map(([f, title]) => f.padEnd(w) + title), ['', 'Made by Mason Chen as part of NumPlay', 'https://github.com/Mason363/NumPlay', ''])
+        files.map(([f, title]) => f.padEnd(w) + title),
+        gb.length && t === 'ti84ce' ? ['', 'TI-Boy CE is by calc84maniac, under the GNU GPL 3.0 (TI-Boy CE/LICENSE.html). Its source: ' + npRoms.TIBOY_SOURCE] : [],
+        ['', 'Made by Mason Chen as part of NumPlay', 'https://github.com/Mason363/NumPlay', ''])
       .join('\r\n');
   }
   async function portGo(btn) {
-    const t = st.calc, c = CALCS[t], list = portList(t), ids = portPicks();
+    const t = st.calc, c = CALCS[t], list = portList(t), ids = portPicks(), gb = gbs().filter((r) => r.on);
     const keys = [$('#install')];
-    if (!ids.length || btn.classList.contains('busy')) return;
+    if ((!ids.length && !gb.length) || btn.classList.contains('busy')) return;
     for (const b of keys) b.classList.add('busy');
-    openPortSheet(c);
+    openPortSheet(t, gb.length, ids.length);
     try {
       const names = [...new Set(ids.flatMap((id) => portFiles(list[id])))];
-      const data = await Promise.all(names.map((n) => fetchBytes(KIT + 'ports/' + t + '/' + encodeURIComponent(n))));
-      const files = names.map((name, i) => ({ name, data: data[i] }));
-      files.push({ name: 'README.txt', data: new TextEncoder().encode(readme(t, ids)) });
+      // (and with Game Boy games, their emulator: TI-Boy CE's files and its license, or Retro-Go)
+      const emu = !gb.length ? [] : t === 'ti84ce' ? TIBOY.files.concat(['LICENSE.html']).map((n) => ['tiboyce/' + n, n === 'LICENSE.html' ? 'TI-Boy CE/' + n : n])
+        : portFiles(list[rg.id]).map((n) => [KIT + 'ports/' + t + '/' + encodeURIComponent(n), n]);
+      const data = await Promise.all(names.map((n) => fetchBytes(KIT + 'ports/' + t + '/' + encodeURIComponent(n))).concat(emu.map(([u]) => fetchBytes(u))));
+      const files = names.map((name, i) => ({ name, data: data[i] })).concat(emu.map(([, name], i) => ({ name, data: data[names.length + i] })));
+      const made = [];
+      if (gb.length) {
+        // (TI-Boy CE's AppVars named apart from every one NumPlay's games have)
+        const taken = t === 'ti84ce' ? Object.values(list).flatMap(portFiles).map((n) => n.split('.')[0].toUpperCase()) : null;
+        npRoms.files(t, gb.map((r) => r.g), taken).forEach((x, i) => {
+          for (const f of x.files) files.push({ name: f.name, data: f.bytes });
+          made.push({ names: x.files.map((f) => f.name), title: gb[i].name });
+        });
+      }
+      files.push({ name: 'README.txt', data: new TextEncoder().encode(readme(t, ids, made)) });
       download(zip(files), c.zip, 'application/zip');
     } catch (e) {
       console.error(e);
@@ -2012,7 +2327,8 @@
       for (const b of keys) b.classList.remove('busy');
     }
   }
-  function openPortSheet(c) {
+  function openPortSheet(t, gb, kit) {
+    const c = CALCS[t];
     const fill = (node, segs) => {
       for (const x of segs) {
         if (typeof x === 'string') node.append(x.replace('@zip', c.zip));
@@ -2022,7 +2338,7 @@
     $('#port-file').textContent = c.zip;
     const ol = $('#port-steps'), warn = $('#port-warn');
     ol.textContent = '';
-    c.steps.forEach((segs, i) => {
+    portSteps(t, gb, kit).forEach((segs, i) => {
       const li = ol.appendChild(el('li'));
       li.appendChild(el('span', 'step-icon n')).textContent = i + 1;
       fill(li.appendChild(el('span')), segs);
@@ -2658,6 +2974,7 @@
   };
   function showTab(name) {
     if (name === 'saves' && other()) name = 'games';  // (Saves talks to the NumWorks: the others keep their saves their own way)
+    if (name === 'saves' && (installing || putting)) return toast('Wait till NumPlay is on your calculator');  // (one calculator, one at a time)
     const was = tab;
     stopArrival();
     tab = name;
@@ -2834,14 +3151,15 @@
     // your own files: "Add your own" takes them all, and so does the page when they are dropped anywhere on it. It
     // says what it takes: the consoles when Retro-Go is in the kit, PICO-8 when NumPico is, and apps
     const exts = rg ? Object.keys(EXT).filter((x) => (rg.systems || [1, 2, 3]).includes(EXT[x])).map((x) => '.' + x) : [];
-    $('#own-file').accept = exts.concat(pk ? ['.p8', '.png'] : [], ['.nwa']).join(',');
-    $('#add-what').textContent = (rg ? ['Game Boy, NES, Sega'] : []).concat(pk ? ['PICO-8'] : [], ['an app']).join(', ').replace(/, ([^,]*)$/, ' or $1');
+    $('#own-file').accept = ownAccept = exts.concat(pk ? ['.p8', '.png'] : [], ['.nwa']).join(',');
+    $('#add-what').textContent = ownWhat = (rg ? ['Game Boy, NES, Sega'] : []).concat(pk ? ['PICO-8'] : [], ['an app']).join(', ').replace(/, ([^,]*)$/, ' or $1');
     // ...and "Add files" your pictures, PDFs, videos and books (a page dropped anywhere sorts them by their kind)
     for (const id of ['#own-file', '#files-file'])
-      $(id).addEventListener('change', (e) => { addFiles([...e.target.files]); e.target.value = ''; });
+      $(id).addEventListener('change', (e) => { (other() ? addGb : addFiles)([...e.target.files]); e.target.value = ''; });
     let fileDrag = 0;
     const files = (e) => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
-    addEventListener('dragenter', (e) => { if (files(e) && !other() && tab === 'games') { fileDrag++; document.body.classList.add('dragging'); e.preventDefault(); } });
+    const takes = () => (!other() || gbCalc()) && tab === 'games';  // (the other calculators but these take no files)
+    addEventListener('dragenter', (e) => { if (files(e) && takes()) { fileDrag++; document.body.classList.add('dragging'); e.preventDefault(); } });
     addEventListener('dragover', (e) => { if (files(e)) e.preventDefault(); });
     addEventListener('dragleave', () => { if (--fileDrag <= 0) { fileDrag = 0; document.body.classList.remove('dragging'); } });
     addEventListener('drop', (e) => {
@@ -2849,7 +3167,7 @@
       e.preventDefault();
       fileDrag = 0;
       document.body.classList.remove('dragging');
-      if (!other() && tab === 'games') addFiles([...e.dataTransfer.files]);
+      if (takes()) (other() ? addGb : addFiles)([...e.dataTransfer.files]);
     });
     tips();
     if (lightFromStart()) buildFlat();

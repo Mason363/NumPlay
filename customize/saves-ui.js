@@ -432,6 +432,17 @@
   }
   // (the tests' and docs/saves.md's calculator that isn't one: tests/saves/fake_calculator.js)
   function use(other) { if (!busy) drop(); usb = other; watch(); render(); }
+  // A calculator's files read elsewhere on the page (installing NumPlay, install.js: files, as saves.js keeps them),
+  // backed up as Saves backs them up: kept if they aren't the last backup's
+  async function keep(c, files) {
+    await ready;
+    if (!files.length) return null;
+    const last = backups.find((b) => b.serial === c.serial && !b.from);
+    if (last && last.digest === digest(files)) return last;
+    const b = await keepBackup({ made: Date.now(), serial: c.serial, model: c.model, software: c.software, studio: kit.version || null, files });
+    if (opened) render();
+    return b;
+  }
 
-  root.npSavesUi = { start, open, close, use };
+  root.npSavesUi = { start, open, close, use, keep };
 })(this);

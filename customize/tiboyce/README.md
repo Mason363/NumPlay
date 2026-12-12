@@ -1,0 +1,1 @@
+TI-Boy CE v0.3.1a by calc84maniac, as released (github.com/calc84maniac/tiboyce/releases), under the GNU GPL 3.0 (`LICENSE.html`). Its source: https://github.com/calc84maniac/tiboyce/tree/v0.3.1a. NumPlay Studio (roms.js) sends these with your Game Boy games for the TI-84 Plus CE.

@@ -179,8 +179,19 @@
     if (t === 'nspire') return g.bytes.length;
     return tiboy(g, 'GAME', g.name).reduce((a, f) => a + f.bytes.length, 0);
   }
+  // why calculator t's emulator won't start a game, from its header, or '' if it would. The cartridge types (0x147)
+  // each knows: TI-Boy CE's setup.asm (mbc_valid), Retro-Go's gb.c (mbc_table), which also wants 32 KB of cartridge
+  // RAM at most (0x149: 4 is 128 KB, 5 is 64 KB; an MBC2 has its own 512 bytes)
+  function refuses(t, g) {
+    const c = g.bytes[0x147], r = g.bytes[0x149];
+    if (t === 'nspire') {
+      if (!(c <= 3 || c === 5 || c === 6 || c === 8 || c === 9 || (c >= 0x0F && c <= 0x13) || (c >= 0x19 && c <= 0x1E) || c >= 0xFE)) return 'cart';
+      return c !== 5 && c !== 6 && (r === 4 || r === 5) ? 'memory' : '';
+    }
+    return c <= 3 || c === 5 || c === 6 || (c >= 0x0F && c <= 0x13) || (c >= 0x19 && c <= 0x1E) ? '' : 'cart';
+  }
 
-  const api = { PAGE, MAX_VAR, PAGES, TIBOY, TIBOY_SOURCE, game, nspireName, nspire, appvar, pageLength, bestFit, prefix, tiboy, files, size };
+  const api = { PAGE, MAX_VAR, PAGES, TIBOY, TIBOY_SOURCE, game, nspireName, nspire, appvar, pageLength, bestFit, prefix, tiboy, files, size, refuses };
   if (typeof module === 'object' && module.exports) module.exports = api;  // (Node, for the test)
   else root.npRoms = api;
 })(this);

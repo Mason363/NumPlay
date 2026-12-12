@@ -92,6 +92,7 @@ html.other .tabs { display: none; }  /* (Saves talks to the NumWorks: the other 
 /* (no room for it: gray. It can still be pressed, to see it and what it needs) */
 .app.nofit img { filter: grayscale(1); opacity: 0.4; }
 .app.nofit .sz { opacity: 0.45; }  /* (no room for it: its size still shows, faded as its icon is) */
+.app.nofit .cart { filter: grayscale(1); opacity: 0.4; }
 #in-more.out .app { filter: grayscale(1); opacity: 0.4; }  /* (left out: a game is on its own) */
 /* (one of yours that a search finds: yours all stay in sight while you search) */
 .app.found::before { border-color: #2563eb; }  /* (blue: amber is a size) */
@@ -247,7 +248,9 @@ body.dragging .veil { display: flex; }
 .stage.pale .facts .no { color: #7a4300; }
 /* another calculator: its games only, as files in one zip, so NumPlay's app, the space for apps and your own files
    step aside */
-.other #w-links, .other #download, .other #own-sec, .other #own-sec + .icons, .other #files-sec, .other #files-sec + .icons, .other .w-icon, .other #in-hint { display: none !important; }
+.other #w-links, .other #download, .other:not(.gb) #own-sec, .other:not(.gb) #own-sec + .icons, .other #files-sec, .other #files-sec + .icons, .other .w-icon, .other #in-hint { display: none !important; }
+/* (but the TI-84 Plus CE and the TI-Nspire take Game Boy games of your own: those only, under Your own) */
+.other #in-more > .app:not(.gb) { display: none; }
 /* Saves: the stage keeps its calculator, and says what Saves is */
 .saving .facts, .saving .set, .saving .go, .saving .w-icon, .saving .pager, .saving .act, .saving .w-back { display: none; }
 
@@ -313,6 +316,24 @@ body.dragging .veil { display: flex; }
 .preview img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; display: block; }
 .preview.show { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 160ms linear; }  /* (the blocks under it aren't pressed through it) */
 .drop-hint { display: none; }
+/* NumPlay installed straight on the calculator (app.js, installUsb): its screen asks for it, then NumPlay's blocks come
+   on it as their bytes are written, then it is the calculator's home with NumPlay picked */
+.usb { position: absolute; left: 0; right: 0; top: 7.5%; bottom: 0; z-index: 2; display: none; background: #0c0d10; }
+.usb.plug, .usb.fill, .usb.home { display: block; }
+.usb > * { display: none !important; }
+.usb.fill .map, .usb.plug .usb-plug, .usb.home .usb-home { display: flex !important; }
+.usb .map { top: 0; }
+.usb-plug, .usb-home { position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: center; }
+.usb-plug { gap: 4cqh; font-size: 6.4cqh; font-weight: 800; }
+.usb-plug svg { width: 22cqh; height: 22cqh; }
+.usb.home { background: #ffffff; }
+.usb-home { gap: 3.4cqh; }
+.usb-home img { width: auto; height: 23.4cqh; aspect-ratio: 55 / 56; border-radius: 22%; image-rendering: pixelated; }
+.usb-home b { min-width: 2em; padding: 0 1.4cqh; line-height: 6.6cqh; background: #ffb734; color: #ffffff; font-size: 5.6cqh; font-weight: 700; text-align: center; white-space: pre; }
+/* (and the space above Install is what's written, in amber; Install says it's installing, then that it's done) */
+.meter.writing #m-fill { background: var(--amber); }
+.meter.writing .m-line > * { white-space: nowrap; }
+.install .tick { flex: none; width: 18px; height: 18px; margin-right: 8px; }
 /* on another calculator: its picture where the NumWorks's is, as tall, with Studio's screen under its LCD, cut out of it */
 .port { display: none; }
 .other .port { display: block; position: absolute; inset: 0; }
