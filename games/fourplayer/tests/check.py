@@ -13,6 +13,9 @@ import struct
 import subprocess
 import sys
 import tempfile
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))
+import np_saves  # noqa: E402
 from concurrent.futures import ThreadPoolExecutor
 
 ARGS = [a for a in sys.argv[1:] if not a.startswith("-")]
@@ -203,13 +206,12 @@ check(st["mode"] == 1 and st["game"] == 11 and st["target"] == 6, "home: the mod
 # ---- saves
 d = fresh("copy", save_bytes(3, 4, 7, [[i + g for i in range(6)] for g in range(NG + 1)]))
 out = run(["--frames", 20, "--keys", "5:ok"], d)
-copy = open(os.path.join(d, "fourplayer_saves.py"), "rb").read()
-check(copy[:1] == b"\0" and b"fourplayer.sav" in copy, "saves: the copy in a Python script")
-os.remove(os.path.join(d, "fourplayer.sav"))
+check("fourplayer.sav" in np_saves.lines(os.path.join(d, "fourplayer_saves.py"))
+      and not os.path.exists(os.path.join(d, "fourplayer.sav")), "saves: an older version's file taken into the script")
 out = run(["--frames", 20], d)
 st = state(out)
 check(st["mode"] == 3 and st["game"] == 4 and st["target"] == 7 and st["wins"][5] == [5, 6, 7, 8, 9, 10],
-      "saves: the copy brings everything back when the save is gone")
+      "saves: everything back from the line")
 # an older version's copy (version 1, before the computer players) still comes back
 import base64  # noqa: E402
 old = save_bytes(4, 9, 2, [[g * 3 + i for i in range(6)] for g in range(NG + 1)])

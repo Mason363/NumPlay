@@ -7,6 +7,7 @@
 #include "app.h"
 #include "fp.h"
 #include "plat.h"
+#include "../../common/np_saves.h"
 
 const game_t *const GAMES[NG] = {&g_sumo,  &g_race,    &g_tanks,   &g_snakes, &g_soccer, &g_fish,  &g_skate,
                                  &g_rope,  &g_paint,   &g_balloon, &g_birds,  &g_gravity, &g_frog, &g_clock};
@@ -49,75 +50,21 @@ typedef struct {
 #define V1_SIZE offsetof(save_t, cpus)
 static save_t sv;
 
-static const char copy_head[] = "#>" SAVE_NAME ":";
-static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-#define COPY_SIZE (1 + sizeof copy_head - 1 + (sizeof(save_t) + 2) / 3 * 4 + 2)
-
-/* the save, and its copy in a Python script: installing apps from the NumWorks website keeps only scripts */
+/* the save, a line of a Python script (games/common/np_saves.h): installing apps from the NumWorks website keeps only
+ * scripts */
 static void save(void) {
-  static uint8_t copy[COPY_SIZE];
   memcpy(sv.magic, "FOUR", 4), sv.version = VERSION;
-  plat_save(SAVE_NAME, &sv, sizeof sv);
-  const uint8_t *d = (const uint8_t *)&sv;
-  uint8_t *p = copy;
-  *p++ = 0; /* (a script's first byte: not imported) */
-  memcpy(p, copy_head, sizeof copy_head - 1), p += sizeof copy_head - 1;
-  for (uint32_t i = 0; i < sizeof sv; i += 3, p += 4) {
-    uint32_t left = (uint32_t)sizeof sv - i;
-    uint32_t v = (uint32_t)d[i] << 16 | (uint32_t)(left > 1 ? d[i + 1] : 0) << 8 | (left > 2 ? d[i + 2] : 0);
-    p[0] = (uint8_t)b64[v >> 18 & 63], p[1] = (uint8_t)b64[v >> 12 & 63];
-    p[2] = left > 1 ? (uint8_t)b64[v >> 6 & 63] : '=';
-    p[3] = left > 2 ? (uint8_t)b64[v & 63] : '=';
-  }
-  *p++ = '\n';
-  *p++ = 0;
-  plat_save(COPY_NAME, copy, (uint32_t)(p - copy));
+  np_save_write(COPY_NAME, SAVE_NAME, &sv, sizeof sv);
 }
-static int b64_value(uint8_t c) {
-  for (int i = 0; i < 64; i++)
-    if ((uint8_t)b64[i] == c) return i;
-  return -1;
-}
-static bool usable(const uint8_t *d, uint32_t n) {
-  return d && !memcmp(d, "FOUR", 4) && ((n == sizeof sv && d[4] == VERSION) || (n == V1_SIZE && d[4] == 1));
-}
-/* the save's line in the copy, past its tag; found anywhere (an older copy has a longer head) */
-static const uint8_t *copy_line(const uint8_t *c, uint32_t n) {
-  for (uint32_t i = 0; c && i + sizeof copy_head - 1 <= n; i++)
-    if (!memcmp(c + i, copy_head, sizeof copy_head - 1)) return c + i + sizeof copy_head - 1;
-  return 0;
-}
-/* the copy's save of `size` bytes (this version's, or version 1's) into out */
-static bool copy_read(const uint8_t *c, uint32_t n, uint32_t size, save_t *out) {
-  uint32_t len = (size + 2) / 3 * 4;
-  const uint8_t *l = copy_line(c, n);
-  if (!l || (uint32_t)(c + n - l) < len) return false;
-  uint8_t *o = (uint8_t *)out;
-  uint32_t k = 0;
-  for (uint32_t i = 0; i < len; i += 4) {
-    int v[4];
-    for (int j = 0; j < 4; j++) {
-      uint8_t q = l[i + j];
-      v[j] = q == '=' ? 0 : b64_value(q);
-      if (v[j] < 0) return false;
-    }
-    uint32_t w = (uint32_t)v[0] << 18 | (uint32_t)v[1] << 12 | (uint32_t)v[2] << 6 | (uint32_t)v[3];
-    for (int j = 0; j < 3 && k < size; j++) o[k++] = (uint8_t)(w >> (16 - 8 * j));
-  }
-  return usable(o, size);
+static bool file_ok(const void *data, uint32_t n) {   /* (this version's, or version 1's) */
+  const uint8_t *d = data;
+  return !memcmp(d, "FOUR", 4) && ((n == sizeof sv && d[4] == VERSION) || (n == V1_SIZE && d[4] == 1));
 }
 static void load(void) {
-  uint32_t n;
-  const uint8_t *d = plat_load(SAVE_NAME, &n);
-  static save_t from_copy;
-  if (!usable(d, n)) { /* the copy, then */
-    d = NULL;
-    const uint8_t *c = plat_load(COPY_NAME, &n);
-    if (copy_read(c, n, sizeof(save_t), &from_copy)) d = (const uint8_t *)&from_copy, n = sizeof(save_t);
-    else if (copy_read(c, n, V1_SIZE, &from_copy)) d = (const uint8_t *)&from_copy, n = V1_SIZE;
-  }
+  static save_t in;
+  int32_t n = np_save_load(COPY_NAME, SAVE_NAME, &in, sizeof in, file_ok);
   memset(&sv, 0, sizeof sv);
-  if (d) memcpy(&sv, d, n == V1_SIZE ? V1_SIZE : sizeof sv);
+  if (n >= 0) memcpy(&sv, &in, (uint32_t)n);
   else sv.mode = 2, sv.target = 3, sv.game = 0;
   /* whatever the file held: settings this game could have written */
   if (sv.mode >= NMODES) sv.mode = 2;
