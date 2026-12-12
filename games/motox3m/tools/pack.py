@@ -2,6 +2,7 @@
 """Packs Moto X3M's src/data.bin, src/data.h and src/bike_data.h from the game's HTML5 build (REF), read only:
 
     python3 -I tools/pack.py REF
+    python3 -I tools/pack.py REF letters    (only src/font_x.c: the translations' letters, see letters())
 
 REF holds the build's files as the web serves them: assets/levels/map1..50.json, objects.json, bike.json, 1.json;
 assets/atlases/x1/theme, cars_game and garage (.png and .json); assets/images/x1/0bg_garage.png;
@@ -183,6 +184,92 @@ def make_font(path, size, first=32, last=126):
     out += bits
     out += b"\0" * (-len(out) % 4)
     return out
+
+
+# ---- the translations' letters ----
+
+ACCENTS = {"\u0300": ((0, 0), (1, 1)), "\u0301": ((0, 1), (1, 0)), "\u0302": ((0, 1), (0.5, 0), (1, 1))}  # (strokes)
+
+
+def letters(ref):
+    """src/font_x.c: the letters past ASCII of lang/fr.txt and lang/zh.txt in each of the four fonts, as make_font()
+    draws ASCII (Glyph, 4-bit coverage): Impact's own; CF Crack's capital with its accent drawn over it (it has
+    none). Chinese is left to gfx.c (the 12-pixel font of tools/lang.py). Each language's in its own #if
+    (NP_TEXT_FR, NP_TEXT_ZH)."""
+    import unicodedata
+    from fontTools.ttLib import TTFont
+    impact = os.path.join(ref, "assets", "fonts", "Impact", "impact.woff")
+    crack = os.path.join(ref, "assets", "fonts", "CfCrackBold", "cfcrackandbold.woff")
+    specs = [(impact, 11), (crack, 15), (crack, 20), (crack, 36)]
+    out = ["/* Made by tools/pack.py from the game's fonts: the translations' letters past ASCII, but Chinese",
+           "   (tools/lang.py). See gfx.c. */",
+           '#include "../../common/np_text.h"', "#if NP_TEXT_EXTRA", '#include "data.h"', '#include "gfx.h"']
+    for k, code in enumerate(("fr", "zh")):
+        text = ""
+        for line in open(os.path.join(HERE, "..", "lang", code + ".txt"), encoding="utf-8"):
+            if "\t" in line and not line.startswith("#"):
+                text += line.rstrip("\n").split("\t", 1)[1]
+        chars = sorted({c for c in text if 126 < ord(c) < 0x2000})
+        out.append("#if NP_TEXT_FR" if code == "fr" else "#elif NP_TEXT_ZH")
+        if not chars:
+            out.append("const XFont mx_xfonts[N_FONTS] = {{0}}; /* (none) */")
+            continue
+        defs = []
+        for i, (path, size) in enumerate(specs):
+            f = ImageFont.truetype(path, size)
+            asc, desc = f.getmetrics()
+            cmap = TTFont(path).getBestCmap()
+            P = size * 2
+            glyphs, bits = [], b""
+
+            def put(im, adv):
+                nonlocal bits
+                bb = im.getbbox()
+                if not bb:
+                    return (0, 0, 0, 0, adv, len(bits))
+                sub = im.crop(bb)
+                w, h = sub.size
+                data = bytes(v * 15 // 255 for v in sub.tobytes())
+                g = (w, h, bb[0] - P, bb[1] - P - asc, adv, len(bits))
+                bits += bytes((data[j] << 4) | (data[j + 1] if j + 1 < len(data) else 0) for j in range(0, len(data), 2))
+                return g
+
+            def drawn(ch):
+                im = Image.new("L", (P * 3, P * 3), 0)
+                ImageDraw.Draw(im).text((P, P), ch, font=f, fill=255)
+                return im
+
+            for ch in chars:
+                parts = unicodedata.normalize("NFD", ch)
+                if ord(ch) in cmap:
+                    g = put(drawn(ch), round(f.getlength(ch)))
+                elif len(parts) == 2 and parts[1] in ACCENTS and ord(parts[0]) in cmap:
+                    im = drawn(parts[0])
+                    box = im.getbbox()
+                    aw, ah, kk = max(3, round(size * 0.25)), max(2, round(size * 0.15)), 8
+                    big = Image.new("L", (aw * kk, ah * kk), 0)
+                    pts = [(x * (aw - 1) * kk + kk // 2, y * (ah - 1) * kk + kk // 2) for x, y in ACCENTS[parts[1]]]
+                    ImageDraw.Draw(big).line(pts, fill=255, width=max(kk, round(size * kk / 9)), joint="curve")
+                    acc = big.resize((aw, ah), Image.BOX)
+                    gap = max(1, size // 10)
+                    ax, ay = (box[0] + box[2]) // 2 - aw // 2 + (1 if size >= 16 else 0), box[1] - gap - ah
+                    im.paste(Image.composite(acc, im.crop((ax, ay, ax + aw, ay + ah)), acc), (ax, ay))
+                    g = put(im, round(f.getlength(parts[0])))
+                else:
+                    raise SystemExit("%s %d: no letter %r" % (os.path.basename(path), size, ch))
+                glyphs.append(g)
+            n = len(chars)
+            out.append("static const uint16_t xcp%d[%d] = {%s};" % (i, n, ", ".join(str(ord(c)) for c in chars)))
+            out.append("static const Glyph xg%d[%d] = {%s};" % (i, n, ", ".join(
+                "{%d, %d, %d, %d, %d, 0, 0, %d}" % g for g in glyphs)))
+            out.append("static const uint8_t xbits%d[%d] = {" % (i, len(bits)))
+            out += ["  " + ", ".join(str(b) for b in bits[j:j + 24]) + "," for j in range(0, len(bits), 24)]
+            out.append("};")
+            defs.append("{%d, xcp%d, xg%d, xbits%d}" % (n, i, i, i))
+        out.append("const XFont mx_xfonts[N_FONTS] = {%s};" % ", ".join(defs))
+    out += ["#endif", "#endif"]
+    with open(os.path.join(SRC, "font_x.c"), "w") as fo:
+        fo.write("\n".join(out) + "\n")
 
 
 # ---- levels ----
@@ -424,6 +511,9 @@ def main():
         print(__doc__)
         sys.exit(1)
     ref = sys.argv[1]
+    if sys.argv[2:] == ["letters"]:
+        letters(ref)
+        return
     lv = os.path.join(ref, "assets", "levels")
     objects = load(os.path.join(lv, "objects.json"))
     theme = Atlas(ref, "theme")
@@ -685,6 +775,7 @@ def main():
     tot = sum(len(d) for d in uniq)
     print("data.bin: %d bytes (pictures %d in %d, fonts %d, levels %d)" % (
         len(out), tot, nimg, sum(len(d) for d in fonts), sum(len(b) for b in lblobs)))
+    letters(ref)
     tot = {}
     for st in stats:
         for k, v in st.items():

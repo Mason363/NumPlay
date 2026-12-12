@@ -263,8 +263,8 @@ void gfx_line(float x0, float y0, float x1, float y1, float w, uint16_t c, int a
 
 /* ---- text ---- */
 
-static void glyph(const Font *f, const Glyph *g, int x, int y, uint16_t color, int alpha) {
-  const uint8_t *bits = font_bits(f) + g->off;
+static void glyph_bits(const uint8_t *bits, const Glyph *g, int x, int y, uint16_t color, int alpha) {
+  bits += g->off;
   int gx = x + g->x, gy = y + g->y;
   for (int r = 0; r < g->h; r++) {
     int yy = gy + r;
@@ -282,6 +282,84 @@ static void glyph(const Font *f, const Glyph *g, int x, int y, uint16_t color, i
   }
 }
 
+#if NP_TEXT_EXTRA
+/* the translations' letters (UTF-8): ASCII from the font, the rest from its extra letters (tools/pack.py), else
+   the letter without its accent; Chinese from the 12-pixel font (lang/xfont.h), twice its size in the big fonts,
+   its outline a shadow (an outline would fill the gaps between its strokes) */
+extern const XFont mx_xfonts[N_FONTS];
+static int cjk_scale(int fid, uint32_t cp) { return cp >= 0x2000 && np_xglyph(cp) ? (fid >= FONT_BIG ? 2 : 1) : 0; }
+typedef struct { int x, y, s, pad; uint16_t c; } CjkPen;
+static void cjk_plot(int x, int y, void *ctx) {
+  const CjkPen *p = ctx;
+  gfx_fill(p->x + x * p->s + p->pad, p->y + y * p->s + p->pad, p->s, p->s, p->c, 256);
+}
+static const Glyph *glyph_of(int fid, uint32_t cp, const uint8_t **bits) {
+  const Font *f = font(fid);
+  if (cp >= 128) {
+    const XFont *x = &mx_xfonts[fid];
+    int lo = 0, hi = x->n - 1;
+    while (lo <= hi) {
+      int m = (lo + hi) / 2;
+      if (x->cp[m] == cp) return *bits = x->bits, &x->glyphs[m];
+      if (x->cp[m] < cp) lo = m + 1;
+      else hi = m - 1;
+    }
+    char base, second;
+    np_latin(cp, &base, &second);
+    cp = (uint8_t)base;
+  }
+  if (cp < f->first || cp >= f->first + f->count) return 0;
+  *bits = font_bits(f);
+  return &font_glyphs(f)[cp - f->first];
+}
+int gfx_text_width(int fid, const char *s) {
+  int w = 0;
+  while (*s) {
+    const uint8_t *bits;
+    uint32_t cp = np_utf8(&s);
+    int k = cjk_scale(fid, cp);
+    if (k) w += np_xadvance(cp, k) + 1;
+    else {
+      const Glyph *g = glyph_of(fid, cp, &bits);
+      if (g) w += g->adv;
+    }
+  }
+  return w;
+}
+int gfx_text(int fid, float fx, float fy, const char *s, uint16_t color, uint16_t outline, int thick, int align) {
+  const Font *f = font(fid);
+  int w = gfx_text_width(fid, s);
+  int x = (int)(fx + 0.5f) - (align == 1 ? w / 2 : align == 2 ? w : 0), y = (int)(fy + 0.5f);
+  if (y + thick + 8 < gfx_y0 || y - f->ascent - thick > gfx_y0 + BAND) return w;
+  for (int pass = thick ? 0 : 1; pass < 2; pass++) {
+    int px = x;
+    for (const char *p = s; *p;) {
+      const uint8_t *bits;
+      uint32_t cp = np_utf8(&p);
+      int k = cjk_scale(fid, cp);
+      if (k) {
+        CjkPen pen = {px, y - 10 * k, k, pass ? 0 : thick, pass ? color : outline};
+        px += np_xdraw(cp, 0, 0, 1, cjk_plot, &pen) * k + 1;
+        continue;
+      }
+      const Glyph *g = glyph_of(fid, cp, &bits);
+      if (!g) continue;
+      if (g->w) {
+        if (pass == 0) {
+          for (int oy = -thick; oy <= thick; oy++)
+            for (int ox = -thick; ox <= thick; ox++)
+              if ((ox || oy) && ox * ox + oy * oy <= thick * thick + 1) glyph_bits(bits, g, px + ox, y + oy, outline, 256);
+        } else glyph_bits(bits, g, px, y, color, 256);
+      }
+      px += g->adv;
+    }
+  }
+  return w;
+}
+#else
+static void glyph(const Font *f, const Glyph *g, int x, int y, uint16_t color, int alpha) {
+  glyph_bits(font_bits(f), g, x, y, color, alpha);
+}
 int gfx_text_width(int fid, const char *s) {
   const Font *f = font(fid);
   const Glyph *gs = font_glyphs(f);
@@ -318,3 +396,4 @@ int gfx_text(int fid, float fx, float fy, const char *s, uint16_t color, uint16_
   }
   return w;
 }
+#endif

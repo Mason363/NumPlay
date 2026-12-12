@@ -6,6 +6,15 @@
 #include <stdint.h>
 #include "plat.h"
 #include "res.h"
+#include "../../common/np_text.h"
+#if NP_TEXT_EXTRA
+typedef struct { /* a font's letters past ASCII, by code point (src/font_x.c, made by tools/pack.py) */
+  uint16_t n;
+  const uint16_t *cp;
+  const Glyph *glyphs;
+  const uint8_t *bits;
+} XFont;
+#endif
 
 #if NP_SOFT_FLOAT
 #define BAND 48   /* (the scene's float work is done once a band: fewer of them where float is slow) */

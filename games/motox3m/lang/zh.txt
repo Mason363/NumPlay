@@ -1,0 +1,44 @@
+# Moto X3M in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py).
+# tools/pack.py REF letters draws their letters past ASCII in the game's fonts (src/font_x.c): run it after changing them.
+FLIP %dX	空翻 %d次
+FLIP	空翻
+-%d sec	-%d 秒
+-%d.5 sec	-%d.5 秒
+Use arrows to move	用方向键移动
+Press OK to continue	按 OK 继续
+QUIT GAME?	退出游戏？
+GAME PAUSED	游戏暂停
+YES	是
+NO	否
+RESUME	继续
+RESTART	重来
+LEVELS	关卡
+QUIT GAME	退出游戏
+LEVEL 0%d COMPLETE	第 0%d 关完成
+LEVEL %d COMPLETE	第 %d 关完成
+%d sec.	%d 秒
+Your time: %s sec.	你的用时：%s 秒
+NEW BEST	刷新
+TIME	纪录
+CHANGE BIKE	换摩托
+PLAY	开始
+BIKE SHOP	车库
+HOW TO PLAY	玩法
+Arrows choose      OK ride      Back menu	方向键 选择      OK 骑行      返回 菜单
+EQUIPPED	已装备
+EQUIP IT	装备
+PRICE: %d	价格：%d
+FREE	免费
+Up	上
+Down	下
+Left, Right	左、右
+Back	返回
+OK	OK
+gas	加速
+brake	刹车
+lean, flip in the air	倾斜，空中翻转
+pause	暂停
+go on after a crash	摔车后继续
+Each flip takes half a second off your time.	每次空翻让你的用时减少半秒。
+Beat a level's times for stars.	打破关卡用时可得星星。
+More stars open new bikes.	星星越多，解锁的摩托越多。

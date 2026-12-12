@@ -176,3 +176,6 @@ Based on Cat Ninja by Richman Stewart	改编自 Richman Stewart 的 Cat Ninja
 Donkey Kong	大金刚
 Climb the girders and save Pauline	爬上钢梁，救出宝琳
 Based on Donkey Kong by Nintendo	改编自任天堂的《大金刚》
+Moto X3M	Moto X3M
+Flip the bike, beat the clock	空翻摩托，挑战时间
+Based on Moto X3M by Madpuffers	改编自 Madpuffers 的 Moto X3M

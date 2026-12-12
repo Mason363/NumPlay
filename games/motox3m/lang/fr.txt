@@ -1,0 +1,44 @@
+# Moto X3M in French: the English text as in the source, a tab, the translation (see tools/lang.py).
+# tools/pack.py REF letters draws their letters past ASCII in the game's fonts (src/font_x.c): run it after changing them.
+FLIP %dX	SALTO %dX
+FLIP	SALTO
+-%d sec	-%d s
+-%d.5 sec	-%d.5 s
+Use arrows to move	Flèches pour rouler
+Press OK to continue	OK pour continuer
+QUIT GAME?	QUITTER LE JEU
+GAME PAUSED	PAUSE
+YES	OUI
+NO	NON
+RESUME	REPRENDRE
+RESTART	RECOMMENCER
+LEVELS	NIVEAUX
+QUIT GAME	QUITTER
+LEVEL 0%d COMPLETE	NIVEAU 0%d TERMINÉ
+LEVEL %d COMPLETE	NIVEAU %d TERMINÉ
+%d sec.	%d s
+Your time: %s sec.	Ton temps : %s s
+NEW BEST	NOUVEAU
+TIME	RECORD
+CHANGE BIKE	AUTRE MOTO
+PLAY	JOUER
+BIKE SHOP	GARAGE
+HOW TO PLAY	COMMENT JOUER
+Arrows choose      OK ride      Back menu	Flèches choisir      OK rouler      Retour menu
+EQUIPPED	ÉQUIPÉE
+EQUIP IT	ÉQUIPER
+PRICE: %d	PRIX : %d
+FREE	GRATUITE
+Up	Haut
+Down	Bas
+Left, Right	Gauche, Droite
+Back	Retour
+OK	OK
+gas	accélérer
+brake	freiner
+lean, flip in the air	pencher, salto en l'air
+pause	pause
+go on after a crash	repartir après une chute
+Each flip takes half a second off your time.	Chaque salto retire une demi-seconde à ton temps.
+Beat a level's times for stars.	Bats les temps d'un niveau pour des étoiles.
+More stars open new bikes.	Plus d'étoiles ouvrent de nouvelles motos.

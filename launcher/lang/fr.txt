@@ -177,3 +177,6 @@ Based on Cat Ninja by Richman Stewart	D'après Cat Ninja de Richman Stewart
 Donkey Kong	Donkey Kong
 Climb the girders and save Pauline	Grimpe les poutres et sauve Pauline
 Based on Donkey Kong by Nintendo	D'après Donkey Kong de Nintendo
+Moto X3M	Moto X3M
+Flip the bike, beat the clock	Fais des saltos, bats le chrono
+Based on Moto X3M by Madpuffers	D'après Moto X3M de Madpuffers
