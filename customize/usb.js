@@ -29,13 +29,13 @@
   const MODELS = { 0x0100: 'N0100', 0x0110: 'N0110', 0x0115: 'N0115', 0x0120: 'N0120' };
   const RAM = { N0120: 0x24000000 }, RAM_AT = 0x20000000, RAM_SIZE = 252 * 1024;  // (what its descriptor says is there)
   const FLASH = 0x90000000, FLASH_END = 0x90800000;
-  const SLOT_MAGIC = 0xEFEEDBBA, HEADER_MAGIC = 0xDEC0EDFE, OMEGA_MAGIC = 0xEFBEADDE;
+  const SLOT_MAGIC = 0xEFEEDBBA, HEADER_MAGIC = 0xDEC0EDFE, OMEGA_MAGIC = 0xEFBEADDE, UPSILON_MAGIC = 0x55707369;
   // where a software's header is when the slot info doesn't say: either slot, 64 KiB in, or 128 (epsilon_app.h)
   const HEADERS = [0x90010000, 0x90020000, 0x90410000, 0x90420000];
   const AFTER = 400;  // bytes read past the files, for Epsilon's memory of the last one (saves.js's cache: 98 words)
   const REQ = { download: 1, upload: 2, getStatus: 3, clearStatus: 4, getState: 5, abort: 6 };
-  const ST = { idle: 2, dnloadSync: 3, dnBusy: 4, dnloadIdle: 5, manifestSync: 6, uploadIdle: 9, error: 10 };
-  const SET_ADDRESS = 0x21;
+  const ST = { idle: 2, dnloadSync: 3, dnBusy: 4, dnloadIdle: 5, manifestSync: 6, manifest: 7, uploadIdle: 9, error: 10 };
+  const SET_ADDRESS = 0x21, ERASE = 0x41;
 
   const fail = (code, message, cause) => Object.assign(new Error(message), { code, cause });
   const rd32 = (b, p) => (b[p] | b[p + 1] << 8 | b[p + 2] << 16 | b[p + 3] << 24) >>> 0;
@@ -152,7 +152,8 @@
         await idle();
         return res;
       },
-      // bytes (one block at most) at address of the RAM: its own "set address", then block 2
+      // bytes (one block at most) at address of the RAM, or of the flash under its setting: its own "set address",
+      // then block 2
       async write(a, address, bytes) {
         if (!bytes.length || bytes.length > BLOCK) throw fail('refused', 'A write of ' + bytes.length + ' bytes');
         await select(a);
@@ -161,6 +162,28 @@
         await out(REQ.download, 2, bytes, 'Writing ' + hex(address));
         await done('Writing ' + hex(address));
         await idle();
+      },
+      // the flash's sector at address erased (ST's erase command; Epsilon erases it while its status is asked)
+      async erase(a, address) {
+        const p = new Uint8Array(5);
+        p[0] = ERASE;
+        new DataView(p.buffer).setUint32(1, address, true);
+        await select(a);
+        await idle();
+        await out(REQ.download, 0, p, 'Erasing ' + hex(address));
+        await done('Erasing ' + hex(address));
+        await idle();
+      },
+      // DFU left at address, as NumWorks' installer does (an empty block 2 after "set address"; the calculator goes
+      // once it has answered its status)
+      async leave(a, address) {
+        await select(a);
+        await idle();
+        await point(address);
+        await out(REQ.download, 2, null, 'Leaving');
+        let s;
+        try { s = await status('Leaving'); } catch (e) { if (e.code === 'gone') return; throw e; }  // (gone already)
+        if (s.state !== ST.manifestSync && s.state !== ST.manifest) throw fail('refused', "Leaving: the calculator didn't (state " + s.state + ')');
       },
     };
     // the alternate settings' names from the descriptors themselves ("@Flash/...", "@SRAM/...")
@@ -193,6 +216,24 @@
     if (!inRam || ram & 3 || n < 1024 || n > 0x10000 || !/^[\x20-\x7e]{1,8}$/.test(version)) return null;
     return { version, address: ram, size: n, upsilon: rd32(b, 36) === HEADER_MAGIC && rd32(b, 40) === OMEGA_MAGIC };
   }
+  // What an app installed under a software needs from its header (at), as NumWorks' installer reads it: the app area
+  // (externalAppsFlashStart, End), the RAM apps get, where the trampoline is (after the header's footer: the userland's
+  // stack and start, then the trampoline's first entry); null if the header doesn't give them all. b: its first 128
+  // bytes. Upsilon's ends with its own blocks (Omega's, then Upsilon's); Omega has Omega's only.
+  function firmware(b, at) {
+    if (b.length < 128 || rd32(b, 0) !== HEADER_MAGIC) return null;
+    let footer = 28;
+    if (rd32(b, 28) !== HEADER_MAGIC) footer = rd32(b, 36) === HEADER_MAGIC ? 36 : 44;
+    if (footer === 28 || rd32(b, footer) !== HEADER_MAGIC) return null;
+    const omega = rd32(b, footer + 4) === OMEGA_MAGIC;
+    const upsilon = omega && rd32(b, 80) === UPSILON_MAGIC && rd32(b, 104) === UPSILON_MAGIC;
+    let start = rd32(b, 20), end = rd32(b, 24);
+    if (!((end + 1) & 0xFFFF)) end = (end + 1) >>> 0;  // (Upsilon's says 0x907FFFFF)
+    const ram = { start: rd32(b, 28), end: rd32(b, 32) };
+    const ok = start >= FLASH && start < end && end <= FLASH_END && !(start & 0xFFFF) && !(end & 0xFFFF) &&
+      ram.start < ram.end && ((ram.start >= 0x20000000 && ram.end <= 0x20040000) || (ram.start >= 0x24000000 && ram.end <= 0x24040000));
+    return { at, apps: ok ? { start, end } : null, ram, trampoline: at + footer + 4 + 8, omega, upsilon };
+  }
 
   async function open(device, opt) {
     const d = dfu(device, opt);
@@ -209,16 +250,20 @@
       const m = /^@SRAM\s*\/\s*0x([0-9a-f]{8})\s*\/\s*0*1\*0*(\d+)K/i.exec(sram.name);
       const ramAt = m ? parseInt(m[1], 16) : RAM[calc.model] || RAM_AT, ramEnd = ramAt + (m ? +m[2] * 1024 : RAM_SIZE);
       // the running software's header: where the slot info says, or the one header there is
-      let h = null;
+      let h = null, fw = null;
       const slot = await d.read(sram.n, ramAt, 16);
       if (rd32(slot, 0) === SLOT_MAGIC && rd32(slot, 12) === SLOT_MAGIC) {
         const at = rd32(slot, 8);
-        if (at >= FLASH && at + 48 <= FLASH_END && !(at & 3)) h = header(await d.read(flash.n, at, 48));
+        if (at >= FLASH && at + 128 <= FLASH_END && !(at & 3)) {
+          const b = await d.read(flash.n, at, 128);
+          if ((h = header(b))) fw = firmware(b, at);
+        }
       }
       if (!h) {
         const found = [];
-        for (const at of HEADERS) { const x = header(await d.read(flash.n, at, 48)); if (x) found.push(x); }
+        for (const at of HEADERS) { const b = await d.read(flash.n, at, 128), x = header(b); if (x) found.push(Object.assign(x, { fw: firmware(b, at) })); }
         if (found.length && found.every((x) => x.address === found[0].address && x.size === found[0].size && x.upsilon === found[0].upsilon)) h = found[0];
+        if (found.length === 1) fw = found[0].fw;  // (which one runs, for installing, only when there is one)
       }
       if (!h || h.address < ramAt || h.address + h.size + 8 > ramEnd)
         throw fail('software', "NumPlay Studio doesn't know this calculator's software. Update it at numworks.com.");
@@ -256,6 +301,19 @@
         if (!S.same(got.list, after)) throw fail('changed', "The calculator's files aren't what was written. Unplug it, plug it back in and try again.");
         return { writes: p.writes.length };
       });
+      // For installing apps (install.js): the software's header (firmware above; null: not one apps go on), the flash's
+      // setting and its name ("@Flash/..."), and the flash itself: a write or an erase only in the app area
+      calc.firmware = fw && fw.apps ? fw : null;
+      calc.omega = !!(fw && fw.omega && !fw.upsilon);
+      calc.layout = flash.name;
+      const apps = (a, n) => calc.firmware && a >= calc.firmware.apps.start && a + n <= calc.firmware.apps.end;
+      const outside = (what, a) => fail('refused', what + ' ' + hex(a) + ": outside the app area. Nothing was written there.");
+      calc.flash = {
+        read: (address, length) => turn(() => d.read(flash.n, address, length)),
+        write: (address, bytes) => turn(() => { if (!apps(address, bytes.length)) throw outside('A write at', address); return d.write(flash.n, address, bytes); }),
+        erase: (address) => turn(() => { if (address & 0xFFFF || !apps(address, 0x10000)) throw outside('An erase at', address); return d.erase(flash.n, address); }),
+        leave: (address) => turn(() => { gone = true; return d.leave(flash.n, address); }),
+      };
       calc.close = () => { gone = true; return turn(() => d.close()); };
       Object.defineProperty(calc, 'gone', { get: () => gone });
       calc.lost = () => { gone = true; };
@@ -282,7 +340,7 @@
     return device ? open(device, opt) : null;
   }
 
-  const api = { VENDOR, PRODUCT, BLOCK, HEADERS, AFTER, header, open, ask, known };
+  const api = { VENDOR, PRODUCT, BLOCK, HEADERS, AFTER, header, firmware, open, ask, known };
   if (typeof module === 'object' && module.exports) module.exports = api;  // (Node, for the test)
   else root.npUsb = api;
 })(this);

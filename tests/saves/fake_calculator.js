@@ -13,14 +13,27 @@
  * magics around 42 KB of files, then the delegate, the name verifier's 128 bytes, the size it may use and its
  * memory of the last file looked up (Upsilon, Epsilon 15's: the delegate, then that memory).
  *
- * new FakeCalculator({ model: 'N0110' | 'N0115' | 'N0120', software: 'epsilon' | 'upsilon', version, serial,
+ * new FakeCalculator({ model: 'N0110' | 'N0115' | 'N0120', software: 'epsilon' | 'upsilon' | 'omega', version, serial,
  *   files: [{ name, data }], remembers: a file's name (the last Epsilon looked up), hidden: bytes of files exam mode
  *   hides, pointer: 'reset' | 'sticky', names: false (the system doesn't give the settings' names), slot: false (no
- *   slot info), header: 'full' | 'short' (older: no device name), slots: 2 (both slots hold a software),
+ *   slot info), header: 'full' | 'short' (older: no device name) | 'old' (older still: not the RAM apps get), slots: 2
+ *   (both slots hold a software),
  *   layout: 'unknown' (Epsilon's memory of the last file isn't where it is known to be) })
  * .usb is the navigator.usb; .list() the files' bytes; .unplugAfter(n): the cable is pulled after n more requests;
  * .plug() puts it back (Epsilon restarted the USB: nothing else changed); .reset() empties its files as a reset
- * does; .log: every request. */
+ * does; .log: every request.
+ *
+ * For installing apps (tests/install/check.js), flash: true makes its flash real: NOR flash (an erase sets a sector
+ * to 0xFF, a write only clears bits), sectors as the flash's setting names them (its "g" ones may be erased and
+ * written, as Epsilon's DFU code allows), and the app area of the header. An erase or a write outside the app area
+ * is a crashed calculator (the test's rule: installing never goes there), and so is leaving DFU anywhere but the
+ * app area's start (Epsilon would jump there). More options then: running: 'A' | 'B' (the slot the software runs
+ * from), appsStart, appsEnd (its header's app area), flashName (the flash's setting's name), apps: [{ name, size,
+ * extra, at }] (installed apps, one after the other from the app area's start: a header, the name, then bytes up to
+ * size, then extra bytes past it, as .data's first values are), raw: [{ at, bytes }] (anything else in the flash),
+ * archive: true (Upsilon's archive of other apps at 0x90200000), leave: 'reset' (after leaving, it restarts: its
+ * files are gone, its apps stay, and it is back on USB), 'keep' (back on USB, files kept) or 'stay' (gone until
+ * plug()). .apps() lists the apps as Epsilon (or Upsilon) finds them; .flashAt(address, n) reads the flash. */
 'use strict';
 (function (root) {
   const S = typeof module === 'object' && module.exports ? require('../../customize/saves.js') : root.npSaves;
@@ -35,23 +48,85 @@
   function FakeCalculator(opt) {
     opt = Object.assign({ model: 'N0120', software: 'epsilon', version: null, serial: '0123456789ABCDEF', files: [], remembers: null,
       hidden: 0, pointer: 'reset', names: true, slot: true, header: 'full', slots: 1, layout: 'usual' }, opt);
-    const self = this, upsilon = opt.software === 'upsilon';
+    const self = this, omega = opt.software === 'omega', upsilon = opt.software === 'upsilon' || omega;  // (Omega keeps its files as Upsilon does)
     const ramAt = opt.model === 'N0120' ? 0x24000000 : 0x20000000, ram = new Uint8Array(RAM_SIZE);
     const storage = ramAt + AT, base = storage + 4, priv = storage + 8 + SIZE;
     const cacheAt = priv + (upsilon ? 4 : opt.layout === 'unknown' ? 4 + 128 + 4 + 4000 : 4 + 128 + 4);
-    const flash = new Map();  // address -> bytes (the rest of the flash reads 0xFF)
+    // the flash, in 4 KiB pages (one not there reads 0xFF)
+    const pages = new Map();
+    const page = (n) => { let p = pages.get(n); if (!p) { p = new Uint8Array(4096).fill(0xFF); pages.set(n, p); } return p; };
+    const fget = (a, n) => { const out = new Uint8Array(n).fill(0xFF); for (let i = 0; i < n;) { const q = (a + i) >>> 12, o = (a + i) & 4095, k = Math.min(4096 - o, n - i), p = pages.get(q); if (p) out.set(p.subarray(o, o + k), i); i += k; } return out; };
+    const fput = (a, b, and) => { for (let i = 0; i < b.length;) { const p = page((a + i) >>> 12), o = (a + i) & 4095, k = Math.min(4096 - o, b.length - i); if (and) for (let j = 0; j < k; j++) p[o + j] &= b[i + j]; else p.set(b.subarray(i, i + k), o); i += k; } };
+    const ferase = (a, n) => { for (let q = a >>> 12; q < (a + n) >>> 12; q++) pages.delete(q); };
+    const B = opt.running === 'B';
     const headerAt = [opt.model === 'N0120' ? 0x90020000 : 0x90010000, opt.model === 'N0120' ? 0x90420000 : 0x90410000];
     const version = opt.version || (upsilon ? '15.5.0' : '25.2.0');
-    const hd = (appsStart) => {
-      const first = cat(u32(0xDEC0EDFE), str(version, 8), u32(storage), u32(SIZE), u32(appsStart), u32(appsStart + 0x1F0000), u32(ramAt + 0x10000), u32(ramAt + 0x30000));
-      if (upsilon) return cat(first, u32(0xDEC0EDFE), u32(0xEFBEADDE), str('1.0', 4), u32(0), new Uint8Array(24));
-      if (opt.header === 'short') return cat(first, u32(0xDEC0EDFE), new Uint8Array(12));
-      return cat(first, u32(appsStart + 0x1F0000), u32(appsStart + 0x1F0400), u32(0xDEC0EDFE));
+    const appsStart = opt.appsStart || (B ? 0x90600000 : 0x90200000), appsEnd = opt.appsEnd || (upsilon ? 0x907FFFFF : appsStart + 0x1F0000);
+    const hd = (start, end) => {
+      const first = cat(u32(0xDEC0EDFE), str(version, 8), u32(storage), u32(SIZE), u32(start), u32(end), u32(ramAt + 0x10000), u32(ramAt + 0x30000));
+      if (omega) return cat(first, u32(0xDEC0EDFE), u32(0xEFBEADDE), str('1.0', 4), u32(0x90001231), new Uint8Array(24), u32(0xEFBEADDE), new Uint8Array(48));
+      if (upsilon) return cat(first, u32(0xDEC0EDFE), u32(0xEFBEADDE), str('1.0', 4), u32(0x90001231), new Uint8Array(24), u32(0xEFBEADDE), u32(0x55707369), str('2.1.0', 16), u32(0x79827178), u32(0x55707369), new Uint8Array(20));
+      if (opt.header === 'old') return cat(first.subarray(0, 28), u32(0xDEC0EDFE), new Uint8Array(96));  // (before the RAM apps get was told)
+      if (opt.header === 'short') return cat(first, u32(0xDEC0EDFE), new Uint8Array(88));
+      return cat(first, u32(end), u32(end + 0x400), u32(0xDEC0EDFE), new Uint8Array(80));
     };
-    flash.set(headerAt[0], hd(0x90200000));
-    if (opt.slots === 2) flash.set(headerAt[1], hd(0x90600000));
+    fput(headerAt[B ? 1 : 0], hd(appsStart, appsEnd));
+    if (opt.slots === 2) fput(headerAt[B ? 0 : 1], hd(B ? 0x90200000 : 0x90600000, B ? 0x903F0000 : 0x907F0000));
     const w32 = (address, v) => ram.set(u32(v), address - ramAt), r32 = (address) => new DataView(ram.buffer).getUint32(address - ramAt, true);
-    if (opt.slot) ram.set(cat(u32(0xEFEEDBBA), u32(0), u32(headerAt[0]), u32(0xEFEEDBBA)), 0);
+    if (opt.slot) ram.set(cat(u32(0xEFEEDBBA), u32(0), u32(headerAt[B ? 1 : 0]), u32(0xEFEEDBBA)), 0);
+    // installed apps, and anything else in the flash
+    const APP = 0xDEC0BEBA;
+    const r32f = (a) => new DataView(fget(a, 4).buffer).getUint32(0, true);
+    this.appImage = (a, at) => {  // (an app's bytes, from its description: the same each time)
+      const name = str(a.name, a.name.length + 1), head = new Uint8Array(32);
+      const v = new DataView(head.buffer);
+      [APP, 0, 32, 16, 32 + name.length, 32 + name.length + 16, a.size, APP].forEach((x, i) => v.setUint32(4 * i, x, true));
+      const b = new Uint8Array(a.size + (a.extra || 0));
+      for (let i = 0; i < b.length; i++) b[i] = (i * 2654435761 + at * 31 + a.size) >>> 11 & 255;
+      b.set(head, 0); b.set(name, 32);
+      return b;
+    };
+    {
+      let at = appsStart;
+      for (const a of opt.apps || []) {
+        if (a.at) at = a.at;
+        const b = self.appImage(a, at);
+        fput(at, b);
+        at = Math.ceil((at + b.length) / 0x10000) * 0x10000;
+      }
+    }
+    for (const r of opt.raw || []) fput(r.at, r.bytes);
+    if (opt.archive) fput(0x90200000, cat(str('khicas', 100), new Uint8Array(157), str('ustar  ', 8), new Uint8Array(247)));
+    // the flash's sectors, as the flash's setting names them: [start, size, writable]
+    const names = opt.flashName || (upsilon && opt.flash ? '@Flash/0x90000000/08*004Kg,01*032Kg,63*064Kg,64*064Kg' : B ? '@Flash/0x90000000/08*004Kg,01*032Kg,63*064Kg/0x90430000/61*064Kg' :
+      opt.model === 'N0120' ? '@Flash/0x90030000/61*064Kg' : '@Flash/0x90030000/61*064Kg,64*064Kg');
+    const sectors = [];
+    for (const part of names.split('/').slice(1).join('/').match(/0x[0-9a-f]+\/[^/]+/gi) || []) {
+      let [where, list] = part.split('/'), at = parseInt(where, 16);
+      for (const g of list.split(',')) {
+        const m = /^(\d+)\*(\d+)([KM ])(.)$/.exec(g);
+        for (let k = 0; k < +m[1]; k++) { const n = +m[2] * (m[3] === 'M' ? 1048576 : m[3] === 'K' ? 1024 : 1); sectors.push([at, n, 'efg'.includes(m[4])]); at += n; }
+      }
+    }
+    const sectorAt = (a) => sectors.find(([s, n]) => a >= s && a < s + n);
+    const inApps = (a, n) => a >= appsStart && a + n <= ((appsEnd + 1) & 0xFFFF ? appsEnd : appsEnd + 1);
+    // the apps as Epsilon finds them (external_apps.cpp), or Upsilon (apps/external/nwa.cpp)
+    this.apps = () => {
+      const end = (appsEnd + 1) & 0xFFFF ? appsEnd : appsEnd + 1, out = [];
+      const archive = upsilon && opt.archive;
+      const sane = (a) => r32f(a) === APP && (!upsilon || (r32f(a + 28) === APP && !(archive && a < 0x90200000 && a + r32f(a + 24) >= 0x90200000)));
+      for (let a = appsStart, k = 0; k < 64 && a + 32 <= end && sane(a); k++) {
+        const size = r32f(a + 24), no = r32f(a + 8), name = fget(a + no, 64);
+        out.push({ at: a, size, name: String.fromCharCode(...name.subarray(0, name.indexOf(0))) });
+        a = Math.ceil((a + size) / 0x10000) * 0x10000;
+      }
+      return out;
+    };
+    this.flashAt = fget;
+    this.left = null;
+    this.appsStart = appsStart;
+    this.appsEnd = (appsEnd + 1) & 0xFFFF ? appsEnd : appsEnd + 1;
+    this.trampoline = headerAt[B ? 1 : 0] + (upsilon || opt.header === 'short' ? 36 : 44) + 12;
     // (the rest of the RAM isn't empty on a calculator)
     for (let i = 16; i < SEEN; i++) ram[i] = (i * 2654435761 >>> 13) & 255;
     function boot(files, remembers) {
@@ -90,7 +165,7 @@
     this.cacheSpan = [cacheAt - priv, cacheAt - priv + 8];  // (in around().after)
     this.setList = (list) => ram.set(list, base - ramAt);
     this.reset = () => boot([], null);
-    let unplugIn = -1, plugged = true, authorised = false;
+    let unplugIn = -1, attached = true, cable = true, authorised = false;
     this.unplugAfter = (n) => { unplugIn = n; };
     this.pick = true;  // (false: the picker is closed without a pick)
 
@@ -99,15 +174,18 @@
     const inFlash = (a, n) => a >= 0x90000000 && a + n <= 0x90800000;
     function peek(address, n) {
       if (inRam(address, n)) return ram.slice(address - ramAt, address - ramAt + n);
-      if (inFlash(address, n)) {
-        const out = new Uint8Array(n).fill(0xFF);
-        for (const [at, b] of flash) for (let i = 0; i < b.length; i++) if (at + i >= address && at + i < address + n) out[at + i - address] = b[i];
-        return out;
-      }
+      if (inFlash(address, n)) return fget(address, n);
       self.crashed = self.crashed || 'a read of ' + n + ' bytes at 0x' + address.toString(16) + ", which isn't memory it may read";
       return null;
     }
     function poke(alt, address, b) {
+      if (alt !== 1 && opt.flash) {
+        const s0 = sectorAt(address), s1 = sectorAt(address + b.length - 1);
+        if (!s0 || !s1 || !s0[2] || !s1[2] || sectors.some(([s, n, w]) => !w && s < address + b.length && s + n > address)) return false;  // (Epsilon's backend says no)
+        if (!inApps(address, b.length)) { self.crashed = self.crashed || 'a write of ' + b.length + ' bytes at 0x' + address.toString(16) + ', outside the app area'; return false; }
+        if (!self.dropWrites) fput(address, b, true);
+        return true;
+      }
       if (alt !== 1) { self.crashed = self.crashed || 'a write at 0x' + address.toString(16) + " through the flash's setting"; return false; }
       if (!inRam(address, b.length)) { self.crashed = self.crashed || 'a write of ' + b.length + ' bytes at 0x' + address.toString(16) + ', outside the RAM'; return false; }
       const lo = address - ramAt, hi = lo + b.length, ok0 = base - ramAt, ok1 = ok0 + SIZE, c0 = cacheAt - ramAt;
@@ -119,8 +197,9 @@
 
     // ---- dfu_interface.cpp
     const WAITING = opt.pointer === 'reset' ? NONE : 0;  // ("no change of address waiting")
-    let state = ST.idle, status = 0, pointer = 0, potential = WAITING, alt = 0, held = null, writeAddress = 0;
-    function afterStatusSent() {  // wholeDataSentCallback
+    let state = ST.idle, status = 0, pointer = 0, potential = WAITING, alt = 0, held = null, writeAddress = 0, erasing = null;
+    function afterStatusSent() {  // wholeDataSentCallback, then idleCallback
+      if (state === ST.manifest) return leave();
       if (state !== ST.dnBusy) return;
       if (held) {  // writeOnMemory
         const done = poke(alt, writeAddress, held);
@@ -134,7 +213,28 @@
         state = ST.dnloadIdle;
         status = 0;
       }
-      state = ST.dnloadIdle;
+      if (erasing) {  // eraseMemoryIfNeeded
+        const [s0, n] = erasing;
+        erasing = null;
+        if (!inApps(s0, n)) self.crashed = self.crashed || 'an erase of 0x' + s0.toString(16) + ', outside the app area';
+        else ferase(s0, n);
+        state = ST.dnloadIdle; status = 0;
+        return;
+      }
+      state = ST.dnloadIdle;  // (whatever happened: a write that failed looks done)
+    }
+    // DFU left (leaveDFUAndReset; calculator_userland_leave.cpp: in the app area, Epsilon just goes back)
+    function leave() {
+      if (pointer !== appsStart) { self.crashed = self.crashed || 'leaving DFU at 0x' + pointer.toString(16) + ': Epsilon would jump there'; return; }
+      self.left = { at: pointer };
+      attached = false; device.opened = false; iface.claimed = false;
+      setTimeout(() => fire('disconnect'), 0);
+      const how = opt.leave || (upsilon ? 'keep' : 'reset');
+      if (how === 'stay') return;
+      setTimeout(() => {
+        if (how === 'reset') boot([], null);  // (a software reset: the files are gone, the apps stay)
+        if (cable) self.plug();
+      }, 30);
     }
     function request(dir, setup, payload, length) {
       const { request: req, value } = setup;
@@ -143,6 +243,12 @@
           if (payload.length > 2048) { self.crashed = self.crashed || 'a block of ' + payload.length + ' bytes'; return 'stall'; }
           if (value === 0) {
             if (payload[0] === 0x21 && payload.length === 5) { potential = new DataView(payload.buffer, payload.byteOffset).getUint32(1, true); state = ST.dnloadSync; return 'ok'; }
+            if (payload[0] === 0x41 && opt.flash && payload.length === 5) {  // eraseCommand
+              const sec = sectorAt(new DataView(payload.buffer, payload.byteOffset).getUint32(1, true));
+              state = ST.dnloadSync;
+              if (!sec || !sec[2]) { state = ST.error; status = 0x03; } else erasing = [sec[0], sec[1]];
+              return 'ok';
+            }
             if (payload[0] === 0x41) { self.crashed = self.crashed || 'an erase: Saves never erases flash'; return 'stall'; }
             state = ST.error; status = 0x0F;
             return 'ok';
@@ -155,7 +261,8 @@
         }
         if (req === 1) {  // processDownloadRequest: an empty download leaves DFU and restarts
           if (state !== ST.idle && state !== ST.dnloadIdle) { state = ST.error; status = 9; return 'stall'; }
-          self.crashed = self.crashed || 'a request to leave DFU: Saves never restarts the calculator';
+          if (!opt.flash) { self.crashed = self.crashed || 'a request to leave DFU: Saves never restarts the calculator'; return 'ok'; }
+          state = ST.manifestSync;
           return 'ok';
         }
         if (req === 4) { status = 0; state = ST.idle; return 'ok'; }  // clearStatus
@@ -180,7 +287,7 @@
     }
 
     // ---- the USB device
-    const settingNames = [(opt.model === 'N0120' ? '@Flash/0x90030000/61*064Kg' : '@Flash/0x90030000/61*064Kg,64*064Kg'), '@SRAM/0x' + ramAt.toString(16) + '/01*252Ke'];
+    const settingNames = [names, upsilon && opt.flash ? names : '@SRAM/0x' + ramAt.toString(16) + '/01*252Ke'];
     const alternates = [0, 1].map((n) => ({ alternateSetting: n, interfaceClass: 0xFE, interfaceSubclass: 1, interfaceProtocol: 2, interfaceName: opt.names ? settingNames[n] : null, endpoints: [] }));
     const iface = { interfaceNumber: 0, alternates, alternate: alternates[0], claimed: false };
     const configuration = { configurationValue: 1, configurationName: null, interfaces: [iface] };
@@ -203,8 +310,8 @@
     const fire = (type) => { for (const l of listeners[type]) l({ type, device }); };
     function live() {
       if (self.crashed) throw error('NetworkError', 'A transfer error has occurred.');
-      if (!plugged) throw error('NotFoundError', 'The device was disconnected.');
-      if (unplugIn === 0) { unplugIn = -1; plugged = false; device.opened = false; iface.claimed = false; setTimeout(() => fire('disconnect'), 0); throw error('NotFoundError', 'The device was disconnected.'); }
+      if (!attached) throw error('NotFoundError', 'The device was disconnected.');
+      if (unplugIn === 0) { unplugIn = -1; attached = cable = false; self.pulled = true; device.opened = false; iface.claimed = false; setTimeout(() => fire('disconnect'), 0); throw error('NotFoundError', 'The device was disconnected.'); }
       if (unplugIn > 0) unplugIn--;
       self.requests++;
     }
@@ -242,18 +349,18 @@
     };
     this.device = device;
     this.plug = () => {
-      plugged = true; unplugIn = -1; self.crashed = null;
+      attached = cable = true; unplugIn = -1; self.crashed = null; erasing = null;
       state = ST.idle; status = 0; pointer = 0; potential = WAITING; alt = 0; held = null;  // (a new DFUInterface each time)
       if (authorised) setTimeout(() => fire('connect'), 0);
     };
-    this.unplug = () => { plugged = false; device.opened = false; iface.claimed = false; setTimeout(() => fire('disconnect'), 0); };
+    this.unplug = () => { attached = cable = false; device.opened = false; iface.claimed = false; setTimeout(() => fire('disconnect'), 0); };
     this.usb = {
       async requestDevice() {
-        if (!self.pick || !plugged) throw error('NotFoundError', 'No device selected.');
+        if (!self.pick || !attached) throw error('NotFoundError', 'No device selected.');
         authorised = true;
         return device;
       },
-      async getDevices() { return authorised && plugged ? [device] : []; },
+      async getDevices() { return authorised && attached ? [device] : []; },
       addEventListener(type, l) { if (listeners[type]) listeners[type].add(l); },
       removeEventListener(type, l) { if (listeners[type]) listeners[type].delete(l); },
     };

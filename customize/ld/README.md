@@ -8,3 +8,6 @@ Makefile links NumPlay.nwa.
 
 binutils is free software under the GNU General Public License, version 3 or later
 ([LICENSE](../../LICENSE), the same as NumPlay's); its source is at the link above.
+
+`eadk.s` (assembled to `eadk.o` by [tools/eadk.sh](../../tools/eadk.sh)) is NumPlay's own start code for an app
+NumPlay Studio installs straight to the calculator ([install.js](../install.js)), under NumPlay's license.
