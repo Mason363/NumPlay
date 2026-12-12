@@ -1,8 +1,8 @@
 /* What PolyTrack keeps (save.c): in polytrack.sav your best time on each track and its checkpoint times, the car's
  * colour, the view and whether you read the guide, a line of the Python script polytrack_saves.py
  * (games/common/np_saves.h: installing apps from the NumWorks website keeps only scripts). The ghosts of your best
- * runs go into a file of their own, polytrack_ghosts.sav, as many as fit in 12 KB, the last ones raced first.
- * Each file: a magic, a version, its size and a checksum; anything else is not read, and the game starts afresh. */
+ * runs go into a line of their own, polytrack_ghosts.sav, as many as fit in 12 KB, the last ones raced first.
+ * Each: a magic, a version, its size and a checksum; anything else is not read, and the game starts afresh. */
 #ifndef PT_SAVE_H
 #define PT_SAVE_H
 #include <stdbool.h>
@@ -18,7 +18,7 @@
 #define PT_SPLITS 10                /* checkpoint orders on a track, at most */
 #define PT_MAX_TIME 5999998u        /* (the game's own limit, 1 ms frames) */
 #define PT_PAINTS 8
-#define PT_GHOST_BYTES 12288        /* the ghosts' file */
+#define PT_GHOST_BYTES 12288        /* the ghosts */
 #define PT_GHOST_MAX 8192           /* one ghost */
 
 typedef struct {

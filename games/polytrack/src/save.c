@@ -1,5 +1,6 @@
-/* The saves (save.h): checked field by field; anything damaged, cut short or from elsewhere is not read: a fresh
- * start. The ghosts' file is its own: when it is damaged the ghosts are simply gone. */
+/* The saves (save.h), lines of polytrack_saves.py: checked field by field; anything damaged, cut short or from
+ * elsewhere is not read: a fresh start. The ghosts are a line of their own: when it is damaged they are simply
+ * gone. */
 #include <stddef.h>
 #include <string.h>
 #include "plat.h"
@@ -58,7 +59,8 @@ bool save_write(const pt_file *f) {
 static uint8_t gfile[PT_GHOST_BYTES];
 static uint32_t glen;
 
-static bool gfile_ok(const uint8_t *d, uint32_t n) {
+static bool gfile_ok(const void *data, uint32_t n) {
+  const uint8_t *d = data;
   if (n < 12 || n > PT_GHOST_BYTES) return false;
   uint32_t magic;
   memcpy(&magic, d, 4);
@@ -81,13 +83,8 @@ static bool gfile_ok(const uint8_t *d, uint32_t n) {
 }
 
 void ghosts_load(void) {
-  uint32_t n;
-  const uint8_t *d = plat_load(PT_GHOST_NAME, &n);
-  glen = 0;
-  if (d && gfile_ok(d, n)) {
-    memcpy(gfile, d, n);
-    glen = n;
-  }
+  int32_t n = np_save_load(PT_COPY_NAME, PT_GHOST_NAME, gfile, sizeof gfile, gfile_ok);
+  glen = n < 0 ? 0 : (uint32_t)n;
 }
 
 bool ghosts_find(int track, ghost_entry *g) {
@@ -140,5 +137,5 @@ bool ghosts_put(int track, uint32_t ms, const uint8_t *data, uint16_t len) {
   uint32_t sum = pt_sum(gfile, end);
   memcpy(gfile + end, &sum, 4);
   glen = end + 4;
-  return plat_save(PT_GHOST_NAME, gfile, glen);
+  return np_save_write(PT_COPY_NAME, PT_GHOST_NAME, gfile, glen);
 }

@@ -343,8 +343,11 @@ static void test_app(void) {
       kept++;
       CHECK(g.ms == pt_route_ms[t], "app: %s's ghost has %u ms", pt_tracks[t].name, g.ms);
     }
-  uint32_t glen;
-  CHECK(file_data(PT_GHOST_NAME, &glen) && glen <= PT_GHOST_BYTES, "app: the ghosts' file");
+  uint32_t glen, n;
+  uint8_t none;
+  int32_t gl = np_save_read(PT_COPY_NAME, PT_GHOST_NAME, &none, 0);
+  glen = gl < 0 ? 0 : (uint32_t)gl;
+  CHECK(gl > 0 && glen <= PT_GHOST_BYTES && !file_data(PT_GHOST_NAME, &n), "app: the ghosts a line of polytrack_saves.py");
   CHECK(ghosts_find(PT_NTRACKS - 1, &g) || pt_route_ms[PT_NTRACKS - 1] > 130000, "app: the last track's ghost is missing");
   printf("app: 17 tracks through the menus, %d ghosts kept (%u bytes)\n", kept, glen);
 }
@@ -539,7 +542,7 @@ static void test_ghost_file(void) {
   forget_all();
   ghosts_load();
   ghost_entry g;
-  CHECK(!ghosts_find(0, &g), "a ghost without a file");
+  CHECK(!ghosts_find(0, &g), "a ghost with none saved");
   static uint8_t data[PT_GHOST_MAX];
   for (int i = 0; i < PT_GHOST_MAX; i++) data[i] = (uint8_t)(i * 7 + 3);
   for (int t = 0; t < PT_NTRACKS; t++) {
@@ -548,31 +551,33 @@ static void test_ghost_file(void) {
     CHECK(ghosts_find(t, &g) && g.len == len && g.ms == 40000u + (uint32_t)t && !memcmp(g.data, data, len),
           "ghost %d didn't read back", t);
   }
+  static uint8_t good[PT_GHOST_BYTES], bad[PT_GHOST_BYTES];
   uint32_t n;
-  uint8_t *d = file_data(PT_GHOST_NAME, &n);
-  CHECK(d && n <= PT_GHOST_BYTES, "the ghosts' file is %u bytes", n);
+  int32_t gn = np_save_read(PT_COPY_NAME, PT_GHOST_NAME, good, sizeof good);
+  CHECK(gn > 0 && gn <= PT_GHOST_BYTES && !file_data(PT_GHOST_NAME, &n), "the ghosts are %d bytes, a line", gn);
   ghosts_load();
   CHECK(ghosts_find(PT_NTRACKS - 1, &g) && !ghosts_find(0, &g), "the ghosts kept aren't the last ones raced");
   /* a long ghost pushes the others out, a short one keeps them */
   CHECK(ghosts_put(5, 99999, data, PT_GHOST_MAX), "the longest ghost wasn't kept");
   CHECK(ghosts_find(5, &g) && g.len == PT_GHOST_MAX, "the longest ghost didn't read back");
   /* damaged: every byte in turn, no ghost read wrong */
-  d = file_data(PT_GHOST_NAME, &n);
-  static uint8_t good[PT_GHOST_BYTES];
-  memcpy(good, d, n);
+  gn = np_save_read(PT_COPY_NAME, PT_GHOST_NAME, good, sizeof good);
+  n = gn < 0 ? 0 : (uint32_t)gn;
   int wrong = 0;
   for (uint32_t i = 0; i < n; i += 37) {
-    d = file_data(PT_GHOST_NAME, &n);
-    memcpy(d, good, n);
-    d[i] ^= 0x21;
+    memcpy(bad, good, n);
+    bad[i] ^= 0x21;
+    np_save_write(PT_COPY_NAME, PT_GHOST_NAME, bad, n);
     ghosts_load();
     if (ghosts_find(5, &g)) wrong++;
   }
-  CHECK(!wrong, "%d damaged ghost files were read", wrong);
-  d = file_data(PT_GHOST_NAME, &n);
-  memcpy(d, good, n);
+  CHECK(!wrong, "%d damaged ghosts were read", wrong);
+  /* an older version's file of its own: taken into the line */
+  np_save_remove(PT_COPY_NAME, PT_GHOST_NAME);
+  plat_save(PT_GHOST_NAME, good, n);
   ghosts_load();
-  CHECK(ghosts_find(5, &g), "the ghosts' file wasn't read back");
+  CHECK(ghosts_find(5, &g) && !file_data(PT_GHOST_NAME, &n) &&
+        np_save_read(PT_COPY_NAME, PT_GHOST_NAME, bad, sizeof bad) == gn, "an older version's ghosts weren't taken in");
 }
 
 /* random keys: anything goes, nothing breaks, the save stays good */
