@@ -2,6 +2,8 @@
 #ifndef FE_SAVE_H
 #define FE_SAVE_H
 #include "fe.h"
+#include "../../common/np_saves.h"
+#define FE_SAVES "finalearth2_saves.py"   /* the saves: a line each (the city, and the scenarios won) */
 
 typedef struct SaveIO SaveIO;
 /* writing (in the order they will be read) */
@@ -23,11 +25,6 @@ bool save_game(void);
 bool save_exists(void);
 bool load_game(void);
 void save_delete(void);
-/* the copy of the saves in a Python script (savecopy.c): written after each save, read back at start when the
- * files are gone */
-void save_copy(void);
-void save_copy_drop(void);
-void save_restore(void);
 
 /* the buildings' own state outside their permanents (bld*.c, upgrades.c): saved after everything */
 void bld_save(SaveIO *io);

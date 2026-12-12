@@ -12,12 +12,12 @@ Meta meta;
 #define META_FILE "fe2meta.dat"
 static bool meta_unlocked_all;   /* MetaGame.unlockedAll */
 
+static bool meta_ok(const void *d, uint32_t len) { return (void)d, len >= 1 + 16 + 1; }
 void meta_load(void) {
-  uint32_t len;
-  const uint8_t *d = plat_load(META_FILE, &len);
+  uint8_t d[32];
   memset(&meta, 0, sizeof meta);
   meta_unlocked_all = false;
-  if (!d || len < 1 + 16 + 1) return;
+  if (np_save_load(FE_SAVES, META_FILE, d, sizeof d, meta_ok) < 0) return;
   meta.won = d[0];
   memcpy(meta.best, d + 1, 16);
   meta_unlocked_all = d[17] != 0;
@@ -28,8 +28,7 @@ void meta_save(void) {
   d[0] = meta.won;
   memcpy(d + 1, meta.best, 16);
   d[17] = meta_unlocked_all;
-  plat_save(META_FILE, d, sizeof d);
-  save_copy();
+  np_save_write(FE_SAVES, META_FILE, d, sizeof d);
 }
 
 /* progress.StoryLoader.hasCompletedRequirements: each scenario needs the one before it won */

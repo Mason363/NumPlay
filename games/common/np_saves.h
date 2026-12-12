@@ -40,6 +40,19 @@ uint32_t np_save_room(const char *script, const char *name);
 bool np_save_drop_lines(const char *script, const char *prefix);
 /* Takes out the lines struck out by NumPlay Studio (its saves forgotten); false if it couldn't. */
 bool np_save_drop_struck(const char *script);
+/* A save too big for RAM, in place (not on the TI-84 Plus CE). Written: np_save_place gives the room for its len
+ * bytes in its line (NULL when there is none: then nothing changed), np_save_placed makes them its line, its own
+ * file gone. Read: np_save_open finds its line (false when there is none, or it is packed or damaged), np_save_next
+ * reads its next n bytes (how many there were). Nothing may change the storage in between. */
+typedef struct {
+  const uint8_t *p;
+  uint32_t left, bits;
+  int have;
+} np_save_reader;
+uint8_t *np_save_place(const char *script, const char *name, uint32_t len);
+bool np_save_placed(const char *script, const char *name, uint8_t *at, uint32_t len);
+bool np_save_open(const char *script, const char *name, np_save_reader *r, uint32_t *size);
+uint32_t np_save_next(np_save_reader *r, void *out, uint32_t n);
 #endif
 
 #if defined(NP_SAVES_IMPL) && !defined(NP_SAVES_IMPL_DONE) && defined(__ez80__)
@@ -191,12 +204,7 @@ static int nps_b64_value(uint8_t c) {
   return c >= 'A' && c <= 'Z' ? c - 'A' : c >= 'a' && c <= 'z' ? c - 'a' + 26 : c >= '0' && c <= '9' ? c - '0' + 52
        : c == '+' ? 62 : c == '/' ? 63 : -1;
 }
-/* base64 read a byte at a time */
-typedef struct {
-  const uint8_t *p;
-  uint32_t left, bits;
-  int have;
-} nps_reader;
+typedef np_save_reader nps_reader; /* (base64 read a byte at a time) */
 /* the size it stands for, or -1 if it isn't whole groups of four with '=' only at the end */
 static int32_t nps_b64_size(const uint8_t *s, uint32_t n) {
   if (!n || n % 4) return -1;
@@ -421,6 +429,34 @@ int32_t np_save_load(const char *script, const char *name, void *out, uint32_t c
 }
 int32_t np_save_read(const char *script, const char *name, void *out, uint32_t cap) {
   return np_save_load(script, name, out, cap, 0);
+}
+
+uint8_t *np_save_place(const char *script, const char *name, uint32_t len) {
+  uint32_t nl = nps_strlen(name), b = nps_b64_len(len);
+  if (!nl || nl > 31 || !len || len > 0xC000) return NULL;
+  uint8_t *o = nps_place(script, name, 2 + nl + 1 + b + 1);
+  if (!o) return NULL;
+  o[0] = '#', o[1] = '>';
+  nps_move(o + 2, (const uint8_t *)name, nl);
+  o[2 + nl] = ':', o[3 + nl + b] = '\n';
+  return o + 3 + nl + b - len; /* (at the end of its base64's room, which is written over it from the start) */
+}
+bool np_save_placed(const char *script, const char *name, uint8_t *at, uint32_t len) {
+  nps_b64_encode(at, len, at + len - nps_b64_len(len));
+  return nps_done(script) && nps_del(name);
+}
+bool np_save_open(const char *script, const char *name, np_save_reader *r, uint32_t *size) {
+  bool packed;
+  uint32_t room;
+  int32_t n = nps_find(script, name, r, &packed, &room);
+  if (n < 0 || packed) return false;
+  *size = (uint32_t)n;
+  return true;
+}
+uint32_t np_save_next(np_save_reader *r, void *out, uint32_t n) {
+  uint32_t i = 0;
+  for (int x; i < n && (x = nps_next(r)) >= 0; i++) ((uint8_t *)out)[i] = (uint8_t)x;
+  return i;
 }
 
 /* no live line left: no script (false if it couldn't go) */

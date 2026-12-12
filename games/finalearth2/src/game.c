@@ -69,7 +69,6 @@ void game_after_load(void) {
 }
 
 void game_init(void) {
-  save_restore();   /* (after the app was installed again) */
   bg_init(plat_millis() * 2654435761u + 1);
   rnd_seed(plat_millis() * 2246822519u + 7);
 #ifdef START_STORY

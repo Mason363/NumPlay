@@ -2,12 +2,15 @@
  *
  * The calculator keeps 42 KB of files for everything (Python scripts
  * included), so the save is packed: the city is written as a stream of bytes
- * cut into 4 KB chunks, each packed on its own (np_lz.h). It is written twice:
- * once only to measure it, then into the file's room in the storage itself
- * (the storage is RAM), so the stream never needs RAM of its own beyond a
- * chunk. Paths in progress are not kept: citizens ask for new ones.
+ * cut into 4 KB chunks, each packed on its own (np_lz.h). It is a line of
+ * finalearth2_saves.py (games/common/np_saves.h), written twice: once only to
+ * measure it, then into its room in the storage itself (the storage is RAM),
+ * and read from there a chunk at a time, so the stream never needs RAM of its
+ * own beyond a chunk. Paths in progress are not kept: citizens ask for new
+ * ones. With no room for the line, it is a file of its own (as an older
+ * version's), newer than its line.
  *
- * The file: "FE2S", version, the stream's length and checksum, then each
+ * The save: "FE2S", version, the stream's length and checksum, then each
  * chunk as its packed length (2 bytes) and its packed bytes. */
 #include <stddef.h>
 #include "bld.h"
@@ -33,9 +36,10 @@ struct SaveIO {
   uint32_t outlen;       /* packed bytes so far (after the header) */
   uint32_t chunklen;     /* bytes in the current chunk */
   uint32_t total, crc;   /* the stream's length and checksum */
-  /* reading */
+  /* reading: from a file of its own (in), or its line */
   const uint8_t *in;
   uint32_t inlen, inpos, chunkpos;
+  np_save_reader line;
   bool error;
 };
 
@@ -73,12 +77,23 @@ void save_f64(SaveIO *io, double v) { save_bytes(io, &v, 8); }
 
 /* the next byte of the stream, unpacking the next chunk when needed */
 static bool next_chunk(SaveIO *io) {
-  if (io->inpos + 2 > io->inlen) return false;
-  uint32_t n = io->in[io->inpos] | (uint32_t)io->in[io->inpos + 1] << 8;
-  io->inpos += 2;
-  if (io->inpos + n > io->inlen) return false;
-  int32_t got = np_lz_unpack(io->in + io->inpos, n, scratch->save.chunk, CHUNK);
-  io->inpos += n;
+  const uint8_t *p;
+  uint32_t n;
+  if (io->in) {
+    if (io->inpos + 2 > io->inlen) return false;
+    n = io->in[io->inpos] | (uint32_t)io->in[io->inpos + 1] << 8;
+    io->inpos += 2;
+    if (io->inpos + n > io->inlen) return false;
+    p = io->in + io->inpos;
+    io->inpos += n;
+  } else {   /* (its line: the chunk read into the packer's table, not used then) */
+    uint8_t len[2], *buf = (uint8_t *)scratch->save.table;
+    if (np_save_next(&io->line, len, 2) != 2) return false;
+    n = len[0] | (uint32_t)len[1] << 8;
+    if (n > sizeof scratch->save.table || np_save_next(&io->line, buf, n) != n) return false;
+    p = buf;
+  }
+  int32_t got = np_lz_unpack(p, n, scratch->save.chunk, CHUNK);
   if (got <= 0) return false;
   io->chunklen = (uint32_t)got;
   io->chunkpos = 0;
@@ -339,52 +354,71 @@ static bool read_city(SaveIO *io) {
   return load_u32(io) == 0x454E44u && !io->error;
 }
 
-/* ---------------------------------------------------------------- the file */
+/* ---------------------------------------------------------------- the save */
 bool save_game(void) {
   SaveIO io = {0};
   write_city(&io);
   flush_chunk(&io);
   uint32_t size = 16 + io.outlen;
-  uint8_t *dst = plat_reserve(SAVE_NAME, size);
-  if (!dst) {   /* the copy gives way to the save */
-    save_copy_drop();
-    dst = plat_reserve(SAVE_NAME, size);
-    if (!dst) return false;
-  }
+  /* its line; with no room, a file of its own */
+  uint8_t *dst = np_save_place(FE_SAVES, SAVE_NAME, size);
+  bool line = dst != NULL;
+  if (!line && !(dst = plat_reserve(SAVE_NAME, size))) return false;
   uint32_t total = io.total, crc = io.crc;
   memset(&io, 0, sizeof io);
   io.out = dst;
   write_city(&io);
   flush_chunk(&io);
-  if (io.total != total || io.crc != crc || 16 + io.outlen != size) return false;
   uint32_t head[4] = {SAVE_MAGIC, SAVE_VERSION, total, crc};
+  if (io.total != total || io.crc != crc || 16 + io.outlen != size) head[0] = 0;   /* (never: then no save) */
   memcpy(dst, head, 16);
+  if (line) return np_save_placed(FE_SAVES, SAVE_NAME, dst, size) && head[0];
   plat_reserved(SAVE_NAME, size);
-  save_copy();
-  return true;
+  np_save_drop_lines(FE_SAVES, SAVE_NAME);   /* (its line older now: its room free) */
+  return head[0] != 0;
+}
+
+static bool head_ok(const uint32_t head[4]) {
+  return head[0] == SAVE_MAGIC && (head[1] == 1 || head[1] == SAVE_VERSION);
+}
+/* the save's line, opened after its head; false if there is none */
+static bool open_line(SaveIO *io, uint32_t head[4]) {
+  uint32_t size;
+  memset(io, 0, sizeof *io);
+  return np_save_open(FE_SAVES, SAVE_NAME, &io->line, &size) && size >= 16 && np_save_next(&io->line, head, 16) == 16;
 }
 
 bool save_exists(void) {
-  uint32_t len;
+  uint32_t len, head[4];
   const uint8_t *d = plat_load(SAVE_NAME, &len);
-  uint32_t head[4];
-  if (!d || len < 16) return false;
-  memcpy(head, d, 16);
-  return head[0] == SAVE_MAGIC && (head[1] == 1 || head[1] == SAVE_VERSION);
+  if (d && len >= 16 && (memcpy(head, d, 16), head_ok(head))) return true;
+  SaveIO io;
+  return open_line(&io, head) && head_ok(head);
+}
+
+static bool read_save(SaveIO *io, const uint32_t head[4]) {
+  if (!head_ok(head)) return false;
+  load_version = (int)head[1];
+  return read_city(io) && io->total == head[2] && io->crc == head[3];
 }
 
 bool load_game(void) {
-  uint32_t len;
+  uint32_t len, head[4];
   const uint8_t *d = plat_load(SAVE_NAME, &len);
-  uint32_t head[4];
-  if (!d || len < 16) return false;
-  memcpy(head, d, 16);
-  if (head[0] != SAVE_MAGIC || (head[1] != 1 && head[1] != SAVE_VERSION)) return false;
-  load_version = (int)head[1];
   SaveIO io = {0};
-  io.in = d + 16;
-  io.inlen = len - 16;
-  bool ok = read_city(&io) && io.total == head[2] && io.crc == head[3];
+  bool ok = false;
+  if (d && len >= 16) {   /* a file of its own (an older version's), newer than its line: then taken into it */
+    memcpy(head, d, 16);
+    io.in = d + 16, io.inlen = len - 16;
+    if ((ok = read_save(&io, head))) {
+      uint8_t *dst = np_save_place(FE_SAVES, SAVE_NAME, len);
+      if (dst && (d = plat_load(SAVE_NAME, &len)) != NULL) {   /* (read again: making room may have moved it) */
+        memcpy(dst, d, len);
+        np_save_placed(FE_SAVES, SAVE_NAME, dst, len);
+      }
+    }
+  }
+  if (!ok) ok = open_line(&io, head) && read_save(&io, head);
   if (!ok) {
     saved_view.valid = false;
     game_reset();
@@ -395,7 +429,4 @@ bool load_game(void) {
   return true;
 }
 
-void save_delete(void) {
-  plat_remove(SAVE_NAME);
-  save_copy();
-}
+void save_delete(void) { np_save_remove(FE_SAVES, SAVE_NAME); }
