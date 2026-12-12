@@ -1,6 +1,7 @@
 /* The battle (sim.h): towers, elixir, the cards, and every unit's step, at the game's numbers (tables.c). */
 #include <string.h>
 #include "sim.h"
+#include "../../common/np_text.h"
 
 /* DAMAGE/HITPOINT_INCREASE_PERCENT_PER_SPELL_LEVEL = 10: each level the last * 110 / 100, rounded down */
 const int32_t LEVEL_MULT[16] = {100, 110, 121, 133, 146, 160, 176, 193, 212, 233, 256, 281, 309, 339, 372, 409};
@@ -341,10 +342,10 @@ bool battle_can_place(const Battle *b, int team, int card, int32_t x, int32_t y)
 
 const char *battle_check(const Battle *b, int team, int slot, int32_t x, int32_t y) {
   const Side *s = &b->side[team];
-  if (b->over) return "The battle is over";
-  if (slot < 0 || slot > 3 || s->hand[slot] == NONE) return "The next card is coming";
-  if (s->elixir < CARDS[s->hand[slot]].cost) return "Not enough elixir";
-  if (!battle_can_place(b, team, s->hand[slot], x, y)) return "Not here: on your side only";
+  if (b->over) return T("The battle is over");
+  if (slot < 0 || slot > 3 || s->hand[slot] == NONE) return T("The next card is coming");
+  if (s->elixir < CARDS[s->hand[slot]].cost) return T("Not enough elixir");
+  if (!battle_can_place(b, team, s->hand[slot], x, y)) return T("Not here: on your side only");
   return NULL;
 }
 

@@ -675,7 +675,8 @@ def write(apk, chars, blds, projs, aeos, buffs, G, texts, cards, unit_names, pro
 
 def tables(chars, blds, projs, aeos, buffs, G, texts, cards, unit_names, proj_names, area_names, unit_set, proj_img,
            card_icon):
-    L = ['/* made by tools/pack.py from Clash Royale\'s assets/csv_logic: see tables.h */', '#include "tables.h"', '']
+    L = ['/* made by tools/pack.py from Clash Royale\'s assets/csv_logic: see tables.h */', '#include "tables.h"',
+         '#include "../../common/np_text.h"', '']
     uidx = {n: i for i, n in enumerate(unit_names)}
     pidx = {n: i for i, n in enumerate(proj_names)}
     aidx = {n: i for i, n in enumerate(area_names)}
@@ -804,7 +805,7 @@ def tables(chars, blds, projs, aeos, buffs, G, texts, cards, unit_names, proj_na
             radius = num(projs[c.get('CustomFirstProjectile') or c['Projectile']], 'Radius')
         if not radius and c.get('AreaEffectObject'):
             radius = num(aeos[c['AreaEffectObject']], 'Radius')
-        L.append('  {"%s", "%s", %d, %d, %d, %d, %d, %d, %d, %d, %d, %d}, /* %s */' % (
+        L.append('  {T("%s"), "%s", %d, %d, %d, %d, %d, %d, %d, %d, %d, %d}, /* %s */' % (
             title, info, rar[c['Rarity']], num(c, 'ManaCost'), kind, num(c, 'SummonNumber', 1) or 1,
             uidx.get(c.get('SummonCharacter'), 255), pidx.get(c.get('CustomFirstProjectile') or c.get('Projectile'), 255),
             aidx.get(c.get('AreaEffectObject'), 255), radius, num(c, 'MultipleProjectiles'), card_icon[n], n))

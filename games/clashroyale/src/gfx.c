@@ -1,5 +1,7 @@
 /* Drawing (gfx.h): a band of 16 rows at a time, then pushed to the screen. */
 #include "gfx.h"
+#include <string.h>
+#include "../../common/np_text.h"
 #include "res.h"
 
 uint16_t *gfx_band;
@@ -140,6 +142,68 @@ static void alpha_rows(const uint8_t *rows, int w, int h, int x, int y, uint16_t
   }
 }
 
+#if NP_TEXT_EXTRA
+/* In another language: a letter at a time (UTF-8), French ones from src/fontx.h (tools/fontx.py), Chinese ones from
+ * the 12-pixel font (twice its size in FONT_BIG), centred on the line, bold in the titles' fonts. */
+#include "fontx.h"
+typedef struct {
+  int adv, w, h, x, y;
+  const uint8_t *rows;
+} Letter;
+/* s's next letter (false for a Chinese one: *cp its code) */
+static bool letter(int font, const uint8_t *f, const char **s, uint32_t *cp, Letter *l) {
+  uint32_t ch = np_utf8(s);
+  if (ch == 0xA0) ch = ' ';   /* (no-break space) */
+  *cp = ch;
+  if (ch < 32 || ch > 126) {
+    for (int k = 0; k < FX_N; k++)
+      if (fx_codes[k] == ch) {
+        const FxGlyph *x = &fx_glyphs[font][k];
+        *l = (Letter){x->adv, x->w, x->h, x->x, x->y, fx_bits + x->off};
+        return true;
+      }
+    if (np_xglyph(ch)) return false;
+    ch = '?';
+  }
+  const uint8_t *g = f + 4 + 12 * (ch - 32);
+  *l = (Letter){g[0], g[1], g[2], (int8_t)g[3], (int8_t)g[4], f + rd32(g + 8)};
+  return true;
+}
+static int xscale(int font) { return font == FONT_BIG ? 2 : 1; }
+static void xpen(int x, int y, void *ctx) {
+  if ((unsigned)x < SCREEN_W && y >= gfx_y0 && y < gfx_y0 + BAND_H) gfx_band[(y - gfx_y0) * SCREEN_W + x] = *(uint16_t *)ctx;
+}
+
+int gfx_text(int font, int x, int y, const char *s, uint16_t c) {
+  const uint8_t *f = font_at(font);
+  int x0 = x, k = xscale(font), top = y + (f[0] - 12 * k) / 2;
+  bool here = gfx_rows(y, f[0] + 2), xhere = gfx_rows(top, 12 * k), bold = font == FONT_MID || font == FONT_NUM;
+  while (*s) {
+    uint32_t cp;
+    Letter l;
+    if (letter(font, f, &s, &cp, &l)) {
+      if (here && l.w) alpha_rows(l.rows, l.w, l.h, x + l.x, y + l.y, c);
+      x += l.adv;
+    } else {
+      if (xhere && bold) np_xdraw(cp, x + 1, top, k, xpen, &c);
+      if (xhere) np_xdraw(cp, x, top, k, xpen, &c);
+      x += np_xadvance(cp, k);
+    }
+  }
+  return x - x0;
+}
+
+int gfx_text_w(int font, const char *s) {
+  const uint8_t *f = font_at(font);
+  int w = 0, k = xscale(font);
+  while (*s) {
+    uint32_t cp;
+    Letter l;
+    w += letter(font, f, &s, &cp, &l) ? l.adv : np_xadvance(cp, k);
+  }
+  return w;
+}
+#else
 int gfx_text(int font, int x, int y, const char *s, uint16_t c) {
   const uint8_t *f = font_at(font);
   int x0 = x;
@@ -165,6 +229,7 @@ int gfx_text_w(int font, const char *s) {
   return w;
 }
 
+#endif
 void gfx_text_c(int font, int cx, int y, const char *s, uint16_t c) { gfx_text(font, cx - gfx_text_w(font, s) / 2, y, s, c); }
 void gfx_text_r(int font, int rx, int y, const char *s, uint16_t c) { gfx_text(font, rx - gfx_text_w(font, s), y, s, c); }
 
@@ -177,6 +242,52 @@ void gfx_text_o(int font, int x, int y, const char *s, uint16_t c) {
 }
 void gfx_text_oc(int font, int cx, int y, const char *s, uint16_t c) { gfx_text_o(font, cx - gfx_text_w(font, s) / 2, y, s, c); }
 
+#if NP_TEXT_EXTRA
+static bool mark_in(const char *p, const char *marks) {
+  uint32_t c = np_utf8(&p);
+  for (const char *m = marks; *m;)
+    if (np_utf8(&m) == c) return true;
+  return false;
+}
+/* lines end at spaces, or between Chinese letters (not before closing marks, not after opening ones); Chinese lines
+ * a little further apart */
+int gfx_wrap(int font, int x, int y, int w, const char *s, uint16_t c) {
+  int lh = gfx_line_h(font), y0 = y;
+  for (const char *p = s; *p; p++)
+    if ((uint8_t)*p >= 0xE3) lh = gfx_line_h(font) + 2;
+  char line[192];
+  while (*s) {
+    int len = 0, fit = 0, prev = 0;
+    while (s[len] && s[len] != '\n') {
+      bool brk = s[len] == ' ' ||
+                 ((uint8_t)s[len] >= 0xE0 && !mark_in(s + len, "、。，！？；：）》」』…”’") && !mark_in(s + prev, "（《「『“‘"));
+      if (len && brk) {
+        memcpy(line, s, (size_t)len);
+        line[len] = 0;
+        if (gfx_text_w(font, line) > w && fit) break;
+        fit = len;
+      }
+      const char *p = s + len;
+      np_utf8(&p);
+      if (p - s >= (int)sizeof line) break;
+      prev = len, len = (int)(p - s);
+    }
+    if (!s[len] || s[len] == '\n') {   /* (the rest, if it fits) */
+      memcpy(line, s, (size_t)len);
+      line[len] = 0;
+      if (!fit || gfx_text_w(font, line) <= w) fit = len;
+    }
+    if (!fit) fit = len;
+    memcpy(line, s, (size_t)fit);
+    line[fit] = 0;
+    gfx_text(font, x, y, line, c);
+    y += lh;
+    s += fit;
+    while (*s == ' ' || *s == '\n') s++;
+  }
+  return y - y0;
+}
+#else
 int gfx_wrap(int font, int x, int y, int w, const char *s, uint16_t c) {
   int lh = gfx_line_h(font), y0 = y;
   char line[96];
@@ -202,6 +313,7 @@ int gfx_wrap(int font, int x, int y, int w, const char *s, uint16_t c) {
   }
   return y - y0;
 }
+#endif
 
 /* ------------------------------------------------------------------ pictures */
 static const uint8_t *img_at(int id) {

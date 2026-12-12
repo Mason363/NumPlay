@@ -1,5 +1,6 @@
 /* made by tools/pack.py from Clash Royale's assets/csv_logic: see tables.h */
 #include "tables.h"
+#include "../../common/np_text.h"
 
 const SetDef SETS[NSETS] = {
   {{0, 6, 5, 255, 26}, {30, 6, 5, 4, 35}, {60, 1, 5, 255, 1}}, /* Knight */
@@ -150,47 +151,47 @@ const AreaDef AREAS[NAREAS] = {
 };
 
 const CardDef CARDS[NCARDS] = {
-  {"Knight", "A tough melee fighter. The Barbarian´s handsome, cultured cousin. Rumor has it that he was knighted based on the sheer awesomeness of his mustache alone.", 0, 3, 0, 1, 2, 255, 255, 0, 0, 1501}, /* Knight */
-  {"Archers", "A pair of unarmored ranged attackers. They´ll help you with ground and air unit attacks, but you´re on your own with coloring your hair.", 0, 3, 0, 2, 3, 255, 255, 0, 0, 1503}, /* Archer */
-  {"Goblins", "Three fast, unarmored melee attackers. Small, fast, green and mean!", 0, 2, 0, 3, 4, 255, 255, 0, 0, 1505}, /* Goblins */
-  {"Giant", "Slow but durable, only attacks buildings. A real one-man wrecking crew!", 1, 5, 0, 1, 5, 255, 255, 0, 0, 1507}, /* Giant */
-  {"P.E.K.K.A.", "A heavily armored, slow melee fighter. Swings from the hip but packs a huge punch.", 2, 7, 0, 1, 6, 255, 255, 0, 0, 1509}, /* Pekka */
-  {"Minions", "Three fast, unarmored flying attackers. Roses are red, minions are blue, they can fly, and will crush you!", 0, 3, 0, 3, 7, 255, 255, 0, 0, 1511}, /* Minions */
-  {"Balloon", "As pretty as they are, you won´t want a parade of THESE balloons showing up on the horizon. Drops powerful bombs and when shot down, crashes dealing area damage.", 2, 5, 0, 1, 8, 255, 255, 0, 0, 1513}, /* Balloon */
-  {"Witch", "Summons skeletons, shoots destructo beams, has glowing pink eyes that unfortunately don´t shoot lasers.", 2, 5, 0, 1, 9, 255, 255, 0, 0, 1515}, /* Witch */
-  {"Barbarians", "A horde of melee attackers with mean mustaches and even meaner tempers.", 0, 5, 0, 4, 10, 255, 255, 0, 0, 1517}, /* Barbarians */
-  {"Golem", "Slow but durable, only attacks buildings. When destroyed, explosively splits into two Golemites and deals area damage!", 2, 8, 0, 1, 11, 255, 255, 0, 0, 1519}, /* Golem */
-  {"Skeletons", "Four fast, very weak melee fighters. Swarm your enemies with this pile of bones!", 0, 1, 0, 4, 12, 255, 255, 0, 0, 1521}, /* Skeletons */
-  {"Valkyrie", "Tough melee fighter, deals area damage around her. Swarm or horde, no problem! She can take them all out with a few spins.", 1, 4, 0, 1, 13, 255, 255, 0, 0, 1523}, /* Valkyrie */
-  {"Skeleton Army", "Summons an army of skeletons. Meet Larry and his friends Harry, Gerry, Terry, Mary, etc.", 2, 4, 0, 20, 12, 255, 255, 0, 0, 1525}, /* SkeletonArmy */
-  {"Bomber", "Small, lightly protected skeleton that throws bombs. Deals area damage that can wipe out a swarm of enemies.", 0, 3, 0, 1, 14, 255, 255, 0, 0, 1527}, /* Bomber */
-  {"Musketeer", "Don´t be fooled by her delicately coiffed hair, the Musketeer is a mean shot with her trusty boomstick.", 1, 4, 0, 1, 15, 255, 255, 0, 0, 1529}, /* Musketeer */
-  {"Baby Dragon", "Flying troop that deals area damage. Baby dragons hatch cute, hungry and ready for a barbeque.", 2, 4, 0, 1, 16, 255, 255, 0, 0, 1531}, /* BabyDragon */
-  {"Prince", "Don´t let the little pony fool you. Once the Prince gets a running start, you WILL be trampled. Does 2x damage once he gets charging.", 2, 5, 0, 1, 17, 255, 255, 0, 0, 1533}, /* Prince */
-  {"Wizard", "The most awesome man to ever set foot in the arena, the Wizard will blow you away with his handsomeness... and/or fireballs.", 1, 5, 0, 1, 18, 255, 255, 0, 0, 1535}, /* Wizard */
-  {"Mini P.E.K.K.A.", "The arena is a certified butterfly-free zone. No distractions for P.E.K.K.A, only destruction.", 1, 4, 0, 1, 19, 255, 255, 0, 0, 1537}, /* MiniPekka */
-  {"Spear Goblins", "Three unarmored ranged attackers. Who the heck taught these guys to throw spears!?! Who thought that was a good idea?!", 0, 2, 0, 3, 20, 255, 255, 0, 0, 1539}, /* SpearGoblins */
-  {"Giant Skeleton", "The bigger the skeleton, the bigger the bomb. Carries a bomb that blows up when the Giant Skeleton dies.", 2, 6, 0, 1, 21, 255, 255, 0, 0, 1541}, /* GiantSkeleton */
-  {"Hog Rider", "Fast melee troop that targets buildings and can jump over the river. He followed the echoing call of 'Hog Riderrrrr' all the way through the arena doors.", 1, 4, 0, 1, 22, 255, 255, 0, 0, 1543}, /* HogRider */
-  {"Minion Horde", "Six fast, unarmored flying attackers. Three's a crowd, six is a horde!", 0, 5, 0, 6, 7, 255, 255, 0, 0, 1545}, /* MinionHorde */
-  {"Cannon", "Defensive building. Shoots cannonballs with deadly effect, but cannot target flying troops.", 0, 3, 1, 1, 23, 255, 255, 0, 0, 1547}, /* Cannon */
-  {"Goblin Hut", "Building that spawns Spear Goblins. But don´t look inside. You don´t want to see how they are made.", 1, 5, 1, 1, 24, 255, 255, 0, 0, 1549}, /* GoblinHut */
-  {"Mortar", "Defensive building with a long range. Shoots exploding shells that deal area damage. Cannot shoot at targets that get very close!", 0, 4, 1, 1, 25, 255, 255, 0, 0, 1551}, /* Mortar */
-  {"Inferno Tower", "Defensive building, roasts targets for damage that increases over time. Burns through even the biggest and toughest enemies!", 1, 5, 1, 1, 26, 255, 255, 0, 0, 1553}, /* InfernoTower */
-  {"Bomb Tower", "Defensive building that houses a Bomber. Deals area damage to anything dumb enough to stand near it.", 1, 5, 1, 1, 27, 255, 255, 0, 0, 1555}, /* BombTower */
-  {"Barbarian Hut", "Troop building that periodically deploys Barbarians to fight the enemy. Time to make the Barbarians.", 1, 7, 1, 1, 28, 255, 255, 0, 0, 1557}, /* BarbarianHut */
-  {"Tesla", "Defensive building. Whenever it's not zapping the enemy, the power of Electrickery is best kept grounded.", 0, 4, 1, 1, 29, 255, 255, 0, 0, 1559}, /* Tesla */
-  {"Elixir Collector", "You gotta spend Elixir to make Elixir.", 1, 5, 1, 1, 30, 255, 255, 0, 0, 1561}, /* Elixir Collector */
-  {"X-Bow", "Nice tower you got there. Would be a shame if this X-Bow whittled it down from this side of the arena...", 2, 6, 1, 1, 31, 255, 255, 0, 0, 1563}, /* Xbow */
-  {"Tombstone", "Troop building that periodically deploys Skeletons to fight the enemy. When destroyed, spawns 4 Skeletons. Creepy!", 1, 3, 1, 1, 32, 255, 255, 0, 0, 1565}, /* Tombstone */
-  {"Fireball", "Annnnnd... Fireball. Incinerates a small area, dealing high damage. Reduced damage to Crown Towers.", 1, 4, 2, 1, 255, 14, 255, 2500, 0, 1567}, /* Fireball */
-  {"Arrows", "Arrows pepper a large area, damaging everyone hit. Reduced damage to Crown Towers.", 0, 3, 2, 1, 255, 15, 255, 4000, 15, 1569}, /* Arrows */
-  {"Rage", "Increases troop movement and attack speed by 35%. Troop buildings and summoners deploy troops faster. Chaaaarge!", 2, 3, 2, 1, 255, 255, 0, 5000, 0, 1571}, /* Rage */
-  {"Rocket", "Deals high damage to a small area. Looks really awesome doing it. Reduced damage to Crown Towers.", 1, 6, 2, 1, 255, 16, 255, 2000, 0, 1573}, /* Rocket */
-  {"Goblin Barrel", "Spawns three Goblins anywhere on the Arena. It's going to be a thrilling ride, boys!", 2, 4, 2, 1, 255, 17, 255, 1500, 0, 1575}, /* GoblinBarrel */
-  {"Freeze", "Freezes troops and buildings, making them unable to move or attack. Everybody chill.", 2, 4, 2, 1, 255, 255, 1, 3000, 0, 1577}, /* Freeze */
-  {"Lightning", "Bolts of lightning hit up to 3 enemy troops or buildings with the most hitpoints in the target area. Reduced damage to Crown Towers.", 2, 6, 2, 1, 255, 255, 2, 3500, 0, 1579}, /* Lightning */
-  {"Zap", "Lightning zaps enemies, dealing damage inside a small radius. Reduced damage to Crown Towers.", 0, 2, 2, 1, 255, 255, 3, 2500, 0, 1581}, /* Zap */
+  {T("Knight"), "A tough melee fighter. The Barbarian´s handsome, cultured cousin. Rumor has it that he was knighted based on the sheer awesomeness of his mustache alone.", 0, 3, 0, 1, 2, 255, 255, 0, 0, 1501}, /* Knight */
+  {T("Archers"), "A pair of unarmored ranged attackers. They´ll help you with ground and air unit attacks, but you´re on your own with coloring your hair.", 0, 3, 0, 2, 3, 255, 255, 0, 0, 1503}, /* Archer */
+  {T("Goblins"), "Three fast, unarmored melee attackers. Small, fast, green and mean!", 0, 2, 0, 3, 4, 255, 255, 0, 0, 1505}, /* Goblins */
+  {T("Giant"), "Slow but durable, only attacks buildings. A real one-man wrecking crew!", 1, 5, 0, 1, 5, 255, 255, 0, 0, 1507}, /* Giant */
+  {T("P.E.K.K.A."), "A heavily armored, slow melee fighter. Swings from the hip but packs a huge punch.", 2, 7, 0, 1, 6, 255, 255, 0, 0, 1509}, /* Pekka */
+  {T("Minions"), "Three fast, unarmored flying attackers. Roses are red, minions are blue, they can fly, and will crush you!", 0, 3, 0, 3, 7, 255, 255, 0, 0, 1511}, /* Minions */
+  {T("Balloon"), "As pretty as they are, you won´t want a parade of THESE balloons showing up on the horizon. Drops powerful bombs and when shot down, crashes dealing area damage.", 2, 5, 0, 1, 8, 255, 255, 0, 0, 1513}, /* Balloon */
+  {T("Witch"), "Summons skeletons, shoots destructo beams, has glowing pink eyes that unfortunately don´t shoot lasers.", 2, 5, 0, 1, 9, 255, 255, 0, 0, 1515}, /* Witch */
+  {T("Barbarians"), "A horde of melee attackers with mean mustaches and even meaner tempers.", 0, 5, 0, 4, 10, 255, 255, 0, 0, 1517}, /* Barbarians */
+  {T("Golem"), "Slow but durable, only attacks buildings. When destroyed, explosively splits into two Golemites and deals area damage!", 2, 8, 0, 1, 11, 255, 255, 0, 0, 1519}, /* Golem */
+  {T("Skeletons"), "Four fast, very weak melee fighters. Swarm your enemies with this pile of bones!", 0, 1, 0, 4, 12, 255, 255, 0, 0, 1521}, /* Skeletons */
+  {T("Valkyrie"), "Tough melee fighter, deals area damage around her. Swarm or horde, no problem! She can take them all out with a few spins.", 1, 4, 0, 1, 13, 255, 255, 0, 0, 1523}, /* Valkyrie */
+  {T("Skeleton Army"), "Summons an army of skeletons. Meet Larry and his friends Harry, Gerry, Terry, Mary, etc.", 2, 4, 0, 20, 12, 255, 255, 0, 0, 1525}, /* SkeletonArmy */
+  {T("Bomber"), "Small, lightly protected skeleton that throws bombs. Deals area damage that can wipe out a swarm of enemies.", 0, 3, 0, 1, 14, 255, 255, 0, 0, 1527}, /* Bomber */
+  {T("Musketeer"), "Don´t be fooled by her delicately coiffed hair, the Musketeer is a mean shot with her trusty boomstick.", 1, 4, 0, 1, 15, 255, 255, 0, 0, 1529}, /* Musketeer */
+  {T("Baby Dragon"), "Flying troop that deals area damage. Baby dragons hatch cute, hungry and ready for a barbeque.", 2, 4, 0, 1, 16, 255, 255, 0, 0, 1531}, /* BabyDragon */
+  {T("Prince"), "Don´t let the little pony fool you. Once the Prince gets a running start, you WILL be trampled. Does 2x damage once he gets charging.", 2, 5, 0, 1, 17, 255, 255, 0, 0, 1533}, /* Prince */
+  {T("Wizard"), "The most awesome man to ever set foot in the arena, the Wizard will blow you away with his handsomeness... and/or fireballs.", 1, 5, 0, 1, 18, 255, 255, 0, 0, 1535}, /* Wizard */
+  {T("Mini P.E.K.K.A."), "The arena is a certified butterfly-free zone. No distractions for P.E.K.K.A, only destruction.", 1, 4, 0, 1, 19, 255, 255, 0, 0, 1537}, /* MiniPekka */
+  {T("Spear Goblins"), "Three unarmored ranged attackers. Who the heck taught these guys to throw spears!?! Who thought that was a good idea?!", 0, 2, 0, 3, 20, 255, 255, 0, 0, 1539}, /* SpearGoblins */
+  {T("Giant Skeleton"), "The bigger the skeleton, the bigger the bomb. Carries a bomb that blows up when the Giant Skeleton dies.", 2, 6, 0, 1, 21, 255, 255, 0, 0, 1541}, /* GiantSkeleton */
+  {T("Hog Rider"), "Fast melee troop that targets buildings and can jump over the river. He followed the echoing call of 'Hog Riderrrrr' all the way through the arena doors.", 1, 4, 0, 1, 22, 255, 255, 0, 0, 1543}, /* HogRider */
+  {T("Minion Horde"), "Six fast, unarmored flying attackers. Three's a crowd, six is a horde!", 0, 5, 0, 6, 7, 255, 255, 0, 0, 1545}, /* MinionHorde */
+  {T("Cannon"), "Defensive building. Shoots cannonballs with deadly effect, but cannot target flying troops.", 0, 3, 1, 1, 23, 255, 255, 0, 0, 1547}, /* Cannon */
+  {T("Goblin Hut"), "Building that spawns Spear Goblins. But don´t look inside. You don´t want to see how they are made.", 1, 5, 1, 1, 24, 255, 255, 0, 0, 1549}, /* GoblinHut */
+  {T("Mortar"), "Defensive building with a long range. Shoots exploding shells that deal area damage. Cannot shoot at targets that get very close!", 0, 4, 1, 1, 25, 255, 255, 0, 0, 1551}, /* Mortar */
+  {T("Inferno Tower"), "Defensive building, roasts targets for damage that increases over time. Burns through even the biggest and toughest enemies!", 1, 5, 1, 1, 26, 255, 255, 0, 0, 1553}, /* InfernoTower */
+  {T("Bomb Tower"), "Defensive building that houses a Bomber. Deals area damage to anything dumb enough to stand near it.", 1, 5, 1, 1, 27, 255, 255, 0, 0, 1555}, /* BombTower */
+  {T("Barbarian Hut"), "Troop building that periodically deploys Barbarians to fight the enemy. Time to make the Barbarians.", 1, 7, 1, 1, 28, 255, 255, 0, 0, 1557}, /* BarbarianHut */
+  {T("Tesla"), "Defensive building. Whenever it's not zapping the enemy, the power of Electrickery is best kept grounded.", 0, 4, 1, 1, 29, 255, 255, 0, 0, 1559}, /* Tesla */
+  {T("Elixir Collector"), "You gotta spend Elixir to make Elixir.", 1, 5, 1, 1, 30, 255, 255, 0, 0, 1561}, /* Elixir Collector */
+  {T("X-Bow"), "Nice tower you got there. Would be a shame if this X-Bow whittled it down from this side of the arena...", 2, 6, 1, 1, 31, 255, 255, 0, 0, 1563}, /* Xbow */
+  {T("Tombstone"), "Troop building that periodically deploys Skeletons to fight the enemy. When destroyed, spawns 4 Skeletons. Creepy!", 1, 3, 1, 1, 32, 255, 255, 0, 0, 1565}, /* Tombstone */
+  {T("Fireball"), "Annnnnd... Fireball. Incinerates a small area, dealing high damage. Reduced damage to Crown Towers.", 1, 4, 2, 1, 255, 14, 255, 2500, 0, 1567}, /* Fireball */
+  {T("Arrows"), "Arrows pepper a large area, damaging everyone hit. Reduced damage to Crown Towers.", 0, 3, 2, 1, 255, 15, 255, 4000, 15, 1569}, /* Arrows */
+  {T("Rage"), "Increases troop movement and attack speed by 35%. Troop buildings and summoners deploy troops faster. Chaaaarge!", 2, 3, 2, 1, 255, 255, 0, 5000, 0, 1571}, /* Rage */
+  {T("Rocket"), "Deals high damage to a small area. Looks really awesome doing it. Reduced damage to Crown Towers.", 1, 6, 2, 1, 255, 16, 255, 2000, 0, 1573}, /* Rocket */
+  {T("Goblin Barrel"), "Spawns three Goblins anywhere on the Arena. It's going to be a thrilling ride, boys!", 2, 4, 2, 1, 255, 17, 255, 1500, 0, 1575}, /* GoblinBarrel */
+  {T("Freeze"), "Freezes troops and buildings, making them unable to move or attack. Everybody chill.", 2, 4, 2, 1, 255, 255, 1, 3000, 0, 1577}, /* Freeze */
+  {T("Lightning"), "Bolts of lightning hit up to 3 enemy troops or buildings with the most hitpoints in the target area. Reduced damage to Crown Towers.", 2, 6, 2, 1, 255, 255, 2, 3500, 0, 1579}, /* Lightning */
+  {T("Zap"), "Lightning zaps enemies, dealing damage inside a small radius. Reduced damage to Crown Towers.", 0, 2, 2, 1, 255, 255, 3, 2500, 0, 1581}, /* Zap */
 };
 
 const uint8_t BOT_DECKS[NBOTDECKS][8] = {

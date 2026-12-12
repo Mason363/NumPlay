@@ -5,6 +5,7 @@
 #include "game.h"
 #include "gfx.h"
 #include "res.h"
+#include "../../common/np_text.h"
 
 #define FIELD_H 180
 #define HUD_Y 180
@@ -331,9 +332,9 @@ void view_battle(void) {
   int32_t s = (bt.time_ms + 999) / 1000;
   snprintf(t, sizeof t, "%ld:%02ld", (long)(s / 60), (long)(s % 60));
   gfx_blend(250, 0, 70, 30, BLACK, 14);
-  gfx_text_c(FONT_SMALL, 285, 1, bt.overtime ? "Overtime" : "Time left", bt.overtime ? RGB(0xFF8060) : RGB(0xE0E0E0));
+  gfx_text_c(FONT_SMALL, 285, 1, bt.overtime ? T("Overtime") : T("Time left"), bt.overtime ? RGB(0xFF8060) : RGB(0xE0E0E0));
   gfx_text_oc(FONT_MID, 285, 14, t, bt.overtime || bt.time_ms <= 60000 ? RGB(0xFFB040) : WHITE);
-  if (battle_double(&bt)) gfx_text_oc(FONT_NUM, 285, 33, "Elixir x2", PINK);
+  if (battle_double(&bt)) gfx_text_oc(FONT_NUM, 285, 33, T("Elixir x2"), PINK);
   if (g.msg && g.msg_t > 0) {
     int w = gfx_text_w(FONT_MID, g.msg) + 16;
     gfx_blend(160 - w / 2, 76, w, 24, BLACK, 18);
@@ -363,7 +364,7 @@ void view_hud(void) {
   gfx_fill(0, HUD_Y, SCREEN_W, SCREEN_H - HUD_Y, RGB(0xC48B52));
   gfx_fill(0, HUD_Y, SCREEN_W, 2, RGB(0x6E4423));
   /* next */
-  gfx_text_c(FONT_SMALL, 20, HUD_Y + 4, "Next", RGB(0x3A2210));
+  gfx_text_c(FONT_SMALL, 20, HUD_Y + 4, T("Next"), RGB(0x3A2210));
   if (s->nqueue) {
     const CardDef *c = &CARDS[s->queue[0]];
     gfx_img(c->icon + 1, 20, HUD_Y + 34, 0, false);
@@ -400,8 +401,8 @@ void view_hud(void) {
   snprintf(t, sizeof t, "%d", bt.side[1].crowns);
   gfx_text_o(FONT_MID, 271, HUD_Y + 4, t, RED);
   uint16_t k = RGB(0x3A2210);
-  static const char *const hand[3] = {"1-4: a card", "OK: place it", "Back: pause"};
-  static const char *const field[3] = {"arrows: move", "OK: drop it", "Back: cancel"};
+  static const char *const hand[3] = {T("1-4: a card"), T("OK: place it"), T("Back: pause")};
+  static const char *const field[3] = {T("arrows: move"), T("OK: drop it"), T("Back: cancel")};
   for (int i = 0; i < 3; i++) gfx_text(FONT_SMALL, 224, HUD_Y + 21 + 13 * i, (g.field ? field : hand)[i], k);
 }
 

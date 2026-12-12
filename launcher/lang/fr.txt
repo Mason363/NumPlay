@@ -233,3 +233,6 @@ Based on Among Us by Innersloth	D'après Among Us d'Innersloth
 Monkey Mart	Monkey Mart
 Run a grocery mart as a monkey	Tiens une épicerie dans la peau d'un singe
 Based on Monkey Mart by TinyDobbins	D'après Monkey Mart de TinyDobbins
+Clash Royale	Clash Royale
+Knock down the towers	Abats les tours
+Based on the game by Supercell	D'après le jeu de Supercell

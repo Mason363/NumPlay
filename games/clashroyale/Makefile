@@ -3,8 +3,8 @@
 #   make check      link it like the calculator does (output/clashroyale.bin)
 #   make host       build/rules and build/shots: the game on a computer, for tests and screenshots
 #   make test       the game played on a computer (tests/rules.c, with the sanitizers)
-#   make data       src/data.bin, src/data.h, src/ids.h and src/tables.c from the game's Android package
-#                   (APK=its path; Python + Pillow + NumPy + SciPy)
+#   make data       src/data.bin, src/data.h, src/ids.h and src/tables.c from the game's Android package, and
+#                   src/fontx.h, its fonts' French letters (APK=its path; Python + Pillow + NumPy + SciPy)
 
 Q ?= @
 # the ARM toolchain on the PATH, or in TOOLCHAIN=<its bin folder>
@@ -20,13 +20,18 @@ APK ?=
 # drawing and the battle run every frame at -O2; the rest is small at -Os
 HOT = src/gfx.c src/view.c src/sim.c
 COLD = $(filter-out $(HOT) src/plat_host.c src/plat_eadk.c,$(wildcard src/*.c))
-COLD_OBJ = $(patsubst src/%.c,$(BUILD_DIR)/cold/%.o,$(COLD))
-HEADERS = $(wildcard src/*.h) ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_lz.h ../common/np_saves.h
+COLD_OBJ = $(patsubst src/%.c,$(BUILD_DIR)/cold/%.o,$(COLD)) $(BUILD_DIR)/cold/xfont.o
+HEADERS = $(wildcard src/*.h) ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_lz.h ../common/np_text.h $(wildcard src/*.h) ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_lz.h ../common/np_saves.h
+# (in another language, the 12-pixel font's letters of the game's own texts: lang/xfont.h, tools/lang.py)
+L = ../../launcher/src
+XFONT = $(wildcard lang/xfont.h)
+XFONT_FLAG = $(if $(XFONT),-DNP_XFONT='"$(CURDIR)/$(XFONT)"')
+HEADERS += $(XFONT) $(wildcard src/*.h) ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_lz.h ../common/np_saves.h
 
 CFLAGS = -std=gnu11 $(shell $(NWLINK) eadk-cflags-device) -DEPSILON_XL=1 -DDATA_BIN='"src/data.bin"'
 CFLAGS += -O2 -Wall -Wextra -Wno-unused-parameter -fno-math-errno -fsingle-precision-constant
 CFLAGS += -fno-tree-loop-distribute-patterns -flto -fno-fat-lto-objects -fwhole-program -fvisibility=internal
-CFLAGS += -ffunction-sections -fdata-sections $(EXTRA)
+CFLAGS += -ffunction-sections -fdata-sections $(EXTRA) $(XFONT_FLAG)
 LDFLAGS = -Wl,--relocatable -nostartfiles --specs=nano.specs
 LDFLAGS += -Wl,-e,main -Wl,-u,eadk_app_name -Wl,-u,eadk_app_icon -Wl,-u,eadk_api_level
 LDFLAGS += -Wl,--gc-sections -flinker-output=nolto-rel
@@ -46,6 +51,10 @@ $(BUILD_DIR)/cold/%.o: src/%.c $(HEADERS)
 	@mkdir -p $(@D)
 	$(Q) $(CC) $(CFLAGS) -Os -c $< -o $@
 
+$(BUILD_DIR)/cold/xfont.o: $(L)/xfont.c $(HEADERS)
+	@mkdir -p $(@D)
+	$(Q) $(CC) $(CFLAGS) -Os -c $< -o $@
+
 $(BUILD_DIR)/clashroyale.nwa: $(HOT) src/plat_eadk.c $(COLD_OBJ) $(HEADERS) $(BUILD_DIR)/icon.o $(BUILD_DIR)/data.o
 	@echo "LD      $@"
 	$(Q) $(CC) $(CFLAGS) $(LDFLAGS) $(HOT) src/plat_eadk.c $(COLD_OBJ) $(BUILD_DIR)/data.o $(BUILD_DIR)/icon.o -lm -o $@
@@ -61,8 +70,9 @@ $(BUILD_DIR):
 
 # on a computer: tests/rules.c checks units against the spec's numbers, plays bot against bot and random keys
 HOST_FLAGS = -std=gnu11 -O1 -g -Wall -Wextra -Wno-unused-parameter -Isrc -DHOST -DDATA_BIN='"src/data.bin"'
+HOST_FLAGS += $(XFONT_FLAG)
 HOST_SAN = -fsanitize=address,undefined -fno-sanitize-recover=undefined
-HOST_SRC = $(filter-out src/plat_eadk.c src/main.c,$(wildcard src/*.c))
+HOST_SRC = $(filter-out src/plat_eadk.c src/main.c,$(wildcard src/*.c)) $(L)/xfont.c
 host: build/rules
 
 build/rules: $(HOST_SRC) tests/rules.c src/data.S src/data.bin $(HEADERS)
@@ -74,6 +84,7 @@ test: host
 
 data:
 	python3 -I tools/pack.py $(APK)
+	python3 -I tools/fontx.py $(APK)
 
 clean:
 	$(Q) rm -rf $(BUILD_DIR) build/rules build/host-saves build/shots

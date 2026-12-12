@@ -1,0 +1,101 @@
+# Clash Royale in Chinese: the 2016 game's own Chinese where it has the text
+Goblin Stadium	哥布林运动场
+Bone Pit	白骨坑
+Barbarian Bowl	野蛮人酒桶
+P.E.K.K.A's Playhouse	皮卡超人游乐场
+Spell Valley	法术幽谷
+Royal Arena	皇家竞技场
+Legendary Arena	传奇竞技场
+Sudden death!	突然死亡
+%ld trophies	%ld 奖杯
+Battle	战斗
+Deck	牌组
+How to play	玩法
+Won %ld   Lost %ld	胜利 %ld   失败 %ld
+OK choose  Home quit	OK 选择  主页 退出
+Common	普通
+Rare	稀有
+Epic	史诗
+Legendary	传奇
+%s  Level %d  %ld elixir	%s  %d级  %ld 圣水
+HP %ld  Damage %ld  Hit %ld.%lds%s	生命值 %ld  伤害 %ld  攻速 %ld.%ld秒%s
+HP %ld  Lifetime %lds	生命值 %ld  持续时间 %ld秒
+Damage %ld  Radius %ld.%ld	伤害 %ld  作用范围 %ld.%ld
+Damage %ld  3 targets	伤害 %ld  3 个目标
+Duration %ld.%lds  Radius %ld	持续时间 %ld.%ld秒  作用范围 %ld
+Battle Deck	战斗牌组
+Average Elixir cost: %d.%d	圣水平均花费：%d.%d
+OK pick a card   arrows move   Back done	OK 选牌   方向键 移动   返回 完成
+OK put it here   Back cancel	OK 放在这里   返回 取消
+Knock down the enemy's towers. A Princess tower is a crown, the King tower is three and wins at once.	摧毁敌方的防御塔。一座公主塔算一个皇冠，国王塔算三个，并且立即获胜。
+Elixir fills up by itself. Each card costs some. You hold four cards; one played, the Next one takes its place.	圣水会自动积累。每张卡牌都要花费圣水。你手里有四张卡牌；打出一张后，下一张会补上。
+1 to 4 (or left, right and OK) picks a card. Arrows move it on the field, OK drops it. Troops and buildings go on your side, spells anywhere.	1 到 4（或左、右和 OK）选择卡牌。方向键在场上移动它，OK 放下。部队和建筑只能放在己方，法术可以放在任何地方。
+3 minutes. In the last minute elixir comes twice as fast. Even crowns at the end: overtime, the first crown wins.	每局 3 分钟。最后一分钟圣水产量翻倍。结束时皇冠数相同：进入加时，先获得皇冠的一方获胜。
+Back pauses. Home keeps the battle and quits.	返回键暂停。主页键保存战斗并退出。
+OK continue	OK 继续
+Quit battle?	退出战斗？
+Paused	暂停
+It counts as a loss. OK quit, Back stay.	这算作失败。OK 退出，返回 留下。
+Resume	继续
+Quit battle	退出战斗
+You win!	胜利！
+You lose	失败
+Draw	平局
+%s%d trophies	%s%d 奖杯
+Up to %s	晋升至%s
+Down to %s	降至%s
+The battle is over	战斗已结束
+The next card is coming	下一张卡牌马上就来
+Not enough elixir	圣水不足
+Not here: on your side only	不能放这里：只能放在己方
+Knight	骑士
+Archers	弓箭手
+Goblins	哥布林
+Giant	巨人
+P.E.K.K.A.	皮卡超人
+Minions	亡灵
+Balloon	气球兵
+Witch	女巫
+Barbarians	野蛮人
+Golem	戈仑石人
+Skeletons	骷髅兵
+Valkyrie	瓦基丽武神
+Skeleton Army	骷髅军队
+Bomber	投弹兵
+Musketeer	火枪手
+Baby Dragon	飞龙宝宝
+Prince	王子
+Wizard	法师
+Mini P.E.K.K.A.	皮卡小超人
+Spear Goblins	长矛哥布林
+Giant Skeleton	骷髅巨人
+Hog Rider	野猪骑士
+Minion Horde	亡灵大军
+Cannon	加农炮
+Goblin Hut	哥布林小屋
+Mortar	迫击炮
+Inferno Tower	地狱之塔
+Bomb Tower	火炮塔
+Barbarian Hut	野蛮人小屋
+Tesla	特斯拉电磁塔
+Elixir Collector	圣水收集器
+X-Bow	X连弩
+Tombstone	墓碑
+Fireball	火球
+Arrows	箭雨
+Rage	狂暴
+Rocket	火箭
+Goblin Barrel	哥布林滚桶
+Freeze	冰冻
+Lightning	雷电
+Zap	震击
+Overtime	加时
+Time left	剩余时间
+Elixir x2	双倍圣水
+Next	下一个
+1-4: a card	1-4：选牌
+OK: place it	OK：放置
+Back: pause	返回：暂停
+arrows: move	方向键：移动
+OK: drop it	OK：放下
+Back: cancel	返回：取消

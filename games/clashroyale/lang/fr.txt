@@ -1,0 +1,101 @@
+# Clash Royale in French: the 2016 game's own French where it has the text
+Goblin Stadium	Gobelinarium
+Bone Pit	Fosse aux os
+Barbarian Bowl	Arène des barbares
+P.E.K.K.A's Playhouse	Parc P.E.K.K.Aland
+Spell Valley	Vallée des sorts
+Royal Arena	Arène royale
+Legendary Arena	Arène légendaire
+Sudden death!	Mort subite
+%ld trophies	%ld trophées
+Battle	Combattre
+Deck	Cartes
+How to play	Règles
+Won %ld   Lost %ld	Gagnés %ld   Perdus %ld
+OK choose  Home quit	OK choisir  Accueil sortir
+Common	Commune
+Rare	Rare
+Epic	Épique
+Legendary	Légendaire
+%s  Level %d  %ld elixir	%s  Niveau %d  %ld élixir
+HP %ld  Damage %ld  Hit %ld.%lds%s	PV %ld  Dégâts %ld  Frappe %ld,%lds%s
+HP %ld  Lifetime %lds	PV %ld  Durée de vie %lds
+Damage %ld  Radius %ld.%ld	Dégâts %ld  Rayon %ld,%ld
+Damage %ld  3 targets	Dégâts %ld  3 cibles
+Duration %ld.%lds  Radius %ld	Durée %ld,%lds  Rayon %ld
+Battle Deck	Cartes de combat
+Average Elixir cost: %d.%d	Élixir (coût moy.) : %d,%d
+OK pick a card   arrows move   Back done	OK prendre une carte   flèches bouger   Retour fini
+OK put it here   Back cancel	OK la poser ici   Retour annuler
+Knock down the enemy's towers. A Princess tower is a crown, the King tower is three and wins at once.	Abats les tours ennemies. Une tour de princesse vaut une couronne, la tour du roi trois, et elle gagne aussitôt.
+Elixir fills up by itself. Each card costs some. You hold four cards; one played, the Next one takes its place.	L'élixir se remplit tout seul. Chaque carte en coûte. Tu as quatre cartes ; quand tu en joues une, la suivante prend sa place.
+1 to 4 (or left, right and OK) picks a card. Arrows move it on the field, OK drops it. Troops and buildings go on your side, spells anywhere.	1 à 4 (ou gauche, droite et OK) choisit une carte. Les flèches la déplacent sur le terrain, OK la pose. Troupes et bâtiments vont de ton côté, les sorts n'importe où.
+3 minutes. In the last minute elixir comes twice as fast. Even crowns at the end: overtime, the first crown wins.	3 minutes. Dans la dernière minute, l'élixir vient deux fois plus vite. Autant de couronnes à la fin : temps supplémentaire, la première couronne gagne.
+Back pauses. Home keeps the battle and quits.	Retour met en pause. Accueil garde le combat et quitte.
+OK continue	OK continuer
+Quit battle?	Quitter ?
+Paused	Pause
+It counts as a loss. OK quit, Back stay.	Ça compte comme une défaite. OK quitter, Retour rester.
+Resume	Reprendre
+Quit battle	Quitter
+You win!	Victoire !
+You lose	Défaite
+Draw	Égalité
+%s%d trophies	%s%d trophées
+Up to %s	Tu montes : %s
+Down to %s	Tu redescends : %s
+The battle is over	Le combat est fini
+The next card is coming	La carte suivante arrive
+Not enough elixir	Pas assez d'élixir
+Not here: on your side only	Pas ici : de ton côté seulement
+Knight	Chevalier
+Archers	Archers
+Goblins	Gobelins
+Giant	Géant
+P.E.K.K.A.	P.E.K.K.A.
+Minions	Gargouilles
+Balloon	Ballon
+Witch	Sorcière
+Barbarians	Barbares
+Golem	Golem
+Skeletons	Squelettes
+Valkyrie	Valkyrie
+Skeleton Army	Armée de squelettes
+Bomber	Bombardier
+Musketeer	Mousquetaire
+Baby Dragon	Bébé dragon
+Prince	Prince
+Wizard	Sorcier
+Mini P.E.K.K.A.	Mini P.E.K.K.A.
+Spear Goblins	Gobelins à lances
+Giant Skeleton	Squelette géant
+Hog Rider	Chevaucheur de cochon
+Minion Horde	Horde de gargouilles
+Cannon	Canon
+Goblin Hut	Cabane de gobelin
+Mortar	Mortier
+Inferno Tower	Tour de l'enfer
+Bomb Tower	Tour à bombes
+Barbarian Hut	Cabane de barbare
+Tesla	Tesla
+Elixir Collector	Extracteur d'élixir
+X-Bow	Arc-X
+Tombstone	Pierre tombale
+Fireball	Boule de feu
+Arrows	Flèches
+Rage	Rage
+Rocket	Roquette
+Goblin Barrel	Fût à gobelins
+Freeze	Gel
+Lightning	Foudre
+Zap	Électrocution
+Overtime	Mort subite
+Time left	Finis dans
+Elixir x2	Élixir x2
+Next	Après
+1-4: a card	1-4 : carte
+OK: place it	OK : la poser
+Back: pause	Retour : pause
+arrows: move	flèches : bouger
+OK: drop it	OK : la lâcher
+Back: cancel	Retour : annuler
