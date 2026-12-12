@@ -198,3 +198,6 @@ Based on Angry Birds by Rovio	D'après Angry Birds de Rovio
 PolyTrack	PolyTrack
 Time trials on 17 low-poly tracks	Contre-la-montre sur 17 pistes low-poly
 Based on PolyTrack by Kodub	D'après PolyTrack de Kodub
+Bad Time Simulator	Bad Time Simulator
+Dodge Sans' 24 attacks	Esquive les 24 attaques de Sans
+Inspired by Bad Time Simulator by jcw87 and Undertale by Toby Fox	Inspiré de Bad Time Simulator de jcw87 et d'Undertale de Toby Fox

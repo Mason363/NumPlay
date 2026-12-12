@@ -9,6 +9,7 @@
 #include "fight.h"
 #include "plat.h"
 #include "save.h"
+#include "../../common/np_text.h"
 
 enum { V_TITLE, V_ENDLESS, V_SINGLE, V_HELP, V_FIGHT, V_PAUSE, V_CONFIRM, V_END };
 enum { T_NORMAL, T_PRACTICE, T_ENDLESS, T_SINGLE, T_HELP, T_COUNT };
@@ -30,10 +31,10 @@ uint32_t perf_frames, perf_max, perf_slow;
 volatile uint32_t perf_go, perf_attack, perf_done, perf_out[8];
 #endif
 
-static const char *const TITLE_ITEMS[T_COUNT] = {"Normal", "Practice", "Endless", "Single attack", "How to play"};
-static const char *const ENDLESS_ITEMS[2] = {"Phase 1", "Phase 2"};
-static const char *const PAUSE_ITEMS[3] = {"Resume", "How to play", "Quit game"};
-static const char *const CONFIRM_ITEMS[2] = {"Keep playing", "Quit this fight"};
+static const char *const TITLE_ITEMS[T_COUNT] = {T("Normal"), T("Practice"), T("Endless"), T("Single attack"), T("How to play")};
+static const char *const ENDLESS_ITEMS[2] = {T("Phase 1"), T("Phase 2")};
+static const char *const PAUSE_ITEMS[3] = {T("Resume"), T("How to play"), T("Quit game")};
+static const char *const CONFIRM_ITEMS[2] = {T("Keep playing"), T("Quit this fight")};
 
 static char *cat(char *p, const char *s) {
   while (*s) *p++ = *s++;
@@ -77,58 +78,58 @@ static void start(int mode, int arg) {
 }
 
 static void title_screen(screen_t *s) {
-  static char foot[64];
+  static char foot[128];
   char *p = foot;
-  if (sv.best) p = cat(p, "Best: attack "), p = num(p, sv.best), p = cat(p, " of 24");
-  else p = cat(p, "24 attacks. Survive them all.");
-  if (sv.wins) p = cat(p, "     Wins: "), p = num(p, sv.wins);
-  s->title = "Bad Time Simulator", s->title_y = 40;
+  if (sv.best) p = cat(p, T("Best: attack ")), p = num(p, sv.best), p = cat(p, T(" of 24"));
+  else p = cat(p, T("24 attacks. Survive them all."));
+  if (sv.wins) p = cat(p, T("     Wins: ")), p = num(p, sv.wins);
+  s->title = T("Bad Time Simulator"), s->title_y = 40;
   s->sans = true, s->sans_y = 112, s->sans_head = HEAD_DEFAULT;
   s->items = TITLE_ITEMS, s->n = T_COUNT, s->sel = sel, s->list_x = 116, s->list_y = 136, s->step = 17, s->rows = T_COUNT;
-  s->foot = foot, s->keys = "Up Down choose   OK start   Back quit";
+  s->foot = foot, s->keys = T("Up Down choose   OK start   Back quit");
 }
 
 static void help_screen(screen_t *s) {
-  static char t[24];
-  char *p = cat(t, "How to play  ");
+  static char t[48];
+  char *p = cat(t, T("How to play  "));
   p = num(p, page + 1u), p = cat(p, "/"), p = num(p, HELP_PAGES);
   s->title = t, s->title_y = 44;
   s->body = HELP[page], s->body_x = 14, s->body_y = 84;
-  s->keys = first_run ? (page < 2 ? "Left Right page   OK next" : "OK start") : "Left Right page   Back done";
+  s->keys = first_run ? (page < 2 ? T("Left Right page   OK next") : T("OK start")) : T("Left Right page   Back done");
 }
 
 static void end_screen(screen_t *s) {
   static char body[160];
   char *p = body;
   bool won = fight.state == FS_WON;
-  s->title = won ? "You won" : "You lost", s->title_y = 44;
+  s->title = won ? T("You won") : T("You lost"), s->title_y = 44;
   s->sans = true, s->sans_y = 128, s->sans_head = won ? HEAD_TIRED2 : HEAD_WINK;
   if (fight.mode == MODE_NORMAL) {
-    if (won) p = cat(p, "All 24 attacks survived.");
-    else p = cat(p, "Attack "), p = num(p, fight.progress), p = cat(p, " of 24.");
+    if (won) p = cat(p, T("All 24 attacks survived."));
+    else p = cat(p, T("Attack ")), p = num(p, fight.progress), p = cat(p, T(" of 24."));
   } else {
-    p = num(p, fight.attacks_done), p = cat(p, fight.attacks_done == 1 ? " attack survived." : " attacks survived.");
+    p = num(p, fight.attacks_done), p = cat(p, fight.attacks_done == 1 ? T(" attack survived.") : T(" attacks survived."));
   }
-  s->body = body, s->body_x = 160 - 8 * (int)strlen(body) / 3, s->body_y = 156;
-  static char foot[48];
+  s->body = body, s->body_x = -1, s->body_y = 156;
+  static char foot[128];
   p = foot;
   if (fight.mode == MODE_NORMAL) {
-    p = cat(p, "Best: attack "), p = num(p, sv.best), p = cat(p, " of 24");
-    if (sv.wins) p = cat(p, "     Wins: "), p = num(p, sv.wins);
-  } else if (fight.mode == MODE_ENDLESS) p = cat(p, "Best: "), p = num(p, sv.endless[fight.phase & 1]);
+    p = cat(p, T("Best: attack ")), p = num(p, sv.best), p = cat(p, T(" of 24"));
+    if (sv.wins) p = cat(p, T("     Wins: ")), p = num(p, sv.wins);
+  } else if (fight.mode == MODE_ENDLESS) p = cat(p, T("Best: ")), p = num(p, sv.endless[fight.phase & 1]);
   else foot[0] = 0;
-  s->foot = foot, s->keys = "OK menu";
+  s->foot = foot, s->keys = T("OK menu");
 }
 
 static void single_screen(screen_t *s) {
   int rows = 9;
   if (sel < single_first) single_first = sel;
   if (sel >= single_first + rows) single_first = (uint8_t)(sel - rows + 1);
-  s->title = "Single attack", s->title_y = 40;
+  s->title = T("Single attack"), s->title_y = 40;
   s->items = atk_name, s->n = N_ATTACKS, s->sel = sel, s->first = single_first, s->rows = rows;
   s->list_x = 70, s->list_y = 74, s->step = 17;
   s->more_up = single_first > 0, s->more_down = single_first + rows < N_ATTACKS;
-  s->keys = "Up Down choose   OK play   Back back";
+  s->keys = T("Up Down choose   OK play   Back back");
 }
 
 static void draw(void) {
@@ -137,10 +138,10 @@ static void draw(void) {
   s.tick = frame;
   switch (view) {
     case V_FIGHT: {
-      static char t[48];
+      static char t[96];
       const char *title = 0;
       if (fight.mode != MODE_NORMAL && fight.state == FS_ATTACK) {
-        char *p = cat(t, fight.mode == MODE_PRACTICE ? "Practice: " : fight.mode == MODE_ENDLESS ? "Endless: " : "");
+        char *p = cat(t, fight.mode == MODE_PRACTICE ? T("Practice: ") : fight.mode == MODE_ENDLESS ? T("Endless: ") : "");
         cat(p, atk_name[fight.last_attack]);
         title = t;
       }
@@ -149,17 +150,17 @@ static void draw(void) {
     }
     case V_PAUSE:
     case V_CONFIRM:
-      s.title = view == V_PAUSE ? "Paused" : "Quit?";
+      s.title = view == V_PAUSE ? T("Paused") : T("Quit?");
       s.items = view == V_PAUSE ? PAUSE_ITEMS : CONFIRM_ITEMS, s.n = view == V_PAUSE ? 3 : 2, s.sel = sel;
-      s.keys = "Up Down choose   OK select   Back resume";
+      s.keys = T("Up Down choose   OK select   Back resume");
       draw_pause(&fight, &s);
       return;
     case V_TITLE: title_screen(&s); break;
     case V_ENDLESS:
-      s.title = "Endless", s.title_y = 40, s.sans = true, s.sans_y = 120, s.sans_head = HEAD_DEFAULT;
+      s.title = T("Endless"), s.title_y = 40, s.sans = true, s.sans_y = 120, s.sans_head = HEAD_DEFAULT;
       s.items = ENDLESS_ITEMS, s.n = 2, s.sel = sel, s.list_x = 126, s.list_y = 150, s.step = 18, s.rows = 2;
-      s.foot = "Attacks back to back, no menu, until you fall.";
-      s.keys = "Up Down choose   OK play   Back back";
+      s.foot = T("Attacks back to back, no menu, until you fall.");
+      s.keys = T("Up Down choose   OK play   Back back");
       break;
     case V_SINGLE: single_screen(&s); break;
     case V_HELP: help_screen(&s); break;

@@ -4,6 +4,7 @@
 #include "art.h"
 #include "draw.h"
 #include "gfx.h"
+#include "../../common/np_text.h"
 
 void plat_push(int x, int y, int w, int h, const uint16_t *px);   /* (plat.h: its key names are the launcher's too) */
 void np_push(int x, int y, int w, int h, const color_t *px) { plat_push(x, y, w, h, px); }
@@ -267,18 +268,23 @@ static int wrap(const np_font_t *f, const char *s, int width, char *out, int cap
       out[n++] = '\n', linew = 0, nl++, word = n;
       continue;
     }
-    char one[2] = {*p, 0};
-    int cw = gfx_text_width(f, one);
+    char one[5] = {*p, 0};
+    for (int i = 1; i < 4 && (p[i] & 0xC0) == 0x80; i++) one[i] = p[i], one[i + 1] = 0;   /* (a letter in UTF-8) */
+    int cw = gfx_text_width(f, one), len = (int)strlen(one);
+    if (n + len > cap - 1) break;
     if (*p == ' ') word = n + 1;
     if (linew + cw > width && word > 0 && out[word - 1] == ' ') {
       out[word - 1] = '\n', nl++;
       linew = 0;
       for (int i = word; i < n; i++) {
-        char o[2] = {out[i], 0};
+        char o[5] = {out[i], 0};
+        for (int j = 1; j < 4 && i + j < n && (out[i + j] & 0xC0) == 0x80; j++) o[j] = out[i + j], o[j + 1] = 0;
         linew += gfx_text_width(f, o);
+        i += (int)strlen(o) - 1;
       }
     }
-    out[n++] = *p, linew += cw;
+    memcpy(out + n, one, (size_t)len), n += len, linew += cw;
+    p += len - 1;
   }
   out[n] = 0;
   return nl;
@@ -291,7 +297,7 @@ static void key_line(const char *s) {
 /* ---------------------------------------------------------------- the fight */
 static void draw_ui(const fight_t *f) {
   const world_t *w = &f->w;
-  gfx_text(BODY_FONT, 16, 210, "YOU   LV 19", WHITE, 256);
+  gfx_text(BODY_FONT, 16, 210, T("YOU   LV 19"), WHITE, 256);
   blit(&ART_LABEL[0], 112 + ART_LABEL[0].ax, 203 + ART_LABEL[0].ay, false, 0, false);
   int bw = 55, hpw = w->hp * bw / MAX_HP, krx = (w->hp - w->kr) * bw / MAX_HP;
   if (hpw < 0) hpw = 0;
@@ -327,12 +333,13 @@ static void draw_box_words(const fight_t *f) {
         strcpy(buf + 2, ITEMS[f->items[i]].name);
         gfx_text(BODY_FONT, S(hx) + 8, S(hy) + 5, buf, WHITE, 256);
       }
-      char pg[8] = "PAGE 1";
-      pg[5] = (char)('1' + page);
+      char pg[24], *q = pg;
+      for (const char *t = T("PAGE #"); *t; t++) *q++ = *t == '#' ? (char)('1' + page) : *t;
+      *q = 0;
       gfx_text(BODY_FONT, 192, 182, pg, WHITE, 256);
       return;
     }
-    const char *item = f->sub == SUB_ENEMY ? "* Sans" : f->sub == SUB_ACT ? "* Check" : "* Spare";
+    const char *item = f->sub == SUB_ENEMY ? T("* Sans") : f->sub == SUB_ACT ? T("* Check") : T("* Spare");
     float hx, hy;
     fight_item_pos(0, &hx, &hy);
     gfx_text(BODY_FONT, S(hx) + 8, S(hy) + 5, item, f->sub == SUB_MERCY ? YELLOW : WHITE, 256);
@@ -355,6 +362,7 @@ static void draw_bubble(const fight_t *f) {
   int shown = f->text_shown, k = 0, out = 0;
   for (; wrapped[k] && out < shown; k++)
     if (wrapped[k] != '\n') out++;
+  while ((wrapped[k] & 0xC0) == 0x80) k++;   /* (a whole letter in UTF-8) */
   lines(&BT_FONT_BUBBLE, bx + 18, by + 17, 12, wrapped, k, BLACK);
 }
 
@@ -418,7 +426,7 @@ static void fight_scene(void *ctx) {
     int fx = S(w->ox) + ox_, fy = S(feet) + oy_;
     draw_sans(w, fx, fy, w->tick);
     draw_slash(f, fx, fy - 30);
-    if (f->miss_t > 0) gfx_text_center(&np_font_title, 150, 46, "MISS", HEX(0xC0C0C0), 256);
+    if (f->miss_t > 0) gfx_text_center(&np_font_title, 150, 46, T("MISS"), HEX(0xC0C0C0), 256);
     /* the zone */
     clip_t k = {S(w->zl + 5) + ox_, S(w->zt + 5) + oy_, S(w->zr - 5) + ox_, S(w->zb - 5) + oy_};
     if (k.x0 < 0) k.x0 = 0;
@@ -494,7 +502,7 @@ static void fight_scene(void *ctx) {
     } else draw_heart(w);
   }
   if (f->banner_t > 0 && f->banner)
-    gfx_text(&np_font_title, 8, 46, f->banner == 1 ? "SUCCESS" : "FAILURE", f->banner == 1 ? GREEN : RED, 256);
+    gfx_text(&np_font_title, 8, 46, f->banner == 1 ? T("SUCCESS") : T("FAILURE"), f->banner == 1 ? GREEN : RED, 256);
   if (c->title) gfx_text(SMALL, 6, 24, c->title, GREY, 256);
   key_line(c->keys);
 }
@@ -538,7 +546,17 @@ static void screen_scene(void *ctx) {
   }
   if (s->more_up) gfx_text_center(SMALL, SCREEN_W / 2, s->list_y - s->step + 2, "^", GREY, 256);
   if (s->more_down) gfx_text_center(SMALL, SCREEN_W / 2, s->list_y + s->rows * s->step - 4, "v", GREY, 256);
-  if (s->body) lines(BODY_FONT, s->body_x, s->body_y, 16, s->body, (int)strlen(s->body), WHITE);
+  if (s->body) {
+    /* left: wrapped to the screen; -1: one line, centred */
+    static char wrapped[400];
+    if (s->body_x < 0) {
+      lines(BODY_FONT, SCREEN_W / 2 - gfx_text_width(BODY_FONT, s->body) / 2, s->body_y, 16, s->body,
+            (int)strlen(s->body), WHITE);
+    } else {
+      wrap(BODY_FONT, s->body, SCREEN_W - 2 * s->body_x, wrapped, sizeof wrapped);
+      lines(BODY_FONT, s->body_x, s->body_y, 16, wrapped, (int)strlen(wrapped), WHITE);
+    }
+  }
   if (s->foot) gfx_text_center(SMALL, SCREEN_W / 2, 232, s->foot, GREY, 256);
   key_line(s->keys);
 }

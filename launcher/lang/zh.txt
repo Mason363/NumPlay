@@ -197,3 +197,6 @@ Based on Angry Birds by Rovio	改编自 Rovio 的《愤怒的小鸟》
 PolyTrack	PolyTrack
 Time trials on 17 low-poly tracks	在 17 条低多边形赛道上计时赛
 Based on PolyTrack by Kodub	改编自 Kodub 的 PolyTrack
+Bad Time Simulator	Bad Time Simulator
+Dodge Sans' 24 attacks	躲开 Sans 的 24 次攻击
+Inspired by Bad Time Simulator by jcw87 and Undertale by Toby Fox	灵感来自 jcw87 的 Bad Time Simulator 和 Toby Fox 的 Undertale

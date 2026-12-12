@@ -3,6 +3,7 @@
  * Practice, Endless and Single attack modes. */
 #include <string.h>
 #include "fight.h"
+#include "../../common/np_text.h"
 
 #define MENU_L 33.0f
 #define MENU_T 251.0f
@@ -169,6 +170,7 @@ static bool text_tick(fight_t *f, uint32_t pressed) {
   if (f->text_kind == TXT_NONE) return false;
   if (f->text_shown < f->text_len) {
     f->text_shown++;
+    while (f->text_shown < f->text_len && (f->text[f->text_shown] & 0xC0) == 0x80) f->text_shown++;   /* (a letter in UTF-8) */
     if (pressed & BK_OK) f->text_shown = f->text_len;
     return false;
   }
@@ -204,15 +206,21 @@ static void use_item(fight_t *f) {
   if (w->kr >= w->hp) w->kr = (int16_t)(w->hp - 1);
   memmove(f->items + slot, f->items + slot + 1, (size_t)(f->nitems - slot - 1));
   f->nitems--;
+  /* (the item's HP, even past the most: as the simulator says it) */
   char buf[TEXT_MAX], *p = buf;
-  const char *a = "* You eat the ", *b = ".\n* You recovered ";
-  while (*a) *p++ = *a++;
-  for (const char *s = it->full; *s; s++) *p++ = *s;
-  while (*b) *p++ = *b++;
-  int v = it->heal;   /* (the item's HP, even past the most: as the simulator says it) */
-  if (v >= 10) *p++ = (char)('0' + v / 10);
-  *p++ = (char)('0' + v % 10);
-  for (const char *s = " HP!"; *s; s++) *p++ = *s;
+  for (const char *q = T("* You eat the %s.\n* You recovered %u HP!"); *q; q++) {
+    if (q[0] == '%' && q[1] == 's') {
+      for (const char *s = it->full; *s; s++) *p++ = *s;
+      q++;
+    } else if (q[0] == '%' && q[1] == 'u') {
+      int v = it->heal;
+      if (v >= 10) *p++ = (char)('0' + v / 10);
+      *p++ = (char)('0' + v % 10);
+      q++;
+    } else {
+      *p++ = *q;
+    }
+  }
   *p = 0;
   f->state = FS_INFO, f->w.heart_on = 0;
   say(f, buf, TXT_BOX, 0);
@@ -407,21 +415,21 @@ const char *fight_keys(const fight_t *f) {
   const world_t *w = &f->w;
   switch (f->state) {
     case FS_ATTACK:
-      if (f->text_kind == TXT_BUBBLE) return "OK next";
-      if (w->heart_mode == HEART_RED) return "Arrows move   shift slow   Back pause";
+      if (f->text_kind == TXT_BUBBLE) return T("OK next");
+      if (w->heart_mode == HEART_RED) return T("Arrows move   shift slow   Back pause");
       {
         static const char *const BLUE[4] = {
-          "Left jump   Up Down move   Back pause", "Up jump, hold for higher   Left Right move   Back pause",
-          "Right jump   Up Down move   Back pause", "Down jump   Left Right move   Back pause"};
+          T("Left jump   Up Down move   Back pause"), T("Up jump, hold for higher   Left Right move   Back pause"),
+          T("Right jump   Up Down move   Back pause"), T("Down jump   Left Right move   Back pause")};
         return BLUE[w->heart_dir & 3];
       }
-    case FS_MENU: return "Left Right choose   OK select   Back pause";
-    case FS_SUB: return "Arrows choose   OK select   Back back";
-    case FS_TARGET: return "OK strike";
+    case FS_MENU: return T("Left Right choose   OK select   Back pause");
+    case FS_SUB: return T("Arrows choose   OK select   Back back");
+    case FS_TARGET: return T("OK strike");
     case FS_INFO:
-    case FS_WIN: return "OK next";
+    case FS_WIN: return T("OK next");
     case FS_LOST:
-    case FS_WON: return "OK menu";
+    case FS_WON: return T("OK menu");
     default: return "";
   }
 }

@@ -1,0 +1,108 @@
+# Bad Time Simulator in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py)
+     Wins: 	     胜利：
+ attack survived.	 次攻击已躲过。
+ attacks survived.	 次攻击已躲过。
+ of 24	 次攻击（共 24 次）
+ of 24.	 次攻击（共 24 次）。
+* Can't keep dodging forever.\n* Keep attacking.	* 他不可能永远躲下去。\n* 继续攻击。
+* Check	* 查看
+* KARMA coursing through your\n  veins.	* KARMA 在你的血管里\n  流淌。
+* Reading this doesn't seem\n  like the best use of time.	* 读这段话似乎不是\n  利用时间的最好方式。
+* SANS 1 ATK 1 DEF\n* The easiest enemy.\n* Can only deal 1 damage.	* SANS 攻击 1 防御 1\n* 最简单的敌人。\n* 只能造成 1 点伤害。
+* Sans is getting ready to\n  use his special attack.	* Sans 准备使出\n  他的特殊攻击。
+* Sans is preparing something.	* Sans 在准备着什么。
+* Sans is starting to look\n  really tired.	* Sans 看起来\n  真的累了。
+* Sans is taking a break.	* Sans 在休息。
+* Sans	* Sans
+* Spare	* 饶恕
+* The REAL battle finally begins.	* 真正的战斗终于开始了。
+* You eat the %s.\n* You recovered %u HP!	* 你吃掉了%s。\n* 你恢复了 %u HP！
+* You feel like you're going to\n  have a bad time.	* 你感觉你要\n  吃苦头了。
+* You felt your sins crawling\n  on your back.	* 你感到你的罪孽\n  爬上了你的后背。
+* You felt your sins weighing\n  on your neck.	* 你感到你的罪孽\n  压在你的脖子上。
+24 attacks. Survive them all.	24 次攻击，全部躲过。
+All 24 attacks survived.	24 次攻击全部躲过。
+Arrows choose   OK select   Back back	方向键 选择   OK 确定   返回 返回
+Arrows move   shift slow   Back pause	方向键 移动   shift 慢走   返回 暂停
+Attack 	第 
+Attacks back to back, no menu, until you fall.	攻击接连不断，没有菜单，直到你倒下。
+Bad Time Simulator	Bad Time Simulator
+Best: 	最佳：
+Best: attack 	最佳：第 
+Between attacks: FIGHT (he dodges), ACT, ITEM (eat to heal) or MERCY. Survive all 24 attacks.\nPractice: retry each attack until you pass it.\nBack pauses. Home saves and quits.	攻击之间：FIGHT（他会躲开）、ACT、\nITEM（吃东西回血）或 MERCY。\n躲过全部 24 次攻击。\n练习：每次攻击重试到通过为止。\n返回键暂停，主页键保存并退出。
+Blue bones	蓝骨
+Bone gap 2	骨缝 2
+Bone gap fast	快速骨缝
+Bone gap	骨缝
+Bone slide 2	滑骨 2
+Bone slide	滑骨
+Bone stab 2	骨刺 2
+Bone stab 3	骨刺 3
+Bone stab	骨刺
+Butterscotch Pie	奶油糖肉桂派
+Dodge everything. The arrows move your heart.\nRed heart: it goes where you push it.\nBlue heart: it falls. Up jumps, higher while held.\nHold shift to move slowly.	躲开一切。方向键移动你的心。\n红心：你推到哪里它就去哪里。\n蓝心：它会下落。上键跳跃，\n按住跳得更高。\n按住 shift 慢慢移动。
+Down jump   Left Right move   Back pause	下 跳   左右 移动   返回 暂停
+Endless	无尽
+Endless: 	无尽：
+FAILURE	失败
+Face Steak	脸牛排
+How to play  	玩法  
+How to play	玩法
+I.Noodles	方便面
+Instant Noodles	方便面
+Intro	开场
+Keep playing	继续玩
+L. Hero	传说英雄
+Left Right choose   OK select   Back pause	左右 选择   OK 确定   返回 暂停
+Left Right page   Back done	左右 翻页   返回 完成
+Left Right page   OK next	左右 翻页   OK 下一页
+Left jump   Up Down move   Back pause	左 跳   上下 移动   返回 暂停
+Legendary Hero	传说英雄
+MISS	MISS
+Multi 1	连击 1
+Multi 2	连击 2
+Multi 3	连击 3
+Normal	普通
+OK menu	OK 菜单
+OK next	OK 继续
+OK start	OK 开始
+OK strike	OK 攻击
+PAGE #	第 # 页
+Paused	暂停
+Phase 1	阶段 1
+Phase 2	阶段 2
+Pie	派
+Platform blasters fast	平台加光炮 快速
+Platform blasters	平台加光炮
+Platforms 2	平台 2
+Platforms 3	平台 3
+Platforms 4 hard	平台 4 困难
+Platforms 4	平台 4
+Platforms	平台
+Practice	练习
+Practice: 	练习：
+Quit game	退出游戏
+Quit this fight	退出这场战斗
+Quit?	退出？
+Random blasters 2	随机光炮 2
+Random blasters	随机光炮
+Resume	继续
+Right jump   Up Down move   Back pause	右 跳   上下 移动   返回 暂停
+SUCCESS	成功
+Single attack	单个攻击
+Steak	牛排
+The break	休息
+The final attack	最终攻击
+Undertale by Toby Fox: Sans, his attacks, the pictures and words, as in jcw87's Bad Time Simulator. Not affiliated. Pixel Operator font.\nMade as part of NumPlay.	Undertale 由 Toby Fox 制作。\nSans、他的攻击、图像和文字，\n与 jcw87 的 Bad Time Simulator 相同。\n与他们无关。字体：Pixel Operator。\nNumPlay 的一部分。
+Up Down choose   OK play   Back back	上下 选择   OK 开始   返回 返回
+Up Down choose   OK select   Back resume	上下 选择   OK 确定   返回 继续
+Up Down choose   OK start   Back quit	上下 选择   OK 开始   返回 退出
+Up jump, hold for higher   Left Right move   Back pause	上 跳，按住跳更高   左右 移动   返回 暂停
+White bones always hurt. Blue ones hurt only while you move, orange ones only when you don't.\nA hit takes 1 HP and adds KR, which drains your HP after it, faster the more there is.	白骨总会伤人。蓝骨只在你移动时伤人，\n橙骨只在你不动时伤人。\n被击中扣 1 HP 并增加 KR，KR 随后会\n继续扣你的 HP，越多扣得越快。
+YOU   LV 19	你   LV 19
+You lost	你输了
+You won	你赢了
+alright, i guess\nyou win.	好吧，\n算你赢了。
+here we go.	开始了。
+huff... puff...	呼...呼...
+ready?	准备好了？

@@ -1,0 +1,108 @@
+# Bad Time Simulator in French: the English text as in the source, a tab, the translation (see tools/lang.py)
+     Wins: 	     Victoires : 
+ attack survived.	 attaque esquivée.
+ attacks survived.	 attaques esquivées.
+ of 24	 sur 24
+ of 24.	 sur 24.
+* Can't keep dodging forever.\n* Keep attacking.	* Il n'esquivera pas sans fin.\n* Continue d'attaquer.
+* Check	* Vérifier
+* KARMA coursing through your\n  veins.	* Le KARMA coule dans tes\n  veines.
+* Reading this doesn't seem\n  like the best use of time.	* Lire ceci ne semble pas être\n  le meilleur usage du temps.
+* SANS 1 ATK 1 DEF\n* The easiest enemy.\n* Can only deal 1 damage.	* SANS 1 ATQ 1 DÉF\n* L'ennemi le plus facile.\n* N'inflige que 1 dégât.
+* Sans is getting ready to\n  use his special attack.	* Sans s'apprête à lancer\n  son attaque spéciale.
+* Sans is preparing something.	* Sans prépare quelque chose.
+* Sans is starting to look\n  really tired.	* Sans commence à avoir l'air\n  vraiment fatigué.
+* Sans is taking a break.	* Sans fait une pause.
+* Sans	* Sans
+* Spare	* Épargner
+* The REAL battle finally begins.	* Le VRAI combat commence enfin.
+* You eat the %s.\n* You recovered %u HP!	* Tu manges %s.\n* Tu récupères %u HP !
+* You feel like you're going to\n  have a bad time.	* Tu sens que tu vas passer\n  un sale quart d'heure.
+* You felt your sins crawling\n  on your back.	* Tu sens tes péchés ramper\n  sur ton dos.
+* You felt your sins weighing\n  on your neck.	* Tu sens tes péchés peser\n  sur ta nuque.
+24 attacks. Survive them all.	24 attaques. Survis à toutes.
+All 24 attacks survived.	Les 24 attaques esquivées.
+Arrows choose   OK select   Back back	Flèches choisir   OK valider   Retour retour
+Arrows move   shift slow   Back pause	Flèches bouger   shift lent   Retour pause
+Attack 	Attaque 
+Attacks back to back, no menu, until you fall.	Les attaques s'enchaînent, sans menu, jusqu'à ta chute.
+Bad Time Simulator	Bad Time Simulator
+Best: 	Record : 
+Best: attack 	Record : attaque 
+Between attacks: FIGHT (he dodges), ACT, ITEM (eat to heal) or MERCY. Survive all 24 attacks.\nPractice: retry each attack until you pass it.\nBack pauses. Home saves and quits.	Entre les attaques : FIGHT (il esquive), ACT, ITEM (manger pour te soigner) ou MERCY. Survis aux 24 attaques.\nEntraînement : refais chaque attaque jusqu'à la passer.\nRetour met en pause. Accueil enregistre et quitte.
+Blue bones	Os bleus
+Bone gap 2	Trou dans les os 2
+Bone gap fast	Trou dans les os rapide
+Bone gap	Trou dans les os
+Bone slide 2	Os glissants 2
+Bone slide	Os glissants
+Bone stab 2	Os perçants 2
+Bone stab 3	Os perçants 3
+Bone stab	Os perçants
+Butterscotch Pie	la tarte au caramel
+Dodge everything. The arrows move your heart.\nRed heart: it goes where you push it.\nBlue heart: it falls. Up jumps, higher while held.\nHold shift to move slowly.	Esquive tout. Les flèches bougent ton cœur.\nCœur rouge : il va où tu le pousses.\nCœur bleu : il tombe. Haut saute, plus haut si tu tiens.\nTiens shift pour aller lentement.
+Down jump   Left Right move   Back pause	Bas sauter   Gauche Droite bouger   Retour pause
+Endless	Sans fin
+Endless: 	Sans fin : 
+FAILURE	RATÉ
+Face Steak	le steak-visage
+How to play  	Comment jouer  
+How to play	Comment jouer
+I.Noodles	Nouilles
+Instant Noodles	les nouilles minute
+Intro	Intro
+Keep playing	Continuer
+L. Hero	Héros L.
+Left Right choose   OK select   Back pause	Gauche Droite choisir   OK valider   Retour pause
+Left Right page   Back done	Gauche Droite page   Retour fini
+Left Right page   OK next	Gauche Droite page   OK suivant
+Left jump   Up Down move   Back pause	Gauche sauter   Haut Bas bouger   Retour pause
+Legendary Hero	le héros légendaire
+MISS	RATÉ
+Multi 1	Multi 1
+Multi 2	Multi 2
+Multi 3	Multi 3
+Normal	Normal
+OK menu	OK menu
+OK next	OK suivant
+OK start	OK commencer
+OK strike	OK frapper
+PAGE #	PAGE #
+Paused	Pause
+Phase 1	Phase 1
+Phase 2	Phase 2
+Pie	Tarte
+Platform blasters fast	Plateformes blasters rapides
+Platform blasters	Plateformes blasters
+Platforms 2	Plateformes 2
+Platforms 3	Plateformes 3
+Platforms 4 hard	Plateformes 4 difficile
+Platforms 4	Plateformes 4
+Platforms	Plateformes
+Practice	Entraînement
+Practice: 	Entraînement : 
+Quit game	Quitter le jeu
+Quit this fight	Abandonner
+Quit?	Quitter ?
+Random blasters 2	Blasters au hasard 2
+Random blasters	Blasters au hasard
+Resume	Reprendre
+Right jump   Up Down move   Back pause	Droite sauter   Haut Bas bouger   Retour pause
+SUCCESS	RÉUSSI
+Single attack	Une attaque
+Steak	Steak
+The break	La pause
+The final attack	L'attaque finale
+Undertale by Toby Fox: Sans, his attacks, the pictures and words, as in jcw87's Bad Time Simulator. Not affiliated. Pixel Operator font.\nMade as part of NumPlay.	Undertale de Toby Fox : Sans, ses attaques, les images et les mots, comme dans le Bad Time Simulator de jcw87. Sans lien avec eux. Police Pixel Operator.\nFait dans le cadre de NumPlay.
+Up Down choose   OK play   Back back	Haut Bas choisir   OK jouer   Retour retour
+Up Down choose   OK select   Back resume	Haut Bas choisir   OK valider   Retour reprendre
+Up Down choose   OK start   Back quit	Haut Bas choisir   OK commencer   Retour quitter
+Up jump, hold for higher   Left Right move   Back pause	Haut sauter (tenir)   Gauche Droite bouger   Retour pause
+White bones always hurt. Blue ones hurt only while you move, orange ones only when you don't.\nA hit takes 1 HP and adds KR, which drains your HP after it, faster the more there is.	Les os blancs blessent toujours. Les bleus seulement si tu bouges, les orange seulement si tu ne bouges pas.\nUn coup prend 1 HP et ajoute du KR, qui vide tes HP ensuite, d'autant plus vite qu'il y en a.
+YOU   LV 19	TOI   LV 19
+You lost	Perdu
+You won	Gagné
+alright, i guess\nyou win.	bon, t'as gagné,\nj'imagine.
+here we go.	c'est parti.
+huff... puff...	pff... pff...
+ready?	prêt ?
