@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checks the home screen's moving backgrounds (launcher/src/live.c), NumVisuals' 11 (Mason363/NumPlay#463):
 
-1. Backspace goes through all 11 in NumVisuals' order, each one kept in npbg.set and drawn over the plain
+1. Backspace goes through all 11 in NumVisuals' order, each one kept in npbg.set (a line of numplay_saves.py) and drawn over the plain
    home screen, then none again;
 2. an npbg.set of version 1 (six backgrounds: Ocean was 5, none 6) comes back as Ocean and none;
 3. Tunnel and Fire, whose tables are the biggest, show on custom builds of Epsilon 25.2 (133652 bytes of RAM)
@@ -17,7 +17,7 @@ import tempfile
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import emu  # noqa: E402
-from test_progress import records, write_storage  # noqa: E402
+from test_progress import held, records, write_storage  # noqa: E402
 
 NAMES = ["Aurora", "Sunset Drive", "Plasma", "Pastel", "Lava Lamp", "Warp", "Tunnel", "Fire", "Ocean", "Bokeh",
          "Code Rain"]
@@ -49,7 +49,7 @@ def start(nwa, out, name, bg, system="epsilon", ram=None):
 def finish(c, name):
     """what went wrong, and npbg.set"""
     bad = sorted(set(c.violations)) + [f"the software's RAM written at {x:#x}" for x in c.firmware_ram_changes()[:3]]
-    return [f"{name}: {b}" for b in bad], dict(records(c.storage_bytes())).get("npbg.set")
+    return [f"{name}: {b}" for b in bad], held(dict(records(c.storage_bytes()))).get("npbg.set")
 
 
 def main():
@@ -74,7 +74,7 @@ def main():
         pic = os.path.join(out, f"all_{i:02d}.png")
         c.save_png(pic)
         name = NAMES[i] if i < NONE else "none"
-        saved = dict(records(c.storage_bytes())).get("npbg.set")
+        saved = held(dict(records(c.storage_bytes()))).get("npbg.set")
         if saved != b"B\x02" + bytes([i]):
             fails.append(f"Backspace {i + 1} times: npbg.set is {saved!r}, not {name} ({i})")
         drawn = changed(pic, plain, LEFT)
