@@ -3,6 +3,7 @@
 #endif
 /* Flat drawing over a band (draw.h). */
 #include "draw.h"
+#include "../../common/np_text.h"
 
 /* (what is drawn every frame, the HUD's boxes, letters and pictures: fast rather than small) */
 #if defined(__GNUC__) && !defined(__clang__)
@@ -169,11 +170,13 @@ void d_line(float x0, float y0, float x1, float y1, float t, uint16_t c, int a) 
 void d_dim(int a) { d_fill_a(0, r_y0, SCREEN_W, BAND_H, 0, a); }
 
 /* ---------------------------------------------------------------- text */
+#if !NP_TEXT_EXTRA
 static const Glyph *glyph_of(const Font *f, char ch) {
   unsigned c = (unsigned char)ch;
   if (c < f->first || c >= (unsigned)f->first + f->count) c = '?';
   return &f->glyphs[c - f->first];
 }
+#endif
 
 HOT static void glyph(const uint8_t *data, const Glyph *g, int x, int baseline, uint16_t c, int a) {
   int top = baseline + g->y, left = x + g->x;
@@ -194,6 +197,7 @@ HOT static void glyph(const uint8_t *data, const Glyph *g, int x, int baseline, 
   }
 }
 
+#if !NP_TEXT_EXTRA
 int d_text(const Font *f, int x, int baseline, const char *s, uint16_t c, int a) {
   for (; *s; s++) {
     const Glyph *g = glyph_of(f, *s);
@@ -220,6 +224,139 @@ int d_text_width(const Font *f, const char *s) {
   for (; *s; s++) w += glyph_of(f, *s)->advance;
   return w;
 }
+#else
+/* In another language: a letter at a time (UTF-8). The fonts' French letters are src/fontx.h's (tools/fontx.py);
+ * Chinese ones come from the 12-pixel font, twice as big in the big font. */
+#include "fontx.h"
+static const Glyph *const fx_glyphs[3][3] = {{fx_big_glyphs, fx_big_o1_glyphs, fx_big_o2_glyphs},
+                                             {fx_mid_glyphs, fx_mid_o1_glyphs, fx_mid_o2_glyphs},
+                                             {fx_small_glyphs, fx_small_o1_glyphs, fx_small_o1_glyphs}};
+static const uint8_t *const fx_data[3][3] = {{fx_big_data, fx_big_o1_data, fx_big_o2_data},
+                                             {fx_mid_data, fx_mid_o1_data, fx_mid_o2_data},
+                                             {fx_small_data, fx_small_o1_data, fx_small_o1_data}};
+static int fx_font(const Font *f) { return f == &font_big ? 0 : f == &font_mid ? 1 : 2; }
+/* a 12-pixel letter: how big, and its top (its middle on the capitals') */
+static int xscale(const Font *f) { return f == &font_big ? 2 : 1; }
+static int xtop(const Font *f, int baseline) { return baseline - (f == &font_big ? 21 : f == &font_mid ? 12 : 10); }
+
+/* (a 12-pixel letter, its outline t pixels: not in this band) */
+static bool xout(const Font *f, int baseline, int t) { return xtop(f, baseline) - t >= r_y1 || xtop(f, baseline) + 12 * xscale(f) + t + 1 <= r_y0; }
+
+/* A 12-pixel letter as rows of bits, scale times as big, its line's top at (XT, XT): drawn once, then grown for its
+ * outline and put down a row at a time */
+#define XT 2                      /* (the masks' margin: the thickest outline) */
+#define XM (12 * 2 + 2 * XT + 2)  /* (their rows: a letter twice as big, grown) */
+static void xmplot(int x, int y, void *ctx) {
+  if ((unsigned)x < 32 && (unsigned)y < XM) ((uint32_t *)ctx)[y] |= 1u << x;
+}
+static void xmask(uint32_t cp, int scale, uint32_t *g) {
+  for (int j = 0; j < XM; j++) g[j] = 0;
+  np_xdraw(cp, XT, XT, scale, xmplot, g);
+}
+/* (in the middle font, bold: each stroke a pixel wider, as its letters are) */
+static void xmask_in(const Font *f, uint32_t cp, uint32_t *g) {
+  xmask(cp, xscale(f), g);
+  if (f == &font_mid)
+    for (int j = 0; j < XM; j++) g[j] |= g[j] << 1;
+}
+/* (its outline: the letter moved by up to t pixels each way, and one more down) */
+static void xgrow(const uint32_t *g, uint32_t *m, int t) {
+  for (int j = 0; j < XM; j++) {
+    uint32_t s = 0;
+    for (int dy = -t; dy <= t + 1; dy++) {
+      int k = j - dy;
+      uint32_t r = k >= 0 && k < XM ? g[k] : 0, h = dy ? r : 0;
+      for (int dx = 1; dx <= t; dx++) h |= r << dx | r >> dx;
+      s |= h;
+    }
+    m[j] = s;
+  }
+}
+/* (a mask's pixels in c, a shows how much, 0..32; the mask's corner at (x, y)) */
+static void xstamp(const uint32_t *m, int x, int y, uint16_t c, int a) {
+  for (int j = 0; j < XM; j++) {
+    int yy = y + j;
+    if (yy < r_y0 || yy >= r_y1 || !m[j]) continue;
+    uint16_t *p = row(yy);
+    for (uint32_t r = m[j]; r; r &= r - 1) {
+      int xx = x + __builtin_ctz(r);
+      if (xx >= 0 && xx < SCREEN_W) p[xx] = a >= 32 ? c : r_mix565(p[xx], c, a);
+    }
+  }
+}
+static uint32_t next_letter(const char **s) {
+  uint32_t c = np_utf8(s);
+  return c == 0xA0 || c == 0x202F ? ' ' : c;   /* (no-break spaces) */
+}
+
+/* s's next letter in f: its index (in f, or FX + its index in fontx.h), or -1 for a 12-pixel one (*cp) */
+#define FX 256
+static int letter(const Font *f, const char **s, uint32_t *cp) {
+  uint32_t c = *cp = next_letter(s);
+  if (c >= f->first && c < (uint32_t)f->first + f->count) return (int)(c - f->first);
+  for (int k = 0; k < FX_N; k++)
+    if (fx_codes[k] == c) return FX + k;
+  if (np_xglyph(c)) return -1;
+  return '?' - f->first;
+}
+static const Glyph *glyph_at(const Font *f, int k, int t, const uint8_t **data) {
+  if (k >= FX) return *data = fx_data[fx_font(f)][t], &fx_glyphs[fx_font(f)][t][k - FX];
+  return *data = t ? f->outline_data[t - 1] : f->data, &(t ? f->outline[t - 1] : f->glyphs)[k];
+}
+static int advance(const Font *f, int k, uint32_t cp) {
+  const uint8_t *d;
+  return k < 0 ? np_xadvance(cp, xscale(f)) + (f == &font_mid) : glyph_at(f, k, 0, &d)->advance;
+}
+
+int d_text(const Font *f, int x, int baseline, const char *s, uint16_t c, int a) {
+  while (*s) {
+    uint32_t cp;
+    int k = letter(f, &s, &cp);
+    if (k < 0) {
+      if (!xout(f, baseline, 0)) {
+        uint32_t g[XM];
+        xmask_in(f, cp, g);
+        xstamp(g, x - XT, xtop(f, baseline) - XT, c, a * 33 >> 8);
+      }
+    } else {
+      const uint8_t *d;
+      const Glyph *g = glyph_at(f, k, 0, &d);
+      if (g->w) glyph(d, g, x, baseline, c, a);
+    }
+    x += advance(f, k, cp);
+  }
+  return x;
+}
+
+/* the text's outline (and shadow): the letters grown by t pixels (and one lower) */
+static void outline(const Font *f, int t, int x, int baseline, const char *s, uint16_t c) {
+  while (*s) {
+    uint32_t cp;
+    int k = letter(f, &s, &cp);
+    if (k < 0 && !xout(f, baseline, t)) {
+      uint32_t g[XM], m[XM];
+      xmask_in(f, cp, g);
+      xgrow(g, m, t);
+      xstamp(m, x - XT, xtop(f, baseline) - XT, c, 32);
+    } else if (k >= 0) {
+      const uint8_t *d;
+      const Glyph *g = glyph_at(f, k, t, &d);
+      if (g->w) glyph(d, g, x, baseline, c, 255);
+    }
+    x += advance(f, k, cp);
+  }
+}
+
+int d_text_width(const Font *f, const char *s) {
+  int w = 0;
+  while (*s) {
+    uint32_t cp;
+    int k = letter(f, &s, &cp);
+    w += advance(f, k, cp);
+  }
+  return w;
+}
+#endif
 
 void d_label(const Font *f, int x, int baseline, const char *s, uint16_t fill, uint16_t line, int t, int align) {
   int w = d_text_width(f, s);

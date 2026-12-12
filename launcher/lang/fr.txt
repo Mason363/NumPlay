@@ -248,3 +248,6 @@ Based on Celeste by Maddy Makes Games	D'après Celeste de Maddy Makes Games
 Temple Run	Temple Run
 Run from the temple, turn, jump, slide	Fuis le temple, tourne, saute, glisse
 Based on Temple Run by Imangi Studios	D'après Temple Run d'Imangi Studios
+Subway Surfers	Subway Surfers
+Dodge the trains	Évite les trains
+Based on Subway Surfers by SYBO and Kiloo	D'après Subway Surfers de SYBO et Kiloo

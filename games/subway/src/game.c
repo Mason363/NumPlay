@@ -28,7 +28,7 @@ static int next_spark;
 const char *const char_names[NCHARS] = {"Jake", "Tricky", "Fresh", "Spike"};
 const uint32_t char_price[NCHARS] = {0, 6000, 12000, 20000};
 const char *const board_names[NBOARDS] = {"Hoverboard", "Bouncer", "Daredevil"};
-const char *const board_power[NBOARDS] = {"The classic", "Super jump", "Speed up"};
+const char *const board_power[NBOARDS] = {T("The classic"), T("Super jump"), T("Speed up")};
 const uint32_t board_price[NBOARDS] = {0, 7500, 15000};
 
 float power_time(int pw) {
@@ -62,11 +62,11 @@ enum {
   M_BOARDS, M_STUMBLES, M_LANES_RUN, M_DIST_RUN, M_ROOF_RUN, M_JETPACKS, M_MAGNETS, M_MYSTERY, M_RUNS, M_KINDS
 };
 static const char *const mission_fmt[M_KINDS] = {
-  "Collect # coins", "Collect # coins in one run", "Jump # times", "Jump # times in one run", "Roll # times",
-  "Roll # times in one run", "Score # points in one run", "Pick up # power-ups", "Pick up # power-ups in one run",
-  "Use # hoverboards", "Stumble # times", "Change lanes # times in one run", "Run # m in one run",
-  "Run # m on top of trains in one run", "Pick up # jetpacks", "Pick up # coin magnets", "Open # mystery boxes",
-  "Play # games",
+  T("Collect # coins"), T("Collect # coins in one run"), T("Jump # times"), T("Jump # times in one run"), T("Roll # times"),
+  T("Roll # times in one run"), T("Score # points in one run"), T("Pick up # power-ups"), T("Pick up # power-ups in one run"),
+  T("Use # hoverboards"), T("Stumble # times"), T("Change lanes # times in one run"), T("Run # m in one run"),
+  T("Run # m on top of trains in one run"), T("Pick up # jetpacks"), T("Pick up # coin magnets"), T("Open # mystery boxes"),
+  T("Play # games"),
 };
 /* what each mission counts: a total kept between runs, or -1 for the run's own */
 static const int8_t mission_count[M_KINDS] = {
@@ -128,7 +128,7 @@ void mission_text(const Mission *m, char *out, int n) {
     for (int i = k - 1; i >= 0 && o < n - 1; i--) {
       out[o++] = num[i];
       /* thousands with a comma */
-      if (i && i % 3 == 0 && o < n - 1) out[o++] = ',';
+      if (i && i % 3 == 0 && o < n - 1) out[o++] = THOUSANDS;
     }
   }
   out[o] = 0;
@@ -190,15 +190,16 @@ void missions_check(void) {
     mission_get(pg.mset, i, &m);
     if (mission_progress(i) >= m.target) {
       pg.mdone |= (uint8_t)(1 << i);
-      toast("Mission complete!");
+      toast(T("Mission complete!"));
     }
   }
   if (pg.mdone == 7) {
     if (pg.mset < 250) pg.mset++;
     pg.mdone = 0;
     new_set();
-    char s[24] = "Multiplier x";
-    int m = 1 + pg.mset > 30 ? 30 : 1 + pg.mset, k = 12;
+    char s[40];
+    strcpy(s, T("Multiplier x"));
+    int m = 1 + pg.mset > 30 ? 30 : 1 + pg.mset, k = (int)strlen(s);
     if (m >= 10) s[k++] = (char)('0' + m / 10);
     s[k++] = (char)('0' + m % 10);
     s[k] = 0;
@@ -263,7 +264,7 @@ static void crash(void) {
     /* the board breaks instead */
     pl.hover = 0;
     pl.safe = 1.6f;
-    toast("Hoverboard lost!");
+    toast(T("Hoverboard lost!"));
     return;
   }
   pl.dead = true;

@@ -1,0 +1,119 @@
+# Subway Surfers in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py).
+# In a mission, # is its number.
+The classic	经典款
+Super jump	超级跳
+Speed up	加速
+Collect # coins	收集 # 枚金币
+Collect # coins in one run	单局收集 # 枚金币
+Jump # times	跳跃 # 次
+Jump # times in one run	单局跳跃 # 次
+Roll # times	翻滚 # 次
+Roll # times in one run	单局翻滚 # 次
+Score # points in one run	单局得到 # 分
+Pick up # power-ups	拾取 # 个道具
+Pick up # power-ups in one run	单局拾取 # 个道具
+Use # hoverboards	使用 # 次滑板
+Stumble # times	绊倒 # 次
+Change lanes # times in one run	单局换道 # 次
+Run # m in one run	单局跑 # 米
+Run # m on top of trains in one run	单局在火车顶上跑 # 米
+Pick up # jetpacks	拾取 # 个喷气背包
+Pick up # coin magnets	拾取 # 个金币磁铁
+Open # mystery boxes	打开 # 个神秘箱
+Play # games	玩 # 局
+Mission complete!	任务完成！
+Multiplier x	倍数 x
+Hoverboard lost!	滑板没了！
+Upgrades	升级
+Items	道具
+Characters	角色
+Boards	滑板
+Jetpack	喷气背包
+Super Sneakers	超级跑鞋
+Coin Magnet	金币磁铁
+2x Multiplier	双倍倍数
+Hoverboard	滑板
+Headstart	起跑冲刺
+Score Booster	得分加成
+Mystery Box	神秘箱
+A crash forgiven: OK in a run	撞车免一次：跑时按 OK
+Fly ahead: 1 at the start	向前飞：开局按 1
++5 multiplier: 3 at the start	倍数 +5：开局按 3
+Coins, keys and more inside	内有金币、钥匙等
+Not enough coins	金币不够
+Already at the top	已经满级
+Upgraded!	已升级！
++1 hoverboard	+1 滑板
++1 headstart	+1 起跑冲刺
++1 score booster	+1 得分加成
+ coins	 金币
+A key!	一把钥匙！
+A hoverboard!	一块滑板！
+A headstart!	一次起跑冲刺！
+A score booster!	一个得分加成！
+JACKPOT! 20,000 coins	大奖！20,000 金币
+Selected	已选择
+Unlocked!	已解锁！
+Head-	冲刺
+start	
+Score 	加成
+booster	
+How to play	玩法
+Left Right	左 右
+change tracks	换道
+Up	上
+jump	跳跃
+Down	下
+roll; in the air: dive	翻滚；空中：急降
+ride a hoverboard (a crash forgiven)	踩滑板（撞车免一次）
+headstart, score booster: at the start	起跑冲刺、得分加成：开局时
+Back	返回
+pause	暂停
+Home	主页
+save and quit	保存并退出
+Hit the side of a train or a barrier: you stumble.	侧面撞上火车或路障：你会绊倒。
+Stumble twice and the Inspector has you!	绊倒两次，警察就会抓住你！
+Got it!	知道了！
+BEST	最佳
+Press OK to play	按 OK 开始
+Shop	商店
+Missions	任务
+Help	帮助
+play	开始
+buttons	按钮
+choose	选择
+back	返回
+Mission set 	任务组 
+Paused	暂停
+QUIT	退出
+RESUME	继续
+resume	继续
+Quit	退出
+Quit Subway Surfers?	退出 Subway Surfers？
+Quit this run?	退出本局？
+STAY	留下
+PLAY ON	继续
+confirm	确定
+Save me!	救救我！
+You have 	你有 
+ key	 把钥匙
+ keys	 把钥匙
+USE 	使用 
+save me	救我
+no thanks	不用了
+Score	得分
+Coins	金币
+High score!	新纪录！
+PLAY	开始
+SHOP	商店
+MENU	菜单
+go	确定
+Finish all three: multiplier x	完成全部三个：倍数 x
+Running	正在跑
+OK: choose	OK：选择
+MAX	满级
+more above	上面还有
+more below	下面还有
+buy, choose	购买、选择
+shelves	货架
+Best: 	最佳：

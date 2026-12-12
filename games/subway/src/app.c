@@ -21,7 +21,7 @@ static int qsel;                /* the quit question's (the screen behind keeps 
 static float clock, intro, saveme_t, state_t;
 static bool new_best;
 static int shop_tab, shop_sel, shop_top;
-static char note[40];           /* the shop's word on the last try */
+static char note[NP_TEXT_EXTRA ? 64 : 40];           /* the shop's word on the last try */
 static float note_t;
 float cam_x, cam_y;             /* the run's camera, smoothed */
 static bool drawn;              /* a screen that does not move is drawn once, then again when something changes */
@@ -41,7 +41,7 @@ static void fmt(char *out, uint32_t v, bool commas) {
   char t[16];
   int n = 0;
   do {
-    if (commas && n % 4 == 3) t[n++] = ',';
+    if (commas && n % 4 == 3) t[n++] = THOUSANDS;
     t[n++] = (char)('0' + v % 10), v /= 10;
   } while (v);
   for (int i = 0; i < n; i++) out[i] = t[n - 1 - i];
@@ -95,12 +95,12 @@ static void end_run(void) {
 
 /* ---------------------------------------------------------------- the shop's shelves */
 enum { TAB_UPGRADES, TAB_ITEMS, TAB_CHARS, TAB_BOARDS, TABS };
-static const char *const tab_names[TABS] = {"Upgrades", "Items", "Characters", "Boards"};
-static const char *const upg_names[NUPG] = {"Jetpack", "Super Sneakers", "Coin Magnet", "2x Multiplier"};
+static const char *const tab_names[TABS] = {T("Upgrades"), T("Items"), T("Characters"), T("Boards")};
+static const char *const upg_names[NUPG] = {T("Jetpack"), T("Super Sneakers"), T("Coin Magnet"), T("2x Multiplier")};
 static const uint8_t upg_icons[NUPG] = {ICON_JETPACK, ICON_SNEAKERS, ICON_MAGNET, ICON_DOUBLE};
-static const char *const item_names[4] = {"Hoverboard", "Headstart", "Score Booster", "Mystery Box"};
-static const char *const item_text[4] = {"A crash forgiven: OK in a run", "Fly ahead: 1 at the start",
-                                         "+5 multiplier: 3 at the start", "Coins, keys and more inside"};
+static const char *const item_names[4] = {T("Hoverboard"), T("Headstart"), T("Score Booster"), T("Mystery Box")};
+static const char *const item_text[4] = {T("A crash forgiven: OK in a run"), T("Fly ahead: 1 at the start"),
+                                         T("+5 multiplier: 3 at the start"), T("Coins, keys and more inside")};
 static const uint16_t item_price[4] = {300, 2000, 3000, 500};
 static const uint8_t item_icons[4] = {ICON_BOARD, ICON_HEADSTART, ICON_BOOSTER, ICON_MYSTERY};
 
@@ -114,7 +114,7 @@ static void say(const char *s) {
 
 static bool pay(uint32_t price) {
   if (pg.coins < price) {
-    say("Not enough coins");
+    say(T("Not enough coins"));
     return false;
   }
   pg.coins -= price;
@@ -126,15 +126,15 @@ static void shop_buy(void) {
   switch (shop_tab) {
     case TAB_UPGRADES: {
       int c = upgrade_cost(pg.upg[i]);
-      if (!c) say("Already at the top");
-      else if (pay((uint32_t)c)) pg.upg[i]++, say("Upgraded!");
+      if (!c) say(T("Already at the top"));
+      else if (pay((uint32_t)c)) pg.upg[i]++, say(T("Upgraded!"));
       break;
     }
     case TAB_ITEMS:
       if (!pay(item_price[i])) break;
-      if (i == 0) pg.boards++, say("+1 hoverboard");
-      else if (i == 1) pg.headstarts++, say("+1 headstart");
-      else if (i == 2) pg.boosters++, say("+1 score booster");
+      if (i == 0) pg.boards++, say(T("+1 hoverboard"));
+      else if (i == 1) pg.headstarts++, say(T("+1 headstart"));
+      else if (i == 2) pg.boosters++, say(T("+1 score booster"));
       else {
         pg.total[CNT_MYSTERY]++;
         uint32_t r = plat_random() % 100;
@@ -143,22 +143,22 @@ static void shop_buy(void) {
           pg.coins += c;
           char s[40] = "+";
           fmt(s + 1, c, true);
-          cat(s, " coins");
+          cat(s, T(" coins"));
           say(s);
-        } else if (r < 70) pg.keys++, say("A key!");
-        else if (r < 85) pg.boards++, say("A hoverboard!");
-        else if (r < 93) pg.headstarts++, say("A headstart!");
-        else if (r < 99) pg.boosters++, say("A score booster!");
-        else pg.coins += 20000, say("JACKPOT! 20,000 coins");
+        } else if (r < 70) pg.keys++, say(T("A key!"));
+        else if (r < 85) pg.boards++, say(T("A hoverboard!"));
+        else if (r < 93) pg.headstarts++, say(T("A headstart!"));
+        else if (r < 99) pg.boosters++, say(T("A score booster!"));
+        else pg.coins += 20000, say(T("JACKPOT! 20,000 coins"));
       }
       break;
     case TAB_CHARS:
-      if (pg.chars & 1 << i) pg.character = (uint8_t)i, say("Selected");
-      else if (pay(char_price[i])) pg.chars |= (uint8_t)(1 << i), pg.character = (uint8_t)i, say("Unlocked!");
+      if (pg.chars & 1 << i) pg.character = (uint8_t)i, say(T("Selected"));
+      else if (pay(char_price[i])) pg.chars |= (uint8_t)(1 << i), pg.character = (uint8_t)i, say(T("Unlocked!"));
       break;
     default:
-      if (pg.ownboards & 1 << i) pg.board = (uint8_t)i, say("Selected");
-      else if (pay(board_price[i])) pg.ownboards |= (uint8_t)(1 << i), pg.board = (uint8_t)i, say("Unlocked!");
+      if (pg.ownboards & 1 << i) pg.board = (uint8_t)i, say(T("Selected"));
+      else if (pay(board_price[i])) pg.ownboards |= (uint8_t)(1 << i), pg.board = (uint8_t)i, say(T("Unlocked!"));
       break;
   }
   save_write();
@@ -446,7 +446,7 @@ static void draw_world(void) {
 }
 
 /* ---------------------------------------------------------------- drawing: over the picture */
-static char s_score[16], s_coins[16], s_mult[8], s_best[24], s_keys[16], s_total[16];
+static char s_score[16], s_coins[16], s_mult[8], s_best[NP_TEXT_EXTRA ? 40 : 24], s_keys[16], s_total[16];
 
 /* the game's screen colours */
 #define INK 0x1C263B        /* the dark blue under the pause screen and the shop */
@@ -561,6 +561,12 @@ static void timer(int x, int y, int which, float f) {
   icon(which, (float)x + 10.5f, (float)y + 10.5f, 15);
 }
 
+/* a button's words at the start of a run: two lines (or one, beside its key) */
+static void hud_words(int x, const char *a, const char *b, uint16_t line) {
+  d_label(&font_small, x + 42, *b ? 221 : 226, a, C(0xFFFFFF), line, 1, -1);
+  if (*b) d_label(&font_small, x + 28, 232, b, C(0xFFFFFF), line, 1, -1);
+}
+
 static void hud(void) {
   /* the pause button, top left (Back) */
   if (band(4, 28)) d_image(5, 5, &im_pause);
@@ -592,16 +598,14 @@ static void hud(void) {
       d_slice(&sl_gold, x, 208, 74, 28, 255);
       icon(ICON_HEADSTART, (float)x + 14, 222, 24);
       keycap(x + 28, 211, "1");
-      d_label(&font_small, x + 42, 221, "Head-", C(0xFFFFFF), C(0x7A4400), 1, -1);
-      d_label(&font_small, x + 28, 232, "start", C(0xFFFFFF), C(0x7A4400), 1, -1);
+      hud_words(x, T("Head-"), T("start"), C(0x7A4400));
       x += 80;
     }
     if (pg.boosters && !run.boosted) {
       d_slice(&sl_purple, x, 208, 74, 28, 255);
       icon(ICON_BOOSTER, (float)x + 14, 222, 24);
       keycap(x + 28, 211, "3");
-      d_label(&font_small, x + 42, 221, "Score", C(0xFFFFFF), C(0x3A1468), 1, -1);
-      d_label(&font_small, x + 28, 232, "booster", C(0xFFFFFF), C(0x3A1468), 1, -1);
+      hud_words(x, T("Score "), T("booster"), C(0x3A1468));   /* ("Score ": not the results' "Score") */
     }
   }
   /* a word in the middle: a mission done, a key... (the game's banner: a dark band across) */
@@ -615,11 +619,11 @@ static void hud(void) {
 
 static void help_overlay(void) {
   d_dim(140);
-  popup(12, 6, 296, 228, "How to play");
+  popup(12, 6, 296, 228, T("How to play"));
   static const char *const keys[7][2] = {
-    {"Left Right", "change tracks"}, {"Up", "jump"}, {"Down", "roll; in the air: dive"},
-    {"OK", "ride a hoverboard (a crash forgiven)"}, {"1  3", "headstart, score booster: at the start"},
-    {"Back", "pause"}, {"Home", "save and quit"},
+    {T("Left Right"), T("change tracks")}, {T("Up"), T("jump")}, {T("Down"), T("roll; in the air: dive")},
+    {"OK", T("ride a hoverboard (a crash forgiven)")}, {"1  3", T("headstart, score booster: at the start")},
+    {T("Back"), T("pause")}, {T("Home"), T("save and quit")},
   };
   for (int i = 0; i < 7; i++) {
     int y = 40 + i * 19;
@@ -630,20 +634,21 @@ static void help_overlay(void) {
     d_text(&font_small, 100 - w, y + 10, keys[i][0], C(0x26304A), 255);
     d_text(&font_small, 104, y + 10, keys[i][1], C(TEXT_BLUE), 255);
   }
-  d_text(&font_small, 26, 179, "Hit the side of a train or a barrier: you stumble.", C(0x8A2020), 255);
-  d_text(&font_small, 26, 191, "Stumble twice and the Inspector has you!", C(0x8A2020), 255);
-  button(110, 200, 100, 24, &sl_green, "Got it!", true);
+  d_text(&font_small, 26, 179, T("Hit the side of a train or a barrier: you stumble."), C(0x8A2020), 255);
+  d_text(&font_small, 26, 191, T("Stumble twice and the Inspector has you!"), C(0x8A2020), 255);
+  button(110, 200, 100, 24, &sl_green, T("Got it!"), true);
 }
 
 static void title_overlay(void) {
   if (band(2, im_logo.h)) d_image(160 - im_logo.w / 2, 3, &im_logo);
   /* the best score top left; coins and keys top right, on the game's dark plates */
   if (band(4, 52)) {
-    int w = d_text_width(&font_mid, s_best) + 30;
+    int w = d_text_width(&font_mid, s_best) + 30, bw = d_text_width(&font_small, T("BEST")) + 27;
     if (w < 52) w = 52;
+    if (w < bw) w = bw;
     d_rrect(6, 6, w, 34, 8, C(HUD_BG), 130);
     icon(ICON_TROPHY, 18, 18, 15);
-    d_label(&font_small, 28, 19, "BEST", C(YELLOW), C(0x231A00), 1, -1);
+    d_label(&font_small, 28, 19, T("BEST"), C(YELLOW), C(0x231A00), 1, -1);
     d_label(&font_mid, 12, 36, s_best, C(0xFFFFFF), C(0x141420), 1, -1);
     for (int k = 0; k < 2; k++) {
       const char *t = k ? s_keys : s_total;
@@ -654,18 +659,18 @@ static void title_overlay(void) {
     }
   }
   if (sel == 0 && band(150, 30)) {
-    if (((int)(clock * 2.2f) & 1) == 0) d_label(&font_big, 160, 176, "Press OK to play", C(0xFFFFFF), C(0x10182A), 2, 0);
+    if (((int)(clock * 2.2f) & 1) == 0) d_label(&font_big, 160, 176, T("Press OK to play"), C(0xFFFFFF), C(0x10182A), 2, 0);
   }
   if (band(180, 60)) {
-    static const char *const names[3] = {"Shop", "Missions", "Help"};
+    static const char *const names[3] = {T("Shop"), T("Missions"), T("Help")};
     static const Slice *const sl[3] = {&sl_gold, &sl_green, &sl_blue};
     for (int i = 0; i < 3; i++) button(14 + i * 100, 192, 92, 26, sl[i], names[i], sel == i + 1);
     /* the multiplier on the missions button */
     d_rrect(186, 184, 30, 15, 6, C(0x1C1C40), 200);
     icon(ICON_STAR, 194, 191, 15);
     d_label(&font_small, 210, 195, s_mult, C(YELLOW), C(0x231A00), 1, 0);
-    if (sel == 0) hint(160, 225, "OK", "play", "Down", "buttons");
-    else hint(160, 225, "Left Right", "choose", "Up", "back");
+    if (sel == 0) hint(160, 225, "OK", T("play"), T("Down"), T("buttons"));
+    else hint(160, 225, T("Left Right"), T("choose"), T("Up"), T("back"));
   }
 }
 
@@ -675,8 +680,9 @@ static void mission_card(int x, int y, int w) {
     d_rrect(x, y, w, 112, 10, C(0xFFFFFF), 255);
     d_rrect(x, y, w, 24, 10, C(0x5A7DF0), 255);
     d_fill(x, y + 14, w, 10, C(0x5A7DF0));
-    char t[32] = "Mission set ";
-    fmt(t + 12, (uint32_t)pg.mset + 1, false);
+    char t[48];
+    strcpy(t, T("Mission set "));
+    fmt(t + strlen(t), (uint32_t)pg.mset + 1, false);
     d_label(&font_mid, x + 10, y + 18, t, C(0xFFFFFF), C(0x1F3A8A), 1, -1);
     int mx = x + w - 10;
     d_label(&font_mid, mx, y + 18, s_mult, C(YELLOW), C(0x231A00), 1, 1);
@@ -689,21 +695,27 @@ static void mission_card(int x, int y, int w) {
     d_rrect(x + 6, ry, w - 12, 24, 6, C(done ? 0xDDF5C8 : 0xEEF2FB), 255);
     Mission m;
     mission_get(pg.mset, i, &m);
-    char t[48];
+    char t[NP_TEXT_EXTRA ? 96 : 48];
     mission_text(&m, t, sizeof t);
     d_text(&font_small, x + 14, ry + 11, t, C(TEXT_BLUE), 255);
     uint32_t p = done ? m.target : mission_progress(i);
     if (p > m.target) p = m.target;
-    d_rrect(x + 14, ry + 15, w - 92, 5, 2, C(0xC8D0E4), 255);
-    d_rrect(x + 14, ry + 15, (int)((float)(w - 92) * (float)p / (float)m.target) + 1, 5, 2, C(BAR_FILL), 255);
-    if (done) icon(ICON_CHECK, (float)(x + w - 30), (float)ry + 12, 15);
+    /* the count on its pill, on the right (wider for a big count); under a long mission, the pill comes down
+     * beside the bar, and the tick too */
+    char n[24];
+    fmt(n, p, true);
+    cat(n, "/");
+    fmt(n + strlen(n), m.target, true);
+    int pw = d_text_width(&font_small, n) + 12;
+    if (pw < 60) pw = 60;
+    int px = x + w - 14 - pw, bw = px - 4 - (x + 14);
+    bool low = d_text_width(&font_small, t) > (done ? x + w - 40 : px - 4) - (x + 14);
+    d_rrect(x + 14, ry + 15, bw, 5, 2, C(0xC8D0E4), 255);
+    d_rrect(x + 14, ry + 15, (int)((float)bw * (float)p / (float)m.target) + 1, 5, 2, C(BAR_FILL), 255);
+    if (done) icon(ICON_CHECK, (float)(x + w - 30), (float)ry + (low ? 18 : 12), low ? 11 : 15);
     else {
-      char n[24];
-      fmt(n, p, true);
-      cat(n, "/");
-      fmt(n + strlen(n), m.target, true);
-      d_rrect(x + w - 74, ry + 4, 60, 16, 6, C(0x5A7DF0), 255);
-      d_label(&font_small, x + w - 44, ry + 15, n, C(0xFFFFFF), C(0x1F3A8A), 1, 0);
+      d_rrect(px, low ? ry + 13 : ry + 4, pw, low ? 11 : 16, low ? 5 : 6, C(0x5A7DF0), 255);
+      d_label(&font_small, px + pw / 2, low ? ry + 22 : ry + 15, n, C(0xFFFFFF), C(0x1F3A8A), 1, 0);
     }
   }
 }
@@ -713,27 +725,27 @@ static void pause_overlay(void) {
    * on a white card, QUIT and RESUME */
   d_dim(110);
   ink(150, SCREEN_H);
-  if (band(28, 32)) d_label(&font_big, 160, 54, "Paused", C(0xFFFFFF), C(0x10182A), 2, 0);
+  if (band(28, 32)) d_label(&font_big, 160, 54, T("Paused"), C(0xFFFFFF), C(0x10182A), 2, 0);
   mission_card(24, 62, 272);
-  button(34, 186, 116, 30, &sl_red, "QUIT", sel == 1);
-  button(170, 186, 116, 30, &sl_green, "RESUME", sel == 0);
-  if (band(222, 16)) hint(160, 224, "Left Right", "choose", "Back", "resume");
+  button(34, 186, 116, 30, &sl_red, T("QUIT"), sel == 1);
+  button(170, 186, 116, 30, &sl_green, T("RESUME"), sel == 0);
+  if (band(222, 16)) hint(160, 224, T("Left Right"), T("choose"), T("Back"), T("resume"));
 }
 
 static void quit_overlay(void) {
   d_dim(110);
   bool title = back_to == S_TITLE;
-  popup(30, 64, 260, 114, "Quit");
-  const char *q = title ? "Quit Subway Surfers?" : "Quit this run?";
+  popup(30, 64, 260, 114, T("Quit"));
+  const char *q = title ? T("Quit Subway Surfers?") : T("Quit this run?");
   if (band(96, 24)) d_text(&font_mid, 160 - d_text_width(&font_mid, q) / 2, 112, q, C(0x243D5E), 255);
-  button(48, 132, 100, 30, &sl_red, "QUIT", qsel == 1);
-  button(172, 132, 100, 30, &sl_green, title ? "STAY" : "PLAY ON", qsel == 0);
-  if (band(186, 16)) hint(160, 188, "Left Right", "choose", "OK", "confirm");
+  button(48, 132, 100, 30, &sl_red, T("QUIT"), qsel == 1);
+  button(172, 132, 100, 30, &sl_green, title ? T("STAY") : T("PLAY ON"), qsel == 0);
+  if (band(186, 16)) hint(160, 188, T("Left Right"), T("choose"), "OK", T("confirm"));
 }
 
 static void saveme_overlay(void) {
   d_dim(110);
-  popup(60, 30, 200, 180, "Save me!");
+  popup(60, 30, 200, 180, T("Save me!"));
   float f = 1 - state_t / 5;
   if (f < 0) f = 0;
   /* the time left, as a ring going round the key */
@@ -744,15 +756,17 @@ static void saveme_overlay(void) {
     d_disc(160 + s * 30, 98 - c * 30, 3.2f, C(BAR_FILL), 255);
   }
   icon(ICON_KEY, 160, 98, 24);
-  char h[32] = "You have ";
-  fmt(h + 9, pg.keys, false);
-  cat(h, pg.keys == 1 ? " key" : " keys");
+  char h[48];
+  strcpy(h, T("You have "));
+  fmt(h + strlen(h), pg.keys, false);
+  cat(h, pg.keys == 1 ? T(" key") : T(" keys"));
   if (band(136, 16)) d_text(&font_small, 160 - d_text_width(&font_small, h) / 2, 148, h, C(0x243D5E), 255);
-  char s[24] = "USE ";
-  fmt(s + 4, (uint32_t)run_save_cost(), false);
+  char s[32];
+  strcpy(s, T("USE "));
+  fmt(s + strlen(s), (uint32_t)run_save_cost(), false);
   button(90, 158, 140, 30, &sl_green, s, true);
   if (band(176, 12)) icon(ICON_KEY, 214, 173, 15);
-  if (band(212, 16)) hint(160, 214, "OK", "save me", "Back", "no thanks");
+  if (band(212, 16)) hint(160, 214, "OK", T("save me"), T("Back"), T("no thanks"));
 }
 
 static void results_overlay(void) {
@@ -761,10 +775,10 @@ static void results_overlay(void) {
   if (band(6, 102)) {
     d_rrect(30, 8, 260, 100, 10, C(0x2A3460), 120);
     d_rrect(28, 6, 260, 100, 10, C(PERI), 255);
-    d_label(&font_mid, 158, 22, "Score", C(0xFFFFFF), C(0x2A3A78), 1, 0);
+    d_label(&font_mid, 158, 22, T("Score"), C(0xFFFFFF), C(0x2A3A78), 1, 0);
     d_rrect(48, 28, 220, 30, 8, C(0x3B405E), 150);
     d_label(&font_big, 158, 51, s_score, C(YELLOW), C(0x231A00), 2, 0);
-    d_label(&font_mid, 158, 74, "Coins", C(0xFFFFFF), C(0x2A3A78), 1, 0);
+    d_label(&font_mid, 158, 74, T("Coins"), C(0xFFFFFF), C(0x2A3A78), 1, 0);
     int cw = d_text_width(&font_mid, s_coins);
     d_rrect(108, 79, 100, 22, 7, C(0x3B405E), 150);
     d_label(&font_mid, 158 - 8 + cw / 2, 96, s_coins, C(YELLOW), C(0x231A00), 1, 1);
@@ -772,7 +786,7 @@ static void results_overlay(void) {
   }
   if (new_best && band(100, 20)) {
     d_rrect(108, 100, 104, 18, 8, C(0xE0306E), 255);
-    d_label(&font_mid, 160, 114, "High score!", C(0xFFFFFF), C(0x6A0A2A), 1, 0);
+    d_label(&font_mid, 160, 114, T("High score!"), C(0xFFFFFF), C(0x6A0A2A), 1, 0);
   } else if (band(108, 14)) d_label(&font_small, 160, 119, s_best, C(0xFFFFFF), C(0x10182A), 1, 0);
   /* the missions: done or not */
   for (int i = 0; i < 3; i++) {
@@ -782,34 +796,37 @@ static void results_overlay(void) {
     d_rrect(28, y, 264, 17, 6, C(done ? 0xDDF5C8 : 0xFFFFFF), 235);
     Mission m;
     mission_get(pg.mset, i, &m);
-    char t[48];
+    char t[NP_TEXT_EXTRA ? 96 : 48];
     mission_text(&m, t, sizeof t);
     icon(done ? ICON_CHECK : ICON_STAR, 38, (float)y + 8, 15);
     d_text(&font_small, 50, y + 12, t, C(TEXT_BLUE), 255);
   }
-  static const char *const names[3] = {"PLAY", "SHOP", "MENU"};
+  static const char *const names[3] = {T("PLAY"), T("SHOP"), T("MENU")};
   static const Slice *const sl[3] = {&sl_green, &sl_gold, &sl_blue};
-  for (int i = 0; i < 3; i++) button(22 + i * 96, 192, 84, 28, sl[i], names[i], sel == i);
-  if (band(224, 16)) hint(160, 226, "Left Right", "choose", "OK", "go");
+  /* (wider in another language, for longer words) */
+  int bw = NP_TEXT_EXTRA ? 92 : 84, step = NP_TEXT_EXTRA ? 100 : 96;
+  for (int i = 0; i < 3; i++) button(160 - (2 * step + bw) / 2 + i * step, 192, bw, 28, sl[i], names[i], sel == i);
+  if (band(224, 16)) hint(160, 226, T("Left Right"), T("choose"), "OK", T("go"));
 }
 
 static void missions_overlay(void) {
   d_dim(110);
   ink(150, SCREEN_H);
-  if (band(8, 32)) d_label(&font_big, 160, 34, "Missions", C(0xFFFFFF), C(0x10182A), 2, 0);
+  if (band(8, 32)) d_label(&font_big, 160, 34, T("Missions"), C(0xFFFFFF), C(0x10182A), 2, 0);
   mission_card(24, 46, 272);
-  char nx[48] = "Finish all three: multiplier x";
+  char nx[NP_TEXT_EXTRA ? 96 : 48];
+  strcpy(nx, T("Finish all three: multiplier x"));
   int next = 2 + pg.mset > 30 ? 30 : 2 + pg.mset;
   fmt(nx + strlen(nx), (uint32_t)next, false);
   if (band(164, 16)) d_label(&font_mid, 160, 178, nx, C(YELLOW), C(0x231A00), 1, 0);
   button(110, 190, 100, 28, &sl_blue, "OK", true);
-  if (band(222, 16)) hint(160, 224, "OK", "back", NULL, NULL);
+  if (band(222, 16)) hint(160, 224, "OK", T("back"), NULL, NULL);
 }
 
 static void shop_overlay(void) {
   /* the top: the shop, its shelves as tabs, the coins */
   if (band(0, 54)) {
-    d_label(&font_big, 10, 26, "Shop", C(0xFFFFFF), C(0x10182A), 2, -1);
+    d_label(&font_big, 10, 26, T("Shop"), C(0xFFFFFF), C(0x10182A), 2, -1);
     int tw = d_text_width(&font_mid, s_total);
     d_rrect(314 - tw - 28, 8, tw + 28, 21, 7, C(HUD_BG), 160);
     d_label(&font_mid, 294, 24, s_total, C(0xFFFFFF), C(0x141420), 1, 1);
@@ -832,7 +849,7 @@ static void shop_overlay(void) {
     if (focus) d_rrect(4, y - 2, lw + 4, 37, 10, C(0xFFFFFF), 255);
     d_rrect(6, y, lw, 33, 8, C(focus ? 0xFFFFFF : 0xE4EAF8), 255);
     if (focus) d_rrect(6, y, lw, 33, 8, C(0xFFE680), 70);
-    char name[24], sub[48], price[16];
+    char name[NP_TEXT_EXTRA ? 48 : 24], sub[NP_TEXT_EXTRA ? 96 : 48], price[16];
     int pic = ICON_STAR;
     sub[0] = price[0] = 0;
     bool owned = false;
@@ -869,7 +886,7 @@ static void shop_overlay(void) {
         strcpy(name, char_names[i]);
         owned = pg.chars & 1 << i;
         pic = owned ? (pg.character == i ? ICON_CHECK : ICON_STAR) : ICON_LOCK;
-        strcpy(sub, owned ? (pg.character == i ? "Running" : "OK: choose") : "");
+        strcpy(sub, owned ? (pg.character == i ? T("Running") : T("OK: choose")) : "");
         if (!owned) fmt(price, char_price[i], true);
         break;
       default:
@@ -888,15 +905,15 @@ static void shop_overlay(void) {
       d_slice(&sl_green, 6 + lw - w - 4, y + 6, w, 21, 255);
       icon(ICON_COIN, (float)(6 + lw - w + 7), (float)y + 16, 15);
       d_label(&font_small, 6 + lw - 10, y + 21, price, C(0xFFFFFF), C(0x1E6A10), 1, 1);
-    } else if (owned && shop_tab == TAB_UPGRADES) d_label(&font_mid, 6 + lw - 10, y + 21, "MAX", C(0x2E9E3E), C(0xFFFFFF), 1, 1);
+    } else if (owned && shop_tab == TAB_UPGRADES) d_label(&font_mid, 6 + lw - 10, y + 21, T("MAX"), C(0x2E9E3E), C(0xFFFFFF), 1, 1);
   }
-  if (n > 4 && band(206, 10)) d_label(&font_small, 100, 214, shop_top > 0 ? "more above" : "more below", C(0xD6EEFF), C(INK), 1, 0);
+  if (n > 4 && band(206, 10)) d_label(&font_small, 100, 214, shop_top > 0 ? T("more above") : T("more below"), C(0xD6EEFF), C(INK), 1, 0);
   if (note_t > 0 && band(200, 30)) {
     int w = d_text_width(&font_mid, note) + 24;
     d_fill_a(0, 204, SCREEN_W, 22, 0, 150);
     d_label(&font_mid, 160, 220, note, C(0xFFFFFF), C(0x000000), 1, 0);
     (void)w;
-  } else if (band(222, 16)) hint(160, 224, "OK", "buy, choose", "Left Right", "shelves");
+  } else if (band(222, 16)) hint(160, 224, "OK", T("buy, choose"), T("Left Right"), T("shelves"));
 }
 
 static void overlay(void) {
@@ -960,8 +977,8 @@ void app_draw(void) {
   strcpy(s_mult, "x");
   fmt(s_mult + 1, (uint32_t)(state == S_RUN || state == S_PAUSE ? run.multiplier : multiplier()), false);
   if (state == S_RESULTS) {
-    strcpy(s_best, "Best: ");
-    fmt(s_best + 6, pg.best, false);
+    strcpy(s_best, T("Best: "));
+    fmt(s_best + strlen(s_best), pg.best, false);
   } else fmt(s_best, pg.best, false);
   if (state == S_SHOP) {
     draw_shop();

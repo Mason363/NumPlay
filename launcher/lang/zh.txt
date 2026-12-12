@@ -244,3 +244,6 @@ Inspired by 2 3 4 Player Games by JindoBlu	灵感来自 JindoBlu 的 2 3 4 Playe
 Temple Run	Temple Run
 Run from the temple, turn, jump, slide	从神庙逃出，转弯、跳跃、滑铲
 Based on Temple Run by Imangi Studios	改编自 Imangi Studios 的 Temple Run
+Subway Surfers	Subway Surfers
+Dodge the trains	躲开火车
+Based on Subway Surfers by SYBO and Kiloo	改编自 SYBO 和 Kiloo 的 Subway Surfers

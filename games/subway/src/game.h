@@ -7,6 +7,13 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "r3d.h"
+#include "../../common/np_text.h"
+/* a number's thousands: 25,000 (in French 25 000) */
+#if NP_TEXT_FR
+#define THOUSANDS ' '
+#else
+#define THOUSANDS ','
+#endif
 
 /* the game's own units are 0.13 m: its tracks are 20 apart */
 #define U 0.13f

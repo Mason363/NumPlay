@@ -1,0 +1,119 @@
+# Subway Surfers in French: the English text as in the source, a tab, the translation (see tools/lang.py).
+# In a mission, # is its number.
+The classic	La classique
+Super jump	Super saut
+Speed up	Accélère
+Collect # coins	Ramasse # pièces
+Collect # coins in one run	Ramasse # pièces en une course
+Jump # times	Saute # fois
+Jump # times in one run	Saute # fois en une course
+Roll # times	Roule # fois
+Roll # times in one run	Roule # fois en une course
+Score # points in one run	Marque # points en une course
+Pick up # power-ups	Prends # bonus
+Pick up # power-ups in one run	Prends # bonus en une course
+Use # hoverboards	Utilise # hoverboards
+Stumble # times	Trébuche # fois
+Change lanes # times in one run	Change de voie # fois en une course
+Run # m in one run	Cours # m en une course
+Run # m on top of trains in one run	Cours # m sur les trains en une course
+Pick up # jetpacks	Prends # jetpacks
+Pick up # coin magnets	Prends # aimants
+Open # mystery boxes	Ouvre # boîtes mystère
+Play # games	Joue # parties
+Mission complete!	Mission accomplie !
+Multiplier x	Multiplicateur x
+Hoverboard lost!	Hoverboard perdu !
+Upgrades	Améliorations
+Items	Objets
+Characters	Persos
+Boards	Planches
+Jetpack	Jetpack
+Super Sneakers	Super baskets
+Coin Magnet	Aimant à pièces
+2x Multiplier	Multiplicateur x2
+Hoverboard	Hoverboard
+Headstart	Super départ
+Score Booster	Booster de score
+Mystery Box	Boîte mystère
+A crash forgiven: OK in a run	Un choc pardonné : OK en course
+Fly ahead: 1 at the start	Vole en avant : 1 au départ
++5 multiplier: 3 at the start	Multiplicateur +5 : 3 au départ
+Coins, keys and more inside	Pièces, clés et plus encore
+Not enough coins	Pas assez de pièces
+Already at the top	Déjà au maximum
+Upgraded!	Amélioré !
++1 hoverboard	+1 hoverboard
++1 headstart	+1 super départ
++1 score booster	+1 booster de score
+ coins	 pièces
+A key!	Une clé !
+A hoverboard!	Un hoverboard !
+A headstart!	Un super départ !
+A score booster!	Un booster de score !
+JACKPOT! 20,000 coins	JACKPOT ! 20 000 pièces
+Selected	Choisi
+Unlocked!	Débloqué !
+Head-	Super
+start	départ
+Score 	Boost
+booster	de score
+How to play	Comment jouer
+Left Right	Gauche Droite
+change tracks	change de voie
+Up	Haut
+jump	saute
+Down	Bas
+roll; in the air: dive	roule ; en l'air : plonge
+ride a hoverboard (a crash forgiven)	hoverboard : un choc pardonné
+headstart, score booster: at the start	super départ, booster : au départ
+Back	Retour
+pause	pause
+Home	Accueil
+save and quit	sauver et quitter
+Hit the side of a train or a barrier: you stumble.	Un train ou une barrière de côté : tu trébuches.
+Stumble twice and the Inspector has you!	Trébuche deux fois et l'inspecteur t'attrape !
+Got it!	Compris !
+BEST	RECORD
+Press OK to play	OK pour jouer
+Shop	Boutique
+Missions	Missions
+Help	Aide
+play	jouer
+buttons	boutons
+choose	choisir
+back	retour
+Mission set 	Série de missions 
+Paused	Pause
+QUIT	QUITTER
+RESUME	REPRENDRE
+resume	reprendre
+Quit	Quitter
+Quit Subway Surfers?	Quitter Subway Surfers ?
+Quit this run?	Quitter cette course ?
+STAY	RESTER
+PLAY ON	CONTINUER
+confirm	valider
+Save me!	Sauve-moi !
+You have 	Tu as 
+ key	 clé
+ keys	 clés
+USE 	UTILISER 
+save me	sauve-moi
+no thanks	non merci
+Score	Score
+Coins	Pièces
+High score!	Record !
+PLAY	JOUER
+SHOP	BOUTIQUE
+MENU	MENU
+go	valider
+Finish all three: multiplier x	Finis les trois : multiplicateur x
+Running	En course
+OK: choose	OK : choisir
+MAX	MAX
+more above	plus haut
+more below	plus bas
+buy, choose	acheter, choisir
+shelves	rayons
+Best: 	Record : 
