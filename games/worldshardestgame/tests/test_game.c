@@ -40,7 +40,7 @@ static bool plat_remove(const char *name) {
 #include "../src/storage.h"
 static void check_storage(void) {
   WhgProfile p, q;
-  whg_new(&p);
+  whg_defaults(&p), whg_new(&p);
   p.run.deaths = 77, p.finishes = 3;
   uint8_t b[WHG_SAVE_BYTES];
   whg_encode(&p, b);
