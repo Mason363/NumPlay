@@ -19,6 +19,9 @@ CFLAGS = -std=gnu11 $(shell $(NWLINK) eadk-cflags-device) -DPLATFORM_DEVICE=1 -D
 CFLAGS += -Os -Wall -Wextra -Wno-unused-parameter -fno-math-errno -fsingle-precision-constant
 CFLAGS += -fno-tree-loop-distribute-patterns -flto -fno-fat-lto-objects -fwhole-program -fvisibility=internal
 CFLAGS += -ffunction-sections -fdata-sections
+# (in another language, the 12-pixel font's letters of its own texts: lang/xfont.h, tools/lang.py)
+XFONT = $(wildcard lang/xfont.h)
+CFLAGS += $(if $(XFONT),-DNP_XFONT='"$(CURDIR)/$(XFONT)"')
 LDFLAGS = -Wl,--relocatable -nostartfiles --specs=nano.specs
 LDFLAGS += -Wl,-e,main -Wl,-u,eadk_app_name -Wl,-u,eadk_app_icon -Wl,-u,eadk_api_level
 LDFLAGS += -Wl,--gc-sections -flinker-output=nolto-rel
@@ -31,7 +34,7 @@ check: $(BUILD_DIR)/jetpackjoyride.nwa
 	$(Q) $(NWLINK) nwa-bin --ram-length 133652 $< $(BUILD_DIR)/jetpackjoyride.bin
 	@echo "BIN     $(BUILD_DIR)/jetpackjoyride.bin: $$(wc -c < $(BUILD_DIR)/jetpackjoyride.bin) bytes"
 
-$(BUILD_DIR)/jetpackjoyride.nwa: $(SRC) $(HEADERS) $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c $(BUILD_DIR)/icon.o
+$(BUILD_DIR)/jetpackjoyride.nwa: $(SRC) $(HEADERS) $(XFONT) $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c $(BUILD_DIR)/icon.o
 	@echo "LD      $@"
 	$(Q) $(CC) $(CFLAGS) $(LDFLAGS) $(SRC) $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c $(BUILD_DIR)/icon.o -lm -o $@
 	$(Q) arm-none-eabi-strip --strip-unneeded $@
@@ -45,9 +48,9 @@ $(BUILD_DIR):
 
 # on a computer: tests/play.c runs the game with scripted keys, checks it and saves pictures
 HOST_FLAGS = -std=gnu11 -O2 -g -Wall -Wextra -Wno-unused-parameter -ffp-contract=off -Isrc -DHOST \
-  -fsanitize=address,undefined -fno-sanitize-recover=undefined
+  -fsanitize=address,undefined -fno-sanitize-recover=undefined $(if $(XFONT),-DNP_XFONT='"$(CURDIR)/$(XFONT)"')
 host: build/play
-build/play: $(filter-out src/plat_eadk.c,$(SRC)) tests/play.c $(HEADERS) $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c
+build/play: $(filter-out src/plat_eadk.c,$(SRC)) tests/play.c $(HEADERS) $(XFONT) $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c
 	$(Q) mkdir -p build
 	$(Q) cc $(HOST_FLAGS) tests/play.c src/sim.c src/draw.c src/save.c $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c -lm -o $@
 	@echo "HOST    $@"

@@ -158,3 +158,6 @@ Based on Doodle Jump by Lima Sky	改编自 Lima Sky 的 Doodle Jump
 Dune	Dune
 Roll down the dunes and fly over the line	滚下沙丘，飞越那条线
 Based on Dune! by Team Lava	改编自 Team Lava 的 Dune!
+Jetpack Joyride	Jetpack Joyride
+Fly Barry through the lab	带着 Barry 飞越实验室
+Based on Jetpack Joyride by Halfbrick	改编自 Halfbrick 的 Jetpack Joyride

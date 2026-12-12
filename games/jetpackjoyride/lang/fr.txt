@@ -1,0 +1,56 @@
+# Jetpack Joyride in French: the English text as in the source, a tab, the translation (see tools/lang.py).
+# The game's own words where it has them (its stringtables: EN PAUSE, Reprendre, TIRAGE FINAL, the prizes,
+# VOUS AVEZ VOLÉ, NOUVEAU RECORD !...)
+Hold OK to fly   Back pause	Maintiens OK pour voler   Retour pause
+Hold OK to jump and glide   Back pause	Maintiens OK pour sauter et planer   Retour pause
+OK jump   Back pause	OK sauter   Retour pause
+OK flap   Back pause	OK battre des ailes   Retour pause
+OK flip gravity   Back pause	OK inverser la gravité   Retour pause
+OK teleport to the arrow   Back pause	OK téléporter à la flèche   Retour pause
+Back pause	Retour pause
+Press OK to play!	Appuie sur OK pour jouer !
+Best %u m	Record %u m
+Next run: HEAD START, DOUBLE COINS	Prochaine course : AVANCE, DOUBLES PIÈCES
+Next run: HEAD START	Prochaine course : LONGUEUR D'AVANCE
+Next run: DOUBLE COINS	Prochaine course : DOUBLES PIÈCES
+OK play   Back quit	OK jouer   Retour quitter
+How to play	Comment jouer
+Hold OK, EXE or Up to fly. Let go to fall.	Maintiens OK, EXE ou Haut : tu voles. Lâche : tu tombes.
+Dodge zappers, missiles and lasers.	Évite zappeurs, missiles et lasers.
+A missile warns you, locks on, then fires.	Un missile prévient, vise, puis tire.
+Grab coins and spin tokens.	Ramasse pièces et jetons de tirage.
+A vehicle box gives you a ride. It takes a hit.	Une caisse donne un véhicule. Il encaisse un coup.
+Spin tokens play the Final Spin.	Les jetons de tirage servent au Tirage final.
+Back pauses. Home saves and quits.	Retour : pause. Accueil : sauve et quitte.
+Inspired by Jetpack Joyride by Halfbrick, not affiliated.	Inspiré de Jetpack Joyride de Halfbrick, sans affiliation.
+Brought to NumPlay by Bobydeluxe.	Adapté pour NumPlay par Bobydeluxe.
+Made as part of NumPlay.	Fait dans le cadre de NumPlay.
+OK continue	OK continuer
+PAUSED	EN PAUSE
+Resume	Reprendre
+Retry	Recommencer
+Quit	Quitter
+Up/Down choose   OK select   Back resume	Haut/Bas choisir   OK valider   Retour reprendre
+Quit this run?	Quitter ?
+Retry this run?	Recommencer ?
+OK yes   Back no	OK oui   Retour non
+COINS +100	PIÈCES +100
+CASH PRIZE +500	PRIX CASH +500
+JACKPOT +1000	JACKPOT +1000
+SMALL BLAST	PETITE EXPLOSION
+BIG BLAST	GROSSE EXPLOSION
+ATOM BLAST	EXPLOSION ATOMIQUE
+SECOND CHANCE	SECONDE CHANCE
+EXTRA SPINS	TIRAGES SUPPLÉMENTAIRES
+DOUBLE COINS	DOUBLES PIÈCES
+HEAD START	LONGUEUR D'AVANCE
+FINAL SPIN	TIRAGE FINAL
+YOU WON!	VOUS AVEZ GAGNÉ !
+SPIN TOKENS: %u	JETONS DE TIRAGE : %u
+OK spin   Back cash in (50 coins each)	OK tirer   Retour encaisser (50 pièces l'un)
+YOU FLEW	VOUS AVEZ VOLÉ
+AND COLLECTED	ET COLLECTÉ
+NEW BEST!	NOUVEAU RECORD !
+PLAY AGAIN	REJOUER
+MAIN MENU	MENU PRINCIPAL
+Up/Down choose   OK select	Haut/Bas choisir   OK valider

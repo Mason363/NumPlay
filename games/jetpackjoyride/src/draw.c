@@ -2,6 +2,7 @@
  * The world is drawn at 2/3 of the game's points; the pictures are Halfbrick's (art.h). */
 #include <string.h>
 #include "../../../launcher/src/gfx.h"
+#include "../../common/np_text.h"
 #include "draw.h"
 #include "art.h"
 #include "data.h"
@@ -408,14 +409,22 @@ static void hud(bool keys) {
   if (keys) {
     from_row = 222, rooms(R->level, (int)(R->dist / 24)), from_row = 0; /* (nothing of the run over the key line) */
     gfx_fill_alpha(0, 222, SCREEN_W, SCREEN_H - 222, INK, 150);           /* (and the rooms' sand and ferns dimmed under it) */
-    static const char *const k[JJ_RIDES] = {"Hold OK to fly   Back pause", "Hold OK to jump and glide   Back pause",
-                                            "OK jump   Back pause", "OK flap   Back pause", "OK flip gravity   Back pause",
-                                            "OK teleport to the arrow   Back pause"};
-    keyline(R->state == JJ_ALIVE ? k[R->ride] : "Back pause");
+    static const char *const k[JJ_RIDES] = {T("Hold OK to fly   Back pause"), T("Hold OK to jump and glide   Back pause"),
+                                            T("OK jump   Back pause"), T("OK flap   Back pause"), T("OK flip gravity   Back pause"),
+                                            T("OK teleport to the arrow   Back pause")};
+    keyline(R->state == JJ_ALIVE ? k[R->ride] : T("Back pause"));
   }
 }
 
 /* ---------------------------------------------------------------- screens */
+/* f with its %u filled in (where a language puts it) */
+static void fill(char *o, const char *f, uint32_t v) {
+  for (; *f; f++)
+    if (f[0] == '%' && f[1] == 'u') o = num(o, v), f++;
+    else *o++ = *f;
+  *o = 0;
+}
+
 static const jj_view *V;
 
 static void dim(int a) { gfx_fill_alpha(0, gfx_y0, SCREEN_W, gfx_y1 - gfx_y0, INK, a); }
@@ -442,61 +451,60 @@ static void title(void) {
   blit(&pic_hero, 0, x0 + 187, y0 - 33, 0);
   blit(&pic_wjet, 0, x0, y0, 0);
   blit(&pic_wjoy, 0, x0 + 24, y0 + 61, 0);
-  outlined(&np_font_title, SCREEN_W / 2, 194, "Press OK to play!", WHITE, true);
-  char s[40], *p = s;
-  memcpy(p, "Best ", 5), p = num(p + 5, V->best);
-  memcpy(p, " m", 3);
+  outlined(&np_font_title, SCREEN_W / 2, 194, T("Press OK to play!"), WHITE, true);
+  char s[40];
+  fill(s, T("Best %u m"), V->best);
   outlined(&np_font_small, 8, 14, s, MUTED, false);
   num(s, V->coins);
   blit(&pic_coin, 0, SCREEN_W - 12 - gfx_text_width(&np_font_small, s), 10, 0);
   outlined(&np_font_small, SCREEN_W - 6 - gfx_text_width(&np_font_small, s), 14, s, GOLD, false);
   if (V->head_start || V->double_coins) {
-    const char *b = V->head_start && V->double_coins ? "Next run: HEAD START, DOUBLE COINS"
-                    : V->head_start                  ? "Next run: HEAD START"
-                                                     : "Next run: DOUBLE COINS";
+    const char *b = V->head_start && V->double_coins ? T("Next run: HEAD START, DOUBLE COINS")
+                    : V->head_start                  ? T("Next run: HEAD START")
+                                                     : T("Next run: DOUBLE COINS");
     outlined(&np_font_small, SCREEN_W / 2, 214, b, GOLD, true);
   }
-  keyline("OK play   Back quit");
+  keyline(T("OK play   Back quit"));
 }
 
 static void guide(void) {
   dim(200);
   panel(14, 6, 292, 206);
-  center(&np_font_title, 30, "How to play", WHITE);
-  static const char *const lines[] = {"Hold OK, EXE or Up to fly. Let go to fall.", "Dodge zappers, missiles and lasers.",
-                                      "A missile warns you, locks on, then fires.", "Grab coins and spin tokens.",
-                                      "A vehicle box gives you a ride. It takes a hit.", "Spin tokens play the Final Spin.",
-                                      "Back pauses. Home saves and quits."};
+  center(&np_font_title, 30, T("How to play"), WHITE);
+  static const char *const lines[] = {T("Hold OK, EXE or Up to fly. Let go to fall."), T("Dodge zappers, missiles and lasers."),
+                                      T("A missile warns you, locks on, then fires."), T("Grab coins and spin tokens."),
+                                      T("A vehicle box gives you a ride. It takes a hit."), T("Spin tokens play the Final Spin."),
+                                      T("Back pauses. Home saves and quits.")};
   for (int i = 0; i < 7; i++) center(&np_font_small, 54 + i * 15, lines[i], HEX(0xE6EBF2));
-  static const char *const credits[] = {"Inspired by Jetpack Joyride by Halfbrick, not affiliated.",
-                                        "Brought to NumPlay by Bobydeluxe.", "Made as part of NumPlay."};
+  static const char *const credits[] = {T("Inspired by Jetpack Joyride by Halfbrick, not affiliated."),
+                                        T("Brought to NumPlay by Bobydeluxe."), T("Made as part of NumPlay.")};
   for (int i = 0; i < 3; i++) center(&np_font_small, 168 + i * 14, credits[i], MUTED);
-  keyline("OK continue");
+  keyline(T("OK continue"));
 }
 
 static void paused(void) {
   dim(150);
   panel(64, 32, 192, 172);
-  center(&np_font_title, 60, "PAUSED", WHITE);
-  static const char *const items[] = {"Resume", "Retry", "How to play", "Quit"};
+  center(&np_font_title, 60, T("PAUSED"), WHITE);
+  static const char *const items[] = {T("Resume"), T("Retry"), T("How to play"), T("Quit")};
   for (int i = 0; i < 4; i++) choice(94 + i * 28, items[i], V->sel == i);
-  keyline("Up/Down choose   OK select   Back resume");
+  keyline(T("Up/Down choose   OK select   Back resume"));
 }
 
 static void confirm(void) {
   dim(170);
   panel(64, 84, 192, 60);
-  center(&np_font_title, 119, V->sel ? "Quit this run?" : "Retry this run?", WHITE);
-  keyline("OK yes   Back no");
+  center(&np_font_title, 119, V->sel ? T("Quit this run?") : T("Retry this run?"), WHITE);
+  keyline(T("OK yes   Back no"));
 }
 
-static const char *const prize_names[JJ_PRIZES] = {"COINS +100", "CASH PRIZE +500", "JACKPOT +1000", "SMALL BLAST",
-                                                   "BIG BLAST", "ATOM BLAST", "SECOND CHANCE", "EXTRA SPINS",
-                                                   "DOUBLE COINS", "HEAD START"};
+static const char *const prize_names[JJ_PRIZES] = {T("COINS +100"), T("CASH PRIZE +500"), T("JACKPOT +1000"), T("SMALL BLAST"),
+                                                   T("BIG BLAST"), T("ATOM BLAST"), T("SECOND CHANCE"), T("EXTRA SPINS"),
+                                                   T("DOUBLE COINS"), T("HEAD START")};
 
 static void spin(void) {
   gfx_vgrad(0, gfx_y0, SCREEN_W, gfx_y1 - gfx_y0, 0x2A1846, 0x0C0816);
-  outlined(&np_font_title, SCREEN_W / 2, 36, "FINAL SPIN", GOLD, true);
+  outlined(&np_font_title, SCREEN_W / 2, 36, T("FINAL SPIN"), GOLD, true);
   for (int r = 0; r < 3; r++) {
     int x = 62 + r * 70;
     gfx_rrect(x, 54, 56, 96, 8, HEX(0x0A0A14), 256);
@@ -510,36 +518,35 @@ static void spin(void) {
       blit(&pic_prize, (icon - k + 30) % JJ_PRIZES, x + 28, yy, 0);
     }
   }
-  char s[48], *p = s;
+  char s[48];
   if (V->spin_msg >= 0) {
-    outlined(&np_font_title, SCREEN_W / 2, 176, "YOU WON!", WHITE, true);
+    outlined(&np_font_title, SCREEN_W / 2, 176, T("YOU WON!"), WHITE, true);
     center(&np_font_body, 196, prize_names[V->spin_msg], GOLD);
   }
   blit(&pic_stoken, 0, 98, 206, 0);
-  memcpy(p, "SPIN TOKENS: ", 13);
-  num(p + 13, V->tokens);
+  fill(s, T("SPIN TOKENS: %u"), V->tokens);
   text(&np_font_body, 122, 220, s, WHITE);
-  keyline(V->spinning ? "" : V->tokens ? "OK spin   Back cash in (50 coins each)" : "OK continue");
+  keyline(V->spinning ? "" : V->tokens ? T("OK spin   Back cash in (50 coins each)") : T("OK continue"));
 }
 
 static void results(void) {
   dim(160);
   panel(40, 16, 240, 192);
-  center(&np_font_body, 44, "YOU FLEW", MUTED);
+  center(&np_font_body, 44, T("YOU FLEW"), MUTED);
   char s[16];
   num(s, V->run_m);
   int w = 0;
   for (char *p = s; *p; p++) w += pic_digit_adv[*p - '0'];
   digits(SCREEN_W / 2 - (w + pic_digit_adv[10]) / 2, 52, V->run_m, true);
-  center(&np_font_body, 98, "AND COLLECTED", MUTED);
+  center(&np_font_body, 98, T("AND COLLECTED"), MUTED);
   num(s, V->run_coins);
   int cw = gfx_text_width(&np_font_title, s);
   blit(&pic_coin, 0, SCREEN_W / 2 - cw / 2 - 10, 115, 0);
   outlined(&np_font_title, SCREEN_W / 2 + 6, 122, s, GOLD, true);
-  if (V->new_best) outlined(&np_font_body, SCREEN_W / 2, 144, "NEW BEST!", GOLD, true);
-  choice(170, "PLAY AGAIN", V->sel == 0);
-  choice(196, "MAIN MENU", V->sel == 1);
-  keyline("Up/Down choose   OK select");
+  if (V->new_best) outlined(&np_font_body, SCREEN_W / 2, 144, T("NEW BEST!"), GOLD, true);
+  choice(170, T("PLAY AGAIN"), V->sel == 0);
+  choice(196, T("MAIN MENU"), V->sel == 1);
+  keyline(T("Up/Down choose   OK select"));
 }
 
 static void scene(void *ctx) {

@@ -159,3 +159,6 @@ Based on Doodle Jump by Lima Sky	D'après Doodle Jump de Lima Sky
 Dune	Dune
 Roll down the dunes and fly over the line	Dévale les dunes et vole au-dessus de la ligne
 Based on Dune! by Team Lava	D'après Dune! de Team Lava
+Jetpack Joyride	Jetpack Joyride
+Fly Barry through the lab	Fais voler Barry dans le labo
+Based on Jetpack Joyride by Halfbrick	D'après Jetpack Joyride de Halfbrick

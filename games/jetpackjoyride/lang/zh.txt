@@ -1,0 +1,55 @@
+# Jetpack Joyride in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py).
+# The game's own words where it has them (its stringtables: 已暂停, 最终旋转, the prizes, 飞行距离, 新纪录产生！...)
+Hold OK to fly   Back pause	按住 OK 飞行   返回 暂停
+Hold OK to jump and glide   Back pause	按住 OK 跳跃和滑翔   返回 暂停
+OK jump   Back pause	OK 跳跃   返回 暂停
+OK flap   Back pause	OK 扇动翅膀   返回 暂停
+OK flip gravity   Back pause	OK 反转重力   返回 暂停
+OK teleport to the arrow   Back pause	OK 传送到箭头处   返回 暂停
+Back pause	返回 暂停
+Press OK to play!	按 OK 开始游戏！
+Best %u m	最佳 %u 米
+Next run: HEAD START, DOUBLE COINS	下一局：领先、双倍钱币
+Next run: HEAD START	下一局：领先
+Next run: DOUBLE COINS	下一局：双倍钱币
+OK play   Back quit	OK 开始   返回 退出
+How to play	玩法
+Hold OK, EXE or Up to fly. Let go to fall.	按住 OK、EXE 或上键飞行，松开就会下落。
+Dodge zappers, missiles and lasers.	躲开电光、导弹和激光。
+A missile warns you, locks on, then fires.	导弹会先预警，再锁定，然后发射。
+Grab coins and spin tokens.	收集钱币和旋转纪念品。
+A vehicle box gives you a ride. It takes a hit.	装备箱会给你一辆载具，它能挡一次伤害。
+Spin tokens play the Final Spin.	旋转纪念品用于最终旋转。
+Back pauses. Home saves and quits.	返回键暂停，主页键保存并退出。
+Inspired by Jetpack Joyride by Halfbrick, not affiliated.	灵感来自 Halfbrick 的 Jetpack Joyride，与其无关。
+Brought to NumPlay by Bobydeluxe.	由 Bobydeluxe 移植到 NumPlay。
+Made as part of NumPlay.	NumPlay 的一部分。
+OK continue	OK 继续
+PAUSED	已暂停
+Resume	继续
+Retry	重试
+Quit	退出
+Up/Down choose   OK select   Back resume	上下 选择   OK 确定   返回 继续
+Quit this run?	退出这一局？
+Retry this run?	重玩这一局？
+OK yes   Back no	OK 是   返回 否
+COINS +100	钱币 +100
+CASH PRIZE +500	钱币中奖 +500
+JACKPOT +1000	头奖 +1000
+SMALL BLAST	小爆炸
+BIG BLAST	大爆炸
+ATOM BLAST	原子爆炸
+SECOND CHANCE	第二次机会
+EXTRA SPINS	额外旋转
+DOUBLE COINS	双倍钱币
+HEAD START	领先
+FINAL SPIN	最终旋转
+YOU WON!	你赢了！
+SPIN TOKENS: %u	旋转纪念品：%u
+OK spin   Back cash in (50 coins each)	OK 旋转   返回 兑现（每个 50 钱币）
+YOU FLEW	飞行距离
+AND COLLECTED	收集成果
+NEW BEST!	新纪录产生！
+PLAY AGAIN	再玩一次
+MAIN MENU	主菜单
+Up/Down choose   OK select	上下 选择   OK 确定
