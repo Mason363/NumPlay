@@ -5,6 +5,7 @@
 #include <time.h>
 #include "simpriv.h"
 #include "simsave.h"
+#include "plat.h"
 
 int host_npart = 3625;   /* what the calculator gives on custom firmware (133652 bytes of RAM) */
 static int fails, checks;
@@ -545,6 +546,34 @@ static void test_saves(void) {
     }
   }
   printf("  (%d of 300 garbled saves loaded)\n", garbled);
+  /* a save as a line of a script (games/common/np_saves.h), written and read where it is */
+  {
+    extern void host_save_dir(const char *d);
+    np_save_reader line;
+    uint32_t len, m;
+    host_save_dir("build");
+    remove("build/simtest_saves.py");
+    reset();
+    fill(10, 20, 89, 49, PT_SAND);
+    n = simsave_size();
+    int grains = NUM_PARTS;
+    uint8_t *o = np_save_place("simtest_saves.py", "t.sav", n);
+    CHECK(o && simsave_write(o, n) == n && np_save_placed("simtest_saves.py", "t.sav", o, n), "a line written");
+    CHECK(simsave_write(save_a, n) == n && simsave_read(save_a, n), "the same read from memory");
+    uint32_t n2 = save_to(save_b, sizeof save_b);
+    static uint8_t again[1 << 16];
+    reset();
+    CHECK(np_save_open("simtest_saves.py", "t.sav", &line, &len) && len == n, "its line found");
+    CHECK(simsave_count_line(line, len) == grains && simsave_read_line(line, len), "read from its line");
+    CHECK(save_to(again, sizeof again) == n2 && !memcmp(again, save_b, n2), "the same as from memory");
+    const uint8_t *t = plat_load("simtest_saves.py", &m);
+    CHECK(t && m > n * 4 / 3, "a script of %u bytes", m);
+    plat_save("t.sav", save_a, simsave_write(save_a, n));   /* a file of its own: into its line */
+    CHECK(np_save_take("simtest_saves.py", "t.sav") && !plat_load("t.sav", &m), "a file taken into its line");
+    CHECK(np_save_open("simtest_saves.py", "t.sav", &line, &len) && len == n && simsave_read_line(line, n - 1) == false,
+          "a cut line refused");
+    remove("build/simtest_saves.py");
+  }
   /* sand drawn is about a byte a grain, settled too */
   reset();
   fill(10, 20, 89, 49, PT_SAND);

@@ -334,13 +334,14 @@ uint32_t simsave_write(uint8_t *out, uint32_t room) {
 }
 
 /* ---------------------------------------------------------------- reading */
-typedef struct { const uint8_t *d; uint32_t n, len; bool bad; } R;
+typedef struct { const uint8_t *d; uint32_t n, len; bool bad; np_save_reader *line; } R;   /* (line: d NULL) */
 static uint32_t r8(R *r) {
-  if (r->n >= r->len) {
+  uint8_t b;
+  if (r->n >= r->len || (r->line && !np_save_next(r->line, &b, 1))) {
     r->bad = true;
     return 0;
   }
-  return r->d[r->n++];
+  return r->line ? (r->n++, b) : r->d[r->n++];
 }
 static uint32_t r32(R *r) {
   uint32_t v = r8(r);
@@ -380,16 +381,28 @@ static void rrle(R *r, uint8_t *a, int n) {
       if (a) a[k] = v;
   }
 }
-static void rmap(R *r, float *a, int n, float (*f)(uint32_t), float rest, int bytes) {
-  uint32_t bits = r->n;
-  r->n += (uint32_t)(n + 7) / 8;
-  if (r->n > r->len) {
+/* the bitmap of n things ahead, as r skips it: *b reads it on its own (l: its place in a line) */
+static bool bitmap(R *r, R *b, np_save_reader *l, int n) {
+  uint32_t nb = (uint32_t)(n + 7) / 8;
+  *b = *r;
+  if (r->line) *l = *r->line, b->line = l;
+  if (r->n + nb > r->len) {
     r->bad = true;
-    return;
+    return false;
   }
-  for (int k = 0; k < n; k++) {
+  if (!r->line) r->n += nb;
+  else
+    while (nb--) r8(r);
+  return true;
+}
+static void rmap(R *r, float *a, int n, float (*f)(uint32_t), float rest, int bytes) {
+  R b;
+  np_save_reader l;
+  if (!bitmap(r, &b, &l, n)) return;
+  for (int k = 0, m = 0; k < n; k++) {
+    if (!(k & 7)) m = (int)r8(&b);
     float v = rest;
-    if (r->d[bits + k / 8] >> (k & 7) & 1) {
+    if (m >> (k & 7) & 1) {
       uint32_t q = r8(r);
       if (bytes == 2) q |= r8(r) << 8;
       v = f(q);
@@ -398,26 +411,32 @@ static void rmap(R *r, float *a, int n, float (*f)(uint32_t), float rest, int by
   }
 }
 static void rfloats(R *r, float *a, int n) {
-  uint32_t bits = r->n;
-  r->n += (uint32_t)(n + 7) / 8;
-  if (r->n > r->len) {
-    r->bad = true;
-    return;
-  }
-  for (int k = 0; k < n; k++) {
-    float v = (r->d[bits + k / 8] >> (k & 7) & 1) ? rf(r) : 0;
+  R b;
+  np_save_reader l;
+  if (!bitmap(r, &b, &l, n)) return;
+  for (int k = 0, m = 0; k < n; k++) {
+    if (!(k & 7)) m = (int)r8(&b);
+    float v = (m >> (k & 7) & 1) ? rf(r) : 0;
     if (a) a[k] = v;
   }
 }
 
-int simsave_count(const uint8_t *data, uint32_t len) {
-  R r = {data, 0, len, false};
+/* the particles' count, or -1 if not a save; *version its version (r at its start) */
+static int count_of(R r, int *version) {
   bool magic = true;
   for (int k = 0; k < 4; k++) magic &= r8(&r) == (uint8_t)MAGIC[k];
-  int version = r8(&r);
-  if (r.bad || !magic || (version != VERSION && version != 2)) return -1;
+  *version = (int)r8(&r);
+  if (r.bad || !magic || (*version != VERSION && *version != 2)) return -1;
   uint32_t n = rvar(&r);
   return r.bad || n > 0xFFFF ? -1 : (int)n;
+}
+int simsave_count(const uint8_t *data, uint32_t len) {
+  int version;
+  return count_of((R){data, 0, len, false, NULL}, &version);
+}
+int simsave_count_line(np_save_reader line, uint32_t len) {
+  int version;
+  return count_of((R){NULL, 0, len, false, &line}, &version);
 }
 
 /* the new ids of the particles in the stream: as their places, but from where one wasn't made (or another was
@@ -624,11 +643,15 @@ static bool read_all(R *r, bool real, int version) {
   return true;
 }
 
-bool simsave_read(const uint8_t *data, uint32_t len) {
-  if (simsave_count(data, len) < 0) return false;
-  int version = data[4];
-  R check = {data, 5, len, false};
+static bool read_from(const uint8_t *data, const np_save_reader *line, uint32_t len) {
+  np_save_reader l[3];
+  for (int k = 0; line && k < 3; k++) l[k] = *line;
+  int version;
+  if (count_of((R){data, 0, len, false, line ? &l[0] : NULL}, &version) < 0) return false;
+  R check = {data, 0, len, false, line ? &l[1] : NULL}, r = {data, 0, len, false, line ? &l[2] : NULL};
+  for (int k = 0; k < 5; k++) r8(&check), r8(&r);   /* (after the magic and version) */
   if (!read_all(&check, false, version)) return false;   /* (all of it checked before anything changes) */
-  R r = {data, 5, len, false};
   return read_all(&r, true, version);
 }
+bool simsave_read(const uint8_t *data, uint32_t len) { return read_from(data, NULL, len); }
+bool simsave_read_line(np_save_reader line, uint32_t len) { return read_from(NULL, &line, len); }

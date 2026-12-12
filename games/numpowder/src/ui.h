@@ -125,7 +125,6 @@ enum { SAVE_OK, SAVE_NOROOM, SAVE_UNAVAILABLE };
 int save_slot(int slot);                   /* 0 the autosave, 1..NSLOTS: SAVE_* */
 bool load_slot(int slot);
 bool slot_used(int slot, int *nparts);
-void saves_restore(void);                  /* the slots from their copy, after the app was installed again */
 void config_save(void);                    /* the settings and the interface's choices */
 void config_load(void);
 #endif

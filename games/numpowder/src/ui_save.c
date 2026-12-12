@@ -1,8 +1,7 @@
-/* NumPowder: the save slots (the core's simsave), the interface's choices (numpowder.cfg), and a copy of them in
- * a Python script (as games/finalearth2/src/savecopy.c): installing apps from the NumWorks website keeps only
- * Python scripts, so the saves are also kept in numpowder_saves.py, each as a comment line "#>name:base64", and
- * come back from it when the files themselves are gone. The copy gives way to the saves: when the storage is
- * too full for both, there is no copy. */
+/* NumPowder: the save slots (the core's simsave) and the interface's choices (numpowder.cfg), each a line of a
+ * Python script, numpowder_saves.py (games/common/np_saves.h): installing apps from the NumWorks website keeps
+ * only Python scripts. A slot is written and read where it is (the storage is RAM); with no room for its line, it
+ * is a file of its own (as an older version's), newer than its line. */
 #include "ui.h"
 #include <string.h>
 #include "simsave.h"
@@ -10,95 +9,7 @@
 static const char *const slot_files[NSLOTS + 1] = {"numpowder.sav", "numpowder1.sav", "numpowder2.sav",
                                                    "numpowder3.sav", "numpowder4.sav"};
 #define CFG_NAME "numpowder.cfg"
-#define COPY_NAME "numpowder_saves.py"
-static const char *const kept[] = {"numpowder.cfg", "numpowder.sav", "numpowder1.sav", "numpowder2.sav",
-                                   "numpowder3.sav", "numpowder4.sav"};
-#define NKEPT (int)(sizeof kept / sizeof kept[0])
-
-/* ---------------------------------------------------------------- the copy in a Python script */
-static const char copy_head[] = "";
-static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-
-static void save_copy(void) {
-  /* (its size first, then written in place: the files read again, as writing it may have moved them) */
-  uint32_t total = 1 + (sizeof copy_head - 1) + 1, len;
-  int n = 0;
-  for (int k = 0; k < NKEPT; k++)
-    if (plat_load(kept[k], &len) && len) total += 2 + (uint32_t)strlen(kept[k]) + 1 + (len + 2) / 3 * 4 + 1, n++;
-  plat_remove(COPY_NAME);   /* (the old copy's room counts for the new one) */
-  if (!n) return;
-  uint8_t *o = plat_reserve(COPY_NAME, total), *p = o;
-  if (!o) return;
-  *p++ = 0;   /* (the script's status byte: not imported) */
-  memcpy(p, copy_head, sizeof copy_head - 1), p += sizeof copy_head - 1;
-  for (int k = 0; k < NKEPT; k++) {
-    const uint8_t *d = plat_load(kept[k], &len);
-    if (!d || !len) continue;
-    uint32_t nl = (uint32_t)strlen(kept[k]);
-    *p++ = '#', *p++ = '>';
-    memcpy(p, kept[k], nl), p += nl;
-    *p++ = ':';
-    for (uint32_t i = 0; i < len; i += 3, p += 4) {
-      /* (written out: GCC 15.2 for the calculator got a loop over the four wrong, see NumPlay's
-       * launcher/src/storage.c) */
-      uint32_t left = len - i, v = (uint32_t)d[i] << 16 | (left > 1 ? d[i + 1] << 8 : 0) | (left > 2 ? d[i + 2] : 0);
-      p[0] = (uint8_t)b64[v >> 18 & 63];
-      p[1] = (uint8_t)b64[v >> 12 & 63];
-      p[2] = left > 1 ? (uint8_t)b64[v >> 6 & 63] : '=';
-      p[3] = left > 2 ? (uint8_t)b64[v & 63] : '=';
-    }
-    *p++ = '\n';
-  }
-  *p++ = 0;
-  plat_reserved(COPY_NAME, (uint32_t)(p - o));
-}
-
-static int b64_value(uint8_t c) {
-  for (int i = 0; i < 64; i++)
-    if ((uint8_t)b64[i] == c) return i;
-  return -1;
-}
-/* where kept[k]'s line starts in the copy (just after its tag) and its length, or NULL */
-static const uint8_t *copy_line(int k, uint32_t *len) {
-  uint32_t n, nl = (uint32_t)strlen(kept[k]);
-  const uint8_t *c = plat_load(COPY_NAME, &n);
-  if (!c) return NULL;
-  for (uint32_t i = 0; i + nl + 3 <= n; i++)
-    if (c[i] == '#' && c[i + 1] == '>' && !memcmp(c + i + 2, kept[k], nl) && c[i + 2 + nl] == ':') {
-      const uint8_t *l = c + i + 3 + nl;
-      uint32_t m = 0;
-      while (l + m < c + n && l[m] != '\n' && l[m]) m++;
-      *len = m;
-      return l;
-    }
-  return NULL;
-}
-void saves_restore(void) {
-  for (int k = 0; k < NKEPT; k++) {
-    uint32_t have, len;
-    if (plat_load(kept[k], &have)) continue;
-    const uint8_t *l = copy_line(k, &len);
-    if (!l || !len || len % 4) continue;
-    uint32_t size = len / 4 * 3 - (l[len - 1] == '=') - (l[len - 2] == '=');
-    /* decoded straight into the file's room, then the copy read again (making the file may have moved it) */
-    uint8_t *out = plat_reserve(kept[k], size);
-    if (!out) continue;
-    l = copy_line(k, &len);
-    bool ok = l != NULL && len / 4 * 3 - (l[len - 1] == '=') - (l[len - 2] == '=') == size;
-    uint32_t o = 0;
-    for (uint32_t i = 0; ok && i < len; i += 4) {
-      int v0 = l[i] == '=' ? 0 : b64_value(l[i]), v1 = l[i + 1] == '=' ? 0 : b64_value(l[i + 1]);
-      int v2 = l[i + 2] == '=' ? 0 : b64_value(l[i + 2]), v3 = l[i + 3] == '=' ? 0 : b64_value(l[i + 3]);
-      if (v0 < 0 || v1 < 0 || v2 < 0 || v3 < 0) ok = false;
-      uint32_t w = (uint32_t)(v0 << 18 | v1 << 12 | v2 << 6 | v3);
-      if (o < size) out[o++] = (uint8_t)(w >> 16);
-      if (o < size) out[o++] = (uint8_t)(w >> 8);
-      if (o < size) out[o++] = (uint8_t)w;
-    }
-    if (ok && o == size) plat_reserved(kept[k], size);
-    else plat_remove(kept[k]);
-  }
-}
+#define SAVES "numpowder_saves.py"
 
 /* ---------------------------------------------------------------- the interface's choices */
 #define CFG_VERSION 1
@@ -125,7 +36,7 @@ void config_save(void) {
   c.nfav = ui.nfav;
   c.flags = (uint8_t)((ren.hdisp_auto ? CF_HDISP_AUTO : 0) | (sys_pause ? CF_PAUSED : 0));
   for (int k = 0; k < ui.nfav; k++) c.fav[k] = ui.fav[k];
-  plat_save(CFG_NAME, &c, sizeof c);
+  np_save_write(SAVES, CFG_NAME, &c, sizeof c);
 }
 
 static bool tool_ok(int tool) {
@@ -134,13 +45,10 @@ static bool tool_ok(int tool) {
   if (tool & TOOL_UI) return tool == TOOL_SAMPLE;
   return IsElementOrNone(TYP(tool)) && (TYP(tool) == PT_LIFE ? ID(tool) < NGOL : ID(tool) == 0);
 }
+static bool cfg_ok(const void *d, uint32_t len) { return len == sizeof(Config) && *(const uint8_t *)d == CFG_VERSION; }
 void config_load(void) {
-  uint32_t len;
-  const uint8_t *d = plat_load(CFG_NAME, &len);
-  if (!d || len != sizeof(Config)) return;
   Config c;
-  memcpy(&c, d, sizeof c);
-  if (c.version != CFG_VERSION) return;
+  if (np_save_load(SAVES, CFG_NAME, &c, sizeof c, cfg_ok) != (int32_t)sizeof c) return;
   ui.section = c.section < SC_TOTAL ? c.section : SC_POWDERS;
   brush.shape = c.shape < NUM_BRUSHES ? c.shape : BRUSH_CIRCLE;
   ui.slot = c.slot <= NSLOTS ? c.slot : 0;
@@ -164,10 +72,13 @@ void config_load(void) {
 }
 
 /* ---------------------------------------------------------------- the slots */
+static bool parts_stale = true;   /* (the slots' window's counts) */
 bool slot_used(int slot, int *nparts) {
   uint32_t len;
-  const uint8_t *d = plat_load(slot_files[slot], &len);
+  np_save_reader line;
+  const uint8_t *d = plat_load(slot_files[slot], &len);   /* a file of its own: newer than its line */
   int n = d && len ? simsave_count(d, len) : -1;
+  if (n < 0 && np_save_open(SAVES, slot_files[slot], &line, &len)) n = simsave_count_line(line, len);
   if (nparts) *nparts = n;
   return n >= 0;
 }
@@ -176,32 +87,40 @@ int save_slot(int slot) {
   uint32_t n = simsave_size();
   if (!n) {
     config_save();
-    save_copy();
     ui_message("Saving isn't ready yet");
     return SAVE_UNAVAILABLE;
   }
-  plat_remove(COPY_NAME);   /* (the copy gives way to the save) */
-  uint8_t *o = plat_reserve(slot_files[slot], n);
+  const char *name = slot_files[slot];
   bool ok = false;
-  if (o) {
+  uint8_t *o = np_save_place(SAVES, name, n);
+  parts_stale = true;
+  if (o) {   /* its line */
+    ok = simsave_write(o, n) == n;
+    ok = np_save_placed(SAVES, name, o, n) && ok;
+    if (!ok) np_save_remove(SAVES, name);   /* (never: a save not whole) */
+  } else if ((o = plat_reserve(name, n)) != NULL) {   /* with no room for it, a file of its own */
     uint32_t w = simsave_write(o, n);
-    if (w) plat_reserved(slot_files[slot], w), ok = true;
-    else plat_remove(slot_files[slot]);
+    if (w) plat_reserved(name, w), ok = true, np_save_drop_lines(SAVES, name);   /* (its line older now) */
+    else plat_remove(name);
   }
   config_save();
-  save_copy();
   ui_message(ok ? (slot ? "Saved" : "Autosaved") : "No room to save: delete some files");
   return ok ? SAVE_OK : SAVE_NOROOM;
 }
 
 bool load_slot(int slot) {
   uint32_t len;
-  const uint8_t *d = plat_load(slot_files[slot], &len);
-  if (!d) {
+  np_save_reader line;
+  const uint8_t *d = plat_load(slot_files[slot], &len);   /* a file of its own: newer than its line */
+  bool there = d != NULL, ok = d && simsave_read(d, len);
+  if (ok) np_save_take(SAVES, slot_files[slot]);   /* (an older version's file: into its line) */
+  else if (np_save_open(SAVES, slot_files[slot], &line, &len)) there = true, ok = simsave_read_line(line, len);
+  parts_stale = true;
+  if (!there) {
     ui_message("Nothing saved there");
     return false;
   }
-  if (!simsave_read(d, len)) {
+  if (!ok) {
     ui_message("That save couldn't be read");
     return false;
   }
@@ -244,12 +163,15 @@ void saves_keys(void) {
   }
 }
 void saves_draw(Overlay *o) {
+  static int parts[NSLOTS + 1];   /* (counted again only when a slot may have changed) */
+  for (int s = 0; parts_stale && s <= NSLOTS; s++) slot_used(s, &parts[s]);
+  parts_stale = false;
   int w = 200, h = 24 + (NSLOTS + 1) * 18 + 4, x = SIM_X + (SIM_W - w) / 2, y = (SIM_H - h) / 2;
   window_draw(o, x, y, w, h, ui.saving ? "Save the simulation" : "Load a simulation");
   for (int s = 0; s <= NSLOTS; s++) {
     int ry = y + 24 + s * 18;
-    int nparts;
-    bool used = slot_used(s, &nparts);
+    int nparts = parts[s];
+    bool used = nparts >= 0;
     char t[40], info[24] = "empty";
     if (used) {
       fmt_int(info, nparts);

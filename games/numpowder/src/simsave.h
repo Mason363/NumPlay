@@ -7,9 +7,13 @@
 #define NP_SIMSAVE_H
 #include <stdbool.h>
 #include <stdint.h>
+#include "../../common/np_saves.h"
 
 uint32_t simsave_size(void);                             /* the bytes simsave_write writes now */
 uint32_t simsave_write(uint8_t *out, uint32_t room);     /* 0 if room is too small */
 bool simsave_read(const uint8_t *data, uint32_t len);    /* false (and the simulation unchanged) if not a save */
 int simsave_count(const uint8_t *data, uint32_t len);    /* a save's particles, -1 if not a save */
+/* the same from a save's line (games/common/np_saves.h: np_save_open), read where it is */
+bool simsave_read_line(np_save_reader line, uint32_t len);
+int simsave_count_line(np_save_reader line, uint32_t len);
 #endif

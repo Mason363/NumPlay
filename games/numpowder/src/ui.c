@@ -25,7 +25,6 @@ void ui_init(void) {
    * a screen); a configuration or an autosave keeps its own */
   settings.edge_mode = EDGE_SOLID;
   sim_settings_changed();
-  saves_restore();
   config_load();
   /* the last session's simulation, from the autosave */
   if (slot_used(0, NULL)) load_slot(0);
