@@ -9,6 +9,7 @@
 #include "../src/gfx.h"
 #include "../src/plat.h"
 #include "../../common/np_saves.h"
+#include "../../common/np_text.h"
 
 extern const uint8_t fnaf4_data[];
 const uint8_t *fnaf4_bin;
@@ -93,7 +94,7 @@ static void rules(void) {
   step(0);
   N.bonnie.loc = P_LHN;
   step(0);
-  CHECK(g.hold && !strcmp(g.hold, "Breathing"), "breathing");
+  CHECK(g.hold && !strcmp(g.hold, T("Breathing")), "breathing");
   /* the light on her there: she gets you */
   steps(4, K_OK);
   CHECK(N.gameover && N.ob[O_JUMP].alive, "the light on Bonnie at the door: the scare");
@@ -174,7 +175,7 @@ static uint32_t bot_keys(Bot *b) {
   case 2: return round[b->plan % 6] < 0 ? (b->t & 1 ? K_OK : 0) : K_RIGHT;
   case 5: return round[b->plan % 6] > 0 ? (b->t & 1 ? K_OK : 0) : K_LEFT;
   case 10: case 17: case 20: case 21: case 22: case 23: case 24: case 25: {
-    bool breath = g.hold && !strcmp(g.hold, "Breathing");
+    bool breath = g.hold && !strcmp(g.hold, T("Breathing"));
     if (b->step == 0) b->step = 1, b->t = 0;
     if (b->step == 1) {   /* listen */
       if (breath) b->step = 2, b->t = 0;

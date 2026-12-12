@@ -1,0 +1,50 @@
+# Five Nights at Freddy's 4 in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py)
+Night %d	第 %d 夜
+OK play	OK 开始
+OK the Nightmare	OK Nightmare
+Up Down choose  Left Right turn  Back title	上下 选择   左右 翻看   返回 标题
+Up Down choose   OK pick   Back title	上下 选择   OK 确定   返回 标题
+Quit the night?	退出这一夜？
+OK quit   Back stay	OK 退出   返回 留下
+Paused	暂停
+> Resume <	> 继续 <
+Resume	继续
+> Quit game <	> 退出游戏 <
+Quit game	退出游戏
+Can you hear me?	你能听见我吗？
+I don't know if you can hear me.	我不知道你能不能听见我。
+....I'm sorry.	....对不起。
+You're broken.	你坏掉了。
+We are still your friends.	我们还是你的朋友。
+Do you still believe that?	你还相信吗？
+I'm still here.	我还在这里。
+I will put you back together.	我会把你重新拼好。
+WARNING!	警告！
+This game contains flashing lights, loud noises,	本游戏含有闪光、巨大的声响
+and lots of jumpscares!	以及大量突然惊吓！
+Hold OK for the flashlight.	按住 OK 打开手电筒。
+Stop Plushtrap on the X with it	用它让 Plushtrap 停在 X 上，
+to skip 2 hours of the next night.	下一夜就能跳过 2 小时。
+OK light   Back pause	OK 手电筒   返回 暂停
+OK the locks	OK 开锁
+Left Right look   OK closet   Down bed	左右 查看   OK 衣柜   下 床
+OK the door   Down bed	OK 门   下 床
+OK light   Up hold the door   Down back	OK 手电筒   上 抵住门   下 返回
+OK light   Up hold the closet   Down back	OK 手电筒   上 抵住衣柜   下 返回
+OK light   Down turn around	OK 手电筒   下 转身
+Running, right to left	奔跑声，从右到左
+Running, left to right	奔跑声，从左到右
+Running, to the right hall	奔跑声，跑向右边走廊
+Running, to the left hall	奔跑声，跑向左边走廊
+Running into the closet	跑进了衣柜
+Laughing	笑声
+Breathing	呼吸声
+The closet creaks	衣柜嘎吱作响
+Quick steps	急促的脚步声
+A thud	一声闷响
+Footsteps, left	脚步声，左边
+Footsteps, right	脚步声，右边
+Soft steps, left	轻轻的脚步声，左边
+Soft steps, right	轻轻的脚步声，右边
+Pots and pans, close	锅碗瓢盆声，很近
+Pots and pans	锅碗瓢盆声

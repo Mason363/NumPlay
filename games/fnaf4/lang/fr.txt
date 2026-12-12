@@ -1,0 +1,50 @@
+# Five Nights at Freddy's 4 in French: the English text as in the source, a tab, the translation (see tools/lang.py)
+Night %d	Nuit %d
+OK play	OK jouer
+OK the Nightmare	OK le Nightmare
+Up Down choose  Left Right turn  Back title	Haut Bas choisir  Gauche Droite voir  Retour
+Up Down choose   OK pick   Back title	Haut Bas choisir   OK valider   Retour titre
+Quit the night?	Quitter la nuit ?
+OK quit   Back stay	OK quitter   Retour rester
+Paused	Pause
+> Resume <	> Reprendre <
+Resume	Reprendre
+> Quit game <	> Quitter le jeu <
+Quit game	Quitter le jeu
+Can you hear me?	Tu m'entends ?
+I don't know if you can hear me.	Je ne sais pas si tu m'entends.
+....I'm sorry.	....Je suis désolé.
+You're broken.	Tu es cassé.
+We are still your friends.	Nous sommes toujours tes amis.
+Do you still believe that?	Tu le crois encore ?
+I'm still here.	Je suis toujours là.
+I will put you back together.	Je vais te réparer.
+WARNING!	ATTENTION !
+This game contains flashing lights, loud noises,	Ce jeu contient des flashs lumineux, des bruits forts
+and lots of jumpscares!	et plein de jumpscares !
+Hold OK for the flashlight.	Tiens OK pour la lampe torche.
+Stop Plushtrap on the X with it	Arrête Plushtrap sur le X avec elle
+to skip 2 hours of the next night.	pour sauter 2 heures de la nuit suivante.
+OK light   Back pause	OK lampe   Retour pause
+OK the locks	OK les cadenas
+Left Right look   OK closet   Down bed	Gauche Droite voir   OK placard   Bas lit
+OK the door   Down bed	OK la porte   Bas lit
+OK light   Up hold the door   Down back	OK lampe  Haut tenir la porte  Bas retour
+OK light   Up hold the closet   Down back	OK lampe  Haut tenir le placard  Bas retour
+OK light   Down turn around	OK lampe   Bas se retourner
+Running, right to left	Course, de droite à gauche
+Running, left to right	Course, de gauche à droite
+Running, to the right hall	Course, vers le couloir de droite
+Running, to the left hall	Course, vers le couloir de gauche
+Running into the closet	Course dans le placard
+Laughing	Des rires
+Breathing	Une respiration
+The closet creaks	Le placard grince
+Quick steps	Pas rapides
+A thud	Un bruit sourd
+Footsteps, left	Des pas, à gauche
+Footsteps, right	Des pas, à droite
+Soft steps, left	Pas légers, à gauche
+Soft steps, right	Pas légers, à droite
+Pots and pans, close	Des casseroles, tout près
+Pots and pans	Des casseroles

@@ -9,6 +9,7 @@
  * the 6th, Fredbear (Nightmare after it) comes up a hall when you listen at the other door, then to the closet or
  * the bed. Their moves are the game's: a chance every few seconds, out of 20, against each one's AI. */
 #include <string.h>
+#include "../../common/np_text.h"
 #include "game.h"
 #include "plat.h"
 #include "data.h"
@@ -174,7 +175,7 @@ static void you(void) {
       N.s0 = 13, destroy(O_CARPET), N.ob[O_ROOM].vis = 1, set_anim(O_ROOM, AN_ROOM_19), N.fredcheck = 1;
     } else {
       N.s0 = 37, destroy(O_CARPET), N.foxy_s5 = 2, create(O_CREAK);
-      heard("The closet creaks");
+      heard(T("The closet creaks"));
     }
   }
   if (over(O_CARPET, AN_CARPET) && N.s0 == 31) {   /* 42, 43: back from the closet */
@@ -246,19 +247,19 @@ static void foxy(void) {
     N.foxy_s0 = (uint8_t)(rnd_n(10) + 1), N.bonnie.s0 = (uint8_t)(rnd_n(2) + 1);
     N.chica.s0 = (uint8_t)(rnd_n(2) + 1), N.fred_s0 = (uint8_t)(rnd_n(2) + 1);
   }
-  if (N.foxy == P_LRC && N.foxy_s0 <= 5 && N.foxy_s1) N.foxy = P_LRL, N.foxy_s1 = 0, heard("Running, right to left");
-  if (N.foxy == P_LRC && N.foxy_s0 > 5 && N.foxy_s1) N.foxy = P_LRR, N.foxy_s1 = 0, heard("Running, left to right");
-  if (N.foxy == P_LRR && N.foxy_s0 <= 9 && N.foxy_s1) N.foxy = P_LRL, N.foxy_s1 = 0, heard("Running, right to left");
+  if (N.foxy == P_LRC && N.foxy_s0 <= 5 && N.foxy_s1) N.foxy = P_LRL, N.foxy_s1 = 0, heard(T("Running, right to left"));
+  if (N.foxy == P_LRC && N.foxy_s0 > 5 && N.foxy_s1) N.foxy = P_LRR, N.foxy_s1 = 0, heard(T("Running, left to right"));
+  if (N.foxy == P_LRR && N.foxy_s0 <= 9 && N.foxy_s1) N.foxy = P_LRL, N.foxy_s1 = 0, heard(T("Running, right to left"));
   if (N.foxy == P_LRR && N.foxy_s0 == 10 && N.foxy_s1 && !N.view_right)
-    N.foxy = P_RHF, N.foxy_s1 = 0, heard("Running, to the right hall");
+    N.foxy = P_RHF, N.foxy_s1 = 0, heard(T("Running, to the right hall"));
   if (N.foxy == P_LRL && N.foxy_s0 == 10 && N.foxy_s1 && !N.view_left)
-    N.foxy = P_LHF, N.foxy_s1 = 0, heard("Running, to the left hall");
-  if (N.foxy == P_LRL && N.foxy_s0 <= 9 && N.foxy_s1) N.foxy = P_LRR, N.foxy_s1 = 0, heard("Running, left to right");
+    N.foxy = P_LHF, N.foxy_s1 = 0, heard(T("Running, to the left hall"));
+  if (N.foxy == P_LRL && N.foxy_s0 <= 9 && N.foxy_s1) N.foxy = P_LRR, N.foxy_s1 = 0, heard(T("Running, left to right"));
   if (every(T_FOXY5, 5000) && chance(10, N.ai_foxy)) N.foxy_s1 = 1;
   if (!N.flash) N.view_left = N.view_right = N.view_closet = 0;                     /* 117 */
   if (over(O_PEEKL, AN_PEEKL_18)) N.s0 = 10, set_anim(O_PEEKL, AN_PEEKL_13);
-  if (N.foxy == P_LHF && N.what_side == 5 && edge(3)) heard("Running into the closet"), N.foxy = P_CLOSET;
-  if (N.foxy == P_RHF && N.what_side == 1 && edge(4)) heard("Running into the closet"), N.foxy = P_CLOSET;
+  if (N.foxy == P_LHF && N.what_side == 5 && edge(3)) heard(T("Running into the closet")), N.foxy = P_CLOSET;
+  if (N.foxy == P_RHF && N.what_side == 1 && edge(4)) heard(T("Running into the closet")), N.foxy = P_CLOSET;
   if (N.foxy == P_CLOSET && edge(5)) N.foxy_s2 = 0;
   if (N.foxy == P_CLOSET && N.foxy_s1 && !N.view_closet) N.foxy_s2++, N.foxy_s1 = 0;
   if (N.s0 == 29 && N.flash) N.view_closet = 1;
@@ -272,7 +273,7 @@ static void foxy(void) {
 
 /* Bonnie and Chica (139 to 197) */
 static void steps(int side, bool soft) {
-  static const char *const s[4] = {"Footsteps, left", "Footsteps, right", "Soft steps, left", "Soft steps, right"};
+  static const char *const s[4] = {T("Footsteps, left"), T("Footsteps, right"), T("Soft steps, left"), T("Soft steps, right")};
   heard(s[side + 2 * soft]);
 }
 
@@ -306,8 +307,8 @@ static void bonnie_chica(void) {
   if (N.flash || N.shut) N.listening = 0;
   if (N.s0 == 10 && !N.flash && !N.shut) N.listening = 1;
   if (N.s0 == 17 && !N.flash && !N.shut) N.listening = 2;
-  if (N.listening == 1 && b->loc == P_LHN) g.hold = "Breathing";                    /* 180, 181 */
-  if (N.listening == 2 && c->loc == P_RHN) g.hold = "Breathing";
+  if (N.listening == 1 && b->loc == P_LHN) g.hold = T("Breathing");                    /* 180, 181 */
+  if (N.listening == 2 && c->loc == P_RHN) g.hold = T("Breathing");
   N.left_shut = N.s0 == 21, N.right_shut = N.s0 == 24;                              /* 182 to 185 */
   if (b->s5 == 1 && N.left_shut && !N.door_lock) b->loc = P_LHN, N.door_lock = 1;
   if (every(T_BONNIE3, 3000) && b->s5 == 2 && N.left_shut && !N.door_lock && b->loc == P_LHN)
@@ -418,24 +419,24 @@ static void comings(void) {
   if (b->loc == P_LHN && every(T_BONNIE_S6, 1000)) b->s6++;
   if (N.view_left) b->s6 = b->s7 = 0;
   if (b->s6 > 20 - N.night && N.view_bed) b->s7 = 1;
-  if (c->loc == P_KITCHEN) g.hold = N.listening == 2 ? "Pots and pans, close" : "Pots and pans";
+  if (c->loc == P_KITCHEN) g.hold = N.listening == 2 ? T("Pots and pans, close") : T("Pots and pans");
 }
 
 /* Fredbear, and Nightmare (297 to 365) */
 static void fredbear(void) {
   if (N.ai_fredbear && edge(16)) N.fred = P_LRC;
-  if (N.fred == P_LRC && N.fred_s1 && N.fred_s0 == 1) N.fred_s1 = 0, N.fred = P_LRL, heard("Running, right to left");
-  if (N.fred == P_LRC && N.fred_s1 && N.fred_s0 == 2) N.fred_s1 = 0, N.fred = P_LRR, heard("Running, left to right");
+  if (N.fred == P_LRC && N.fred_s1 && N.fred_s0 == 1) N.fred_s1 = 0, N.fred = P_LRL, heard(T("Running, right to left"));
+  if (N.fred == P_LRC && N.fred_s1 && N.fred_s0 == 2) N.fred_s1 = 0, N.fred = P_LRR, heard(T("Running, left to right"));
   if (N.fred == P_LRL && N.fred_s1 && N.fred_s0 == 1 && !N.view_left) N.fred_s1 = 0, N.fred = P_LHF;
-  if (N.fred == P_LRL && N.fred_s1 && N.fred_s0 == 2) N.fred_s1 = 0, N.fred = P_LRR, heard("Running, left to right");
-  if (N.fred == P_LRR && N.fred_s1 && N.fred_s0 == 1) N.fred_s1 = 0, N.fred = P_LRL, heard("Running, right to left");
+  if (N.fred == P_LRL && N.fred_s1 && N.fred_s0 == 2) N.fred_s1 = 0, N.fred = P_LRR, heard(T("Running, left to right"));
+  if (N.fred == P_LRR && N.fred_s1 && N.fred_s0 == 1) N.fred_s1 = 0, N.fred = P_LRL, heard(T("Running, right to left"));
   if (N.fred == P_LRR && N.fred_s1 && N.fred_s0 == 2 && !N.view_right) N.fred_s1 = 0, N.fred = P_RHF;
   if (N.s0 == 10 && N.view_left && !N.kitchen2 && edge(17)) N.kitchen2++, N.kitchen4 = 1;   /* 305 */
   if (N.s0 == 10 && !N.view_left && N.kitchen2 == 1 && N.kitchen4 == 1 && edge(18)) N.kitchen2++;
   if (N.s0 == 17 && N.view_right && !N.kitchen3 && edge(19)) N.kitchen3++, N.kitchen4 = 1;
   if (N.s0 == 17 && !N.view_right && N.kitchen3 == 1 && N.kitchen4 == 1 && edge(20)) N.kitchen3++;
-  if (every(T_FRED_L3, 3000) && N.fred == P_LHF && N.left_shut) N.fred = P_LRR, heard("Running, left to right");
-  if (every(T_FRED_R3, 3000) && N.fred == P_RHF && N.right_shut) N.fred = P_LRL, heard("Running, right to left");
+  if (every(T_FRED_L3, 3000) && N.fred == P_LHF && N.left_shut) N.fred = P_LRR, heard(T("Running, left to right"));
+  if (every(T_FRED_R3, 3000) && N.fred == P_RHF && N.right_shut) N.fred = P_LRL, heard(T("Running, right to left"));
   if (N.fred != P_LHF && edge(21)) N.fred_s4 = 0;
   if (N.fred != P_RHF && edge(22)) N.fred_s5 = 0;
   if (N.fred == P_LHF && every(T_FRED_S4, 1000)) N.fred_s4++;
@@ -450,19 +451,19 @@ static void fredbear(void) {
   if (N.fred_s8 > stare && edge(25)) N.bf3 = 50;
   if (N.fred_s9 > stare && edge(26)) N.bf3 = 50;
   if (every(T_CLOSET_L, 3000) && N.fred == P_CLOSET && N.s0 == 33 && N.fred_s0 == 1)
-    N.fred = P_LRL, heard("Running, right to left");
+    N.fred = P_LRL, heard(T("Running, right to left"));
   if (every(T_CLOSET_R, 3000) && N.fred == P_CLOSET && N.s0 == 33 && N.fred_s0 == 2)
-    N.fred = P_LRR, heard("Running, left to right");
+    N.fred = P_LRR, heard(T("Running, left to right"));
   if (N.fred == P_BED && edge(27)) N.fred_s7 = 0;
   if (every(T_FRED_S7, 1000) && N.fred == P_BED && N.view_bed) N.fred_s7++;
   if (N.fred == P_BED && N.fred_s7 > 1 && (N.fred_s0 == 1 || N.fred_s0 == 2)) {    /* 338, 339 */
-    heard(N.fred_s0 == 1 ? "Running, right to left" : "Running, left to right");
+    heard(N.fred_s0 == 1 ? T("Running, right to left") : T("Running, left to right"));
     N.fred = N.fred_s0 == 1 ? P_LRL : P_LRR;
     N.bf6 = 20, N.flash_vis = 1, N.bf_alpha = 0, N.bf18 = 5;
   }
   if (N.bf6 > 0) N.bf_alpha = (int16_t)rnd_n(50), N.bf6--, N.flash_vis = 1;
   if (N.bf18 > 0) N.bf18--, N.flash_vis = 1, N.bf_alpha = 0;
-  if (N.ai_fredbear && N.fred != P_BED && every(T_LAUGH, 10000) && rnd_n(10) == 1) heard("Laughing");
+  if (N.ai_fredbear && N.fred != P_BED && every(T_LAUGH, 10000) && rnd_n(10) == 1) heard(T("Laughing"));
   if (N.fred != P_BED && edge(28)) N.fred_s6 = 0;
   if (N.fred != P_CLOSET && edge(29)) N.fred_s6 = 0;
   if (N.fred == P_BED && every(T_FRED_S6B, 1000)) N.fred_s6++;
@@ -534,9 +535,9 @@ static void late(void) {
   if ((n == 6 || n == 7) && once(6)) N.fred_s18 = 2;
   bool free = N.fred != P_CLOSET && N.fred != P_BED;
   if (N.ai_fredbear && N.fred_s18 && free && N.fred_s0 == 1 && every(T_FRED30A, 30000) && rnd_n(2) == 1)
-    N.fred_s18--, N.fred = P_CLOSET, heard("Laughing");
+    N.fred_s18--, N.fred = P_CLOSET, heard(T("Laughing"));
   if (N.ai_fredbear && N.fred_s18 && free && N.fred_s0 == 2 && every(T_FRED30B, 30000) && rnd_n(2) == 1)
-    N.fred_s18--, N.fred = P_BED, heard("Laughing");
+    N.fred_s18--, N.fred = P_BED, heard(T("Laughing"));
   if (N.fred != P_LHF && N.fred != P_RHF) N.fred_s19 = 0;                           /* 430 to 433 */
   if (N.fred == P_LHF && every(T_FRED_S19L, 1000)) N.fred_s19++;
   if (N.fred == P_RHF && every(T_FRED_S19R, 1000)) N.fred_s19++;
@@ -574,11 +575,11 @@ void night_step(void) {
 
 const char *night_keys(void) {
   switch (N.s0) {
-  case 0: return "Left Right look   OK closet   Down bed";
-  case 2: case 5: return "OK the door   Down bed";
-  case 10: case 17: case 20: case 21: case 22: case 23: case 24: case 25: return "OK light   Up hold the door   Down back";
-  case 29: case 32: case 33: case 34: return "OK light   Up hold the closet   Down back";
-  case 43: return "OK light   Down turn around";
+  case 0: return T("Left Right look   OK closet   Down bed");
+  case 2: case 5: return T("OK the door   Down bed");
+  case 10: case 17: case 20: case 21: case 22: case 23: case 24: case 25: return T("OK light   Up hold the door   Down back");
+  case 29: case 32: case 33: case 34: return T("OK light   Up hold the closet   Down back");
+  case 43: return T("OK light   Down turn around");
   }
   return NULL;
 }
@@ -625,7 +626,7 @@ static int plush_events(void) {
   if (!P.light) P.active = (int16_t)(P.active + 1 + P.aggressive);                 /* 7 */
   if (plush_every(2, 2000) && P.active >= 400 + (int)rnd_n(100))
     P.active = 200, P.move = 1, P.aggressive = (uint8_t)rnd_n(3);
-  static const char *const quick = "Quick steps", *const rl = "Running, right to left", *const lr = "Running, left to right";
+  static const char *const quick = T("Quick steps"), *const rl = T("Running, right to left"), *const lr = T("Running, left to right");
   if (P.loc == PL_CHAIR && P.move) P.move = 0, P.loc = PL_HALL1, caption(quick);
   if (P.loc == PL_HALL1 && P.move && P.random == 1) P.loc = PL_FARL, P.move = 0, caption(rl);
   if (P.loc == PL_HALL1 && P.move && P.random == 2) P.loc = PL_FARR, P.move = 0, caption(lr);
@@ -646,7 +647,7 @@ static int plush_events(void) {
   if (held && P.s0 == 0 && P.active > 200) {                                        /* 26 to 31 */
     static const uint8_t caught[9] = {0, 0, AN_PLUSH_15, AN_PLUSH_16, AN_PLUSH_19, AN_PLUSH_18, AN_PLUSH_17, AN_PLUSH_20, 0};
     if (caught[P.loc]) P.s0 = 3, plush_anim(caught[P.loc]);
-    if (P.loc == PL_HALL2 || P.loc == PL_HALL3) caption("A thud");
+    if (P.loc == PL_HALL2 || P.loc == PL_HALL3) caption(T("A thud"));
   }
   for (int an = AN_PLUSH_15; an <= AN_PLUSH_19; an++)
     if (plush_over(an) && P.s0 == 3) P.s0 = 1;

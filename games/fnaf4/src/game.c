@@ -4,6 +4,7 @@
  * for each of nights 5 to 8), the night's card, the night, 6 AM on the alarm clock, Fun with Plushtrap after the
  * first five nights, game over, the ending after the 6th night, the box after the Nightmare. */
 #include <stdio.h>
+#include "../../common/np_text.h"
 #include <string.h>
 #include "game.h"
 #include "gfx.h"
@@ -88,7 +89,7 @@ static void title_draw(void) {
     gfx_img(ids[items[i]], 90, y, MENU);
     if (items[i] == M_CONTINUE) {
       char t[12];
-      snprintf(t, sizeof t, "Night %d", continue_night());
+      snprintf(t, sizeof t, T("Night %d"), continue_night());
       gfx_text_s(FONT_HUD, 90 + gfx_img_w(IMG_M_CONTINUE) + 8, y, t, GREY_TEXT);
     }
   }
@@ -151,16 +152,16 @@ static void extras_draw(void) {
   }
   case X_PLUSHTRAP:
     pic_draw(PIC_PLUSHTRAP, cx - 88, 20);
-    gfx_text_c(FONT_TEXT, cx, 210, "OK play", WHITE);
+    gfx_text_c(FONT_TEXT, cx, 210, T("OK play"), WHITE);
     break;
-  case X_NIGHTMARE: gfx_text_c(FONT_TEXT, cx, 110, g.twenty ? "OK 20/20/20/20" : "OK the Nightmare", WHITE); break;
+  case X_NIGHTMARE: gfx_text_c(FONT_TEXT, cx, 110, g.twenty ? "OK 20/20/20/20" : T("OK the Nightmare"), WHITE); break;
   }
   if (g.ex_sel <= X_JUMPSCARES) {
     int max = 6;
     if (lr > 0) gfx_text(FONT_BIG, cx - 100, 96, "<", MENU);
     if (lr < max) gfx_text(FONT_BIG, cx + 92, 96, ">", MENU);
   }
-  const char *keys = g.ex_sel <= X_JUMPSCARES ? "Up Down choose   Left Right turn   Back title" : "Up Down choose   OK pick   Back title";
+  const char *keys = g.ex_sel <= X_JUMPSCARES ? T("Up Down choose  Left Right turn  Back title") : T("Up Down choose   OK pick   Back title");
   gfx_text(FONT_HUD, 8, SCREEN_H - 13, keys, GREY_TEXT);
 }
 
@@ -195,13 +196,13 @@ static void pause_step(void) {
 static void pause_draw(void) {
   gfx_dim(0, 60, SCREEN_W, 120, 22);
   if (g.confirm) {
-    gfx_text_c(FONT_TEXT, SCREEN_W / 2, 90, "Quit the night?", WHITE);
-    gfx_text_c(FONT_HUD, SCREEN_W / 2, 120, "OK quit   Back stay", WHITE);
+    gfx_text_c(FONT_TEXT, SCREEN_W / 2, 90, T("Quit the night?"), WHITE);
+    gfx_text_c(FONT_HUD, SCREEN_W / 2, 120, T("OK quit   Back stay"), WHITE);
     return;
   }
-  gfx_text_c(FONT_BIG, SCREEN_W / 2, 74, "Paused", WHITE);
-  gfx_text_c(FONT_TEXT, SCREEN_W / 2, 110, g.pause_item == 0 ? "> Resume <" : "Resume", WHITE);
-  gfx_text_c(FONT_TEXT, SCREEN_W / 2, 134, g.pause_item == 1 ? "> Quit game <" : "Quit game", WHITE);
+  gfx_text_c(FONT_BIG, SCREEN_W / 2, 74, T("Paused"), WHITE);
+  gfx_text_c(FONT_TEXT, SCREEN_W / 2, 110, g.pause_item == 0 ? T("> Resume <") : T("Resume"), WHITE);
+  gfx_text_c(FONT_TEXT, SCREEN_W / 2, 134, g.pause_item == 1 ? T("> Quit game <") : T("Quit game"), WHITE);
 }
 
 /* 6 AM (the "night win" frame): the night's star saved, the next night reached */
@@ -232,10 +233,10 @@ static void after_plush(void) {
 
 /* the ending: the words come one at a time ("text counter", a second at a time while none shows), OK for the next
  * (as the game's touch, once the box is still); each answer takes a toy away */
-static const char *const lines[14] = {NULL, "Can you hear me?", "I don't know if you can hear me.", "....I'm sorry.",
-                                      NULL, "You're broken.", NULL, "We are still your friends.", NULL,
-                                      "Do you still believe that?", NULL, "I'm still here.", NULL,
-                                      "I will put you back together."};
+static const char *const lines[14] = {NULL, T("Can you hear me?"), T("I don't know if you can hear me."), T("....I'm sorry."),
+                                      NULL, T("You're broken."), NULL, T("We are still your friends."), NULL,
+                                      T("Do you still believe that?"), NULL, T("I'm still here."), NULL,
+                                      T("I will put you back together.")};
 static void end_step(void) {
   if (g.wait) g.wait--;
   if (g.text == 0) {
@@ -351,9 +352,9 @@ static void game_band(void) {
   switch (g.scene) {
   case SC_WARN:
     gfx_fill(0, 0, SCREEN_W, SCREEN_H, BLACK);
-    gfx_text_c(FONT_SERIF, SCREEN_W / 2, 96, "WARNING!", RGB(0xC00000));
-    gfx_text_c(FONT_TEXT, SCREEN_W / 2, 122, "This game contains flashing lights, loud noises,", RGB(0xC00000));
-    gfx_text_c(FONT_TEXT, SCREEN_W / 2, 136, "and lots of jumpscares!", RGB(0xC00000));
+    gfx_text_c(FONT_SERIF, SCREEN_W / 2, 96, T("WARNING!"), RGB(0xC00000));
+    gfx_text_c(FONT_TEXT, SCREEN_W / 2, 122, T("This game contains flashing lights, loud noises,"), RGB(0xC00000));
+    gfx_text_c(FONT_TEXT, SCREEN_W / 2, 136, T("and lots of jumpscares!"), RGB(0xC00000));
     break;
   case SC_TITLE: title_draw(); break;
   case SC_EXTRAS: extras_draw(); break;
@@ -398,14 +399,14 @@ static void game_band(void) {
   case SC_PLUSHCARD:
     pic_draw(PIC_PLUSHCARD, 0, 0);
     gfx_fill(0, 176, SCREEN_W, 64, BLACK);
-    gfx_text_c(FONT_TEXT, SCREEN_W / 2, 186, "Hold OK for the flashlight.", WHITE);
-    gfx_text_c(FONT_TEXT, SCREEN_W / 2, 202, "Stop Plushtrap on the X with it", WHITE);
-    gfx_text_c(FONT_TEXT, SCREEN_W / 2, 216, "to skip 2 hours of the next night.", WHITE);
+    gfx_text_c(FONT_TEXT, SCREEN_W / 2, 186, T("Hold OK for the flashlight."), WHITE);
+    gfx_text_c(FONT_TEXT, SCREEN_W / 2, 202, T("Stop Plushtrap on the X with it"), WHITE);
+    gfx_text_c(FONT_TEXT, SCREEN_W / 2, 216, T("to skip 2 hours of the next night."), WHITE);
     break;
   case SC_PLUSH:
     view_plush();
     captions_draw();
-    key_line("OK light   Back pause");
+    key_line(T("OK light   Back pause"));
     if (g.paused) pause_draw();
     break;
   case SC_TOOBAD: pic_draw(PIC_TOOBAD, 0, 0); break;
@@ -420,7 +421,7 @@ static void game_band(void) {
       gfx_img(IMG_FORGOTTEN, SCREEN_W / 2 - gfx_img_w(IMG_FORGOTTEN) / 2, 62 - gfx_img_h(IMG_FORGOTTEN) / 2,
               (uint16_t)RGB(v << 16 | v << 8 | v));
     }
-    if (g.t < 15) key_line("OK the locks");
+    if (g.t < 15) key_line(T("OK the locks"));
     break;
   }
   }
