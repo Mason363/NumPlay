@@ -1,0 +1,89 @@
+# Temple Run in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py).
+# Objectives are made of pieces: Run + 500 + m.
+Run 	跑 
+ m	 米
+Collect 	收集 
+ coins	 枚金币
+Score 	得分 
+ m with no coins	 米，不拿金币
+Be saved twice in a run	一次跑步中被救两次
+Be saved by the wings	被天使之翼救一次
+Fully upgrade a power-up	把一项道具升到满级
+Buy an upgrade	购买一次升级
+Use a head start	使用一次起跑冲刺
+ m without tripping	 米，不绊倒
+ without powers	，不用道具
+Play 	玩 
+ runs	 局
+ coins in all	 枚金币（累计）
+ m in all	 米（累计）
+Pick up 	拾取 
+ coin magnets	 个金币磁铁
+ coin bonuses	 个金币奖励
+ invisibilities	 个隐身
+Coin magnet	金币磁铁
+Invisibility	隐身
+Coin bonus	金币奖励
+Coin value	金币价值
+Boost	加速
+Wings	天使之翼
+Head start	起跑冲刺
+Mega head start	超级起跑冲刺
+Pulls in the coins near you	吸来你附近的金币
+Run through anything	穿过一切障碍
+Coins all at once	一下子得到许多金币
+Red and blue coins sooner	更早出现红色和蓝色金币
+A burst of speed	一阵加速
+OK in a run: saved once in 30 s	跑步中按 OK：30 秒内救你一次
+1 at the start: run to 950 m	开局用 1 个：冲到 950 米
+3 at the start: run to 2,350 m	开局用 3 个：冲到 2,350 米
+All done	已满级
+Not enough coins	金币不足
+Bought	已购买
+Store	商店
+Objectives	目标
+Paused	暂停
+Score	得分
+Resume	继续
+New Game	新游戏
+Main Menu	主菜单
+Run Again	再跑一次
+Take the idol\nif you dare!	敢拿神像吗？
+Play!	开始！
+Left Right turn  -  Up jump  -  Down slide  -  4 6 lean	左右 转弯  -  上 跳跃  -  下 滑铲  -  4 6 侧身
+OK wings (	OK 天使之翼 (
+How to play	玩法
+Run from the temple: they are right behind you.	快逃出神庙：它们就在你身后。
+Left / Right   turn at a corner	左 / 右   在拐角转弯
+Up   jump roots, trees, fire and gaps	上   跳过树根、树干、火焰和缺口
+Down   slide under branches	下   从树枝下滑过
+4 / 6 (or shift + arrows)   lean for coins	4 / 6（或 shift + 方向键）   侧身吃金币
+     and along narrow paths	     或走窄路
+OK   wings: saved once (buy them in the store)	OK   天使之翼：救你一次（在商店购买）
+Trip once and they catch up; trip again soon	绊倒一次，它们就会追上来；很快再绊倒
+and they get you. Each 100 coins: a bonus.	一次，你就会被抓住。每 100 枚金币：一次奖励。
+Back pauses. Home saves and quits.	返回键暂停。主页键保存并退出。
+OK continue	OK 继续
+Best 	最佳 
+Up Down choose  -  OK select  -  Home quit	上下 选择  -  OK 确定  -  主页 退出
+Up Down choose  -  OK select  -  Back resume	上下 选择  -  OK 确定  -  返回 继续
+No	否
+Yes	是
+Are you sure you want to start a new game?	确定要开始新游戏吗？
+Exit Game	退出游戏
+Are you sure you want to exit?	确定要退出吗？
+Left Right choose  -  OK select	左右 选择  -  OK 确定
+New best!	新纪录！
+Coins	金币
+Distance	距离
+Best	最佳
+Multiplier	倍数
+Objectives done	完成的目标
+OK	OK
+Back	返回
+OK run again  -  Back menu	OK 再跑一次  -  返回 菜单
+own 	拥有 
+max	满级
+Up Down choose  -  OK buy  -  Back menu	上下 选择  -  OK 购买  -  返回 菜单
+Multiplier 	倍数 
+Up Down scroll  -  Back menu	上下 滚动  -  返回 菜单

@@ -7,6 +7,13 @@
 #include <stdint.h>
 
 #include "path.h"
+#include "../../common/np_text.h"
+/* a number's thousands: 25,000 (in French 25 000) */
+#if NP_TEXT_FR
+#define THOUSANDS ' '
+#else
+#define THOUSANDS ','
+#endif
 
 enum { DEATH_NONE, DEATH_FALL, DEATH_TREE, DEATH_BRANCH, DEATH_FIRE, DEATH_CAUGHT, DEATH_LEDGE, DEATH_TANGLE };
 /* upgrades (levels 0..5) and things to use (counts) */

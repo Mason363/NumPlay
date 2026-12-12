@@ -241,3 +241,6 @@ Based on G-Switch 2 by Vasco Freitas	改编自 Vasco Freitas 的 G-Switch 2
 2 3 4 Players	2 3 4 人游戏
 One key each, 14 party games	每人一个键，14 款派对游戏
 Inspired by 2 3 4 Player Games by JindoBlu	灵感来自 JindoBlu 的 2 3 4 Player Games
+Temple Run	Temple Run
+Run from the temple, turn, jump, slide	从神庙逃出，转弯、跳跃、滑铲
+Based on Temple Run by Imangi Studios	改编自 Imangi Studios 的 Temple Run

@@ -548,7 +548,7 @@ static char *put_num(char *p, uint32_t n) {
   char b[16];
   int k = 0, g = 0;
   do {
-    if (g == 3) b[k++] = ',', g = 0;
+    if (g == 3) b[k++] = THOUSANDS, g = 0;
     b[k++] = (char)('0' + n % 10), n /= 10, g++;
   } while (n);
   while (k) *p++ = b[--k];
@@ -561,25 +561,25 @@ static char *put(char *p, const char *s) {
 }
 
 const char *game_obj_text(int i) {
-  static char b[48];
+  static char b[NP_TEXT_EXTRA ? 80 : 48];
   char *p = b;
   uint32_t n = objs[i].n;
   switch (objs[i].kind) {
-  case O_DIST: p = put(put_num(put(p, "Run "), n), " m"); break;
-  case O_COINS: p = put(put_num(put(p, "Collect "), n), " coins"); break;
-  case O_SCORE: p = put_num(put(p, "Score "), n); break;
-  case O_DIST_NOCOIN: p = put(put_num(put(p, "Run "), n), " m with no coins"); break;
-  case O_SAVED: p = put(p, n > 1 ? "Be saved twice in a run" : "Be saved by the wings"); break;
-  case O_UPGRADE: p = put(p, n > 1 ? "Fully upgrade a power-up" : "Buy an upgrade"); break;
-  case O_HEADSTART: p = put(p, "Use a head start"); break;
-  case O_NOTRIP: p = put(put_num(put(p, "Run "), n), " m without tripping"); break;
-  case O_SCORE_NOPOWERS: p = put(put_num(put(p, "Score "), n), " without powers"); break;
-  case O_RUNS: p = put(put_num(put(p, "Play "), n), " runs"); break;
-  case O_LIFE_COINS: p = put(put_num(put(p, "Collect "), n), " coins in all"); break;
-  case O_LIFE_DIST: p = put(put_num(put(p, "Run "), n), " m in all"); break;
-  case O_MAGNETS: p = put(put_num(put(p, "Pick up "), n), " coin magnets"); break;
-  case O_BONUSES: p = put(put_num(put(p, "Pick up "), n), " coin bonuses"); break;
-  default: p = put(put_num(put(p, "Pick up "), n), " invisibilities"); break;
+  case O_DIST: p = put(put_num(put(p, T("Run ")), n), T(" m")); break;
+  case O_COINS: p = put(put_num(put(p, T("Collect ")), n), T(" coins")); break;
+  case O_SCORE: p = put_num(put(p, T("Score ")), n); break;
+  case O_DIST_NOCOIN: p = put(put_num(put(p, T("Run ")), n), T(" m with no coins")); break;
+  case O_SAVED: p = put(p, n > 1 ? T("Be saved twice in a run") : T("Be saved by the wings")); break;
+  case O_UPGRADE: p = put(p, n > 1 ? T("Fully upgrade a power-up") : T("Buy an upgrade")); break;
+  case O_HEADSTART: p = put(p, T("Use a head start")); break;
+  case O_NOTRIP: p = put(put_num(put(p, T("Run ")), n), T(" m without tripping")); break;
+  case O_SCORE_NOPOWERS: p = put(put_num(put(p, T("Score ")), n), T(" without powers")); break;
+  case O_RUNS: p = put(put_num(put(p, T("Play ")), n), T(" runs")); break;
+  case O_LIFE_COINS: p = put(put_num(put(p, T("Collect ")), n), T(" coins in all")); break;
+  case O_LIFE_DIST: p = put(put_num(put(p, T("Run ")), n), T(" m in all")); break;
+  case O_MAGNETS: p = put(put_num(put(p, T("Pick up ")), n), T(" coin magnets")); break;
+  case O_BONUSES: p = put(put_num(put(p, T("Pick up ")), n), T(" coin bonuses")); break;
+  default: p = put(put_num(put(p, T("Pick up ")), n), T(" invisibilities")); break;
   }
   *p = 0;
   return b;

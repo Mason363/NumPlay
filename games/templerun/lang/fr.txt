@@ -1,0 +1,90 @@
+# Temple Run in French: the English text as in the source, a tab, the translation (see tools/lang.py).
+# The golden and white lettering (How to play, Best, Store, Objectives, Paused, Score, Play!, the buttons, the
+# alert) has no accents: those texts without them. Objectives are made of pieces: Run + 500 + m.
+Run 	Cours 
+ m	 m
+Collect 	Ramasse 
+ coins	 pièces
+Score 	Score de 
+ m with no coins	 m sans pièce
+Be saved twice in a run	Sois sauvé deux fois en une course
+Be saved by the wings	Sois sauvé par les ailes
+Fully upgrade a power-up	Améliore un bonus au maximum
+Buy an upgrade	Achète une amélioration
+Use a head start	Utilise un départ rapide
+ m without tripping	 m sans trébucher
+ without powers	 sans pouvoirs
+Play 	Fais 
+ runs	 courses
+ coins in all	 pièces en tout
+ m in all	 m en tout
+Pick up 	Ramasse 
+ coin magnets	 aimants à pièces
+ coin bonuses	 bonus de pièces
+ invisibilities	 invisibilités
+Coin magnet	Aimant à pièces
+Invisibility	Invisibilité
+Coin bonus	Bonus de pièces
+Coin value	Valeur des pièces
+Boost	Boost
+Wings	Ailes
+Head start	Départ rapide
+Mega head start	Méga départ
+Pulls in the coins near you	Attire les pièces autour de toi
+Run through anything	Traverse tout
+Coins all at once	Plein de pièces d'un coup
+Red and blue coins sooner	Pièces rouges et bleues plus tôt
+A burst of speed	Une pointe de vitesse
+OK in a run: saved once in 30 s	OK en course : sauvé une fois en 30 s
+1 at the start: run to 950 m	1 au départ : file jusqu'à 950 m
+3 at the start: run to 2,350 m	3 au départ : file jusqu'à 2 350 m
+All done	Au maximum
+Not enough coins	Pas assez de pièces
+Bought	Acheté
+Store	Boutique
+Objectives	Objectifs
+Paused	Pause
+Score	Score
+Resume	Reprendre
+New Game	Nouvelle partie
+Main Menu	Menu principal
+Run Again	Rejouer
+Take the idol\nif you dare!	Prends l'idole\nsi tu l'oses !
+Play!	Jouer !
+Left Right turn  -  Up jump  -  Down slide  -  4 6 lean	Gauche Droite tourne - Haut saute - Bas glisse - 4 6 penche
+OK wings (	OK ailes (
+How to play	Comment jouer
+Run from the temple: they are right behind you.	Fuis le temple : ils sont juste derrière toi.
+Left / Right   turn at a corner	Gauche / Droite   tourner dans un virage
+Up   jump roots, trees, fire and gaps	Haut   sauter racines, arbres, feu et trous
+Down   slide under branches	Bas   glisser sous les branches
+4 / 6 (or shift + arrows)   lean for coins	4 / 6 (ou shift + flèches)   pencher vers
+     and along narrow paths	     les pièces et sur les chemins étroits
+OK   wings: saved once (buy them in the store)	OK   ailes : sauvé une fois (à la boutique)
+Trip once and they catch up; trip again soon	Trébuche une fois et ils te rattrapent ;
+and they get you. Each 100 coins: a bonus.	encore une fois et ils t'ont. 100 pièces : un bonus.
+Back pauses. Home saves and quits.	Retour : pause. Accueil : sauver et quitter.
+OK continue	OK continuer
+Best 	Record 
+Up Down choose  -  OK select  -  Home quit	Haut Bas choisir  -  OK valider  -  Accueil quitter
+Up Down choose  -  OK select  -  Back resume	Haut Bas choisir  -  OK valider  -  Retour reprendre
+No	Non
+Yes	Oui
+Are you sure you want to start a new game?	Veux-tu vraiment commencer une nouvelle partie ?
+Exit Game	Quitter la partie
+Are you sure you want to exit?	Veux-tu vraiment quitter ?
+Left Right choose  -  OK select	Gauche Droite choisir  -  OK valider
+New best!	Nouveau record !
+Coins	Pièces
+Distance	Distance
+Best	Record
+Multiplier	Multiplic.
+Objectives done	Objectifs atteints
+OK	OK
+Back	Retour
+OK run again  -  Back menu	OK rejouer  -  Retour menu
+own 	en stock 
+max	max
+Up Down choose  -  OK buy  -  Back menu	Haut Bas choisir  -  OK acheter  -  Retour menu
+Multiplier 	Multiplicateur 
+Up Down scroll  -  Back menu	Haut Bas défiler  -  Retour menu

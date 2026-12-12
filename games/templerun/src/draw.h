@@ -36,4 +36,6 @@ int d_gold_width(const HudFont *f, const char *s);
 /* the game's white lettering in colour c (as its labels colour it): the same, s up to its end or n letters */
 int d_white(int x, int y, const char *s, int n, uint16_t c, int align);
 int d_white_width(const char *s, int n);
+/* (in another language) part of a picture: its columns c0..c1 and rows r0..r1, the picture's top-left at (x, y) */
+void d_pic_part(int pic, int x, int y, int c0, int r0, int c1, int r1, int a256);
 #endif

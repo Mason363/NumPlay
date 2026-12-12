@@ -245,3 +245,6 @@ Inspired by 2 3 4 Player Games by JindoBlu	Inspiré de 2 3 4 Player Games de Jin
 Celeste	Celeste
 Climb the mountain	Gravis la montagne
 Based on Celeste by Maddy Makes Games	D'après Celeste de Maddy Makes Games
+Temple Run	Temple Run
+Run from the temple, turn, jump, slide	Fuis le temple, tourne, saute, glisse
+Based on Temple Run by Imangi Studios	D'après Temple Run d'Imangi Studios
