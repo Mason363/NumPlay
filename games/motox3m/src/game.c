@@ -8,6 +8,7 @@
 #include "gfx.h"
 #include "level.h"
 #include "plat.h"
+#include "../../common/np_saves.h"
 #include "view.h"
 
 Game g;
@@ -42,78 +43,23 @@ static void save_defaults(void) {
   save.owned = 1;
 }
 
-/* a copy in a Python script, "#>motox3m.sav:base64": installing apps from the NumWorks website keeps only Python
- * scripts, so the save comes back from it when the file itself is gone (the way NumPlay and its big games keep theirs) */
+/* a line of a Python script (games/common/np_saves.h): installing apps from the NumWorks website keeps only
+ * Python scripts */
 #define COPY_NAME "motox3m_saves.py"
-static const char copy_head[] = "";
-static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-#define COPY_BYTES (1 + sizeof copy_head - 1 + 2 + sizeof SAVE_NAME - 1 + 1 + (sizeof(SaveFile) + 2) / 3 * 4 + 2)
 
-static bool copy_write(const SaveFile *f) {
-  uint8_t o[COPY_BYTES], *p = o;
-  const uint8_t *d = (const uint8_t *)f;
-  uint32_t len = sizeof *f;
-  *p++ = 0;   /* (the script's status byte: not imported) */
-  memcpy(p, copy_head, sizeof copy_head - 1), p += sizeof copy_head - 1;
-  *p++ = '#', *p++ = '>';
-  memcpy(p, SAVE_NAME, sizeof SAVE_NAME - 1), p += sizeof SAVE_NAME - 1;
-  *p++ = ':';
-  for (uint32_t i = 0; i < len; i += 3, p += 4) {
-    /* (written out: GCC 15.2 for the calculator got a loop over the four wrong, see NumPlay's
-     * launcher/src/storage.c) */
-    uint32_t left = len - i, v = (uint32_t)d[i] << 16 | (left > 1 ? d[i + 1] << 8 : 0) | (left > 2 ? d[i + 2] : 0);
-    p[0] = (uint8_t)b64[v >> 18 & 63];
-    p[1] = (uint8_t)b64[v >> 12 & 63];
-    p[2] = left > 1 ? (uint8_t)b64[v >> 6 & 63] : '=';
-    p[3] = left > 2 ? (uint8_t)b64[v & 63] : '=';
-  }
-  *p++ = '\n';
-  *p++ = 0;
-  return plat_save(COPY_NAME, o, (uint32_t)(p - o));
-}
-
-static int b64_value(uint8_t c) {
-  for (int i = 0; i < 64; i++)
-    if ((uint8_t)b64[i] == c) return i;
-  return -1;
-}
-
-/* the save from the copy; false if there is none or it is broken */
-static bool copy_read(SaveFile *f) {
-  uint32_t n, nl = sizeof SAVE_NAME - 1;
-  const uint8_t *c = plat_load(COPY_NAME, &n), *l = NULL;
-  if (!c) return false;
-  for (uint32_t i = 0; i + nl + 3 <= n && !l; i++)
-    if (c[i] == '#' && c[i + 1] == '>' && !memcmp(c + i + 2, SAVE_NAME, nl) && c[i + 2 + nl] == ':') l = c + i + 3 + nl;
-  if (!l) return false;
-  uint32_t len = 0;
-  while (l + len < c + n && l[len] != '\n' && l[len]) len++;
-  if (len != (sizeof *f + 2) / 3 * 4) return false;
-  uint8_t *out = (uint8_t *)f;
-  uint32_t o = 0;
-  for (uint32_t i = 0; i < len; i += 4) {
-    int v0 = b64_value(l[i]), v1 = b64_value(l[i + 1]);
-    int v2 = l[i + 2] == '=' ? 0 : b64_value(l[i + 2]), v3 = l[i + 3] == '=' ? 0 : b64_value(l[i + 3]);
-    if (v0 < 0 || v1 < 0 || v2 < 0 || v3 < 0) return false;
-    uint32_t w = (uint32_t)(v0 << 18 | v1 << 12 | v2 << 6 | v3);
-    if (o < sizeof *f) out[o++] = (uint8_t)(w >> 16);
-    if (o < sizeof *f) out[o++] = (uint8_t)(w >> 8);
-    if (o < sizeof *f) out[o++] = (uint8_t)w;
-  }
+static bool file_ok(const void *d, uint32_t n) {
+  const SaveFile *f = d;
+  if (n != sizeof *f || f->magic != SAVE_MAGIC || f->version != SAVE_VERSION || f->size != sizeof(Save)) return false;
+  if (f->s.skin < 1 || f->s.skin > NSKINS) return false;
+  for (int i = 0; i < NLEVELS; i++)
+    if (f->s.stars[i] != 0xFF && f->s.stars[i] > 3) return false;
   return true;
 }
 
 void save_read(void) {
   save_defaults();
-  uint32_t len;
-  const uint8_t *d = plat_load(SAVE_NAME, &len);
-  SaveFile f;
-  if (d && len >= sizeof f) memcpy(&f, d, sizeof f);
-  else if (d || !copy_read(&f)) return;
-  if (f.magic != SAVE_MAGIC || f.version != SAVE_VERSION || f.size != sizeof(Save)) return;
-  if (f.s.skin < 1 || f.s.skin > NSKINS) return;
-  for (int i = 0; i < NLEVELS; i++)
-    if (f.s.stars[i] != 0xFF && f.s.stars[i] > 3) return;
+  static SaveFile f;
+  if (np_save_load(COPY_NAME, SAVE_NAME, &f, sizeof f, file_ok) < 0 || !file_ok(&f, sizeof f)) return;
   save = f.s;
   save.owned |= 1;
   if (save.stars[0] == 0xFF) save.stars[0] = 0;
@@ -121,8 +67,7 @@ void save_read(void) {
 
 bool save_write(void) {
   SaveFile f = {SAVE_MAGIC, SAVE_VERSION, sizeof(Save), save};
-  bool ok = plat_save(SAVE_NAME, &f, sizeof f);
-  return copy_write(&f) && ok;
+  return np_save_write(COPY_NAME, SAVE_NAME, &f, sizeof f);
 }
 
 int total_stars(void) {

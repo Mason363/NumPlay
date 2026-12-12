@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Moto X3M's checks on a computer (make test): every level loads and runs (the sanitizers on), a level is
-finished and its stars and time are kept, a saved game comes back (from its copy too), and random keys never crash it.
+finished and its stars and time are kept, a saved game comes back (a line of motox3m_saves.py; an older
+version's file taken in), and random keys never crash it.
 
     python3 tests/check.py build/play"""
 import os
@@ -8,6 +9,9 @@ import re
 import shutil
 import subprocess
 import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))
+import np_saves  # noqa: E402
 
 PLAY = sys.argv[1] if len(sys.argv) > 1 else "build/play"
 TMP = "build/check"
@@ -47,21 +51,22 @@ check(any(m and m.group(5) == "1" for m in ends), "level 2: the TNT under the bo
 # a finished level: stars and best time kept, the next level open (level 3, by the test driver)
 m = run(["--level", "3", "--auto", "--frames", "1500"], TMP + "/fin")
 check(m is not None and m.group(5) == "1", "level 3 not finished by the test driver")
-save = os.path.join(TMP, "fin", "motox3m.sav")
-check(os.path.exists(save), "no save after a finish")
-if os.path.exists(save):
-    d = open(save, "rb").read()
+script = os.path.join(TMP, "fin", "motox3m_saves.py")
+d = np_saves.lines(script).get("motox3m.sav") if os.path.exists(script) else None
+check(d and not os.path.exists(os.path.join(TMP, "fin", "motox3m.sav")), "no save in motox3m_saves.py after a finish")
+if d:
     check(d[:4] == b"MX3S", "the save's magic")
     stars = d[8:58]
     check(stars[0] == 0 and 1 <= stars[2] <= 3 and stars[3] == 0 and stars[4] == 0xFF,
           "stars kept: level 1 open, 3 starred, 4 opened, 5 locked (%s)" % list(stars[:6]))
-# after a reinstall only the copy in motox3m_saves.py is left: the save comes back from it
-if os.path.exists(save):
-    os.makedirs(TMP + "/copy", exist_ok=True)
-    shutil.copy(os.path.join(TMP, "fin", "motox3m_saves.py"), TMP + "/copy")
+# an older version's file: taken into motox3m_saves.py
+if d:
+    shutil.rmtree(TMP + "/copy", ignore_errors=True)
+    os.makedirs(TMP + "/copy")
+    open(TMP + "/copy/motox3m.sav", "wb").write(d)
     run(["--frames", "20", "--keys", "10:home"], TMP + "/copy")
-    back = os.path.join(TMP, "copy", "motox3m.sav")
-    check(os.path.exists(back) and open(back, "rb").read() == d, "the save does not come back from its copy")
+    check(np_saves.lines(TMP + "/copy/motox3m_saves.py").get("motox3m.sav") == d
+          and not os.path.exists(TMP + "/copy/motox3m.sav"), "an older version's file not taken in")
 # a broken save resets cleanly
 os.makedirs(TMP + "/bad", exist_ok=True)
 open(TMP + "/bad/motox3m.sav", "wb").write(b"MX3S\x01\x00\xff\xff" + bytes(range(256)) * 2)
