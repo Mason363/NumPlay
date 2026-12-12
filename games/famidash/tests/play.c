@@ -40,7 +40,9 @@ static struct {
   uint32_t len;
   bool on;
 } files[4];
+static bool storage_full;
 bool plat_save(const char *name, const void *data, uint32_t len) {
+  if (storage_full) return false;
   int k = -1;
   for (int i = 0; i < 4; i++)
     if (files[i].on && !strcmp(files[i].name, name)) k = i;
@@ -60,16 +62,21 @@ static uint8_t *file_of(const char *name, uint32_t *len) {
     if (files[i].on && !strcmp(files[i].name, name)) return *len = files[i].len, files[i].data;
   return 0;
 }
-static void forget(const char *name) {
+bool plat_remove(const char *name) {
   for (int i = 0; i < 4; i++)
     if (files[i].on && !strcmp(files[i].name, name)) files[i].on = false;
+  return true;
 }
-/* the copy as the game wrote it before, under a longer head */
+#define forget plat_remove
+#define NP_SAVES_IMPL
+#define NP_SAVES_PLAT
+#include "../../common/np_saves.h"
+/* the script under a longer head, as the game wrote it before */
 static void old_copy(const char *head) {
   static uint8_t buf[sizeof files[0].data];
   uint32_t n, at = 1, hl = (uint32_t)strlen(head);
   const uint8_t *c = file_of(COPY_NAME, &n);
-  while (at + 1 < n && !(c[at] == '#' && c[at + 1] == '>')) at++;
+  while (at + 1 < n && !(c[at] == '#' && (c[at + 1] == '>' || c[at + 1] == '='))) at++;
   buf[0] = 0, memcpy(buf + 1, head, hl), memcpy(buf + 1 + hl, c + at, n - at);
   plat_save(COPY_NAME, buf, 1 + hl + n - at);
 }
@@ -349,9 +356,8 @@ static void test_run(void) {
   CHECK(done_state == 7, "the level complete screen settles");
   steps(1, PK_OK), steps(30, 0);
   CHECK(screen == S_LEVELS, "OK on the menu button: back to the level select");
-  uint32_t n;
-  const uint8_t *d = plat_load(SAVE_NAME, &n);
-  CHECK(d && n == sizeof(save_t) && ((const save_t *)d)->prog.complete[0], "saved");
+  static save_t s;
+  CHECK(np_save_read(COPY_NAME, SAVE_NAME, &s, sizeof s) == sizeof s && s.prog.complete[0], "saved");
 }
 
 /* ---------------------------------------------------------------- practice mode */
@@ -433,27 +439,37 @@ static void test_saves(void) {
   save();
   uint32_t n;
   uint8_t keep[sizeof(save_t)];
-  memcpy(keep, file_of(SAVE_NAME, &n), sizeof keep);
+  CHECK(np_save_read(COPY_NAME, SAVE_NAME, keep, sizeof keep) == sizeof keep && !file_of(SAVE_NAME, &n),
+        "a line of famidash_saves.py, no file");
   icon = 0, icon_colors[0] = 0x2A, memset(&prog, 0, sizeof prog), options = 0;
   load();
   CHECK(icon == 7 && icon_colors[0] == 0x16 && prog.coin2[3] && prog.normal[5] == 42 && (options & platformer), "kept");
-  /* damaged: the copy in famidash_saves.py takes over */
-  uint8_t *d = file_of(SAVE_NAME, &n);
-  d[40] ^= 0x5A;
+  /* a damaged file of its own: the line read */
+  uint8_t bad_file[sizeof keep];
+  memcpy(bad_file, keep, sizeof keep);
+  bad_file[40] ^= 0x5A;
+  plat_save(SAVE_NAME, bad_file, sizeof bad_file);
   icon = 0, memset(&prog, 0, sizeof prog);
   load();
-  CHECK(icon == 7 && prog.normal[5] == 42, "damaged: from the copy");
-  /* lost: the copy again */
-  forget(SAVE_NAME);
+  CHECK(icon == 7 && prog.normal[5] == 42, "a damaged file: the line read");
+  /* an older version's file: read, then taken in */
+  forget(COPY_NAME);
+  plat_save(SAVE_NAME, keep, sizeof keep);
   icon = 0, memset(&prog, 0, sizeof prog);
   load();
-  CHECK(icon == 7 && prog.normal[5] == 42, "lost: from the copy");
+  CHECK(icon == 7 && prog.normal[5] == 42 && !file_of(SAVE_NAME, &n), "an older version's file: read, taken in");
   old_copy("# Famidash keeps a copy of your game here,\n# so that installing it again doesn't erase it.\n");
   icon = 0, memset(&prog, 0, sizeof prog);
   load();
-  CHECK(icon == 7 && prog.normal[5] == 42, "lost: from an older copy");
-  /* both damaged: a fresh game, no crash */
-  memcpy(file_of(COPY_NAME, &n) + 120, "!!!!", 4);
+  CHECK(icon == 7 && prog.normal[5] == 42, "a script under an older head");
+  /* a full storage: what was there stays */
+  icon = 3, storage_full = true;
+  save();
+  storage_full = false;
+  load();
+  CHECK(icon == 7 && prog.normal[5] == 42, "a full storage: what was there stays");
+  /* a damaged line (and a file cut short): a fresh game, no crash */
+  CHECK(np_save_damage(COPY_NAME, SAVE_NAME), "a line damaged");
   plat_save(SAVE_NAME, keep, 10);
   load();
   CHECK(icon == 0 && prog.normal[5] == 0 && icon_colors[0] == 0x2A && viseffects == 1 && auto_practicepoints == 1,
@@ -476,21 +492,8 @@ static void test_saves(void) {
   load();
   CHECK(icon == 5 && level == level_of_set_a[27] && prog.normal[level] == 64 && prog.coin1[level] &&
         !strcmp(level_list[level].lo, "RETRAY") && level != 27, "a version 1 save: its levels where they are now");
-  { /* the copy as version 1 wrote it */
-    static uint8_t c[1 + sizeof head + (sizeof o + 2) / 3 * 4 + 2];
-    uint8_t *q = c;
-    const uint8_t *f = (const uint8_t *)&o;
-    *q++ = 0;
-    memcpy(q, head, sizeof head - 1), q += sizeof head - 1;
-    for (uint32_t i = 0; i < sizeof o; i += 3, q += 4) {
-      uint32_t left = sizeof o - i, v = (uint32_t)f[i] << 16 | (left > 1 ? (uint32_t)f[i + 1] << 8 : 0) | (left > 2 ? f[i + 2] : 0);
-      q[0] = (uint8_t)b64[v >> 18 & 63], q[1] = (uint8_t)b64[v >> 12 & 63];
-      q[2] = left > 1 ? (uint8_t)b64[v >> 6 & 63] : '=', q[3] = left > 2 ? (uint8_t)b64[v & 63] : '=';
-    }
-    *q++ = '\n';
-    memset(files, 0, sizeof files);
-    plat_save(COPY_NAME, c, (uint32_t)(q - c));
-  }
+  memset(files, 0, sizeof files);
+  np_save_write(COPY_NAME, SAVE_NAME, &o, sizeof o);   /* (the line as version 1 wrote it) */
   icon = 0, level = 0, memset(&prog, 0, sizeof prog);
   load();
   CHECK(icon == 5 && level == level_of_set_a[27] && prog.normal[level] == 64, "a version 1 copy: its levels where they are now");
