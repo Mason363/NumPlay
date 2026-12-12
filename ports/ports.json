@@ -1,0 +1,735 @@
+{
+ "version": "1.24.45",
+ "commit": "9c8b28e6eafd24392008ab327f5a9acf1e4b7511",
+ "targets": {
+  "ti84ce": {
+   "balatro": {
+    "files": [
+     "BALATRO.8xp",
+     "BALART0.8xv",
+     "BALART1.8xv",
+     "BALART2.8xv",
+     "BALART3.8xv",
+     "BALART4.8xv",
+     "BALATRO.8xp.0.8xv",
+     "BALATRO.8xp.1.8xv",
+     "BALBG0.8xv",
+     "BALBG1.8xv",
+     "BALBG2.8xv",
+     "BALCB.8xv",
+     "BALCP.8xv",
+     "BALCV0.8xv",
+     "BALCV1.8xv",
+     "BALED.8xv",
+     "BALFIRE.8xv",
+     "BALLUT.8xv"
+    ],
+    "size": 709333
+   },
+   "blockblast": {
+    "file": "BLOCKBLA.8xp",
+    "size": 35234
+   },
+   "chess": {
+    "file": "CHESS.8xp",
+    "size": 37609
+   },
+   "pacman": {
+    "file": "PACMAN.8xp",
+    "size": 24039
+   },
+   "connectfour": {
+    "file": "CONNECTF.8xp",
+    "size": 25846
+   },
+   "solitaire": {
+    "file": "SOLITAIR.8xp",
+    "size": 30804
+   },
+   "minesweeper": {
+    "file": "MINESWEE.8xp",
+    "size": 26163
+   },
+   "breakout": {
+    "file": "BREAKOUT.8xp",
+    "size": 19132
+   },
+   "twoplayer": {
+    "file": "TWOPLAYE.8xp",
+    "size": 51768
+   },
+   "invaders": {
+    "file": "INVADERS.8xp",
+    "size": 30057
+   },
+   "sudoku": {
+    "file": "SUDOKU.8xp",
+    "size": 34256
+   },
+   "uttt": {
+    "file": "UTTT.8xp",
+    "size": 33872
+   },
+   "sokoban": {
+    "file": "SOKOBAN.8xp",
+    "size": 37776
+   },
+   "fnaf": {
+    "files": [
+     "FNAF.8xp",
+     "FNAFD0.8xv",
+     "FNAFD1.8xv",
+     "FNAFD2.8xv",
+     "FNAFD3.8xv",
+     "FNAFD4.8xv",
+     "FNAFD5.8xv",
+     "FNAFD6.8xv",
+     "FNAFD7.8xv",
+     "FNAFD8.8xv",
+     "FNAFD9.8xv"
+    ],
+    "size": 627261
+   },
+   "imposter": {
+    "file": "IMPOSTER.8xp",
+    "size": 52516
+   }
+  },
+  "nspire": {
+   "numdash": {
+    "file": "numdash.tns",
+    "size": 576680
+   },
+   "crossyroad": {
+    "file": "crossyroad.tns",
+    "size": 64824
+   },
+   "numblocks": {
+    "file": "numblocks.tns",
+    "size": 802576
+   },
+   "numdrive": {
+    "file": "numdrive.tns",
+    "size": 329808
+   },
+   "balatro": {
+    "file": "balatro.tns",
+    "size": 384712
+   },
+   "buckshot": {
+    "file": "buckshot.tns",
+    "size": 297968
+   },
+   "blockblast": {
+    "file": "blockblast.tns",
+    "size": 56524
+   },
+   "suika": {
+    "file": "suika.tns",
+    "size": 64236
+   },
+   "portal": {
+    "file": "portal.tns",
+    "size": 87856
+   },
+   "dinorun": {
+    "file": "dinorun.tns",
+    "size": 48884
+   },
+   "doodlejump": {
+    "file": "doodlejump.tns",
+    "size": 151584
+   },
+   "chess": {
+    "file": "chess.tns",
+    "size": 82644
+   },
+   "flappybird": {
+    "file": "flappybird.tns",
+    "size": 56568
+   },
+   "flappydunk": {
+    "file": "flappydunk.tns",
+    "size": 383732
+   },
+   "towerblock": {
+    "file": "towerblock.tns",
+    "size": 55420
+   },
+   "coreball": {
+    "file": "coreball.tns",
+    "size": 54036
+   },
+   "pacman": {
+    "file": "pacman.tns",
+    "size": 55524
+   },
+   "snake": {
+    "file": "snake.tns",
+    "size": 76264
+   },
+   "connectfour": {
+    "file": "connectfour.tns",
+    "size": 47384
+   },
+   "solitaire": {
+    "file": "solitaire.tns",
+    "size": 72764
+   },
+   "g2048": {
+    "file": "g2048.tns",
+    "size": 52252
+   },
+   "minesweeper": {
+    "file": "minesweeper.tns",
+    "size": 63212
+   },
+   "breakout": {
+    "file": "breakout.tns",
+    "size": 48820
+   },
+   "twoplayer": {
+    "file": "twoplayer.tns",
+    "size": 82036
+   },
+   "invaders": {
+    "file": "invaders.tns",
+    "size": 42404
+   },
+   "sudoku": {
+    "file": "sudoku.tns",
+    "size": 53328
+   },
+   "uttt": {
+    "file": "uttt.tns",
+    "size": 54424
+   },
+   "sokoban": {
+    "file": "sokoban.tns",
+    "size": 58220
+   },
+   "meowdoku": {
+    "file": "meowdoku.tns",
+    "size": 76524
+   },
+   "retrogo": {
+    "file": "retrogo.tns",
+    "size": 763920
+   },
+   "celeste": {
+    "file": "celeste.tns",
+    "size": 2337040
+   },
+   "hollowknight": {
+    "file": "hollowknight.tns",
+    "size": 2168268
+   },
+   "hkfungal": {
+    "file": "hkfungal.tns",
+    "size": 1630052
+   },
+   "undertale": {
+    "file": "undertale.tns",
+    "size": 1867080
+   },
+   "deltarune": {
+    "file": "deltarune.tns",
+    "size": 1292320
+   },
+   "championisland": {
+    "file": "championisland.tns",
+    "size": 2224132
+   },
+   "finalearth2": {
+    "file": "finalearth2.tns",
+    "size": 1046864
+   },
+   "numpowder": {
+    "file": "numpowder.tns",
+    "size": 607616
+   },
+   "subway": {
+    "file": "subway.tns",
+    "size": 1734224
+   },
+   "fnaf": {
+    "file": "fnaf.tns",
+    "size": 1102556
+   },
+   "doom": {
+    "file": "doom.tns",
+    "size": 2004924
+   },
+   "isaac": {
+    "file": "isaac.tns",
+    "size": 1255496
+   },
+   "hillclimb": {
+    "file": "hillclimb.tns",
+    "size": 1483496
+   },
+   "pvz": {
+    "file": "pvz.tns",
+    "size": 1787612
+   },
+   "sonic": {
+    "file": "sonic.tns",
+    "size": 967780
+   },
+   "cookieclicker": {
+    "file": "cookieclicker.tns",
+    "size": 1311532
+   },
+   "leveldevil": {
+    "file": "leveldevil.tns",
+    "size": 105844
+   },
+   "jetpackjoyride": {
+    "file": "jetpackjoyride.tns",
+    "size": 696580
+   },
+   "stickmanhook": {
+    "file": "stickmanhook.tns",
+    "size": 232292
+   },
+   "donkeykong": {
+    "file": "donkeykong.tns",
+    "size": 105004
+   },
+   "dune": {
+    "file": "dune.tns",
+    "size": 374204
+   },
+   "monkeymart": {
+    "file": "monkeymart.tns",
+    "size": 646792
+   },
+   "tombofthemask": {
+    "file": "tombofthemask.tns",
+    "size": 296024
+   },
+   "uno": {
+    "file": "uno.tns",
+    "size": 100848
+   },
+   "fnf": {
+    "file": "fnf.tns",
+    "size": 1903376
+   },
+   "angrybirds": {
+    "file": "angrybirds.tns",
+    "size": 1827972
+   },
+   "numvisuals": {
+    "file": "numvisuals.tns",
+    "size": 119888
+   },
+   "polytrack": {
+    "file": "polytrack.tns",
+    "size": 1365512
+   },
+   "paperclips": {
+    "file": "paperclips.tns",
+    "size": 188044
+   },
+   "badtime": {
+    "file": "badtime.tns",
+    "size": 234396
+   },
+   "mahjong": {
+    "file": "mahjong.tns",
+    "size": 62664
+   },
+   "rider": {
+    "file": "rider.tns",
+    "size": 769776
+   },
+   "snowrider": {
+    "file": "snowrider.tns",
+    "size": 476556
+   },
+   "templerun": {
+    "file": "templerun.tns",
+    "size": 1895568
+   },
+   "fnaf2": {
+    "file": "fnaf2.tns",
+    "size": 1822832
+   },
+   "fnaf3": {
+    "file": "fnaf3.tns",
+    "size": 1420348
+   },
+   "fnaf4": {
+    "file": "fnaf4.tns",
+    "size": 1339932
+   },
+   "fnafworld": {
+    "file": "fnafworld.tns",
+    "size": 4882088
+   },
+   "famidash": {
+    "file": "famidash.tns",
+    "size": 1719312
+   },
+   "clashroyale": {
+    "file": "clashroyale.tns",
+    "size": 1383980
+   },
+   "catninja": {
+    "file": "catninja.tns",
+    "size": 217936
+   },
+   "kingdomrush": {
+    "file": "kingdomrush.tns",
+    "size": 1808968
+   },
+   "mrbullet": {
+    "file": "mrbullet.tns",
+    "size": 577684
+   },
+   "numpico": {
+    "file": "numpico.tns",
+    "size": 293936
+   },
+   "motox3m": {
+    "file": "motox3m.tns",
+    "size": 1983656
+   },
+   "amongus": {
+    "file": "amongus.tns",
+    "size": 1721716
+   },
+   "imposter": {
+    "file": "imposter.tns",
+    "size": 84480
+   },
+   "fourplayer": {
+    "file": "fourplayer.tns",
+    "size": 137088
+   },
+   "circloo": {
+    "file": "circloo.tns",
+    "size": 192152
+   },
+   "worldshardestgame": {
+    "file": "worldshardestgame.tns",
+    "size": 289756
+   },
+   "ragdollarchers": {
+    "file": "ragdollarchers.tns",
+    "size": 373408
+   },
+   "brawlstars": {
+    "file": "brawlstars.tns",
+    "size": 238908
+   }
+  },
+  "casio-cg": {
+   "numdash": {
+    "file": "numdash.g3a",
+    "size": 533580
+   },
+   "crossyroad": {
+    "file": "crossyroad.g3a",
+    "size": 64364
+   },
+   "numblocks": {
+    "file": "numblocks.g3a",
+    "size": 695612
+   },
+   "numdrive": {
+    "file": "numdrive.g3a",
+    "size": 306312
+   },
+   "balatro": {
+    "file": "balatro.g3a",
+    "size": 329496
+   },
+   "buckshot": {
+    "file": "buckshot.g3a",
+    "size": 289680
+   },
+   "blockblast": {
+    "file": "blockblast.g3a",
+    "size": 61628
+   },
+   "suika": {
+    "file": "suika.g3a",
+    "size": 69240
+   },
+   "portal": {
+    "file": "portal.g3a",
+    "size": 70316
+   },
+   "dinorun": {
+    "file": "dinorun.g3a",
+    "size": 55720
+   },
+   "doodlejump": {
+    "file": "doodlejump.g3a",
+    "size": 155720
+   },
+   "chess": {
+    "file": "chess.g3a",
+    "size": 70220
+   },
+   "flappybird": {
+    "file": "flappybird.g3a",
+    "size": 56440
+   },
+   "flappydunk": {
+    "file": "flappydunk.g3a",
+    "size": 369408
+   },
+   "towerblock": {
+    "file": "towerblock.g3a",
+    "size": 61672
+   },
+   "coreball": {
+    "file": "coreball.g3a",
+    "size": 60164
+   },
+   "pacman": {
+    "file": "pacman.g3a",
+    "size": 54836
+   },
+   "snake": {
+    "file": "snake.g3a",
+    "size": 69452
+   },
+   "connectfour": {
+    "file": "connectfour.g3a",
+    "size": 49900
+   },
+   "solitaire": {
+    "file": "solitaire.g3a",
+    "size": 61200
+   },
+   "g2048": {
+    "file": "g2048.g3a",
+    "size": 53228
+   },
+   "minesweeper": {
+    "file": "minesweeper.g3a",
+    "size": 57708
+   },
+   "breakout": {
+    "file": "breakout.g3a",
+    "size": 50668
+   },
+   "twoplayer": {
+    "file": "twoplayer.g3a",
+    "size": 77648
+   },
+   "invaders": {
+    "file": "invaders.g3a",
+    "size": 47412
+   },
+   "sudoku": {
+    "file": "sudoku.g3a",
+    "size": 59852
+   },
+   "uttt": {
+    "file": "uttt.g3a",
+    "size": 60604
+   },
+   "sokoban": {
+    "file": "sokoban.g3a",
+    "size": 63548
+   },
+   "meowdoku": {
+    "file": "meowdoku.g3a",
+    "size": 78572
+   },
+   "hollowknight": {
+    "file": "hollowknight.g3a",
+    "size": 2096488
+   },
+   "hkfungal": {
+    "file": "hkfungal.g3a",
+    "size": 1553736
+   },
+   "undertale": {
+    "file": "undertale.g3a",
+    "size": 1755904
+   },
+   "deltarune": {
+    "file": "deltarune.g3a",
+    "size": 1184056
+   },
+   "finalearth2": {
+    "file": "finalearth2.g3a",
+    "size": 876840
+   },
+   "numpowder": {
+    "file": "numpowder.g3a",
+    "size": 474676
+   },
+   "subway": {
+    "file": "subway.g3a",
+    "size": 1710808
+   },
+   "fnaf": {
+    "file": "fnaf.g3a",
+    "size": 1104392
+   },
+   "doom": {
+    "file": "doom.g3a",
+    "size": 1844380
+   },
+   "isaac": {
+    "file": "isaac.g3a",
+    "size": 1216748
+   },
+   "hillclimb": {
+    "file": "hillclimb.g3a",
+    "size": 1400036
+   },
+   "pvz": {
+    "file": "pvz.g3a",
+    "size": 1749132
+   },
+   "sonic": {
+    "file": "sonic.g3a",
+    "size": 924472
+   },
+   "cookieclicker": {
+    "file": "cookieclicker.g3a",
+    "size": 1229472
+   },
+   "leveldevil": {
+    "file": "leveldevil.g3a",
+    "size": 106252
+   },
+   "jetpackjoyride": {
+    "file": "jetpackjoyride.g3a",
+    "size": 688636
+   },
+   "stickmanhook": {
+    "file": "stickmanhook.g3a",
+    "size": 225112
+   },
+   "donkeykong": {
+    "file": "donkeykong.g3a",
+    "size": 92856
+   },
+   "dune": {
+    "file": "dune.g3a",
+    "size": 353116
+   },
+   "monkeymart": {
+    "file": "monkeymart.g3a",
+    "size": 641348
+   },
+   "tombofthemask": {
+    "file": "tombofthemask.g3a",
+    "size": 237292
+   },
+   "uno": {
+    "file": "uno.g3a",
+    "size": 89684
+   },
+   "fnf": {
+    "file": "fnf.g3a",
+    "size": 1894468
+   },
+   "angrybirds": {
+    "file": "angrybirds.g3a",
+    "size": 1793804
+   },
+   "numvisuals": {
+    "file": "numvisuals.g3a",
+    "size": 125492
+   },
+   "polytrack": {
+    "file": "polytrack.g3a",
+    "size": 1343944
+   },
+   "paperclips": {
+    "file": "paperclips.g3a",
+    "size": 157804
+   },
+   "badtime": {
+    "file": "badtime.g3a",
+    "size": 185708
+   },
+   "mahjong": {
+    "file": "mahjong.g3a",
+    "size": 66860
+   },
+   "rider": {
+    "file": "rider.g3a",
+    "size": 660660
+   },
+   "snowrider": {
+    "file": "snowrider.g3a",
+    "size": 455800
+   },
+   "templerun": {
+    "file": "templerun.g3a",
+    "size": 1875320
+   },
+   "fnaf2": {
+    "file": "fnaf2.g3a",
+    "size": 1822092
+   },
+   "fnaf3": {
+    "file": "fnaf3.g3a",
+    "size": 1381564
+   },
+   "fnaf4": {
+    "file": "fnaf4.g3a",
+    "size": 1297296
+   },
+   "famidash": {
+    "file": "famidash.g3a",
+    "size": 1656516
+   },
+   "clashroyale": {
+    "file": "clashroyale.g3a",
+    "size": 1339748
+   },
+   "catninja": {
+    "file": "catninja.g3a",
+    "size": 203096
+   },
+   "kingdomrush": {
+    "file": "kingdomrush.g3a",
+    "size": 1737412
+   },
+   "mrbullet": {
+    "file": "mrbullet.g3a",
+    "size": 530769
+   },
+   "motox3m": {
+    "file": "motox3m.g3a",
+    "size": 1912212
+   },
+   "amongus": {
+    "file": "amongus.g3a",
+    "size": 1659692
+   },
+   "imposter": {
+    "file": "imposter.g3a",
+    "size": 85364
+   },
+   "fourplayer": {
+    "file": "fourplayer.g3a",
+    "size": 120988
+   },
+   "worldshardestgame": {
+    "file": "worldshardestgame.g3a",
+    "size": 293148
+   },
+   "ragdollarchers": {
+    "file": "ragdollarchers.g3a",
+    "size": 286116
+   },
+   "brawlstars": {
+    "file": "brawlstars.g3a",
+    "size": 190384
+   }
+  }
+ }
+}
