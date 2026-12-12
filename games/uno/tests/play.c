@@ -59,10 +59,14 @@ const uint8_t *plat_load(const char *name, uint32_t *len) {
     if (files[i].on && !strcmp(files[i].name, name)) return *len = files[i].len, files[i].data;
   return 0;
 }
-static void forget(const char *name) {
+bool plat_remove(const char *name) {
   for (int i = 0; i < 4; i++)
     if (files[i].on && !strcmp(files[i].name, name)) files[i].on = false;
+  return true;
 }
+#define NP_SAVES_IMPL
+#define NP_SAVES_PLAT
+#include "../../common/np_saves.h"
 static uint8_t *file_data(const char *name, uint32_t *len) {
   for (int i = 0; i < 4; i++)
     if (files[i].on && !strcmp(files[i].name, name)) return *len = files[i].len, files[i].data;
@@ -606,45 +610,36 @@ static void saves(void) {
   for (int i = 0; i < 40 && a.g.phase < P_HAND_OVER; i++) bot_do(&a.g, bot_move(&a.g, LEVEL_NORMAL));
   CHECK(save_write(&a), "written");
   uint32_t n;
-  uint8_t *d = file_data(UNO_SAVE_NAME, &n);
-  CHECK(d && n == sizeof(uno_file) && n == 728 && !memcmp(d, "UNO1", 4), "uno.sav: %u bytes", n);
-  CHECK(save_load(&b) && !memcmp(&a, &b, sizeof a), "read back exactly");
-  /* damaged: the copy in the script brings it back */
-  d[100] ^= 0x55;
-  CHECK(save_load(&b) && !memcmp(&a, &b, sizeof a), "a damaged save: back from the copy");
-  d = file_data(UNO_SAVE_NAME, &n);
-  CHECK(d && !memcmp(d + 4, (uint8_t[]){1, 0, 216, 2}, 4), "and written again");
-  /* cut short */
-  files[0].len = 300;
-  CHECK(save_load(&b) && !memcmp(&a, &b, sizeof a), "a save cut short: back from the copy");
-  /* both damaged: a clean fresh start */
-  d = file_data(UNO_SAVE_NAME, &n);
-  d[200] ^= 1;
-  uint8_t *c = file_data(UNO_COPY_NAME, &n);
-  c[n - 10] = c[n - 10] == 'A' ? 'B' : 'A';
-  CHECK(!save_load(&b) && !b.has_game && b.setup.players == 4, "both damaged: a fresh start");
-  /* the script gone too */
-  forget(UNO_COPY_NAME);
-  CHECK(!save_load(&b) && !b.has_game, "damaged, no copy: a fresh start");
-  /* the right checksum over a wrong game: refused */
-  save_write(&a);
-  d = file_data(UNO_SAVE_NAME, &n);
   uno_file f;
-  memcpy(&f, d, sizeof f);
-  f.p.g.hand[0][0] = f.p.g.hand[1][0];
+  CHECK(!file_data(UNO_SAVE_NAME, &n) && np_save_read(UNO_COPY_NAME, UNO_SAVE_NAME, &f, sizeof f) == 728 &&
+            !memcmp(&f, "UNO1", 4), "uno.sav: a line of uno_saves.py, 728 bytes");
+  CHECK(save_load(&b) && !memcmp(&a, &b, sizeof a), "read back exactly");
+  /* an older version's file (its copy in the script): read, then taken in */
+  uno_progress c = a;
+  c.guide = 0;
+  memset(&f, 0, sizeof f);
+  f.magic = UNO_MAGIC, f.version = UNO_VERSION, f.size = sizeof f, f.p = c;
   f.sum = uno_sum(&f, offsetof(uno_file, sum));
-  memcpy(d, &f, sizeof f);
-  forget(UNO_COPY_NAME);
-  CHECK(!save_load(&b) && !b.has_game, "a card twice, summed right: refused");
-  /* another version: refused */
-  save_write(&a);
-  d = file_data(UNO_SAVE_NAME, &n);
-  memcpy(&f, d, sizeof f);
-  f.version = 2;
-  f.sum = uno_sum(&f, offsetof(uno_file, sum));
-  memcpy(d, &f, sizeof f);
-  forget(UNO_COPY_NAME);
-  CHECK(!save_load(&b), "another version: refused");
+  plat_save(UNO_SAVE_NAME, &f, sizeof f);
+  CHECK(save_load(&b) && !memcmp(&c, &b, sizeof c) && !file_data(UNO_SAVE_NAME, &n), "an older version's file: read, taken in");
+  /* a file of its own that is damaged, cut short, a card twice summed right, another version: the line read */
+  for (int k = 0; k < 4; k++) {
+    uno_file d = f;
+    if (k == 0) ((uint8_t *)&d)[100] ^= 0x55;
+    if (k == 2) d.p.g.hand[0][0] = d.p.g.hand[1][0], d.sum = uno_sum(&d, offsetof(uno_file, sum));
+    if (k == 3) d.version = 2, d.sum = uno_sum(&d, offsetof(uno_file, sum));
+    plat_save(UNO_SAVE_NAME, &d, k == 1 ? 300 : sizeof d);
+    CHECK(save_load(&b) && !memcmp(&c, &b, sizeof c), "a bad file of its own (%d): the line read", k);
+  }
+  plat_remove(UNO_SAVE_NAME);
+  /* storage full: not saved, what was there stays */
+  storage_full = true;
+  CHECK(!save_write(&a), "storage full: not saved");
+  storage_full = false;
+  CHECK(save_load(&b) && !memcmp(&c, &b, sizeof c), "storage full: what was there stays");
+  /* a damaged line: a clean fresh start */
+  CHECK(np_save_damage(UNO_COPY_NAME, UNO_SAVE_NAME) && !save_load(&b) && !b.has_game && b.setup.players == 4,
+        "a damaged line: a fresh start");
   /* where the emulator test looks: has_game, the players, the score */
   CHECK(offsetof(uno_file, p.has_game) == 13 && offsetof(uno_file, p.g.r.players) == 16 &&
             offsetof(uno_file, p.g.score) == 674 && offsetof(uno_file, p.g.hands) == 682,

@@ -1,6 +1,6 @@
-/* What's kept (the new game screen's choices, whether how to play was read, the game going on), in uno.sav,
- * and a copy of it in a Python script, uno_saves.py (installing apps from the NumWorks website keeps only
- * scripts, so the save comes back from it). */
+/* What's kept (the new game screen's choices, whether how to play was read, the game going on), in uno.sav, a line
+ * of the Python script uno_saves.py (games/common/np_saves.h: installing apps from the NumWorks website keeps only
+ * scripts). */
 #ifndef UNO_SAVE_H
 #define UNO_SAVE_H
 #include "game.h"
@@ -29,6 +29,6 @@ _Static_assert(sizeof(uno_file) == 728, "uno.sav: 728 bytes");
 void uno_fresh(uno_progress *p);
 uint32_t uno_sum(const void *data, uint32_t n);
 bool uno_file_ok(const uno_file *f);
-bool save_load(uno_progress *p);   /* the save, its copy, or a fresh start; false: a fresh start */
+bool save_load(uno_progress *p);   /* the save, or a fresh start; false: a fresh start */
 bool save_write(const uno_progress *p);
 #endif
