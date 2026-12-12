@@ -12,6 +12,7 @@
  * README's Credits. */
 #include <string.h>
 #include "game.h"
+#include "../../common/np_text.h"
 #include "plat.h"
 
 #define N g.n
@@ -165,18 +166,18 @@ static void send_back(int who) {
   N.step[who] = BACK_TO[who];
   N.ready[who] = 0;
   N.pending[who] = 0;
-  if (vent_side(from)) caption(from == L_LSPOT || from == L_LVENT ? "*clattering: the left vent empties*"
-                                                                  : "*clattering: the right vent empties*");
+  if (vent_side(from)) caption(from == L_LSPOT || from == L_LVENT ? T("*clattering: the left vent empties*")
+                                                                  : T("*clattering: the right vent empties*"));
   if (N.flip >= 1 && N.cam == PATH[who][N.step[who]]) N.glitch = 1;
 }
 
 static void moved(int who, int from, int to) {
   if (N.flip >= 1 && (N.cam == from || N.cam == to)) N.glitch = 1;   /* the feed breaks up */
-  if (to == L_LVENT || to == L_LSPOT) caption("*banging in the left vent*");
-  if (to == L_RVENT || to == L_RSPOT) caption("*banging in the right vent*");
+  if (to == L_LVENT || to == L_LSPOT) caption(T("*banging in the left vent*"));
+  if (to == L_RVENT || to == L_RSPOT) caption(T("*banging in the right vent*"));
   if (who == BB) {
-    static const char *const says[3] = {"*a child's voice: \"Hello?\"*", "*a child's voice: \"Hi!\"*",
-                                        "*a child laughs*"};
+    static const char *const says[3] = {T("*a child's voice: \"Hello?\"*"), T("*a child's voice: \"Hi!\"*"),
+                                        T("*a child laughs*")};
     caption(says[rnd() % 3]);
   }
 }
@@ -226,10 +227,10 @@ static void entries(void) {
     if (!N.ready[who]) continue;
     if (who == MANGLE) {
       N.mangle_in = 1, N.ready[who] = 0;
-      caption("*radio static, overhead*");
+      caption(T("*radio static, overhead*"));
     } else if (who == BB) {
       N.bb_in = 1, N.ready[who] = 0;
-      caption("*a child laughs, in the office*");
+      caption(T("*a child laughs, in the office*"));
     } else if (N.occ_state == OCC_NONE && N.gf == GF_NONE) {
       N.occ = (uint8_t)who, N.occ_state = OCC_IN, N.ready[who] = 0;
     }
@@ -341,7 +342,7 @@ static void puppet(bool wind) {
   if (N.puppet < 4) {
     if (++N.puppet == 4) {
       N.puppet_at = L_MAIN;
-      caption("*a jack-in-the-box tune starts*");
+      caption(T("*a jack-in-the-box tune starts*"));
       if (monitor_up() && (N.cam == L_PRIZE || N.cam == L_MAIN)) N.glitch = 1;
     }
     return;
@@ -489,10 +490,10 @@ static void sounds(void) {
   N.laugh_t += DT;
   if (N.laugh_t < 4) return;
   N.laugh_t -= 4;
-  if (N.bb_in) caption("*Balloon Boy laughs*");
+  if (N.bb_in) caption(T("*Balloon Boy laughs*"));
   int m = bot_at(MANGLE);
   if (m == L_HALL || m == L_RVENT || m == L_RSPOT || m == L_PR1 || m == L_PR2 || m == L_OFFICE)
-    caption(m == L_OFFICE ? "*radio static, overhead*" : "*radio static, close by*");
+    caption(m == L_OFFICE ? T("*radio static, overhead*") : T("*radio static, close by*"));
 }
 
 void night_step(void) {

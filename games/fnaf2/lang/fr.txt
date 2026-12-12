@@ -1,0 +1,86 @@
+# Five Nights at Freddy's 2 in French: the English text as in the source, a tab, the translation (see tools/lang.py)
+New Game	Nouvelle partie
+Continue	Continuer
+6th Night	6e nuit
+Custom Night	Nuit personnalisée
+Night %d	Nuit %d
+How to survive	Comment survivre
+In the office	Dans le bureau
+look left and right	regarder à gauche et à droite
+5, up	5, haut
+the flashlight, down the hall	la lampe, au fond du couloir
+the left and right vent lights	les lumières des conduits
+2, down	2, bas
+the Freddy mask on and off	mettre, ôter le masque de Freddy
+the monitor up and down	lever et baisser le moniteur
+On the monitor	Sur le moniteur
+0 to 9, < >	0 à 9, < >
+a camera (1 again: 11, 12)	une caméra (1 encore : 11, 12)
+up	haut
+the light; on CAM 11: wind	la lumière ; sur CAM 11 : remonter
+Back	Retour
+pause	pause
+Keep the music box wound. Mask whoever gets in,	Remonte la boîte à musique. Masque-toi si on entre,
+flash Foxy in the hall. Last until 6 AM.	éblouis Foxy dans le couloir. Tiens jusqu'à 6 AM.
+1st Night	1re nuit
+2nd Night	2e nuit
+3rd Night	3e nuit
+4th Night	4e nuit
+5th Night	5e nuit
+7th Night	7e nuit
+Wind the music box on CAM 11. Mask whoever gets in.	Remonte la boîte à musique sur CAM 11. Mets le masque si quelqu'un entre.
+Light the vents. The flashlight's battery won't come back.	Éclaire les conduits. La pile de la lampe ne se recharge pas.
+The old ones wake up. The mask won't fool Foxy: flash him.	Les anciens se réveillent. Le masque ne trompe pas Foxy : éblouis-le.
+Balloon Boy takes your lights if he gets in.	Balloon Boy prend tes lumières s'il entre.
+Everyone is restless tonight.	Tout le monde est agité cette nuit.
+One more night.	Encore une nuit.
+Custom Night.	Nuit personnalisée.
+Quit this night?	Quitter cette nuit ?
+It starts over next time.	Elle recommencera du début.
+No	Non
+Yes	Oui
+Paused	Pause
+Resume	Reprendre
+How to play	Comment jouer
+Quit night	Quitter la nuit
+*chimes*	*carillon*
+*children cheering*	*des enfants applaudissent*
+Game Over	Game Over
+Customize Night	Nuit personnalisée
+Custom	Personnalisé
+Mode:	Mode :
+< > pick   up down: level   OK: ready	< > choisir   haut bas : niveau   OK : prêt
+Ready	Prêt
+*clattering: the left vent empties*	*fracas : le conduit gauche se vide*
+*clattering: the right vent empties*	*fracas : le conduit droit se vide*
+*banging in the left vent*	*des coups dans le conduit gauche*
+*banging in the right vent*	*des coups dans le conduit droit*
+*a child's voice: \"Hello?\"*	*une voix d'enfant : « Bonjour ? »*
+*a child's voice: \"Hi!\"*	*une voix d'enfant : « Salut ! »*
+*a child laughs*	*un enfant rit*
+*a child laughs, in the office*	*un enfant rit, dans le bureau*
+*radio static, overhead*	*grésillements de radio, au-dessus*
+*radio static, close by*	*grésillements de radio, tout près*
+*a jack-in-the-box tune starts*	*l'air d'une boîte à surprise commence*
+*Balloon Boy laughs*	*Balloon Boy rit*
+Flashlight	Lampe
+2 or down: mask	2 ou bas : masque
+OK: put it down	OK : le baisser
+OK: monitor	OK : moniteur
+0-9 camera, 1 again: 11 12	0-9 cam, 1 encore : 11 12
+hold up: light, wind on 11	tiens haut : lumière
+4 6 look   5 or up: hall light   7 9: vent lights	4 6 regarder   5 ou haut : couloir   7 9 : conduits
+Party Room 1	Salle de fête 1
+Party Room 2	Salle de fête 2
+Party Room 3	Salle de fête 3
+Party Room 4	Salle de fête 4
+Left Air Vent	Conduit gauche
+Right Air Vent	Conduit droit
+Main Hall	Couloir principal
+Parts/Service	Pièces/Entretien
+Show Stage	Scène
+Game Area	Salle de jeux
+Prize Corner	Coin des lots
+Kid's Cove	Crique des enfants
+winding...	remontage...
+hold up: wind	haut : remonte

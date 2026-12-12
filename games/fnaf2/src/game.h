@@ -138,4 +138,5 @@ void save_progress(void);
 void save_load(void);
 void save_resume(void);     /* the night as it is (Home) */
 bool save_resume_load(void);
+void with_number(char *out, int size, const char *fmt, int v);   /* fmt with its %d as v */
 #endif

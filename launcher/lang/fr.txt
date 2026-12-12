@@ -221,3 +221,5 @@ Survive Fazbear's Fright	Survis à Fazbear's Fright
 Based on the game by Scott Cawthon	D'après le jeu de Scott Cawthon
 Five Nights at Freddy's 4	Five Nights at Freddy's 4
 Survive the bedroom	Survis dans la chambre
+Five Nights at Freddy's 2	Five Nights at Freddy's 2
+Survive the new pizzeria	Survis dans la nouvelle pizzeria

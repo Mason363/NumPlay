@@ -4,6 +4,23 @@
 #include "game.h"
 #include "gfx.h"
 #include "res.h"
+#include "../../common/np_text.h"
+
+/* fmt with its %d as v (in another language the words move round the number) */
+void with_number(char *out, int size, const char *fmt, int v) {
+  char d[12];
+  int n = 0;
+  do d[n++] = (char)('0' + v % 10), v /= 10; while (v);
+  int k = 0;
+  for (; *fmt && k < size - 1; fmt++) {
+    if (fmt[0] == '%' && fmt[1] == 'd') {
+      while (n && k < size - 1) out[k++] = d[--n];
+      fmt++;
+    } else
+      out[k++] = *fmt;
+  }
+  out[k] = 0;
+}
 
 Game g;
 static uint32_t seed = 0x2C1B3C6Du;
@@ -89,7 +106,7 @@ static void title_draw(void) {
   gfx_img(IMG_TITLE, 20, 16, WHITE);
   for (int i = 0; i < 4; i++)
     if (g.stars >> i & 1) gfx_img(IMG_STAR, 20 + 27 * i, 128, WHITE);
-  static const char *const items[] = {"New Game", "Continue", "6th Night", "Custom Night"};
+  static const char *const items[] = {T("New Game"), T("Continue"), T("6th Night"), T("Custom Night")};
   int y0 = g.stars ? 158 : 148;
   for (int i = 0; i < g.menu_n; i++) {
     int y = y0 + 18 * i;
@@ -97,9 +114,9 @@ static void title_draw(void) {
     if (g.menu == i) gfx_text(FONT_BIG, 20, y, ">>", WHITE);
   }
   if (g.menu == M_CONTINUE) {
-    char s[] = "Night 0";
-    s[6] = (char)('0' + g.reached);
-    gfx_text(FONT_HUD, 44, y0 + 18 * g.menu_n + 4, s, WHITE);
+    char s[24];
+    with_number(s, sizeof s, T("Night %d"), g.reached);
+    gfx_text(FONT_HUD, 54 + gfx_text_w(FONT_BIG, items[M_CONTINUE]), y0 + 18 * M_CONTINUE + 4, s, WHITE);
   }
 }
 
@@ -127,19 +144,19 @@ static void news_step(void) {
 
 static void keys_draw(void) {
   static const char *const rows[][2] = {
-    {"In the office", NULL},
-    {"4 6, < >", "look left and right"},
-    {"5, up", "the flashlight, down the hall"},
-    {"7 1   9 3", "the left and right vent lights"},
-    {"2, down", "the Freddy mask on and off"},
-    {"OK", "the monitor up and down"},
-    {"On the monitor", NULL},
-    {"0 to 9, < >", "a camera (1 again: 11, 12)"},
-    {"up", "the light; on CAM 11: wind"},
-    {"Back", "pause"},
+    {T("In the office"), NULL},
+    {"4 6, < >", T("look left and right")},
+    {T("5, up"), T("the flashlight, down the hall")},
+    {"7 1   9 3", T("the left and right vent lights")},
+    {T("2, down"), T("the Freddy mask on and off")},
+    {"OK", T("the monitor up and down")},
+    {T("On the monitor"), NULL},
+    {T("0 to 9, < >"), T("a camera (1 again: 11, 12)")},
+    {T("up"), T("the light; on CAM 11: wind")},
+    {T("Back"), T("pause")},
   };
   gfx_fill(0, gfx_y0, SCREEN_W, BAND_H, BLACK);
-  gfx_text_c(FONT_BIG, 160, 6, "How to survive", WHITE);
+  gfx_text_c(FONT_BIG, 160, 6, T("How to survive"), WHITE);
   int y = 30;
   for (unsigned i = 0; i < sizeof rows / sizeof rows[0]; i++) {
     if (!rows[i][1]) {
@@ -151,8 +168,8 @@ static void keys_draw(void) {
     gfx_text(FONT_TEXT, 112, y, rows[i][1], RGB(0xC8C8C8));
     y += 15;
   }
-  gfx_text_c(FONT_TEXT, 160, 190, "Keep the music box wound. Mask whoever gets in,", RGB(0xC8C8C8));
-  gfx_text_c(FONT_TEXT, 160, 203, "flash Foxy in the hall. Last until 6 AM.", RGB(0xC8C8C8));
+  gfx_text_c(FONT_TEXT, 160, 190, T("Keep the music box wound. Mask whoever gets in,"), RGB(0xC8C8C8));
+  gfx_text_c(FONT_TEXT, 160, 203, T("flash Foxy in the hall. Last until 6 AM."), RGB(0xC8C8C8));
   if ((int)(g.t * 2) & 1) gfx_text_c(FONT_HUD, 160, 224, "OK", WHITE);
 }
 
@@ -169,17 +186,17 @@ static void keys_step(void) {
     start_night(g.n.night ? g.n.night : 1);
 }
 
-static const char *const nth[] = {"", "1st Night", "2nd Night", "3rd Night", "4th Night", "5th Night", "6th Night",
-                                  "7th Night"};
+static const char *const nth[] = {"", T("1st Night"), T("2nd Night"), T("3rd Night"), T("4th Night"), T("5th Night"), T("6th Night"),
+                                  T("7th Night")};
 /* a word for each night, in place of the calls (they run a minute or two each) */
 static const char *const hint[] = {"",
-                                   "Wind the music box on CAM 11. Mask whoever gets in.",
-                                   "Light the vents. The flashlight's battery won't come back.",
-                                   "The old ones wake up. The mask won't fool Foxy: flash him.",
-                                   "Balloon Boy takes your lights if he gets in.",
-                                   "Everyone is restless tonight.",
-                                   "One more night.",
-                                   "Custom Night."};
+                                   T("Wind the music box on CAM 11. Mask whoever gets in."),
+                                   T("Light the vents. The flashlight's battery won't come back."),
+                                   T("The old ones wake up. The mask won't fool Foxy: flash him."),
+                                   T("Balloon Boy takes your lights if he gets in."),
+                                   T("Everyone is restless tonight."),
+                                   T("One more night."),
+                                   T("Custom Night.")};
 
 static void intro_draw(void) {
   gfx_fill(0, gfx_y0, SCREEN_W, BAND_H, BLACK);
@@ -241,15 +258,15 @@ static void pause_draw(void) {
   view_night();
   gfx_dim(0, gfx_y0, SCREEN_W, BAND_H, 9);
   if (g.confirm) {
-    gfx_text_c(FONT_BIG, 160, 84, "Quit this night?", WHITE);
-    gfx_text_c(FONT_TEXT, 160, 106, "It starts over next time.", RGB(0xB0B0B0));
-    gfx_text(FONT_BIG, 104, 132, "No", WHITE);
-    gfx_text(FONT_BIG, 190, 132, "Yes", WHITE);
+    gfx_text_c(FONT_BIG, 160, 84, T("Quit this night?"), WHITE);
+    gfx_text_c(FONT_TEXT, 160, 106, T("It starts over next time."), RGB(0xB0B0B0));
+    gfx_text(FONT_BIG, 104, 132, T("No"), WHITE);
+    gfx_text(FONT_BIG, 190, 132, T("Yes"), WHITE);
     gfx_text(FONT_BIG, g.pause_item ? 168 : 82, 132, ">>", WHITE);
     return;
   }
-  gfx_text_c(FONT_HUGE, 160, 62, "Paused", WHITE);
-  static const char *const items[] = {"Resume", "How to play", "Quit night"};
+  gfx_text_c(FONT_HUGE, 160, 62, T("Paused"), WHITE);
+  static const char *const items[] = {T("Resume"), T("How to play"), T("Quit night")};
   for (int i = 0; i < 3; i++) {
     gfx_text(FONT_BIG, 112, 104 + 20 * i, items[i], WHITE);
     if (g.pause_item == i) gfx_text(FONT_BIG, 88, 104 + 20 * i, ">>", WHITE);
@@ -261,7 +278,7 @@ static const struct {
   const char *name;
   int8_t ai[10];   /* CUSTOM_ORDER: W.Freddy, W.Bonnie, W.Chica, W.Foxy, BB, T.Freddy, T.Bonnie, T.Chica, Mangle, G.Freddy */
 } MODES[] = {
-  {"Custom", {0}},
+  {T("Custom"), {0}},
   {"20/20/20/20", {20, 20, 20, 20, 0, 0, 0, 0, 0, 0}},
   {"New & Shiny", {0, 0, 0, 0, 10, 10, 10, 10, 10, 0}},
   {"Double Trouble", {0, 20, 0, 5, 0, 0, 20, 0, 0, 0}},
@@ -286,7 +303,7 @@ static void six_begin(void) {
   if (n == 7 && custom_is(1)) g.stars |= 4;
   if (n == 7 && custom_is(10)) g.stars |= 8;
   save_progress();
-  caption("*chimes*");
+  caption(T("*chimes*"));
 }
 
 static void six_draw(void) {
@@ -300,7 +317,7 @@ static void six_draw(void) {
     gfx_fill(110, cy + dh, 30, dh, BLACK);
   }
   gfx_text(FONT_HUGE, 148, cy, "AM", WHITE);
-  gfx_text_c(FONT_TEXT, 160, 170, g.t > 6.2f ? "*children cheering*" : "*chimes*", RGB(0xA0A0A0));
+  gfx_text_c(FONT_TEXT, 160, 170, g.t > 6.2f ? T("*children cheering*") : T("*chimes*"), RGB(0xA0A0A0));
   gfx_dim(0, gfx_y0, SCREEN_W, BAND_H, fade_in_out(g.t, 1, 10.5f, 1));
 }
 
@@ -336,7 +353,7 @@ static void over_draw(void) {
   }
   pic_draw(PIC_GAMEOVER, 0, 0);
   gfx_static(0, gfx_y0, SCREEN_W, BAND_H, g.t < 2.5f ? 26 : 6, rnd());
-  gfx_text_r(FONT_HUGE, 306, 200, "Game Over", WHITE);
+  gfx_text_r(FONT_HUGE, 306, 200, T("Game Over"), WHITE);
 }
 
 static void over_step(void) {
@@ -349,7 +366,7 @@ static const char *const short_names[10] = {"W.Freddy", "W.Bonnie", "W.Chica", "
 
 static void custom_draw(void) {
   gfx_fill(0, gfx_y0, SCREEN_W, BAND_H, BLACK);
-  gfx_text_c(FONT_BIG, 160, 4, "Customize Night", WHITE);
+  gfx_text_c(FONT_BIG, 160, 4, T("Customize Night"), WHITE);
   for (int i = 0; i < 10; i++) {
     int x = 8 + 62 * (i % 5), y = 28 + 92 * (i / 5);
     pic_draw(PIC_FACE0 + i, x + 3, y);
@@ -363,11 +380,14 @@ static void custom_draw(void) {
     }
   }
   int sel = g.custom_sel == 10;
-  gfx_text(FONT_TEXT, 10, 214, "Mode:", RGB(0x909090));
-  gfx_text(FONT_HUD, 48, 213, MODES[g.custom_mode].name, sel ? WHITE : RGB(0xB0B0B0));
-  if (sel) gfx_frame_rect(44, 210, 150, 17, WHITE);
-  gfx_text(FONT_TEXT, 10, 228, "< > pick   up down: level   OK: ready", RGB(0x707070));
-  gfx_text_r(FONT_BIG, 312, 208, "Ready", (int)(g.t * 2) & 1 ? WHITE : RGB(0xC0C0C0));
+  const char *mode = T("Mode:");
+  int mx = 16 + gfx_text_w(FONT_TEXT, mode);
+  mx = mx < 48 ? 48 : mx;
+  gfx_text(FONT_TEXT, 10, 212, mode, RGB(0x909090));
+  gfx_text(FONT_HUD, mx, 211, MODES[g.custom_mode].name, sel ? WHITE : RGB(0xB0B0B0));
+  if (sel) gfx_frame_rect(mx - 4, 208, 150, 17, WHITE);
+  gfx_text(FONT_TEXT, 10, 226, T("< > pick   up down: level   OK: ready"), RGB(0x707070));
+  gfx_text_r(FONT_BIG, 312, 206, T("Ready"), (int)(g.t * 2) & 1 ? WHITE : RGB(0xC0C0C0));
 }
 
 static void custom_step(void) {

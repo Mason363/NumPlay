@@ -1,0 +1,86 @@
+# Five Nights at Freddy's 2 in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py)
+New Game	新游戏
+Continue	继续
+6th Night	第六夜
+Custom Night	自定义之夜
+Night %d	第 %d 夜
+How to survive	生存指南
+In the office	在办公室里
+look left and right	向左、向右看
+5, up	5、上
+the flashlight, down the hall	手电筒，照向走廊
+the left and right vent lights	左右通风口的灯
+2, down	2、下
+the Freddy mask on and off	戴上、摘下 Freddy 面具
+the monitor up and down	拿起、放下监视器
+On the monitor	在监视器上
+0 to 9, < >	0 到 9、< >
+a camera (1 again: 11, 12)	摄像头（再按 1：11、12）
+up	上
+the light; on CAM 11: wind	灯光；在 CAM 11：上发条
+Back	返回
+pause	暂停
+Keep the music box wound. Mask whoever gets in,	给音乐盒上好发条。有人进来就戴上面具，
+flash Foxy in the hall. Last until 6 AM.	在走廊里用手电照 Foxy。坚持到早上 6 点。
+1st Night	第一夜
+2nd Night	第二夜
+3rd Night	第三夜
+4th Night	第四夜
+5th Night	第五夜
+7th Night	第七夜
+Wind the music box on CAM 11. Mask whoever gets in.	在 CAM 11 给音乐盒上发条，有人进来就戴上面具。
+Light the vents. The flashlight's battery won't come back.	照亮通风口。手电筒的电量不会恢复。
+The old ones wake up. The mask won't fool Foxy: flash him.	老家伙们醒了。面具骗不了 Foxy：用手电照他。
+Balloon Boy takes your lights if he gets in.	Balloon Boy 进来的话会拿走你的灯光。
+Everyone is restless tonight.	今晚大家都很躁动。
+One more night.	再撑一夜。
+Custom Night.	自定义之夜。
+Quit this night?	退出这一夜？
+It starts over next time.	下次会从头开始。
+No	否
+Yes	是
+Paused	暂停
+Resume	继续
+How to play	玩法
+Quit night	退出这一夜
+*chimes*	*钟声*
+*children cheering*	*孩子们在欢呼*
+Game Over	游戏结束
+Customize Night	自定义之夜
+Custom	自定义
+Mode:	模式：
+< > pick   up down: level   OK: ready	< > 选择   上下：等级   OK：开始
+Ready	开始
+*clattering: the left vent empties*	*哐当声：左通风口空了*
+*clattering: the right vent empties*	*哐当声：右通风口空了*
+*banging in the left vent*	*左通风口里有撞击声*
+*banging in the right vent*	*右通风口里有撞击声*
+*a child's voice: \"Hello?\"*	*孩子的声音：“你好？”*
+*a child's voice: \"Hi!\"*	*孩子的声音：“嗨！”*
+*a child laughs*	*孩子在笑*
+*a child laughs, in the office*	*孩子在笑，就在办公室里*
+*radio static, overhead*	*收音机杂音，在头顶*
+*radio static, close by*	*收音机杂音，很近*
+*a jack-in-the-box tune starts*	*玩偶匣的曲子响起*
+*Balloon Boy laughs*	*Balloon Boy 在笑*
+Flashlight	手电筒
+2 or down: mask	2 或 下：面具
+OK: put it down	OK：放下
+OK: monitor	OK：监视器
+0-9 camera, 1 again: 11 12	0-9 摄像头，再按 1：11 12
+hold up: light, wind on 11	按住上：灯光，11 号上发条
+4 6 look   5 or up: hall light   7 9: vent lights	4 6 看   5 或 上：走廊灯   7 9：通风口灯
+Party Room 1	派对室 1
+Party Room 2	派对室 2
+Party Room 3	派对室 3
+Party Room 4	派对室 4
+Left Air Vent	左通风口
+Right Air Vent	右通风口
+Main Hall	主走廊
+Parts/Service	零件/维修间
+Show Stage	表演舞台
+Game Area	游戏区
+Prize Corner	奖品角
+Kid's Cove	儿童湾
+winding...	上发条中...
+hold up: wind	按住 上：上发条

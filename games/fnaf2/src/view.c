@@ -5,6 +5,7 @@
 #include "game.h"
 #include "gfx.h"
 #include "res.h"
+#include "../../common/np_text.h"
 
 #define N g.n
 #define GREY RGB(0xB8B8B8)
@@ -25,15 +26,6 @@ static void prepare(void) {
 }
 
 /* ------------------------------------------------------------------ helpers */
-static void number(int font, int x, int y, int v, uint16_t c) {
-  char s[4];
-  int n = 0;
-  if (v >= 100) s[n++] = (char)('0' + v / 100);
-  if (v >= 10) s[n++] = (char)('0' + v / 10 % 10);
-  s[n++] = (char)('0' + v % 10);
-  s[n] = 0;
-  gfx_text(font, x, y, s, c);
-}
 
 /* a filled disc, clipped to the band */
 static void disc(int cx, int cy, int r, uint16_t c) {
@@ -64,9 +56,9 @@ static void clock_and_night(void) {
   int x = 312 - gfx_text_w(FONT_BIG, " AM") - gfx_text_w(FONT_CLOCK, h);
   x += gfx_text(FONT_CLOCK, x, 4, h, WHITE);
   gfx_text(FONT_BIG, x, 8, " AM", WHITE);
-  int nx = 312 - gfx_text_w(FONT_HUD, "Night 0");
-  nx += gfx_text(FONT_HUD, nx, 30, "Night ", WHITE);
-  number(FONT_HUD, nx, 30, N.night, WHITE);
+  char t[24];
+  with_number(t, sizeof t, T("Night %d"), N.night);
+  gfx_text_r(FONT_HUD, 312, 30, t, WHITE);
 }
 
 static void battery_hud(void) {
@@ -76,7 +68,7 @@ static void battery_hud(void) {
   gfx_fill(52, 12, 3, 8, c);
   int bars = battery_bars();
   for (int i = 0; i < bars; i++) gfx_fill(11 + 10 * i, 11, 8, 10, ok ? RGB(0x9CD94A) : RGB(0x5A5A5A));
-  gfx_text(FONT_TEXT, 60, 10, "Flashlight", c);
+  gfx_text(FONT_TEXT, 60, 10, T("Flashlight"), c);
 }
 
 void view_captions(void) {
@@ -95,24 +87,24 @@ static void bottom_bars(bool cams) {
   if (!cams) {
     gfx_blend(8, 226, 116, 12, RGB(0xC02020), 12);
     gfx_frame_rect(8, 226, 116, 12, RGB(0xE06060));
-    gfx_text_c(FONT_TEXT, 66, 226, "2 or down: mask", WHITE);
+    gfx_text_c(FONT_TEXT, 66, 226, T("2 or down: mask"), WHITE);
   }
   gfx_blend(196, 226, 116, 12, WHITE, 6);
   gfx_frame_rect(196, 226, 116, 12, gfx_mix(WHITE, BLACK, 14));
-  gfx_text_c(FONT_TEXT, 254, 226, cams ? "OK: put it down" : "OK: monitor", WHITE);
+  gfx_text_c(FONT_TEXT, 254, 226, cams ? T("OK: put it down") : T("OK: monitor"), WHITE);
 }
 
 /* the first night, and the first seconds of every other: what the other keys do */
 static void key_line(bool cams) {
   if (N.night > 1 && N.t > 15) return;
   if (cams) {
-    gfx_blend(8, 198, 152, 27, BLACK, 20);
-    gfx_text(FONT_TEXT, 12, 199, "0-9 camera, 1 again: 11 12", RGB(0xE0E0B0));
-    gfx_text(FONT_TEXT, 12, 211, "hold up: light, wind on 11", RGB(0xE0E0B0));
+    gfx_blend(8, 198, 160, 27, BLACK, 20);
+    gfx_text(FONT_TEXT, 12, 199, T("0-9 camera, 1 again: 11 12"), RGB(0xE0E0B0));
+    gfx_text(FONT_TEXT, 12, 211, T("hold up: light, wind on 11"), RGB(0xE0E0B0));
     return;
   }
   gfx_blend(0, 210, SCREEN_W, 14, BLACK, 20);
-  gfx_text_c(FONT_TEXT, 160, 211, "4 6 look   5 or up: hall light   7 9: vent lights", RGB(0xE0E0B0));
+  gfx_text_c(FONT_TEXT, 160, 211, T("4 6 look   5 or up: hall light   7 9: vent lights"), RGB(0xE0E0B0));
 }
 
 /* ------------------------------------------------------------------ the office */
@@ -191,8 +183,8 @@ static void office(void) {
 
 /* ------------------------------------------------------------------ the cameras */
 static const char *const cam_names[CAM_COUNT] = {
-  "Party Room 1", "Party Room 2", "Party Room 3", "Party Room 4", "Left Air Vent", "Right Air Vent", "Main Hall",
-  "Parts/Service", "Show Stage", "Game Area", "Prize Corner", "Kid's Cove"};
+  T("Party Room 1"), T("Party Room 2"), T("Party Room 3"), T("Party Room 4"), T("Left Air Vent"), T("Right Air Vent"), T("Main Hall"),
+  T("Parts/Service"), T("Show Stage"), T("Game Area"), T("Prize Corner"), T("Kid's Cove")};
 
 static bool at(int who, int loc) { return bot_at(who) == loc; }
 static bool puppet_at(int loc) { return N.puppet >= 4 && N.puppet_at == loc; }
@@ -288,7 +280,7 @@ static void music_box(void) {
   int cx = 70, cy = 106;
   gfx_blend(14, 76, 112, 58, BLACK, 18);
   gfx_frame_rect(14, 76, 112, 58, N.winding ? WHITE : GREY);
-  gfx_text_c(FONT_HUD, 70, 118, N.winding ? "winding..." : "hold up: wind", WHITE);
+  gfx_text_c(FONT_HUD, 70, 118, N.winding ? T("winding...") : T("hold up: wind"), WHITE);
   int marks = (int)(N.box * 20 / BOX_FULL + 0.999f);
   static const int8_t ring[20][2] = {{0, -13}, {4, -12}, {8, -11}, {11, -8}, {12, -4}, {13, 0}, {12, 4}, {11, 8},
                                      {8, 11}, {4, 12}, {0, 13}, {-4, 12}, {-8, 11}, {-11, 8}, {-12, 4}, {-13, 0},
