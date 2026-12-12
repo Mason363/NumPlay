@@ -34,7 +34,7 @@ endif
 ENGINE = $(wildcard src/*.c) $(wildcard src/doom/*.c)
 NW = src/nw/i_system.c src/nw/i_video.c src/nw/i_input.c src/nw/i_sound.c src/nw/saves.c src/nw/main.c src/nw/scan.c
 HEADERS = $(wildcard src/*.h src/doom/*.h src/nw/*.h src/nw/*.inc src/compat/*.h src/compat/*/*.h) ../common/epsilon_app.h \
-  ../common/epsilon_files.h
+  ../common/epsilon_files.h ../common/np_saves.h ../common/np_lz.h
 INC = -include src/nw/doomconf.h -Isrc -Isrc/doom -Isrc/compat -Isrc/nw
 # (the engine's own code has warnings of its own, left as they are; the calculator's side has none)
 ENGINE_W = -Wno-unused-function -Wno-unused-variable -Wno-unused-but-set-variable -Wno-sign-compare \

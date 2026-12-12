@@ -675,7 +675,12 @@ void M_ReadSaveStrings(void)
 	fclose(handle);
         LoadMenu[i].status = retval == SAVESTRINGSIZE;
     }
-#elif PICO_ON_DEVICE || NUMWORKS
+#elif NUMWORKS
+    for (int i = 0; i < load_end; i++) {
+        LoadMenu[i].status = nw_slot_name(i, savegamestrings[i]);
+        if (!LoadMenu[i].status) M_StringCopy(savegamestrings[i], EMPTYSTRING, SAVESTRINGSIZE);
+    }
+#elif PICO_ON_DEVICE
     flash_slot_info_t slots[load_end];
     P_SaveGameGetExistingFlashSlotAddresses(slots, count_of(slots));
     for (int i = 0;i < load_end;i++) {

@@ -406,6 +406,10 @@ static uint8_t cached_flat_picnum[MAX_CACHED_FLATS];
 #define FLAT_SLOT_ADDR(s) (cached_flat0 - (s) * 4096)
 #define FLAT_SLOT_PIC(s) (cached_flat_picnum[s])
 #endif
+#if NUMWORKS
+// (nw/saves.c: a slot read into list_buffer, over the flats kept)
+extern "C" void nw_flats_forget(void) { memset(cached_flat_picnum, -1, sizeof(cached_flat_picnum)); }
+#endif
 static uint8_t cached_flat_slots;
 static uint8_t *cached_flat0;
 static int16_t render_col_count;

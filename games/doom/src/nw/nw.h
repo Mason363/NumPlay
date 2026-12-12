@@ -61,11 +61,12 @@ extern int nw_capture;              /* an action the next key pressed is given (
 extern boolean nw_typing;           /* a cheat is being typed */
 void nw_cheat_start(void);
 
-/* saves.c: the save slots (doomsav0.dsg to doomsav5.dsg), the moment kept on Home (slot NW_RESUME_SLOT,
- * read once on the next start) and the copy of them all in doom_saves.py */
+/* saves.c: the save slots (doomsav0.dsg to doomsav5.dsg) and the moment kept on Home (slot NW_RESUME_SLOT,
+ * read once on the next start), lines of doom_saves.py */
 #define NW_RESUME_SLOT 6
 #define NW_SLOTS 7
-void nw_saves_restore(void);       /* from doom_saves.py, when the files themselves are gone */
+const uint8_t *nw_slot_read(int slot);
+boolean nw_slot_name(int slot, char *name);
 boolean nw_resume_ready(void);
 void nw_resume_save(void);          /* the game as it is now, if there is one to keep */
 void nw_resume_done(void);          /* the moment was read back: it goes */

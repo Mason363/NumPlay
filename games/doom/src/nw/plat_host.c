@@ -39,9 +39,11 @@ void plat_fill(int x, int y, int w, int h, uint16_t c) {
 }
 
 static char save_dir[256] = "build/host-saves";
+bool host_storage_full;           /* tests: no room for any file */
 void host_save_dir(const char *d) { snprintf(save_dir, sizeof save_dir, "%s", d); }
 bool plat_save(const char *name, const void *data, uint32_t len) {
   char p[512];
+  if (host_storage_full) return false;
   snprintf(p, sizeof p, "%s/%s", save_dir, name);
   FILE *f = fopen(p, "wb");
   if (!f) return false;
@@ -62,18 +64,14 @@ const uint8_t *plat_load(const char *name, uint32_t *len) {
   fclose(f);
   return b;
 }
-static uint8_t reserved[1 << 16];
-bool host_storage_full;           /* tests: no room for any file */
-uint8_t *plat_reserve(const char *name, uint32_t len) {
-  (void)name;
-  return len <= sizeof reserved && !host_storage_full ? reserved : NULL;
-}
-void plat_reserved(const char *name, uint32_t len) { plat_save(name, reserved, len); }
 bool plat_remove(const char *name) {
   char p[512];
   snprintf(p, sizeof p, "%s/%s", save_dir, name);
   return remove(p) == 0;
 }
+#define NP_SAVES_IMPL
+#define NP_SAVES_PLAT
+#include "../../../common/np_saves.h"
 void plat_begin(void) {}
 int plat_end(void) { return 0; }
 bool plat_slow(void) { return false; }

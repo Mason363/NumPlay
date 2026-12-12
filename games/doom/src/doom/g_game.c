@@ -1823,6 +1823,9 @@ void G_DoLoadGame (void) {
     }
     fseek(save_stream, 0, SEEK_SET);
     fread(load_buffer, 1, fsize, save_stream);
+#elif NUMWORKS
+    const uint8_t *load_buffer = nw_slot_read(g_load_slot);
+    if (!load_buffer) return;
 #else
     flash_slot_info_t slots[g_load_slot+1];
     P_SaveGameGetExistingFlashSlotAddresses(slots, g_load_slot+1);

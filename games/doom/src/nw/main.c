@@ -27,7 +27,6 @@ int nw_main(void);
 
 int main(void) {
     plat_begin();
-    nw_saves_restore();
     if (!__builtin_setjmp(nw_exit)) {
         D_DoomMain();
         // the main loop ended: Home or On/Off

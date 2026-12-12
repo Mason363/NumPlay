@@ -11,6 +11,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))
+import np_saves  # noqa: E402
+
 PLAY = sys.argv[1] if len(sys.argv) > 1 else "build/play"
 failures = []
 ENV = dict(os.environ, ASAN_OPTIONS="detect_leaks=0", UBSAN_OPTIONS="halt_on_error=1:print_stacktrace=1")
@@ -94,7 +97,8 @@ if "--wad" in sys.argv:
     e = run(["--warp", warp(maps[0]), "--keys", "1500:exe,2000:down,2300:down,2600:down,3100:ok,3700:ok,4300:ok",
              "--ms", "7000"], saves=saves, what="a save in a slot")
     if e:
-        check("doomsav0.dsg" in e["files"], "saved in the first slot")
+        check(e["files"] == ["doom_saves.py"] and "doomsav0.dsg" in np_saves.lines(os.path.join(saves, "doom_saves.py")),
+              "saved in the first slot, a line of doom_saves.py")
         e = run(["--keys", "2000:ok,2700:down,3000:down,3400:ok,4000:ok", "--ms", "7000"], saves=saves,
                 what="loading the slot")
         if e:
@@ -154,21 +158,26 @@ saves = tempfile.mkdtemp(prefix="doom_saves_")
 save = "2000:ok,2700:ok,3400:ok,4100:ok,6000-7000:up,8000:exe,8500:down,8800:down,9100:down,9600:ok,10200:ok,10800:ok"
 e = run(["--keys", save, "--ms", "13000"], saves=saves, what="a save in a slot")
 if e:
-    check("doomsav0.dsg" in e["files"] and "doomres.sav" in e["files"] and "doom_saves.py" in e["files"],
-          "saved in the first slot, the moment kept on Home, both copied into doom_saves.py")
+    script = os.path.join(saves, "doom_saves.py")
+    kept = np_saves.lines(script)
+    check(e["files"] == ["doom_saves.py"] and "doomsav0.dsg" in kept and "doomres.sav" in kept and "doom.cfg" in kept,
+          "saved in the first slot, the moment kept on Home, the settings: lines of doom_saves.py, no other file")
     first = e["leveltime"]
     e = run(["--ms", "4000"], saves=saves, what="the moment back")
     if e:
         check(e["state"] == GS_LEVEL and e["map"] == 1 and e["leveltime"] > first,
               "the next start is back in the level, where Home left it")
-    # (the files gone, as when the app is installed again: they come back from doom_saves.py)
-    for f in os.listdir(saves):
-        if not f.endswith(".py"):
-            os.remove(os.path.join(saves, f))
+    # (an older version's files of their own, no script: taken into it)
+    os.remove(script)
+    for name in ("doomsav0.dsg", "doom.cfg"):
+        with open(os.path.join(saves, name), "wb") as f:
+            f.write(kept[name])
     load = "2000:ok,2700:down,3000:down,3400:ok,4000:ok"  # the menu, Load Game, the first slot
     e = run(["--keys", load, "--ms", "7000"], saves=saves, what="loading the slot")
     if e:
-        check(e["state"] == GS_LEVEL and e["map"] == 1 and "doomsav0.dsg" in e["files"],
-              "after a reinstall, the slot comes back from doom_saves.py and loads")
+        now = np_saves.lines(script)
+        check(e["state"] == GS_LEVEL and e["map"] == 1 and e["files"] == ["doom_saves.py"] and
+              now.get("doomsav0.dsg") == kept["doomsav0.dsg"] and now.get("doom.cfg") == kept["doom.cfg"],
+              "an older version's slot loads, taken into doom_saves.py with the settings")
 shutil.rmtree(saves, ignore_errors=True)
 report()
