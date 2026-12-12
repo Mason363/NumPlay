@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Checks of Plants vs. Zombies on a computer (make test): the host build, with AddressSanitizer and UBSan,
-through the first start, a level kept by Home and continued, the saves coming back from pvz_saves.py, every
+through the first start, a level kept by Home and continued, an older version's files taken into pvz_saves.py, every
 screen pressed through, a level lost, Wall-nut Bowling (1-5) played with the keys to the end, the conveyor-belt
 levels and the mini-games started through their screens, and every level of the Adventure played by a robot
 (tests/play.c --bot and --sim).
@@ -15,6 +15,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))
+import np_saves  # noqa: E402
 
 PLAY = sys.argv[1] if len(sys.argv) > 1 else "build/play"
 QUICK = "--quick" in sys.argv
@@ -56,31 +59,33 @@ def play(saves, keys, frames, what, extra=()):
 saves = tempfile.mkdtemp(prefix="pvz_check_")
 try:
     # the first start: the title, the keys, Adventure; the street, the sod rolled out, a peashooter planted on it,
-    # then Home: the progress, the level and their copy are kept
+    # then Home: the progress and the level are kept, lines of pvz_saves.py
     s = play(saves, "50:ok,150:ok,250:ok,1200:1,1250:ok,1500:home", 1600, "first start")
     if s:
         check(s["running"] == 0, "Home did not quit")
         check(s["level"] == 1 and s["plants"] >= 1, f"no peashooter on level 1-1: {s}")
-    for f in ("pvz.sav", "pvzlevel.sav", "pvz_saves.py"):
-        check(os.path.exists(os.path.join(saves, f)), f"{f} not written by Home")
-    kept = tempfile.mkdtemp(prefix="pvz_copy_")
-    for f in os.listdir(saves):
-        shutil.copy(os.path.join(saves, f), kept)
+    lines = np_saves.lines(os.path.join(saves, "pvz_saves.py"))
+    for f in ("pvz.sav", "pvzlevel.sav"):
+        check(f in lines and not os.path.exists(os.path.join(saves, f)), f"{f} not a line of pvz_saves.py after Home")
 
     # next time: past the title (no keys sheet now), Continue, Back to Game: the level goes on from where it was
     s = play(saves, "50:ok,150:ok,250:ok", 2500, "continue")
     if s:
         check(s["state"] == ST_PLAY and s["level"] == 1 and s["plants"] >= 1, f"level 1-1 did not go on: {s}")
-    check(not os.path.exists(os.path.join(saves, "pvzlevel.sav")), "the level kept after it was continued")
+    check("pvzlevel.sav" not in np_saves.lines(os.path.join(saves, "pvz_saves.py")),
+          "the level kept after it was continued")
 
-    # installing apps again erases everything but scripts: the saves come back from pvz_saves.py
-    for f in os.listdir(kept):
-        if not f.endswith(".py"):
-            os.remove(os.path.join(kept, f))
-    s = play(kept, "50:ok,150:ok,250:ok", 2500, "from the copy")
+    # an older version's files: read, then taken into the script
+    old = tempfile.mkdtemp(prefix="pvz_old_")
+    for f in ("pvz.sav", "pvzlevel.sav"):
+        open(os.path.join(old, f), "wb").write(lines.get(f, b""))
+    s = play(old, "50:ok,150:ok,250:ok", 2500, "an older version's files")
     if s:
-        check(s["state"] == ST_PLAY and s["level"] == 1 and s["plants"] >= 1, f"the copy did not bring 1-1 back: {s}")
-    shutil.rmtree(kept, ignore_errors=True)
+        check(s["state"] == ST_PLAY and s["level"] == 1 and s["plants"] >= 1, f"older files did not bring 1-1 back: {s}")
+    check(sorted(os.listdir(old)) == ["pvz_saves.py"]
+          and np_saves.lines(os.path.join(old, "pvz_saves.py")).get("pvz.sav") == lines.get("pvz.sav"),
+          f"an older version's files not taken in: {os.listdir(old)}")
+    shutil.rmtree(old, ignore_errors=True)
 
     # a level with a sunflower and nothing else: the mowers go, then the zombies eat your brains
     fresh = tempfile.mkdtemp(prefix="pvz_lost_")

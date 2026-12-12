@@ -1,9 +1,10 @@
-/* Saves (save.h). The copy in pvz_saves.py is a comment line "#>name:base64" for each file (the way NumPlay and
- * its big games keep theirs). */
+/* Saves (save.h): each a line of pvz_saves.py (games/common/np_saves.h). */
 #include <stddef.h>
 #include <string.h>
 #include "game.h"
+#include "gfx.h"
 #include "plat.h"
+#include "../../common/np_saves.h"
 #include "save.h"
 
 #define SAVE_NAME "pvz.sav"
@@ -14,103 +15,19 @@
 
 Progress progress;
 
-static const char *const kept[] = {SAVE_NAME, LEVEL_NAME};
-#define NKEPT (int)(sizeof kept / sizeof kept[0])
-static const char copy_head[] = "";
-static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-
-static void copy_write(void) {
-  uint32_t total = 1 + (sizeof copy_head - 1) + 1, len;
-  int n = 0;
-  for (int k = 0; k < NKEPT; k++)
-    if (plat_load(kept[k], &len) && len) total += 2 + (uint32_t)strlen(kept[k]) + 1 + (len + 2) / 3 * 4 + 1, n++;
-  plat_remove(COPY_NAME);
-  if (!n) return;
-  uint8_t *o = plat_reserve(COPY_NAME, total), *p = o;
-  if (!o) return;
-  *p++ = 0;   /* (the script's status byte: not imported) */
-  memcpy(p, copy_head, sizeof copy_head - 1), p += sizeof copy_head - 1;
-  for (int k = 0; k < NKEPT; k++) {
-    const uint8_t *d = plat_load(kept[k], &len);
-    if (!d || !len) continue;
-    uint32_t nl = (uint32_t)strlen(kept[k]);
-    *p++ = '#', *p++ = '>';
-    memcpy(p, kept[k], nl), p += nl;
-    *p++ = ':';
-    for (uint32_t i = 0; i < len; i += 3, p += 4) {
-      /* (written out: GCC 15.2 for the calculator got a loop over the four wrong, see NumPlay's
-       * launcher/src/storage.c) */
-      uint32_t left = len - i, v = (uint32_t)d[i] << 16 | (left > 1 ? d[i + 1] << 8 : 0) | (left > 2 ? d[i + 2] : 0);
-      p[0] = (uint8_t)b64[v >> 18 & 63];
-      p[1] = (uint8_t)b64[v >> 12 & 63];
-      p[2] = left > 1 ? (uint8_t)b64[v >> 6 & 63] : '=';
-      p[3] = left > 2 ? (uint8_t)b64[v & 63] : '=';
-    }
-    *p++ = '\n';
-  }
-  *p++ = 0;
-  plat_reserved(COPY_NAME, (uint32_t)(p - o));
-}
-
-static int b64_value(uint8_t c) {
-  for (int i = 0; i < 64; i++)
-    if ((uint8_t)b64[i] == c) return i;
-  return -1;
-}
-
-static const uint8_t *copy_line(int k, uint32_t *len) {
-  uint32_t n, nl = (uint32_t)strlen(kept[k]);
-  const uint8_t *c = plat_load(COPY_NAME, &n);
-  if (!c) return NULL;
-  for (uint32_t i = 0; i + nl + 3 <= n; i++)
-    if (c[i] == '#' && c[i + 1] == '>' && !memcmp(c + i + 2, kept[k], nl) && c[i + 2 + nl] == ':') {
-      const uint8_t *l = c + i + 3 + nl;
-      uint32_t m = 0;
-      while (l + m < c + n && l[m] != '\n' && l[m]) m++;
-      *len = m;
-      return l;
-    }
-  return NULL;
-}
-
-void save_restore_copy(void) {
-  for (int k = 0; k < NKEPT; k++) {
-    uint32_t have, len;
-    if (plat_load(kept[k], &have)) continue;
-    const uint8_t *l = copy_line(k, &len);
-    if (!l || !len || len % 4) continue;
-    uint32_t size = len / 4 * 3 - (l[len - 1] == '=') - (l[len - 2] == '=');
-    uint8_t *out = plat_reserve(kept[k], size);
-    if (!out) continue;
-    l = copy_line(k, &len);
-    bool ok = l != NULL && len / 4 * 3 - (l[len - 1] == '=') - (l[len - 2] == '=') == size;
-    uint32_t o = 0;
-    for (uint32_t i = 0; ok && i < len; i += 4) {
-      int v0 = l[i] == '=' ? 0 : b64_value(l[i]), v1 = l[i + 1] == '=' ? 0 : b64_value(l[i + 1]);
-      int v2 = l[i + 2] == '=' ? 0 : b64_value(l[i + 2]), v3 = l[i + 3] == '=' ? 0 : b64_value(l[i + 3]);
-      if (v0 < 0 || v1 < 0 || v2 < 0 || v3 < 0) ok = false;
-      uint32_t wd = (uint32_t)(v0 << 18 | v1 << 12 | v2 << 6 | v3);
-      if (o < size) out[o++] = (uint8_t)(wd >> 16);
-      if (o < size) out[o++] = (uint8_t)(wd >> 8);
-      if (o < size) out[o++] = (uint8_t)wd;
-    }
-    if (ok && o == size) plat_reserved(kept[k], size);
-    else plat_remove(kept[k]);
-  }
-}
-
 /* ---------------------------------------------------------------- the progress */
 
+static bool progress_ok(const void *d, uint32_t n) {
+  uint32_t m;
+  memcpy(&m, d, 4);
+  return n == 4 + sizeof progress && m == MAGIC;
+}
+
 void progress_load(void) {
-  uint32_t len;
-  const uint8_t *d = plat_load(SAVE_NAME, &len);
+  uint8_t buf[4 + sizeof progress];
   memset(&progress, 0, sizeof progress);
   progress.level = 1, progress.slots = 6;
-  if (d && len == 4 + sizeof progress) {
-    uint32_t m;
-    memcpy(&m, d, 4);
-    if (m == MAGIC) memcpy(&progress, d + 4, sizeof progress);
-  }
+  if (np_save_load(COPY_NAME, SAVE_NAME, buf, sizeof buf, progress_ok) >= 0) memcpy(&progress, buf + 4, sizeof progress);
   if (progress.level < 1 || progress.level > N_LEVELS) progress.level = 1;
   if (progress.slots < 6 || progress.slots > 10) progress.slots = 6;
   if (progress.nlast > 10) progress.nlast = 0;
@@ -121,9 +38,7 @@ bool progress_save(void) {
   uint32_t m = MAGIC;
   memcpy(buf, &m, 4);
   memcpy(buf + 4, &progress, sizeof progress);
-  bool ok = plat_save(SAVE_NAME, buf, sizeof buf);
-  copy_write();
-  return ok;
+  return np_save_write(COPY_NAME, SAVE_NAME, buf, sizeof buf);
 }
 
 bool plant_unlocked(int kind) {
@@ -137,17 +52,16 @@ int level_stage(int level) { return (level - 1) % 10 + 1; }
 
 /* ---------------------------------------------------------------- the level in progress */
 
-/* the board before its arrays, then each array as long as it is: what is in flight (shots, effects) is left */
+/* the board before its arrays, then each array as long as it is: what is in flight (shots, effects) is left. It is
+ * put together in gfx_bg, the background, unpacked again when next shown (screens.c) */
 #define HEAD offsetof(Board, nplants)
+_Static_assert(8 + HEAD + 7 * 4 + MAX_PLANTS * sizeof(Plant) + MAX_ZOMBIES * sizeof(Zombie) + MAX_SUNS * sizeof(Sun) +
+                   MAX_COINS * sizeof(Coin) + MAX_ROLLERS * sizeof(Roller) + sizeof boss <= sizeof gfx_bg,
+               "a level fits in gfx_bg");
 bool board_save(void) {
   uint32_t n = 8 + HEAD + 7 * 4 + B.nplants * sizeof(Plant) + B.nzombies * sizeof(Zombie) + B.nsuns * sizeof(Sun) +
                B.ncoins * sizeof(Coin) + B.nrollers * sizeof(Roller) + (B.has_boss ? sizeof boss : 0);
-  uint8_t *o = plat_reserve(LEVEL_NAME, n), *p = o;
-  if (!o) {
-    plat_remove(LEVEL_NAME);
-    copy_write();
-    return false;
-  }
+  uint8_t *o = gfx_bg, *p = o;
   uint32_t m = LEVEL_MAGIC;
   memcpy(p, &m, 4), p += 4;
   memcpy(p, &n, 4), p += 4;
@@ -160,39 +74,42 @@ bool board_save(void) {
   memcpy(p, B.coins, B.ncoins * sizeof(Coin)), p += B.ncoins * sizeof(Coin);
   memcpy(p, B.rollers, B.nrollers * sizeof(Roller)), p += B.nrollers * sizeof(Roller);
   if (B.has_boss) memcpy(p, &boss, sizeof boss), p += sizeof boss;
-  plat_reserved(LEVEL_NAME, n);
-  copy_write();
-  return true;
+  if (np_save_write(COPY_NAME, LEVEL_NAME, o, n)) return true;
+  board_forget();   /* (no room: not an older level instead) */
+  return false;
 }
 
 bool board_saved(void) {
-  uint32_t len, m;
-  const uint8_t *d = plat_load(LEVEL_NAME, &len);
-  if (!d || len < 8 + HEAD) return false;
-  memcpy(&m, d, 4);
-  return m == LEVEL_MAGIC;
+  uint32_t m[2];
+  return np_save_read(COPY_NAME, LEVEL_NAME, m, sizeof m) >= (int32_t)(8 + HEAD) && m[0] == LEVEL_MAGIC;
 }
 
-void board_forget(void) {
-  if (plat_remove(LEVEL_NAME)) copy_write();
-}
+void board_forget(void) { np_save_remove(COPY_NAME, LEVEL_NAME); }
 
-bool board_load(void) {
-  uint32_t len, m, n;
-  const uint8_t *d = plat_load(LEVEL_NAME, &len);
-  if (!d || len < 8 + HEAD + 28) return false;
+static bool level_ok(const void *data, uint32_t len) {
+  const uint8_t *d = data;
+  uint32_t m, n;
+  if (len < 8 + HEAD + 28) return false;
   memcpy(&m, d, 4), memcpy(&n, d + 4, 4);
   if (m != LEVEL_MAGIC || n != len) return false;
-  const uint8_t *head = d + 8, *p = head + HEAD;
+  const uint8_t *head = d + 8;
   uint8_t level = head[offsetof(Board, level)], has_boss = head[offsetof(Board, has_boss)];
   int32_t c[7];
-  memcpy(c, p, sizeof c), p += sizeof c;
+  memcpy(c, head + HEAD, sizeof c);
   if (c[0] < 0 || c[0] > MAX_PLANTS || c[1] < 0 || c[1] > MAX_ZOMBIES || c[3] < 0 || c[3] > MAX_SUNS || c[4] < 0 ||
       c[4] > MAX_COINS || c[6] < 0 || c[6] > MAX_ROLLERS)
     return false;
   uint32_t need = 8 + HEAD + 28 + c[0] * sizeof(Plant) + c[1] * sizeof(Zombie) + c[3] * sizeof(Sun) + c[4] * sizeof(Coin) +
                   c[6] * sizeof(Roller) + (has_boss ? sizeof boss : 0);
-  if (need != len || level < 1 || level > N_LEVELS) return false;
+  return need == len && level >= 1 && level <= N_LEVELS;
+}
+
+/* (read into gfx_bg, as board_save puts it together) */
+bool board_load(void) {
+  if (np_save_load(COPY_NAME, LEVEL_NAME, gfx_bg, sizeof gfx_bg, level_ok) < 0) return false;
+  const uint8_t *head = gfx_bg + 8, *p = head + HEAD;
+  int32_t c[7];
+  memcpy(c, p, sizeof c), p += sizeof c;
   memcpy(&B, head, HEAD);
   B.nplants = c[0], B.nzombies = c[1], B.nshots = 0, B.nsuns = c[3], B.ncoins = c[4], B.nfx = 0, B.nrollers = c[6];
   memcpy(B.plants, p, c[0] * sizeof(Plant)), p += c[0] * sizeof(Plant);

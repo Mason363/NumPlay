@@ -1,5 +1,5 @@
-/* Saves: the adventure's progress (pvz.sav), the level being played when Home quits (pvzlevel.sav), and a
- * copy of both in a Python script (pvz_saves.py): installing apps keeps only scripts. */
+/* Saves: the adventure's progress (pvz.sav) and the level being played when Home quits (pvzlevel.sav), each a line
+ * of a Python script, pvz_saves.py (games/common/np_saves.h): installing apps keeps only scripts. */
 #ifndef PVZ_SAVE_H
 #define PVZ_SAVE_H
 #include <stdbool.h>
@@ -24,7 +24,6 @@ typedef struct {
 } Progress;
 extern Progress progress;
 
-void save_restore_copy(void);   /* the saves back from the script, where installing erased them */
 void progress_load(void);
 bool progress_save(void);
 bool board_save(void);          /* the level in progress */

@@ -352,7 +352,6 @@ static void play_input(void) {
 /* ---------------------------------------------------------------- the frame */
 
 void game_init(void) {
-  save_restore_copy();
   progress_load();
   go(ST_TITLE);
 }
@@ -415,10 +414,10 @@ void game_frame(uint32_t keys) {
         if (board_saved() && board_load()) {
           play_level = B.level;
           hud.col = 2, hud.row = B.nrows / 2, hud.selected = -1, hud.shovel = false;
-          cam_x = 0, sod_t = -1, loaded_bg = -1;
+          cam_x = 0, sod_t = -1, loaded_bg = -1;   /* (gfx_bg held the level: save.c) */
           go(ST_PAUSE);   /* (back where it was left, paused) */
         } else
-          begin_level(progress.level);
+          loaded_bg = -1, begin_level(progress.level);
         break;
       case 1: go(ST_LEVELS), sel = progress.level - 1; break;
       case 2: almanac_page = 0, go(ST_ALMANAC); break;
@@ -626,7 +625,7 @@ void game_frame(uint32_t keys) {
       if (sel == 0) go(ST_PLAY);
       else if (sel == 1) confirm = 2, sel2 = 1;
       else if (sel == 2) {
-        if (B.phase == PH_PLAY) board_save();
+        if (B.phase == PH_PLAY) board_save(), loaded_bg = -1;   /* (gfx_bg held the level: save.c) */
         progress_save();
         go(ST_MENU);
       } else
