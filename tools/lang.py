@@ -9,9 +9,9 @@ same escapes: \\n, \\"; UTF-8):
     launcher/lang/<code>.txt      the launcher, and the games' names, taglines and credits (games/games.json)
     games/<game>/lang/<code>.txt  a game
 
-NumPlay's games are in NumPlay-<Language>.nwa. The others, once every text has its translations, are in each
-language's kit for NumPlay Studio, and a big game also on its own, <App>-<Language>.nwa (make lang), with only its
-own texts' letters (built with NP_XFONT, games/<game>/lang/xfont.h: see launcher/src/xfont.c).
+NumPlay's games are in NumPlay-<Language>.nwa. The others, once every text has its translations in a language, are
+in that language's kit for NumPlay Studio, and a big game also on its own, <App>-<Language>.nwa (make lang), with
+only its own texts' letters (built with NP_XFONT, games/<game>/lang/xfont.h: see launcher/src/xfont.c).
 
   lang.py strings [PART]        every marked text of a part (or all), for translating
   lang.py check CODE            the texts still missing a translation, part by part
@@ -20,7 +20,8 @@ own texts' letters (built with NP_XFONT, games/<game>/lang/xfont.h: see launcher
                                 accented letters (tools/fontgen.py) and the 12-pixel font's letters
                                 (tools/xfont.py) for the texts there: NumPlay's in launcher/src/np_xfont.h,
                                 each big game's in games/<game>/lang/xfont.h; and OUT/lang.mk, the
-                                language and its big games for the Makefile
+                                language and its big games for the Makefile; a game's own data in that
+                                language too (games/<game>/lang/<code>.dat: its tools/langdata.py apply)
 """
 import json
 import os
@@ -37,23 +38,23 @@ CODE_EXT = (".c", ".h", ".rs")
 SKIP = re.compile(r"\.(gif|mp4|mov)$")
 
 
-_parts = None
+_parts = {}
 
 
-def parts():
-    """NumPlay's games, and the others whose marked texts all have their translations (games/<game>/lang): one
-    left half done stays English"""
-    global _parts
-    if _parts is None:
-        _parts = {"launcher": [os.path.join(ROOT, "launcher")]}
+def parts(code=None):
+    """NumPlay's games, and the others whose marked texts all have their translations in that language
+    (games/<game>/lang), or in one at least: one left half done stays English"""
+    if code not in _parts:
+        p = {"launcher": [os.path.join(ROOT, "launcher")]}
         for g in json.load(open(os.path.join(ROOT, "games", "games.json"))):
             d = os.path.join(ROOT, "games", g["id"])
             if not g.get("default", True):
                 texts = {t for f in code_files([d]) for t in marked(f)}
-                if not texts or not all(texts <= set(load_table(g["id"], c)) for c in LANGS):
+                if not texts or not any(texts <= set(load_table(g["id"], c)) for c in ([code] if code else LANGS)):
                     continue
-            _parts[g["id"]] = [d]
-    return _parts
+            p[g["id"]] = [d]
+        _parts[code] = p
+    return _parts[code]
 
 
 def big():
@@ -78,15 +79,15 @@ def marked(path):
     return [m.group(2) for m in MARK.finditer(text)]
 
 
-def strings(part):
+def strings(part, code=None):
     found = []
-    for f in code_files(parts().get(part) or [os.path.join(ROOT, "games", part)]):
+    for f in code_files(parts(code).get(part) or [os.path.join(ROOT, "games", part)]):
         for s in marked(f):
             if s not in found:
                 found.append(s)
     if part == "launcher":
         for g in json.load(open(os.path.join(ROOT, "games", "games.json"))):
-            if g["id"] not in parts():
+            if g["id"] not in parts(code):
                 continue
             for k in ("title", "tagline", "credit"):
                 if not g.get(k):
@@ -122,12 +123,12 @@ def check(code):
     missing = 0
     # (and the other games begun, which stay English until done)
     begun = [g for g in sorted(os.listdir(os.path.join(ROOT, "games")))
-             if g not in parts() and os.path.isdir(os.path.join(ROOT, "games", g, "lang"))]
-    for part in list(parts()) + begun:
+             if g not in parts(code) and os.path.exists(table_path(g, code))]
+    for part in list(parts(code)) + begun:
         t = load_table(part, code)
-        todo = [s for s in strings(part) if s not in t]
+        todo = [s for s in strings(part, code) if s not in t]
         if todo:
-            print(f"{part}: {len(todo)} missing" + ("" if part in parts() else ", English until done"))
+            print(f"{part}: {len(todo)} missing" + ("" if part in parts(code) else ", English until done"))
             for s in todo:
                 print(f"    {s}")
         missing += len(todo)
@@ -143,13 +144,13 @@ def tree(code, out):
             and not SKIP.search(f) and not f.startswith("games/numdance/")]
     if os.path.exists(out):
         shutil.rmtree(out)
-    tables = {part: load_table(part, code) for part in parts()}
+    tables = {part: load_table(part, code) for part in parts(code)}
     owner = {}
-    for part, dirs in parts().items():
+    for part, dirs in parts(code).items():
         for d in dirs:
             owner[os.path.relpath(d, ROOT)] = part
     used = []  # every translated text of NumPlay, for its fonts
-    xl = {p: [] for p in parts() if p in big()}  # ...and of each big game, which has its own letters
+    xl = {p: [] for p in parts(code) if p in big()}  # ...and of each big game, which has its own letters
     for f in keep:
         src, dst = os.path.join(ROOT, f), os.path.join(out, f)
         if not os.path.exists(src):
@@ -170,6 +171,12 @@ def tree(code, out):
             open(dst, "w", encoding="utf-8", errors="surrogateescape").write(text)
         else:
             shutil.copy2(src, dst)
+    # a game's own data in that language (Celeste's: games/<game>/lang/<code>.dat, by its tools/langdata.py)
+    for part in parts(code):
+        dat = os.path.join(ROOT, "games", part, "lang", code + ".dat")
+        if part != "launcher" and os.path.exists(dat):
+            subprocess.run([sys.executable, "tools/langdata.py", "apply", dat], cwd=os.path.join(out, "games", part),
+                           check=True)
     # the common header turns NP_TEXT_EXTRA on, and names the language (NP_TEXT_FR...)
     h = os.path.join(out, "games/common/np_text.h")
     text = open(h).read().replace("#define NP_TEXT_EXTRA 0", "#define NP_TEXT_EXTRA 1\n#define NP_TEXT_%s 1" % code.upper())
@@ -218,7 +225,7 @@ def tree(code, out):
     open(os.path.join(out, "lang.mk"), "w").write(
         f"# Made by tools/lang.py: NumPlay in {LANGS.get(code, code)}\nLANG_CODE = {code}\n"
         f"LANG_NAME = {LANGS.get(code, code)}\nLANG_GAMES = {' '.join(g for g in sorted(xl) if xl[g])}\n")
-    missing = sum(1 for part in parts() for s in strings(part) if s not in tables[part])
+    missing = sum(1 for part in parts(code) for s in strings(part, code) if s not in tables[part])
     n = len(used) + sum(len(v) for v in xl.values())
     print(f"{out}: {LANGS.get(code, code)}, {n} texts translated, {missing} still English")
 

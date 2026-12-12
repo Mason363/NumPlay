@@ -562,6 +562,11 @@ static Ent *endtext_new(bool instant) {
   e->eid = instant;
   char text[32];
   ST(e, EndText)->n = dialog_clean("CH0_END", text, sizeof text);
+#if NP_TEXT_EXTRA   /* (its letters, not bytes) */
+  int k = 0;
+  for (const char *s = text, *end = text + ST(e, EndText)->n; s < end; k++) utf8_next(&s, end);
+  ST(e, EndText)->n = k;
+#endif
   if (instant) {
     for (int i = 0; i < 24; i++) ST(e, EndText)->fade[i] = 1;
     ST(e, EndText)->snow = 1;

@@ -242,3 +242,6 @@ Based on G-Switch 2 by Vasco Freitas	D'après G-Switch 2 de Vasco Freitas
 2 3 4 Players	2 3 4 Joueurs
 One key each, 14 party games	Une touche chacun, 14 jeux de groupe
 Inspired by 2 3 4 Player Games by JindoBlu	Inspiré de 2 3 4 Player Games de JindoBlu
+Celeste	Celeste
+Climb the mountain	Gravis la montagne
+Based on Celeste by Maddy Makes Games	D'après Celeste de Maddy Makes Games

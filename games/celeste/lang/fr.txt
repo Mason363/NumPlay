@@ -1,0 +1,19 @@
+# Celeste's own words in French (the game's are its official translation: lang/fr.dat)
+Inspired by Celeste,	Inspiré de Celeste,
+not affiliated with	sans lien avec
+Maddy Makes Games	Maddy Makes Games
+Made as part	Fait dans le cadre
+of NumPlay	de NumPlay
+arrow	flèche
+Back	Retour
+Home	Accueil
+toolbox	outils
+Controls	Commandes
+Move	Bouger
+Save, quit	Sauver, quitter
+Menus: OK or EXE confirm, Back cancels.	Menus : OK ou EXE valide, Retour annule.
+Inspired by Celeste, not affiliated with Maddy Makes Games	Inspiré de Celeste, sans lien avec Maddy Makes Games
+Made as part of NumPlay	Fait dans le cadre de NumPlay
+Room...	Salle...
+Key Sheet	Fiche des touches
+Room Code	Code de la salle

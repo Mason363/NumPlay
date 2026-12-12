@@ -474,10 +474,17 @@ static const EntClass EVENT1 = {.size = 1, .name = "eventTrigger", .kind = KIND_
 
 /* ---------------------------------------------------------------- Memorial and MemorialText */
 #define MEMO_N 96
+#if NP_TEXT_EXTRA
+typedef uint16_t MemoCh;   /* (the letters' codes: the text is UTF-8) */
+#define MEMO_CODE(c) (c)
+#else
+typedef char MemoCh;
+#define MEMO_CODE(c) (uint8_t)(c)
+#endif
 typedef struct {
   float index, alpha, timer, widest;
   uint8_t show, dreamy, n, first;
-  char msg[MEMO_N];
+  MemoCh msg[MEMO_N];
   int16_t memorial;
 } MemoText;
 typedef struct { uint16_t floaty[3]; int16_t text; float timer; uint8_t dreaming; } Memo;
@@ -536,7 +543,7 @@ static void memo_layer(uint16_t *strip, int sy0, int sy1, void *ctx) {
   int col = 0, len = memo_line_len(m, 0);
   float y = 64 * (1 - d->ease) / 6;
   for (int i = 0; i < d->count; i++) {
-    char c = m->msg[i];
+    MemoCh c = m->msg[i];
     if (c == '\n') {
       col = 0;
       len = memo_line_len(m, i + 1);
@@ -553,9 +560,9 @@ static void memo_layer(uint16_t *strip, int sy0, int sy1, void *ctx) {
       flip = sinf(m->timer * 4 + i / 16.f) < 0;
     }
     if (c != '\n') {   /* ActiveFont.Draw(c, at, justify (0.5, 1), scale) */
-      const uint8_t *g = font_glyph_rec(FONT_S, (uint8_t)c);
+      const uint8_t *g = font_glyph_rec(FONT_S, MEMO_CODE(c));
       float adv = g ? rd16(g + 8) / 16.f : 0;
-      ch1_glyph(strip, sy0, sy1, (uint8_t)c, d->x0 + x - adv / 2, d->y0 + y + yo - font_line_height(FONT_S), flip, 0xFFFF,
+      ch1_glyph(strip, sy0, sy1, MEMO_CODE(c), d->x0 + x - adv / 2, d->y0 + y + yo - font_line_height(FONT_S), flip, 0xFFFF,
                 (uint8_t)(d->ease * 255));
     }
     col++;
@@ -612,12 +619,18 @@ static void new_memorial(const EData *d) {
 }
 /* the constructor's message (read once the room is loaded: the dialog is decoded in free cache memory) */
 static void memotext_message(MemoText *mt) {
+#if NP_TEXT_EXTRA
+  char raw[MEMO_N * 3];
+  int r = ch1_clean_lines("memorial", raw, sizeof raw), k = 0;
+  for (const char *p = raw; p < raw + r && k < MEMO_N;) mt->msg[k++] = (MemoCh)utf8_next(&p, raw + r);
+#else
   int k = ch1_clean_lines("memorial", mt->msg, MEMO_N);
+#endif
   mt->n = (uint8_t)k;
   mt->first = (uint8_t)memo_line_len(mt, 0);
   mt->index = mt->first;
   for (int i = 0; i < k; i++) {
-    const uint8_t *g = font_glyph_rec(FONT_S, (uint8_t)mt->msg[i]);
+    const uint8_t *g = font_glyph_rec(FONT_S, MEMO_CODE(mt->msg[i]));
     float w = g ? rd16(g + 8) * 6 / 16.f : 0;   /* ActiveFont.Measure(c).X, interface pixels */
     if (w > mt->widest) mt->widest = w;
   }

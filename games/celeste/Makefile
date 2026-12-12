@@ -4,6 +4,7 @@
 #   make host       build/play: the game on a computer, for tests and screenshots
 #   make test       checks of the host build (tests/check.py)
 #   make data       regenerate src/data.bin from the game (CELESTE=<its Content folder>)
+#   make data-fr    regenerate lang/fr.dat, its French (tools/langdata.py; after make data)
 Q ?= @
 CC = arm-none-eabi-gcc
 NWLINK ?= npx --yes -- nwlink@1.0.0
@@ -23,7 +24,7 @@ LDFLAGS = -Wl,--relocatable -nostartfiles --specs=nano.specs
 LDFLAGS += -Wl,-e,main -Wl,-u,eadk_app_name -Wl,-u,eadk_app_icon -Wl,-u,eadk_api_level
 LDFLAGS += -Wl,--gc-sections -flinker-output=nolto-rel
 
-.PHONY: build check clean host data test
+.PHONY: build check clean host data data-fr test
 build: $(BUILD_DIR)/celeste.nwa
 
 # the RAM the calculator gives apps (data + bss) depends on its software: 153676 bytes on 25.2, 149500 on 24.10,
@@ -62,6 +63,8 @@ test: $(HOST_OUT)
 
 data:
 	cd tools && python3 pack.py
+data-fr:
+	python3 tools/langdata.py make fr
 
 clean:
 	$(Q) rm -rf $(BUILD_DIR) build

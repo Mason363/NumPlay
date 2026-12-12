@@ -26,6 +26,7 @@ float c_powf(float a, float b);
 #include <stdint.h>
 #include <string.h>
 #include "data.h"
+#include "../../common/np_text.h"
 
 #define WEAK __attribute__((weak))
 

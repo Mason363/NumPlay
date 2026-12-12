@@ -3774,7 +3774,7 @@ typedef struct {
   uint16_t asked;
   uint8_t opts[CAMP_MAX], nopts, sel, node, selfie, selfie_wait, q;
   char key[24];
-  char text[CAMP_MAX][56];    /* the asks, cleaned once */
+  char text[CAMP_MAX][NP_TEXT_EXTRA ? 72 : 56];    /* the asks, cleaned once */
   TextDraw td[CAMP_MAX];      /* (the long ones) */
 } Camp;
 #define CAMP(e) ST(e, Camp)
@@ -3805,7 +3805,7 @@ static void camp_options(Camp *k) {
   for (int i = from; i < to && k->nopts < CAMP_MAX; i++)
     if (camp_can_ask(k, &CAMP_OPTS[i])) {
       camp_key(k, false, CAMP_OPTS[i].q);
-      dialog_clean(k->key, k->text[k->nopts], 56);
+      dialog_clean(k->key, k->text[k->nopts], sizeof k->text[0]);
       camp_fit(k->text[k->nopts]);
       k->hl[k->nopts] = 0;
       k->opts[k->nopts++] = (uint8_t)i;

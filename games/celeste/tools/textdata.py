@@ -1,5 +1,5 @@
 """Celeste's fonts (Renogare, at the sizes the engine draws: the game's 1920x1080
-interface shown at 1/6) and its English dialog, for pack.py."""
+interface shown at 1/6) and its English dialog, for pack.py; or its French (CELESTE_LANG=French: tools/langdata.py)."""
 import os
 import re
 import struct
@@ -9,6 +9,7 @@ from PIL import Image
 
 from cel import CELESTE, Atlas
 
+LANG = os.environ.get("CELESTE_LANG", "English")   # the game's Dialog/<LANG>.txt
 # (face file, scale): body text a quarter bigger than the interface's 1/6 (64 / 4.8 = 13.3 px, the
 # calculator's own small size: smaller is hard to read on its screen), and the 192 face for titles (21.3 px)
 FONT_SIZES = [("renogare64", 1 / 4.8), ("renogare192", 1 / 9)]
@@ -112,7 +113,7 @@ def font_section(W, codes):
 
 
 def read_dialog():
-    """Language.FromTxt for English.txt: {key: text}, inserts resolved, portraits as {portrait ...}."""
+    """Language.FromTxt for English.txt (LANG's): {key: text}, inserts resolved, portraits as {portrait ...}."""
     command = re.compile(r"\{(.*?)\}")
     insert = re.compile(r"\{\+\s*(.*?)\}")
     variable = re.compile(r"^\w+\=.*")
@@ -121,7 +122,7 @@ def read_dialog():
     key = ""
     buf = ""
     prev = ""
-    for line in open(os.path.join(CELESTE, "Dialog", "English.txt"), encoding="utf-8-sig"):
+    for line in open(os.path.join(CELESTE, "Dialog", LANG + ".txt"), encoding="utf-8-sig"):
         t = line.strip()
         if not t or t[0] == "#":
             continue
@@ -156,6 +157,20 @@ def read_dialog():
                 v = v.replace(m.group(0), dialog.get(m.group(1).upper(), "[XXX]"))
         dialog[k] = v
     return dialog
+
+
+def own_texts():
+    """the translations of the game's own words (T("...") in its code: lang/<code>.txt) in LANG"""
+    code = {"French": "fr"}.get(LANG)
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lang", f"{code}.txt")
+    if not code or not os.path.exists(path):
+        return []
+    out = []
+    for line in open(path, encoding="utf-8"):
+        line = line.rstrip("\n")
+        if "\t" in line and not line.startswith("#"):
+            out.append(line.split("\t", 1)[1].replace("\\n", "\n"))
+    return out
 
 
 def fnv(s):

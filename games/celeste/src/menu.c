@@ -206,7 +206,8 @@ void menu_open_main(void) { go(S_MAIN, 0); }
 /* ---------------------------------------------------------------- the key sheet (as NumBlocks has it) */
 const char *key_label(int k) {
   static const char *const names[53] = {
-      [0] = "arrow", [1] = "arrow", [2] = "arrow", [3] = "arrow", [4] = "OK", [5] = "Back", [6] = "Home", [12] = "shift", [13] = "alpha", [14] = "x,n,t", [15] = "var", [16] = "toolbox",
+      [0] = T("arrow"), [1] = T("arrow"), [2] = T("arrow"), [3] = T("arrow"), [4] = "OK", [5] = T("Back"), [6] = T("Home"),
+      [12] = "shift", [13] = "alpha", [14] = "x,n,t", [15] = "var", [16] = T("toolbox"),
       [17] = "<x", [18] = "e^x", [19] = "ln", [20] = "log", [21] = "i", [22] = ",", [23] = "x^y", [24] = "sin",
       [25] = "cos", [26] = "tan", [27] = "pi", [28] = "sqrt", [29] = "x^2", [30] = "7", [31] = "8", [32] = "9",
       [33] = "(", [34] = ")", [36] = "4", [37] = "5", [38] = "6", [39] = "x", [40] = "/", [42] = "1", [43] = "2",
@@ -234,14 +235,14 @@ static void key_cap(float x, float y, float w, int k, const char *what) {   /* a
   if (what) say(what, x + w / 2, y + 116, 0.5f, 0.5f, 0.8f, rgb(0xFFFFA0), 255);
 }
 static void sheet_draw(void) {
-  say("Controls", 960, 40, 0.5f, 0.5f, 1, WHITE, 255);
+  say(T("Controls"), 960, 40, 0.5f, 0.5f, 1, WHITE, 255);
   /* the arrows' pad */
   if (!pass) {
     gfx_circle(40, 45, 25, rgb(0xA0A0A0), 255, 24);
     gfx_circle(40, 45, 23, rgb(0x282828), 255, 24);
   }
-  say("Move", 240, 270, 0.5f, 0.5f, 0.8f, rgb(0xFFFFA0), 255);
-  key_cap(780, 150, 360, 6, "Save, quit");
+  say(T("Move"), 240, 270, 0.5f, 0.5f, 0.8f, rgb(0xFFFFA0), 255);
+  key_cap(NP_TEXT_EXTRA ? 680 : 780, 150, NP_TEXT_EXTRA ? 560 : 360, 6, T("Save, quit"));   /* (wider for longer words) */
   key_cap(1416, 70, 480, 4, action_on(4));
   key_cap(1416, 250, 480, KEY_BACK, action_on(KEY_BACK));
   for (int r = 0; r < 3; r++)
@@ -249,7 +250,7 @@ static void sheet_draw(void) {
       int k = 12 + r * 6 + c;
       key_cap(c < 2 ? 30 + c * 222 : 474 + (c - 2) * 360, 440 + r * 180, c < 2 ? 204 : 342, k, action_on(k));
     }
-  say("Menus: OK or EXE confirm, Back cancels.", 960, 1028, 0.5f, 0.5f, 0.8f, WHITE, 255);
+  say(T("Menus: OK or EXE confirm, Back cancels."), 960, 1028, 0.5f, 0.5f, 0.8f, WHITE, 255);
 }
 static void sheet_update(void) {
   if (confirm() || cancel()) {
@@ -430,7 +431,7 @@ static void panel_draw(void) {
     if (M.room >= 0) strcpy(name, chapter_room_name(ch, i));
     else if (cont && i == 0) strcpy(name, ui_str("FILE_CONTINUE"));
     else if (i == (cont ? 1 : 0)) strcpy(name, ui_str("OVERWORLD_START"));
-    else if (g_save.cheat_mode && i == n - 1) strcpy(name, "Room...");
+    else if (g_save.cheat_mode && i == n - 1) strcpy(name, T("Room..."));
     else checkpoint_name(nth_checkpoint(i - (cont ? 2 : 1)), name);
     say(name, x + 60, y + 400 + (i - first) * 72, 0, 0.5f, 0.9f, i == at ? highlight() : rgb(0x303030), 255);
   }
@@ -499,9 +500,9 @@ static const char *on_off(bool on) { return ui_str(on ? "OPTIONS_ON" : "OPTIONS_
 #define ITEM_H 84   /* TextMenu's rows: the text's LineHeight and ItemSpacing (4), at its size here */
 static void menu_item(const char *w, const char *value, int i, float y, bool disabled) {
   uint16_t col = disabled ? SLATE : i == M.sel ? highlight() : WHITE;
-  if (value) {
-    say(w, 560, y, 0, 0.5f, 1, col, 255);
-    say(value, 1360, y, 0.5f, 0.5f, 0.8f, col, 255);
+  if (value) {   /* (other languages' longer words: wider apart) */
+    say(w, NP_TEXT_EXTRA ? 340 : 560, y, 0, 0.5f, 1, col, 255);
+    say(value, NP_TEXT_EXTRA ? 1540 : 1360, y, 0.5f, 0.5f, 0.8f, col, 255);
   } else
     say(w, 960, y, 0.5f, 0.5f, 1, col, 255);
 }
@@ -511,11 +512,11 @@ static void options_draw(void) {
   say(ui_str("OPTIONS_TITLE"), 960, 200, 0.5f, 0.5f, 2, GRAY, 255);
   static const char *const clocks[3] = {"OPTIONS_OFF", "OPTIONS_SPEEDRUN_CHAPTER", "OPTIONS_SPEEDRUN_FILE"};
   menu_item(ui_str("OPTIONS_KEYCONFIG"), NULL, 0, 380, false);
-  menu_item("Key Sheet", NULL, 1, 380 + ITEM_H, false);
+  menu_item(T("Key Sheet"), NULL, 1, 380 + ITEM_H, false);
   menu_item(ui_str("OPTIONS_DISABLE_SHAKE"), on_off(!(g_save.options & OPT_SHAKE)), 2, 420 + ITEM_H * 2, false);
   menu_item(ui_str("OPTIONS_DISABLE_FLASH"), on_off(g_save.options & OPT_FLASH), 3, 420 + ITEM_H * 3, false);
   menu_item(ui_str("OPTIONS_SPEEDRUN"), ui_str(clocks[g_save.options >> 2 & 3]), 4, 420 + ITEM_H * 4, false);
-  menu_item("Room Code", on_off(g_save.options & OPT_ROOM), 5, 420 + ITEM_H * 5, false);   /* (for bug reports) */
+  menu_item(T("Room Code"), on_off(g_save.options & OPT_ROOM), 5, 420 + ITEM_H * 5, false);   /* (for bug reports) */
 }
 static void options_update(void) {
   int d = dir_pressed(1);
@@ -597,8 +598,8 @@ static void keys_update(void) {
 static void credits_draw(void) {
   backdrop();
   if (!pass) gfx_tex_part(T__logo, 65, 380 / 6 - 19, 65, 13 + LOGO_LETTERS, 187, 151 - LOGO_LETTERS, 0, WHITE, 255);   /* the logo's letters */
-  say("Inspired by Celeste, not affiliated with Maddy Makes Games", 960, 620, 0.5f, 0.5f, 0.7f, WHITE, 255);
-  say("Made as part of NumPlay", 960, 720, 0.5f, 0.5f, 0.7f, WHITE, 255);
+  say(T("Inspired by Celeste, not affiliated with Maddy Makes Games"), 960, 620, 0.5f, 0.5f, 0.7f, WHITE, 255);
+  say(T("Made as part of NumPlay"), 960, 720, 0.5f, 0.5f, 0.7f, WHITE, 255);
 }
 static void credits_update(void) {
   if (confirm() || cancel()) go(S_MAIN, 2);
@@ -624,10 +625,14 @@ static void complete_draw(void) {
     float rect = ease_sine_out(clampf((M.t - 2.6f) / 0.5f, 0, 1));   /* DrawLineUI, after 2.6 */
     if (rect > 0) box(0, 160, 1920 * rect, 80, 0, 166);
     float sc = fminf(1600 / text_measure(head), 3), x = 960 - text_width(head, sc) / 2, y = 200 + 80 * sc / 2;
-    char c[2] = {0, 0};
-    for (int i = 0; head[i]; i++) {   /* each letter in its turn along its curve, from 60 below to 100 above */
-      c[0] = head[i];
-      float w = text_width(c, sc), t = clampf((M.t - 0.2f - i * 0.02f) * 4, 0, 1);
+    char c[5] = {0};
+    for (int i = 0, k = 0, n; head[i]; i += n, k++) {   /* each letter in its turn along its curve, from 60 below to 100 above */
+      n = 1;
+#if NP_TEXT_EXTRA   /* (a letter's UTF-8 bytes) */
+      while (n < 4 && (head[i + n] & 0xC0) == 0x80) n++;
+#endif
+      memcpy(c, head + i, (size_t)n), c[n] = 0;
+      float w = text_width(c, sc), t = clampf((M.t - 0.2f - k * 0.02f) * 4, 0, 1);
       if (head[i] != ' ' && t > 0) {
         float ly = (1 - t) * (1 - t) * (y + 60) + 2 * (1 - t) * t * y + t * t * (y - 100);
         uint8_t al = a8(clampf(t * 3, 0, 1) * shown);

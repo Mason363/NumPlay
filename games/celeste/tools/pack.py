@@ -26,8 +26,9 @@ import entities as E  # noqa: E402
 import pictures  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT_BIN = os.path.join(HERE, "..", "src", "data.bin")
-OUT_H = os.path.join(HERE, "..", "src", "data.h")
+OUT_DIR = os.environ.get("CELESTE_OUT", os.path.join(HERE, "..", "src"))   # (another language's: tools/langdata.py)
+OUT_BIN = os.path.join(OUT_DIR, "data.bin")
+OUT_H = os.path.join(OUT_DIR, "data.h")
 TORCH_BITS = 448   # Session.torches (src/level.h)
 PIC_HEADER = []
 
@@ -2438,6 +2439,8 @@ def main():
             del dialog[k_]
     codes = set(range(32, 127))
     for v in dialog.values():
+        codes.update(ord(c) for c in v)
+    for v in textdata.own_texts():   # the game's own words in that language (lang/<code>.txt), in these fonts too
         codes.update(ord(c) for c in v)
     sec["FONTS"] = textdata.font_section(W, codes)
     # dialog: entries in LZMA packs of about 12 KB; table of key hashes (sorted) and places
