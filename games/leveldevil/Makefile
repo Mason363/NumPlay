@@ -14,7 +14,7 @@ NWLINK ?= npx --yes -- nwlink@1.0.0
 BUILD_DIR = output
 SRC = src/main.c
 ROOMS = $(BUILD_DIR)/rooms.inc
-HEADERS = ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_text.h ../../launcher/src/gfx.h \
+HEADERS = ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h ../common/np_lz.h ../common/np_text.h ../../launcher/src/gfx.h \
   ../../launcher/src/np.h ../../launcher/src/font.h
 
 CFLAGS = -std=c11 $(shell $(NWLINK) eadk-cflags-device) -DEPSILON_XL=1 -I$(BUILD_DIR)

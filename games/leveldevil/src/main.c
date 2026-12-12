@@ -20,6 +20,8 @@
 #include "../../common/np_text.h"
 #include "../../common/epsilon_app.h"
 #include "../../common/epsilon_files.h"
+#define NP_SAVES_IMPL
+#include "../../common/np_saves.h"
 
 #ifndef HOST /* (a computer build of the tests has no app header) */
 #ifndef NP_PORT /* (another target: platform/port.mk names the app) */
@@ -165,47 +167,15 @@ static char *label(char *o, const char *s, uint32_t v) {
   num(e, v);
   return o;
 }
-/* The save, and a copy of it in a Python script: installing apps from the NumWorks website keeps only
-   Python scripts, so the save comes back from the copy when the file itself is gone. The copy is a
-   comment line "#>leveldevil.sav:base64" (the way NumPlay and the big games keep theirs). */
-static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-#define TAG "#>" SAVE_NAME ":" /* the copy's line (found anywhere: an older copy has a longer head) */
-static const char copy_head[] = TAG;
+/* The save: a line of a Python script (games/common/np_saves.h), the only files installing apps from the
+   NumWorks website keeps. */
 static void save(void) {
-  static char copy[sizeof copy_head + 72];
-  const uint8_t *d = (const uint8_t *)&sv;
-  char *p = copy;
   sv.magic = 'L', sv.version = 1;
-  ef_write(SAVE_NAME, &sv, sizeof sv);
-  *p++ = 0; /* (the script's status byte) */
-  for (const char *h = copy_head; *h;) *p++ = *h++;
-  for (unsigned i = 0; i < sizeof sv; i += 3) { /* (48 bytes: no padding) */
-    uint32_t v = (uint32_t)d[i] << 16 | d[i + 1] << 8 | d[i + 2];
-    for (int k = 18; k >= 0; k -= 6) *p++ = b64[v >> k & 63];
-  }
-  *p++ = '\n', *p++ = 0;
-  ef_write(COPY_NAME, copy, (uint32_t)(p - copy));
+  np_save_write(COPY_NAME, SAVE_NAME, &sv, sizeof sv);
 }
-/* the save back from the copy, if only the copy is left: the line after its tag */
-static void restore(void) {
-  const char *tag = copy_head + sizeof copy_head - sizeof TAG;
-  uint32_t len, j = 0, m = 0;
-  const uint8_t *c;
-  uint8_t out[sizeof sv];
-  if (ef_read(SAVE_NAME, &len) || !(c = ef_read(COPY_NAME, &len))) return;
-  while (m < sizeof TAG - 1 && j + sizeof TAG - 1 <= len) m = c[j + m] == (uint8_t)tag[m] ? m + 1 : (j++, 0u);
-  if ((j += sizeof TAG - 1) + 64 > len) return;
-  for (unsigned i = 0; i < sizeof sv; i += 3, j += 4) {
-    uint32_t v = 0;
-    for (int k = 0; k < 4; k++) {
-      int x = 0;
-      while (x < 64 && (uint8_t)b64[x] != c[j + k]) x++;
-      if (x == 64) return;
-      v = v << 6 | (uint32_t)x;
-    }
-    out[i] = (uint8_t)(v >> 16), out[i + 1] = (uint8_t)(v >> 8), out[i + 2] = (uint8_t)v;
-  }
-  ef_write(SAVE_NAME, out, sizeof out);
+static bool save_ok(const void *data, uint32_t len) {
+  const uint8_t *d = data;
+  return len == sizeof sv && d[0] == 'L' && d[1] == 1;
 }
 #define PS(v) ((v) * 64 / 15) /* pixels a second: 256ths of a pixel a step */
 #define PS2(v) ((v) * 64 / 900) /* pixels a second, each second: 256ths a step, each step */
@@ -1039,12 +1009,9 @@ static void frame_step(int in) {
 }
 
 static void load(void) {
-  uint32_t len = 0;
-  restore();
-  const uint8_t *d = ef_read(SAVE_NAME, &len);
   uint8_t *v = (uint8_t *)&sv;
-  bool ok = d && len == sizeof sv && d[0] == 'L' && d[1] == 1;
-  for (uint32_t i = 0; i < sizeof sv; i++) v[i] = ok ? d[i] : 0;
+  if (np_save_load(COPY_NAME, SAVE_NAME, &sv, sizeof sv, save_ok) != (int32_t)sizeof sv)
+    for (uint32_t i = 0; i < sizeof sv; i++) v[i] = 0;
   sv.open = (uint8_t)clampi(sv.open, 1, LEVELS), sv.sel = (uint16_t)clampi(sv.sel, 0, sv.open - 1);
   if (sv.level >= LEVELS) sv.level = 0;
 }
