@@ -20,20 +20,23 @@
 #ifdef HOST /* (tests/play.c: the files are the test's) */
 const uint8_t *host_read(const char *name, uint32_t *len);
 bool host_write(const char *name, const void *data, uint32_t len);
-#define file_read host_read
-#define file_write host_write
+bool host_remove(const char *name);
+#define plat_load host_read
+#define plat_save host_write
+#define plat_remove host_remove
+#define NP_SAVES_PLAT
 #define np_app_begin()
 #define np_app_end() 0
 #else
 #include "../../common/epsilon_app.h"
 #include "../../common/epsilon_files.h"
-#define file_read ef_read
-#define file_write ef_write
 #ifndef NP_PORT /* (another target: platform/port.mk names the app) */
 const char eadk_app_name[] __attribute__((section(".rodata.eadk_app_name"))) = "Mahjong";
 const uint32_t eadk_api_level __attribute__((section(".rodata.eadk_api_level"))) = 0;
 #endif
 #endif
+#define NP_SAVES_IMPL
+#include "../../common/np_saves.h"
 void np_push(int x, int y, int w, int h, const color_t *px) {
   eadk_display_push_rect((eadk_rect_t){(uint16_t)x, (uint16_t)y, (uint16_t)w, (uint16_t)h}, px);
 }
@@ -56,7 +59,7 @@ void np_push(int x, int y, int w, int h, const color_t *px) {
 #define GOLD HEX(0xFFC93C)
 #define FOCUS HEX(0xFF4A1C)
 
-/* mahjong.sav, and its copy in mahjong_saves.py */
+/* mahjong.sav, a line of mahjong_saves.py (games/common/np_saves.h): installing apps keeps only scripts */
 #define SAVE_NAME "mahjong.sav"
 #define COPY_NAME "mahjong_saves.py"
 static struct {
@@ -205,25 +208,9 @@ static uint32_t fnv(const void *p, uint32_t n) {
 }
 #define SUMMED (uint32_t)((uint8_t *)&sv.sum - (uint8_t *)&sv)
 
-/* the copy: the save in base 64, in a comment of a script (installing apps keeps only scripts) */
-static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-#define TAG "#>" SAVE_NAME ":" /* the copy's line (found anywhere: an older copy has a longer head) */
-static const char head[] = TAG;
-static uint8_t copy[1 + sizeof head + (sizeof sv + 2) / 3 * 4 + 1];
 static void save(void) {
   sv.magic = 'M', sv.version = 1, sv.sum = fnv(&sv, SUMMED);
-  file_write(SAVE_NAME, &sv, sizeof sv);
-  const uint8_t *s = (const uint8_t *)&sv;
-  uint8_t *p = copy;
-  *p++ = 0; /* (a script's first byte: not imported) */
-  for (const char *h = head; *h;) *p++ = (uint8_t)*h++;
-  for (uint32_t i = 0; i < sizeof sv; i += 3, p += 4) {
-    uint32_t v = (uint32_t)s[i] << 16 | (i + 1 < sizeof sv ? s[i + 1] << 8 : 0) | (i + 2 < sizeof sv ? s[i + 2] : 0);
-    for (int k = 0; k < 4; k++) p[k] = (uint8_t)(i + k - 1 < sizeof sv || k < 2 ? b64[v >> (18 - 6 * k) & 63] : '=');
-  }
-  *p++ = '\n';
-  *p++ = 0; /* (a script's text ends with a zero) */
-  file_write(COPY_NAME, copy, (uint32_t)(p - copy));
+  np_save_write(COPY_NAME, SAVE_NAME, &sv, sizeof sv);
 }
 static bool valid(void) {
   if (sv.magic != 'M' || sv.version != 1 || sv.sum != fnv(&sv, SUMMED) || sv.layout >= LAYOUTS) return false;
@@ -240,29 +227,11 @@ static bool valid(void) {
     if (sv.hist[i] >= NT || !gone(sv.hist[i])) return false;
   return true;
 }
+static bool save_ok(const void *d, uint32_t n) { return d == (const void *)&sv && n == sizeof sv && valid(); } /* (read into sv) */
 static void load(void) {
-  uint32_t n = 0;
-  const uint8_t *d = file_read(SAVE_NAME, &n);
+  if (np_save_load(COPY_NAME, SAVE_NAME, &sv, sizeof sv, save_ok) == (int32_t)sizeof sv) return;
   uint8_t *v = (uint8_t *)&sv;
-  for (uint32_t i = 0; i < sizeof sv; i++) v[i] = d && n == sizeof sv ? d[i] : 0;
-  if (valid()) return;
-  d = file_read(COPY_NAME, &n); /* the copy, after an install: the line after its tag */
-  const char *tag = head + sizeof head - sizeof TAG;
-  uint32_t o = 0, at = 0, m = 0;
-  while (d && m < sizeof TAG - 1 && at + sizeof TAG - 1 <= n) m = d[at + m] == (uint8_t)tag[m] ? m + 1 : (at++, 0u);
-  at += sizeof TAG - 1;
-  for (uint32_t i = 0; d && n >= at + (sizeof sv + 2) / 3 * 4 && i < (sizeof sv + 2) / 3 * 4; i += 4) {
-    uint32_t w = 0;
-    for (int k = 0; k < 4; k++) {
-      const char *c = b64;
-      while (*c && *c != d[at + i + k]) c++;
-      if (!*c && d[at + i + k] != '=') o = sizeof sv + 1; /* not base 64: not the copy */
-      w = w << 6 | (uint32_t)(*c ? c - b64 : 0);
-    }
-    for (int k = 0; k < 3 && o < sizeof sv; k++) v[o++] = (uint8_t)(w >> (16 - 8 * k));
-  }
-  if (o == sizeof sv && valid()) return;
-  for (uint32_t i = 0; i < sizeof sv; i++) v[i] = 0; /* neither: a fresh start */
+  for (uint32_t i = 0; i < sizeof sv; i++) v[i] = 0; /* none: a fresh start */
 }
 
 static void new_game(int l) {

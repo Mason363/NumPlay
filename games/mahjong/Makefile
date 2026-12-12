@@ -19,7 +19,7 @@ FONT ?= $(HOME)/Documents/Assets/gamesrc/mahjong/fusion/x/fusion-pixel-12px-mono
 LAYOUTS ?= $(HOME)/Documents/Assets/gamesrc/mahjong/kmahjongg
 
 SRC = src/main.c $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c
-HEADERS = src/art.h src/layouts.h $(L)/gfx.h $(L)/font.h $(L)/np.h ../common/epsilon_app.h ../common/epsilon_files.h \
+HEADERS = src/art.h src/layouts.h $(L)/gfx.h $(L)/font.h $(L)/np.h ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h \
   ../common/np_text.h ../common/np_lz.h
 
 CFLAGS = -std=gnu11 $(shell $(NWLINK) eadk-cflags-device) -DPLATFORM_DEVICE=1 -DEPSILON_XL=1 -I$(L)

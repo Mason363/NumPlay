@@ -39,7 +39,14 @@ const uint8_t *host_read(const char *name, uint32_t *len) {
   *len = files[i].len;
   return files[i].data;
 }
+static bool storage_full;
+bool host_remove(const char *name) {
+  int i = find(name);
+  if (i >= 0) files[i].len = 0;
+  return true;
+}
 bool host_write(const char *name, const void *data, uint32_t len) {
+  if (storage_full) return false;
   int i = find(name);
   for (int k = 0; k < 4 && i < 0; k++)
     if (!files[k].len) i = k;
@@ -241,17 +248,23 @@ static void check_saves(void) {
   memcpy(kept, &sv, sizeof sv);
   memset(&sv, 0, sizeof sv);
   load();
-  CHECK(!memcmp(kept, &sv, sizeof sv), "the save read back");
-  files[find(SAVE_NAME)].data[40] ^= 1; /* damaged: from the copy */
+  CHECK(!memcmp(kept, &sv, sizeof sv) && find(SAVE_NAME) < 0, "the save read back, a line of mahjong_saves.py");
+  uint8_t bad[sizeof sv];
+  memcpy(bad, kept, sizeof bad), bad[40] ^= 1;
+  host_write(SAVE_NAME, bad, sizeof bad); /* a damaged file of its own: the line */
   memset(&sv, 0, sizeof sv);
   load();
-  CHECK(!memcmp(kept, &sv, sizeof sv), "the copy read back");
-  files[find(SAVE_NAME)].len = 0;       /* gone, as after an install: from the copy */
+  CHECK(!memcmp(kept, &sv, sizeof sv), "a damaged file: the line read");
+  host_remove(COPY_NAME), host_write(SAVE_NAME, kept, sizeof kept); /* an older version's file: taken in */
   memset(&sv, 0, sizeof sv);
   load();
-  CHECK(!memcmp(kept, &sv, sizeof sv), "the copy read back after an install");
-  files[find(COPY_NAME)].data[120] = files[find(COPY_NAME)].data[120] == 'A' ? 'B' : 'A'; /* both damaged */
-  files[0].len = 5;
+  CHECK(!memcmp(kept, &sv, sizeof sv) && find(SAVE_NAME) < 0 && find(COPY_NAME) >= 0, "an older version's file taken in");
+  sv.best[1] = 1, storage_full = true, save(), storage_full = false; /* a full storage: what was there stays */
+  memset(&sv, 0, sizeof sv);
+  load();
+  CHECK(!memcmp(kept, &sv, sizeof sv), "a full storage: what was there stays");
+  CHECK(np_save_damage(COPY_NAME, SAVE_NAME), "a line to damage"); /* both damaged */
+  host_write(SAVE_NAME, kept, 5);
   load();
   CHECK(sv.flags == 0 && sv.best[1] == 0, "a fresh start");
   /* no game yet, how to play read: kept */
@@ -266,13 +279,12 @@ static void check_saves(void) {
   uint8_t buf[sizeof files[0].data];
   const uint8_t *c = files[find(COPY_NAME)].data;
   uint32_t n = files[find(COPY_NAME)].len, at = 1;
-  while (at + 1 < n && !(c[at] == '#' && c[at + 1] == '>')) at++;
+  while (at + 1 < n && !(c[at] == '#' && (c[at + 1] == '>' || c[at + 1] == '='))) at++;
   buf[0] = 0, memcpy(buf + 1, old, sizeof old - 1), memcpy(buf + sizeof old, c + at, n - at);
   host_write(COPY_NAME, buf, sizeof old + n - at);
-  files[find(SAVE_NAME)].len = 0;
   memset(&sv, 0, sizeof sv);
   load();
-  CHECK(!memcmp(kept, &sv, sizeof sv) && sv.best[1] == 4321, "an older copy read back");
+  CHECK(!memcmp(kept, &sv, sizeof sv) && sv.best[1] == 4321, "a script under an older head read back");
 }
 
 /* the keys that take the cursor from tile c to tile t (the arrows alone), found by trying them */
