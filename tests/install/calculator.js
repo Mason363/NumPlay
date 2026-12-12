@@ -134,7 +134,7 @@ async function main(usb, args, o = {}) {
     let timer;
     const soon = await Promise.race([res.back, new Promise((r) => { timer = setTimeout(r, 3000, null); })]);
     clearTimeout(timer);
-    if (!soon) say(`Now unplug it and plug it back in (or go to its home screen): its ${before.length} files go back on it then. Waiting...`);
+    if (!soon) say(`Now unplug it and plug it back in (or go to its home screen): its ${before.length} files go back on it then (open no app till this is done: a game would change its saves). Waiting...`);
     const back = await res.back;
     if (back.saves === 'unknown') throw stop(`Its files didn't go back on it: the next --write puts them back first (${shown(owedFile)}), or Studio's Saves`);
     fs.rmSync(owedFile, { force: true });
