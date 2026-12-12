@@ -51,6 +51,11 @@ $(BUILD_DIR)/obj/%.o: src/%.c $(HEADERS) | $(BUILD_DIR)
 $(BUILD_DIR)/obj/%.o: $(L)/%.c $(HEADERS) | $(BUILD_DIR)
 	@mkdir -p $(@D)
 	$(Q) $(CC) $(CFLAGS) -c $< -o $@
+# (in another language, the 12-pixel font's letters of its own texts: lang/xfont.h, tools/lang.py)
+XFONT = $(wildcard lang/xfont.h)
+$(BUILD_DIR)/obj/xfont.o: $(L)/xfont.c $(L)/np_xfont.h $(XFONT) $(HEADERS) | $(BUILD_DIR)
+	@mkdir -p $(@D)
+	$(Q) $(CC) $(CFLAGS) $(if $(XFONT),-DNP_XFONT='"$(CURDIR)/$(XFONT)"') -c $< -o $@
 
 OBJ = $(patsubst %.c,$(BUILD_DIR)/obj/%.o,$(notdir $(SRC)))
 $(BUILD_DIR)/mahjong.nwa: $(OBJ) $(BUILD_DIR)/icon.o

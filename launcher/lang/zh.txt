@@ -146,3 +146,6 @@ Based on Meowdoku by Oakever Games	改编自 Oakever Games 的 Meowdoku
 Level Devil	Level Devil
 Run to the door	冲到门口
 Based on Level Devil by Unept	改编自 Unept 的 Level Devil
+Mahjong	麻将接龙
+Match free tiles, clear the board	配对自由牌，清空牌桌
+Layouts from KMahjongg	布局来自 KMahjongg

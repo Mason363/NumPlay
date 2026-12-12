@@ -147,3 +147,6 @@ Based on Meowdoku by Oakever Games	D'après Meowdoku d'Oakever Games
 Level Devil	Level Devil
 Run to the door	Cours jusqu'à la porte
 Based on Level Devil by Unept	D'après Level Devil d'Unept
+Mahjong	Mahjong
+Match free tiles, clear the board	Associe les tuiles libres, vide le plateau
+Layouts from KMahjongg	Dispositions de KMahjongg

@@ -430,8 +430,7 @@ static void overlay(void) {
   y += 44;
   if (ov == OV_HELP)
     gfx_paragraph(&np_font_body, 160, y + 10, 196, 15,
-                  T("Take the tiles away in pairs that match. A tile is free when nothing lies on it and its left or "
-                    "right side is open. Any flower goes with any flower, any season with any season."),
+                  T("Take the tiles away in pairs that match. A tile is free when nothing lies on it and its left or right side is open. Any flower goes with any flower, any season with any season."),
                   IVORY, 256);
   if (ov == OV_WON) {
     gfx_text_center(&np_font_title, 160, y + 20, clock_text(s, sv.ms), GOLD, 256);

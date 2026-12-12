@@ -1,0 +1,23 @@
+# Mahjong in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py).
+# the layouts: KMahjongg's own names (the turtle is its Default)
+Turtle	乌龟
+Dragon	龙
+Crab	螃蟹
+Spider	蜘蛛
+Paused	暂停
+Resume	继续
+New game	新游戏
+How to play	玩法
+Quit game	退出游戏
+Play	开始
+You win!	你赢了！
+No moves left	无牌可走
+Shuffle	洗牌
+Undo	撤销
+New best!	新纪录！
+Best 	最佳 
+No two free tiles match.	没有可以配对的自由牌。
+OK again to quit	再按 OK 退出
+ tiles	 张牌
+OK pick  shift hint  DEL undo  Back menu	OK 选牌  shift 提示  DEL 撤销  返回 菜单
+Take the tiles away in pairs that match. A tile is free when nothing lies on it and its left or right side is open. Any flower goes with any flower, any season with any season.	成对取走相同的牌。上面没有压着别的牌，并且左边或右边空着的牌，就是自由牌。任意两张花牌都能配对，季牌也一样。

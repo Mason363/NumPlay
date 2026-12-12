@@ -1,0 +1,24 @@
+# Mahjong in French: the English text as in the source, a tab, the translation (see tools/lang.py).
+# (the keys: no room for Back's, the same in every game)
+# the layouts: KMahjongg's own names (the turtle is its Default)
+Turtle	Tortue
+Dragon	Dragon
+Crab	Crabe
+Spider	Araignée
+Paused	Pause
+Resume	Reprendre
+New game	Nouvelle partie
+How to play	Comment jouer
+Quit game	Quitter
+Play	Jouer
+You win!	Gagné !
+No moves left	Plus aucun coup
+Shuffle	Mélanger
+Undo	Annuler
+New best!	Nouveau record !
+Best 	Record 
+No two free tiles match.	Aucune paire de tuiles libres.
+OK again to quit	OK encore pour quitter
+ tiles	 tuiles
+OK pick  shift hint  DEL undo  Back menu	OK prendre  shift indice  DEL annuler
+Take the tiles away in pairs that match. A tile is free when nothing lies on it and its left or right side is open. Any flower goes with any flower, any season with any season.	Retire les tuiles par paires identiques. Une tuile est libre si rien n'est posé dessus et que son côté gauche ou droit est dégagé. Les fleurs vont ensemble, les saisons aussi.
