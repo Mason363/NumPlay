@@ -25,6 +25,7 @@ Options:
                                       or eadk_keyboard_scan when the program has them, from its .obj next to it)
   --frames-from MS                    count frames (and profile) from then on (past a slow title)
   --profile N                         the N functions the CPU was found in most
+  --frame-log FILE                    a line a frame: its time (ms), its cycle and its screen's CRC-32
   --vars-out DIR                      the appvars and programs at the end, as files
   --rev m|i|pre-a                     the hardware revision (m, every CE since 2019)
   --float-scale X                     TI's float routines' cost times X (their cycles are estimates: TI's boot
@@ -119,7 +120,7 @@ def profile_lines(samples, syms, n):
 
 
 def run(files, keys="", shots="", ms=5000, out=".", ram="", lib=None, frame=None, rev="m", trace=False,
-        vars_out=None, profile=0, float_scale=1.0, script=None, frames_from=0):
+        vars_out=None, profile=0, float_scale=1.0, script=None, frames_from=0, frame_log=None):
     """One run; its report (a dict)."""
     build()
     prog = next(f for f in files if f.lower().endswith(".8xp"))
@@ -147,6 +148,7 @@ def run(files, keys="", shots="", ms=5000, out=".", ram="", lib=None, frame=None
         cmd += ["--float-scale", str(float_scale)] if float_scale != 1 else []
         cmd += ["--vars-out", vars_out] if vars_out else []
         cmd += ["--profile", os.path.join(tmp, "profile")] if profile else []
+        cmd += ["--frame-log", frame_log] if frame_log else []
         if script:
             open(os.path.join(tmp, "script"), "w").write(script)
             cmd += ["--script", os.path.join(tmp, "script")]
@@ -303,7 +305,7 @@ def main():
         print(__doc__)
         return 1
     opts = {"keys": "", "shots": "", "ms": "5000", "out": ".", "ram": "", "libs": None, "frame": None, "rev": "m",
-            "vars-out": None, "profile": "0", "j": "6", "float-scale": "1", "frames-from": "0"}
+            "vars-out": None, "profile": "0", "j": "6", "float-scale": "1", "frames-from": "0", "frame-log": None}
     flags = {"trace": False, "json": False}
     pos = []
     i = 0
@@ -345,7 +347,7 @@ def main():
     lib = None if opts["libs"] == "none" else opts["libs"] or libs()
     rep = run(files, keys=opts["keys"], shots=opts["shots"], ms=int(opts["ms"]), out=opts["out"], ram=opts["ram"],
               lib=lib, frame=opts["frame"], rev=opts["rev"], trace=flags["trace"], vars_out=opts["vars-out"], float_scale=float(opts["float-scale"]),
-              frames_from=int(opts["frames-from"]),
+              frames_from=int(opts["frames-from"]), frame_log=opts["frame-log"],
               profile=int(opts["profile"]))
     if rep["stderr"]:
         sys.stderr.write(rep["stderr"])

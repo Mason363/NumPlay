@@ -20,6 +20,7 @@
  * --script FILE     CEmu autotester steps (delay MS, key GROUP BIT, hash ID START SIZE TIMEOUT CRCS)
  * --float-scale X   TI's float routines cost X times os.c's estimates
  * --profile FILE    the PC every 0.1 ms, counted, into FILE
+ * --frame-log FILE  a line a frame: its time (ms), its cycle and the CRC-32 of the LCD's memory
  * --screen-memory   pictures from the LCD controller's memory rather than the panel
  * --trace           every OS call on stderr
  *
@@ -71,7 +72,7 @@ typedef struct {
 } key_t_;
 
 static struct {
-  const char *rom, *out, *vars_out, *report, *names, *rev, *profile;
+  const char *rom, *out, *vars_out, *report, *names, *rev, *profile, *frame_log;
   uint64_t ms;
   key_t_ keys[256];
   int nkeys;
@@ -127,10 +128,17 @@ static int cmp_double(const void *a, const void *b) {
   double x = *(const double *)a, y = *(const double *)b;
   return x < y ? -1 : x > y;
 }
+static FILE *frame_log;
+static uint32_t lcd_crc(void) {
+  uint32_t n = (lcd.control >> 1 & 7) == 3 ? LCD_SIZE : LCD_SIZE * 2;
+  uint8_t *p = mem_at(lcd.upbase, n);
+  return p ? crc32(0, p, n) : 0;
+}
 static void add_frame(frames_t *f) {
   if (!started || now_ms < opt.frames_from) return;
   if (f->n < sizeof f->at / sizeof f->at[0]) f->at[f->n] = sched_total_cycles();
   f->n++;
+  if (frame_log) fprintf(frame_log, "%llu %llu %08X\n", (unsigned long long)now_ms, (unsigned long long)sched_total_cycles(), lcd_crc());
 }
 static uint32_t last_hash;
 static uint32_t *samples;
@@ -236,9 +244,7 @@ static void debug_hook(int reason, uint32_t data) {
   case DBG_BREAKPOINT:
     if (data == opt.frame_addr && opt.frame_addr) {
       if (opt.frame_drawn) { /* only when what the LCD shows changed since the last one */
-        uint32_t n = (lcd.control >> 1 & 7) == 3 ? LCD_SIZE : LCD_SIZE * 2;
-        uint8_t *p = mem_at(lcd.upbase, n);
-        uint32_t h = p ? crc32(0, p, n) : 0;
+        uint32_t h = lcd_crc();
         if (h == drawn_hash) return;
         drawn_hash = h;
       }
@@ -517,6 +523,7 @@ int main(int argc, char **argv) {
     else if (!strcmp(a, "--script") && v) load_script(v), i++;
     else if (!strcmp(a, "--screen-memory")) from_memory = true;
     else if (!strcmp(a, "--profile") && v) opt.profile = v, i++;
+    else if (!strcmp(a, "--frame-log") && v) opt.frame_log = v, i++;
     else if (!strcmp(a, "--ram") && v) {
       for (const char *s = v; *s && opt.nram < 64;) {
         size_t n = strcspn(s, ",");
@@ -592,6 +599,10 @@ int main(int argc, char **argv) {
   debug_flag(DBG_SOFT_COMMANDS | DBG_OPEN_ON_RESET, true);
 
   if (opt.profile) emu_set_run_rate(10000), samples = calloc(1 << 24, sizeof *samples);
+  if (opt.frame_log && !(frame_log = fopen(opt.frame_log, "w"))) {
+    fprintf(stderr, "ce_emu: can't write %s\n", opt.frame_log);
+    return 2;
+  }
   clock_t wall0 = clock();
   int shot = 0;
   uint32_t stuck_pc = 0;
@@ -640,6 +651,7 @@ int main(int argc, char **argv) {
     }
   }
   double wall = (double)(clock() - wall0) / CLOCKS_PER_SEC;
+  if (frame_log) fclose(frame_log);
   for (; shot < opt.nshots; shot++) save_png(opt.shots[shot].path);
   char last[600];
   snprintf(last, sizeof last, "%s/last.png", opt.out);
