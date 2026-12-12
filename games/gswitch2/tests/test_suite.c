@@ -243,8 +243,12 @@ static void test_save_load(void) {
     CHECK(g_game.save.endless_max_score == 4219, "Loaded endless_max_score");
     CHECK(nearf(g_game.save.best_times[0], 123.45f, 1e-4f), "Loaded best_times[0]");
 
+    CHECK(gs_save_ok(g_save_mem, (uint32_t)g_save_len), "The save is one a file of its own may hold");
+    CHECK(!gs_save_ok(g_save_mem, (uint32_t)g_save_len - 1u), "A save cut short is refused");
+
     /* Flip a byte -> checksum mismatch -> clean reset to defaults */
     g_save_mem[12] ^= 0xFFu;
+    CHECK(!gs_save_ok(g_save_mem, (uint32_t)g_save_len), "A damaged file of its own is refused (the line read)");
     gs_game_init(&g_game);
     CHECK(g_game.save.level == 1 && g_game.save.last_checkpoint == -1, "Corrupt save resets cleanly to defaults");
 }

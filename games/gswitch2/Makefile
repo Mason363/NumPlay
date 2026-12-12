@@ -23,7 +23,7 @@ CORE_SRC = \
 	src/assets/gs_font_data.c
 
 SRC = $(CORE_SRC) src/main.c
-HEADERS = $(wildcard src/*.h src/assets/*.h) ../common/epsilon_app.h ../common/epsilon_files.h
+HEADERS = $(wildcard src/*.h src/assets/*.h) ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h ../common/np_lz.h
 
 CFLAGS = -std=c11 $(shell $(NWLINK) eadk-cflags-device) -DEPSILON_XL=1 -Isrc
 CFLAGS += -O2 -Wall -Wextra -Werror -ffp-contract=off -fno-math-errno -fsingle-precision-constant

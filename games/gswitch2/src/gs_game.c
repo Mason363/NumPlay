@@ -118,14 +118,17 @@ static void save_set_defaults(GsSaveData *s) {
     s->checksum = save_checksum(s);
 }
 
+bool gs_save_ok(const void *data, uint32_t len) {
+    GsSaveData t;
+    if (len != sizeof(t)) return false;
+    memcpy(&t, data, sizeof(t));
+    return t.magic == GS_SAVE_MAGIC && t.version == GS_SAVE_VERSION && t.checksum == save_checksum(&t);
+}
+
 void gs_game_load_save(GsGame *g) {
     GsSaveData tmp;
     size_t got = 0;
-    if (gs_plat_save_read(&tmp, sizeof(tmp), &got) &&
-        got == sizeof(tmp) &&
-        tmp.magic == GS_SAVE_MAGIC &&
-        tmp.version == GS_SAVE_VERSION &&
-        tmp.checksum == save_checksum(&tmp)) {
+    if (gs_plat_save_read(&tmp, sizeof(tmp), &got) && gs_save_ok(&tmp, (uint32_t)got)) {
         if (tmp.level < 1u || tmp.level > 3u) tmp.level = 1u;
         if (tmp.last_checkpoint < -1 || tmp.last_checkpoint > 9) tmp.last_checkpoint = -1;
         if (tmp.current_char >= GS_NUM_CHARS) tmp.current_char = 0u;

@@ -7,6 +7,8 @@
 #include <string.h>
 #include "../../common/epsilon_app.h"
 #include "../../common/epsilon_files.h"
+#define NP_SAVES_IMPL
+#include "../../common/np_saves.h"
 #include "gs_game.h"
 
 #ifndef NP_PORT
@@ -22,88 +24,6 @@ uint32_t perf_max __attribute__((used));
 
 /* Single static engine state in .bss (zero heap usage) */
 static GsGame g_game;
-
-/* Python script backup copy ("#>gswitch2.sav:<base64>"):
- * NumWorks' web installer keeps only .py scripts when updating apps,
- * so saves automatically restore from this copy if gswitch2.sav was wiped. */
-static const char s_copy_head[] = "";
-static const char s_b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-
-#define GS_SAVE_MAX_BYTES 128u
-#define GS_COPY_BUF_BYTES (1u + (sizeof(s_copy_head) - 1u) + 2u + (sizeof(GS_SAVE_NAME) - 1u) + 1u + ((GS_SAVE_MAX_BYTES + 2u) / 3u) * 4u + 2u)
-
-static bool copy_write(const uint8_t *d, uint32_t len) {
-    if (len == 0u || len > GS_SAVE_MAX_BYTES) return false;
-    uint8_t o[GS_COPY_BUF_BYTES];
-    uint8_t *p = o;
-    *p++ = 0u; /* Python script status byte (not auto-imported) */
-    memcpy(p, s_copy_head, sizeof(s_copy_head) - 1u);
-    p += sizeof(s_copy_head) - 1u;
-    *p++ = '#';
-    *p++ = '>';
-    memcpy(p, GS_SAVE_NAME, sizeof(GS_SAVE_NAME) - 1u);
-    p += sizeof(GS_SAVE_NAME) - 1u;
-    *p++ = ':';
-    for (uint32_t i = 0; i < len; i += 3u, p += 4) {
-        uint32_t left = len - i;
-        uint32_t v = ((uint32_t)d[i] << 16)
-                   | (left > 1u ? ((uint32_t)d[i + 1u] << 8) : 0u)
-                   | (left > 2u ? (uint32_t)d[i + 2u] : 0u);
-        p[0] = (uint8_t)s_b64[(v >> 18) & 63u];
-        p[1] = (uint8_t)s_b64[(v >> 12) & 63u];
-        p[2] = left > 1u ? (uint8_t)s_b64[(v >> 6) & 63u] : (uint8_t)'=';
-        p[3] = left > 2u ? (uint8_t)s_b64[v & 63u] : (uint8_t)'=';
-    }
-    *p++ = '\n';
-    *p++ = '\0';
-    return ef_write(GS_COPY_NAME, o, (uint32_t)(p - o));
-}
-
-static int b64_value(uint8_t c) {
-    for (int i = 0; i < 64; i++) {
-        if ((uint8_t)s_b64[i] == c) return i;
-    }
-    return -1;
-}
-
-static bool copy_read(uint8_t *out, size_t max_len, size_t *out_len) {
-    uint32_t n = 0u;
-    const uint32_t nl = (uint32_t)(sizeof(GS_SAVE_NAME) - 1u);
-    const uint8_t *c = ef_read(GS_COPY_NAME, &n);
-    if (!c) return false;
-    const uint8_t *l = NULL;
-    for (uint32_t i = 0; i + nl + 3u <= n && !l; i++) {
-        if (c[i] == '#' && c[i + 1u] == '>'
-            && memcmp(c + i + 2u, GS_SAVE_NAME, nl) == 0
-            && c[i + 2u + nl] == ':') {
-            l = c + i + 3u + nl;
-        }
-    }
-    if (!l) return false;
-    uint32_t len = 0u;
-    while (l + len < c + n && l[len] != '\n' && l[len] != '\r' && l[len] != '\0') {
-        len++;
-    }
-    if (len == 0u || (len & 3u) != 0u) return false;
-    size_t o = 0u;
-    for (uint32_t i = 0; i < len; i += 4u) {
-        int pad = (l[i + 3u] != '=') ? 0 : (l[i + 2u] != '=' ? 1 : 2);
-        if (pad && i + 4u != len) return false;
-        int v0 = b64_value(l[i]);
-        int v1 = b64_value(l[i + 1u]);
-        int v2 = (pad >= 2) ? 0 : b64_value(l[i + 2u]);
-        int v3 = (pad >= 1) ? 0 : b64_value(l[i + 3u]);
-        if (v0 < 0 || v1 < 0 || v2 < 0 || v3 < 0) return false;
-        uint32_t w = ((uint32_t)v0 << 18) | ((uint32_t)v1 << 12) | ((uint32_t)v2 << 6) | (uint32_t)v3;
-        size_t take = (size_t)(3 - pad);
-        if (o + take > max_len) return false;
-        if (take >= 1u) out[o++] = (uint8_t)(w >> 16);
-        if (take >= 2u) out[o++] = (uint8_t)(w >> 8);
-        if (take >= 3u) out[o++] = (uint8_t)w;
-    }
-    if (out_len) *out_len = o;
-    return o > 0u;
-}
 
 void gs_plat_push_rect(int x, int y, int w, int h, const uint16_t *rgb565_pixels) {
     if (w <= 0 || h <= 0) return;
@@ -134,22 +54,16 @@ uint32_t gs_plat_random_seed(void) {
     return r ? r : ((uint32_t)eadk_timing_millis() ^ 0xA5A55A5Au);
 }
 
+/* the save: a line of gswitch2_saves.py (games/common/np_saves.h), the only files NumWorks' web installer keeps */
 bool gs_plat_save_write(const void *data, size_t len) {
-    bool ok = ef_write(GS_SAVE_NAME, data, (uint32_t)len);
-    bool cok = copy_write((const uint8_t *)data, (uint32_t)len);
-    return ok && cok;
+    return np_save_write(GS_COPY_NAME, GS_SAVE_NAME, data, (uint32_t)len);
 }
 
 bool gs_plat_save_read(void *data, size_t max_len, size_t *out_len) {
-    uint32_t rlen = 0u;
-    const uint8_t *ptr = ef_read(GS_SAVE_NAME, &rlen);
-    if (ptr) {
-        if (rlen > max_len) return false;
-        memcpy(data, ptr, rlen);
-        if (out_len) *out_len = (size_t)rlen;
-        return true;
-    }
-    return copy_read((uint8_t *)data, max_len, out_len);
+    int32_t n = np_save_load(GS_COPY_NAME, GS_SAVE_NAME, data, (uint32_t)max_len, gs_save_ok);
+    if (n < 0) return false;
+    if (out_len) *out_len = (size_t)n;
+    return true;
 }
 
 int main(void) {

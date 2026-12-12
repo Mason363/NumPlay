@@ -11,6 +11,7 @@ void gs_game_render(const GsGame *g);
 
 /* Persistent save helpers */
 void gs_game_load_save(GsGame *g);
+bool gs_save_ok(const void *data, uint32_t len); /* a save this version wrote, whole */
 void gs_game_write_save(const GsGame *g);
 
 /* Direct mode starters (also used by automated test suite & screenshot harness) */
