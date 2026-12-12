@@ -180,3 +180,6 @@ Based on Donkey Kong by Nintendo	D'après Donkey Kong de Nintendo
 Moto X3M	Moto X3M
 Flip the bike, beat the clock	Fais des saltos, bats le chrono
 Based on Moto X3M by Madpuffers	D'après Moto X3M de Madpuffers
+Tomb of the Mask	Tomb of the Mask
+Dash through the tomb ahead of the lava	Fonce dans la tombe devant la lave
+Based on Tomb of the Mask by Playgendary	D'après Tomb of the Mask de Playgendary

@@ -1,0 +1,118 @@
+# Tomb of the Mask in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py). The game's
+# own words (masks, powerups, modes) as its official Chinese translation has them.
+STAGE %u	关卡 %u
+ARCADE	游戏对战
+STAGES	关卡
+SHOP	商店
+MASKS	面具
+MISSIONS	任务
+CHEST	宝箱
+LEVEL %u	级别 %u
+BEST %u	最佳 %u
+%u READY	可领取 %u
+FREE	免费
+THE SAVE COULD NOT BE WRITTEN	无法写入存档
+STAGES %u-	关卡 %u-
+COIN ADDICT	金币成瘾
+FREEZE	冻结
+MAGNET	磁铁
+SCORE BOOST	分数加速器
+SHIELD	护盾
+%u OF 10	%u/10
+FULL	已满
+%u DOTS	%u 个点
+%u S	%u 秒
+MAX	最大
+COINS	金币
+COIN ADDICTS	金币成瘾
+FREEZES	冻结
+MAGNETS	磁铁
+BOOSTERS	加速器
+BONUS ZONES	奖励区
+NO SNAKES	没有蛇
+NO MONKEYS	没有猴子
+NO POWERS	没有能力
+WEARING IT	已戴上
+YOURS	已拥有
+OPENS AT LEVEL %u	级别 %u 解锁
+%u COINS	%u 金币
+COMPLETE STAGE %u	完成关卡 %u
+PLAY THE ARCADE ONCE	玩一次游戏对战
+PLAY THE ARCADE %u TIMES	玩 %u 次游戏对战
+COLLECT %u DOTS	收集 %u 个点
+COLLECT %u STARS	收集 %u 颗星
+STAGE %u WITHOUT A REVIVE	不复活完成关卡 %u
+ALL DOTS IN %u STAGES	在 %u 个关卡收集所有点
+SCORE %u IN ONE RUN	一局得分 %u
+SPIN THE WHEEL %u TIMES	转动转盘 %u 次
+DONE	完成
+NOT YET	未完成
+READY	可领取
+BOX	礼盒
+THE %s MASK	%s面具
+A SHIELD	一个护盾
+FREE SPIN	免费转动
+%u COINS (FREE IN %u:%02u OF PLAY)	%u 金币（再玩 %u:%02u 后免费）
+RESUME	继续
+RESTART	重新开始
+HOW TO PLAY	玩法
+QUIT GAME	退出游戏
+PAUSED	暂停
+QUIT THIS RUN?	退出这局？
+NO	否
+YES	是
+ARROWS DASH. YOU FLY UNTIL A WALL STOPS YOU, THEN DASH AGAIN.\nYOU CANNOT DASH INTO THE WALL YOU STAND ON.\nDOTS GIVE POINTS. COINS PAY FOR THE SHOP, MASKS AND CHESTS.	方向键冲刺。你会一直飞到撞上墙为止，然后再冲。\n不能冲向你所站的墙。\n点可以得分。金币用于商店、面具和宝箱。
+ARCADE: CLIMB, THE LAVA RISES BEHIND YOU.\nTAKE POWERUPS: COIN ADDICT, FREEZE, MAGNET, SCORE BOOST.\nOK USES A SHIELD FROM THE SHOP: IT TAKES ONE HIT.	游戏对战：向上爬，岩浆在你身后上涨。\n能力升级：金币成瘾、冻结、磁铁、分数加速器。\nOK 使用商店买的护盾：可抵挡一次撞击。
+STAGES: REACH THE EXIT. TAKE THE THREE STARS.\nALL THE DOTS OF A STAGE PAY 25 COINS (EVERY THIRD STAGE A SHIELD).\nBACK PAUSES. HOME SAVES AND QUITS.	关卡：到达出口，拿到三颗星。\n收集一关所有的点可得 25 金币，\n每第三关则得一个护盾。\n返回：暂停。主页：保存并退出。
+HOW TO PLAY %u/%u	玩法 %u/%u
+REVIVE?	复活？
+200 COINS (YOU HAVE %u)	200 金币（你有 %u）
+%d REVIVE LEFT	还能复活 %d 次
+%d REVIVES LEFT	还能复活 %d 次
+NOT ENOUGH COINS	金币不足
+GAME OVER	游戏结束
+SCORE %u	得分 %u
+NEW BEST	新纪录
+STAGE %u CLEAR	关卡 %u 通过
+STAGE %u FAILED	关卡 %u 失败
+DOTS %u/%u	点 %u/%u
+COINS +%u	金币 +%u
+ALL DOTS: +25 COINS	所有的点：+25 金币
+ALL DOTS: +1 SHIELD	所有的点：+1 护盾
+UP DOWN CHOOSE  OK OPEN  BACK QUIT	上下 选择  OK 打开  返回 退出
+ARROWS CHOOSE  OK PLAY  BACK MENU	方向键 选择  OK 开始  返回 菜单
+ARROWS DASH  OK SHIELD (%u)  BACK PAUSE	方向键 冲刺  OK 护盾（%u）  返回 暂停
+UP DOWN CHOOSE  OK SELECT  BACK RESUME	上下 选择  OK 确定  返回 继续
+LEFT RIGHT CHOOSE  OK SELECT	左右 选择  OK 确定
+LEFT RIGHT PAGES  OK PLAY	左右 翻页  OK 开始
+LEFT RIGHT PAGES  BACK CLOSE	左右 翻页  返回 关闭
+OK REVIVE  BACK GIVE UP	OK 复活  返回 放弃
+BACK GIVE UP	返回 放弃
+OK NEXT STAGE  BACK MAP	OK 下一关  返回 地图
+OK AGAIN  BACK MAP	OK 再来  返回 地图
+OK AGAIN  BACK MENU	OK 再来  返回 菜单
+UP DOWN CHOOSE  OK BUY  BACK MENU	上下 选择  OK 购买  返回 菜单
+ARROWS CHOOSE  BACK MENU	方向键 选择  返回 菜单
+ARROWS CHOOSE  OK WEAR  BACK MENU	方向键 选择  OK 戴上  返回 菜单
+ARROWS CHOOSE  OK BUY  BACK MENU	方向键 选择  OK 购买  返回 菜单
+UP DOWN CHOOSE  OK CLAIM  BACK MENU	上下 选择  OK 领取  返回 菜单
+THE WHEEL IS TURNING	转盘转动中
+OK SPIN AGAIN  BACK MENU	OK 再转  返回 菜单
+OK SPIN  BACK MENU	OK 转动  返回 菜单
+Travelboy	旅行家
+Cyclop	独眼龙
+Crow	乌鸦
+Dog	狗
+Kitty	小猫
+Pirate	海盗
+Rabbit	兔子
+Shapito	沙比多
+Skull	骷髅
+Voodoo	巫毒
+Koala	考拉
+Piggy	小猪
+Robot	机器人
+Froggy	青蛙
+Knight	骑士
+Agent	特工
+, 	，

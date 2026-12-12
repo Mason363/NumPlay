@@ -8,6 +8,7 @@
 #include "draw.h"
 #include "art.h"
 #include "inner.h"
+#include "../../common/np_text.h"
 
 #define BAND 16
 #define BAR 14                          /* the bar on top */
@@ -98,6 +99,68 @@ static void spr(int id, int cx, int cy, int r, bool flip, uint16_t tint) {
 }
 
 /* ------------------------------------------------------------------ text (the original's pixel font, capitals) */
+#if NP_TEXT_EXTRA
+/* in French and Chinese (UTF-8): an accented letter is its capital with the accent drawn over it in the font's
+   2-pixel strokes (a cedilla under it), in the pixel above its box; Chinese comes from the 12-pixel font */
+static unsigned glyph_cp(uint32_t c, int *acc) {
+  *acc = 0;
+  if (c >= 128) {
+    char base, second;
+    *acc = np_latin(c, &base, &second);
+    c = (unsigned char)base;
+  }
+  if (c >= 'a' && c <= 'z') c -= 32;
+  return c < 32 || c > 127 ? '?' - 32 : c - 32;
+}
+static bool cjk(uint32_t c) { return c >= 0x2000 && np_xglyph(c); }
+static int text_w(const char *s) {
+  int w = 0, acc;
+  while (*s) {
+    uint32_t c = np_utf8(&s);
+    w += cjk(c) ? np_xadvance(c, 1) : tm_glyphs[glyph_cp(c, &acc)].advance;
+  }
+  return w;
+}
+static void dot(int xx, int yy, uint16_t col) {
+  if (yy >= band && yy < band + BAND && (unsigned)xx < 320) strip[(yy - band) * 320 + xx] = col;
+}
+static void xplot(int x, int y, void *ctx) { dot(x, y, *(const uint16_t *)ctx); }
+/* the accents of np_latin(), 8 pixels wide and 2 high over a letter's 8 x 8 (bit 7 the left) */
+static const uint8_t accent_rows[][2] = {{0, 0}, {0x0C, 0x30}, {0x30, 0x0C}, {0x18, 0x66}, {0x66, 0x66},
+                                         {0x18, 0x30}, {0x32, 0x4C}, {0x18, 0x18}};
+static int text(const char *s, int x, int y, uint16_t col) {
+#ifdef HOST
+  if (band == 0 && (x < 0 || x + text_w(s) > 320 || y - 2 < 0 || y + 11 > 240)) tm_clipped++, tm_clipped_text = s;
+#endif
+  while (*s) {
+    uint32_t cp = np_utf8(&s);
+    if (cjk(cp)) {
+      x += np_xdraw(cp, x, y - 1, 1, xplot, &col);
+      continue;
+    }
+    int acc;
+    unsigned c = glyph_cp(cp, &acc);
+    const tm_glyph *gl = &tm_glyphs[c];
+    if (c) {
+      int x0 = x + gl->x, y0 = y + gl->y;
+      for (int j = 0; j < gl->h; j++) {
+        int yy = y0 + j;
+        if (yy < band || yy >= band + BAND) continue;
+        for (int i = 0; i < gl->w; i++) {
+          int k = j * gl->w + i, xx = x0 + i;
+          if ((unsigned)xx < 320 && (tm_font_bits[gl->at + (k >> 3)] & (128 >> (k & 7)))) strip[(yy - band) * 320 + xx] = col;
+        }
+      }
+      if (acc > 0 && acc < (int)(sizeof accent_rows / sizeof *accent_rows))
+        for (int j = 0; j < 2; j++)
+          for (int i = 0; i < 8; i++)
+            if (accent_rows[acc][j] & (128 >> i)) dot(x + i, acc == NP_ACC_CEDIL ? y + 9 + j : y - 2 + j, col);
+    }
+    x += gl->advance;
+  }
+  return x;
+}
+#else
 static unsigned glyph_of(char ch) {
   unsigned c = (unsigned char)ch;
   if (c >= 'a' && c <= 'z') c -= 32;
@@ -130,8 +193,51 @@ static int text(const char *s, int x, int y, uint16_t col) {
   }
   return x;
 }
+#endif
 static void ctext(const char *s, int cx, int y, uint16_t col) { text(s, cx - text_w(s) / 2, y, col); }
 static void rtext(const char *s, int rx, int y, uint16_t col) { text(s, rx - text_w(s), y, col); }
+#if NP_TEXT_EXTRA
+/* a line may start with a Chinese letter, but not with a closing mark */
+static bool cjk_start(uint32_t c) {
+  static const uint16_t closing[] = {0x3001, 0x3002, 0x3009, 0x300B, 0x300D, 0x300F, 0xFF01, 0xFF09, 0xFF0C, 0xFF1A,
+                                     0xFF1B, 0xFF1F};
+  if (c < 0x2E80) return false;
+  for (unsigned i = 0; i < sizeof closing / sizeof *closing; i++)
+    if (c == closing[i]) return false;
+  return true;
+}
+/* lines no wider than w, from the top, broken at spaces or between Chinese letters; returns the y after them */
+static int wrap(const char *s, int x, int y, int w, int step, uint16_t col, bool centred) {
+  char line[160];
+  while (*s) {
+    int n = 0, last = -1;
+    while (s[n] && s[n] != '\n') {
+      const char *p = s + n;
+      uint32_t c = np_utf8(&p);
+      int m = (int)(p - s);
+      if (m >= (int)sizeof line) break;
+      memcpy(line, s, (size_t)m), line[m] = 0;
+      if (text_w(line) > w) break;
+      if (c == ' ') last = n;
+      else if (n && cjk_start(c)) last = n;
+      n = m;
+    }
+    int cut = n;
+    if (s[n] && s[n] != '\n' && last > 0) cut = last;
+    memcpy(line, s, (size_t)cut), line[cut] = 0;
+    if (centred) ctext(line, x + w / 2, y, col);
+    else text(line, x, y, col);
+    s += cut;
+    while (*s == ' ' || *s == '\n') {
+      bool nl = *s == '\n';
+      s++;
+      if (nl) break;
+    }
+    y += step;
+  }
+  return y;
+}
+#else
 /* lines no wider than w, from the top; returns the y after them */
 static int wrap(const char *s, int x, int y, int w, int step, uint16_t col, bool centred) {
   char line[48];
@@ -159,6 +265,8 @@ static int wrap(const char *s, int x, int y, int w, int step, uint16_t col, bool
   }
   return y;
 }
+
+#endif
 
 /* ------------------------------------------------------------------ the view */
 static int cam_px, cam_py, shake_x, shake_y;
@@ -439,7 +547,7 @@ static void bar(const tm_game *g) {
     num(b, sizeof b, "%u", g->score);
     text(b, 16, 2, YELLOW);
   } else {
-    num(b, sizeof b, "STAGE %u", (unsigned)g->stage + 1);
+    num(b, sizeof b, T("STAGE %u"), (unsigned)g->stage + 1);
     text(b, 4, 2, YELLOW);
     for (int i = 0; i < g->stars_all; i++) spr(S_STAR_SMALL, 112 + i * 12, 6, 0, false, i < g->stars ? YELLOW : DIM);
   }
@@ -481,14 +589,14 @@ static void row(int x, int y, int w, bool on, const char *left, const char *righ
   if (right) rtext(right, x + w - 6, y + 2, on ? BLACK : YELLOW);
 }
 
-static const char *const title_items[M_COUNT] = {"ARCADE", "STAGES", "SHOP", "MASKS", "MISSIONS", "CHEST"};
+static const char *const title_items[M_COUNT] = {T("ARCADE"), T("STAGES"), T("SHOP"), T("MASKS"), T("MISSIONS"), T("CHEST")};
 
 static void title(const tm_game *g, const tm_ui *v) {
   fill(0, 0, 320, 240, BLACK);
   spr_at(S_LOGO, 160 - 140, 8, 0, false, YELLOW, 2);
   char b[40];
   unsigned lv = tm_level(g->p.xp);
-  num(b, sizeof b, "LEVEL %u", lv);
+  num(b, sizeof b, T("LEVEL %u"), lv);
   text(b, 20, 80, YELLOW);
   spr(S_COIN_ICON, 234, 85, 0, false, YELLOW);
   num(b, sizeof b, "%u", g->p.coins);
@@ -504,20 +612,20 @@ static void title(const tm_game *g, const tm_ui *v) {
   for (int i = 0; i < M_COUNT; i++) {
     const char *right = NULL;
     char r[24];
-    if (i == M_ARCADE && g->p.best) num(r, sizeof r, "BEST %u", g->p.best), right = r;
+    if (i == M_ARCADE && g->p.best) num(r, sizeof r, T("BEST %u"), g->p.best), right = r;
     if (i == M_STAGES) num(r, sizeof r, "%u/200", (unsigned)g->p.reached + 1), right = r;
-    if (i == M_MISSIONS && ready) num(r, sizeof r, "%u READY", (unsigned)ready), right = r;
-    if (i == M_CHEST && tm_chest_free(&g->p)) right = "FREE";
+    if (i == M_MISSIONS && ready) num(r, sizeof r, T("%u READY"), (unsigned)ready), right = r;
+    if (i == M_CHEST && tm_chest_free(&g->p)) right = T("FREE");
     row(70, 100 + i * 18, 180, v->sel == i, title_items[i], right);
   }
-  if (v->save_failed) ctext("THE SAVE COULD NOT BE WRITTEN", 160, 210, RGB(255, 90, 90));
+  if (v->save_failed) ctext(T("THE SAVE COULD NOT BE WRITTEN"), 160, 210, RGB(255, 90, 90));
 }
 
 static void stages(const tm_game *g, const tm_ui *v) {
   fill(0, 0, 320, 240, BLACK);
   int page = v->stage_sel / 40;
   char b[32];
-  num(b, sizeof b, "STAGES %u-", (unsigned)page * 40 + 1);
+  num(b, sizeof b, T("STAGES %u-"), (unsigned)page * 40 + 1);
   char e[12];
   num(e, sizeof e, "%u", (unsigned)page * 40 + 40);
   strcat(b, e);
@@ -542,12 +650,12 @@ static void stages(const tm_game *g, const tm_ui *v) {
   }
 }
 
-static const char *const upgrade_name[4] = {"COIN ADDICT", "FREEZE", "MAGNET", "SCORE BOOST"};
+static const char *const upgrade_name[4] = {T("COIN ADDICT"), T("FREEZE"), T("MAGNET"), T("SCORE BOOST")};
 static const int upgrade_icon[5] = {S_SHIELD_BIG, S_ADDICT_BIG, S_FREEZE_BIG, S_MAGNET_BIG, S_BOOST_BIG};
 
 static void shop(const tm_game *g, const tm_ui *v) {
   fill(0, 0, 320, 240, BLACK);
-  text("SHOP", 8, 4, YELLOW);
+  text(T("SHOP"), 8, 4, YELLOW);
   char b[40];
   num(b, sizeof b, "%u", g->p.coins);
   rtext(b, 312, 4, YELLOW);
@@ -562,11 +670,11 @@ static void shop(const tm_game *g, const tm_ui *v) {
     spr(upgrade_icon[i], 26, y + 18, 0, false, c2);
     ink_only = false;
     if (i == 0) {
-      text("SHIELD", 48, y + 5, c);
-      num(b, sizeof b, "%u OF 10", g->p.shields);
+      text(T("SHIELD"), 48, y + 5, c);
+      num(b, sizeof b, T("%u OF 10"), g->p.shields);
       text(b, 48, y + 20, c);
       if (g->p.shields < 10) num(b, sizeof b, "%u", 200), rtext(b, 306, y + 12, c2);
-      else rtext("FULL", 306, y + 12, c2);
+      else rtext(T("FULL"), 306, y + 12, c2);
     } else {
       int lv = g->p.upgrades[i - 1];
       text(upgrade_name[i - 1], 48, y + 5, c);
@@ -574,10 +682,10 @@ static void shop(const tm_game *g, const tm_ui *v) {
         if (k < lv) fill(48 + k * 12, y + 22, 9, 7, c2);
         else frame(48 + k * 12, y + 22, 9, 7, 1, on ? BLACK : DIM);
       }
-      num(b, sizeof b, i == 1 ? "%u DOTS" : "%u S", tm_powerup_secs[i - 1][lv]);
+      num(b, sizeof b, i == 1 ? T("%u DOTS") : T("%u S"), tm_powerup_secs[i - 1][lv]);
       text(b, 160, y + 20, c);
       if (lv < 9) num(b, sizeof b, "%u", tm_upgrade_cost[lv]), rtext(b, 306, y + 12, c2);
-      else rtext("MAX", 306, y + 12, c2);
+      else rtext(T("MAX"), 306, y + 12, c2);
     }
   }
 }
@@ -588,19 +696,19 @@ static void mask_line(int m, char *b, size_t n) {
   for (int k = 0; k < 3; k++) {
     int f = tm_mask_feature[m][k][0], val = tm_mask_feature[m][k][1];
     char part[32];
-    static const char *const what[9] = {"", "COINS", "COIN ADDICTS", "FREEZES", "MAGNETS", "BOOSTERS", "BONUS ZONES", "NO SNAKES", "NO MONKEYS"};
+    static const char *const what[9] = {"", T("COINS"), T("COIN ADDICTS"), T("FREEZES"), T("MAGNETS"), T("BOOSTERS"), T("BONUS ZONES"), T("NO SNAKES"), T("NO MONKEYS")};
     if (!f) continue;
     if (f >= 7) snprintf(part, sizeof part, "%s", what[f]);
     else snprintf(part, sizeof part, "%s +%d%%", what[f], val);
-    if (b[0]) strncat(b, ", ", n - strlen(b) - 1);
+    if (b[0]) strncat(b, T(", "), n - strlen(b) - 1);
     strncat(b, part, n - strlen(b) - 1);
   }
-  if (!b[0]) snprintf(b, n, "NO POWERS");
+  if (!b[0]) snprintf(b, n, T("NO POWERS"));
 }
 
 static void masks(const tm_game *g, const tm_ui *v) {
   fill(0, 0, 320, 240, BLACK);
-  text("MASKS", 8, 4, YELLOW);
+  text(T("MASKS"), 8, 4, YELLOW);
   char b[96];
   num(b, sizeof b, "%u", g->p.coins);
   rtext(b, 312, 4, YELLOW);
@@ -620,29 +728,29 @@ static void masks(const tm_game *g, const tm_ui *v) {
   ctext(tm_mask_name[m], 160, 122, YELLOW);
   mask_line(m, b, sizeof b);
   wrap(b, 14, 140, 292, 13, WHITE, true);
-  if (m == g->p.mask) snprintf(b, sizeof b, "WEARING IT");
-  else if (have) snprintf(b, sizeof b, "YOURS");
-  else if (!open) snprintf(b, sizeof b, "OPENS AT LEVEL %u", tm_mask_level[m]);
-  else snprintf(b, sizeof b, "%u COINS", tm_mask_cost[m]);
+  if (m == g->p.mask) snprintf(b, sizeof b, T("WEARING IT"));
+  else if (have) snprintf(b, sizeof b, T("YOURS"));
+  else if (!open) snprintf(b, sizeof b, T("OPENS AT LEVEL %u"), tm_mask_level[m]);
+  else snprintf(b, sizeof b, T("%u COINS"), tm_mask_cost[m]);
   ctext(b, 160, 196, have || open ? YELLOW : DIM);
 }
 
 static void mission_text(int type, unsigned goal, char *b, size_t n) {
   switch (type) {
-    case 0: snprintf(b, n, "COMPLETE STAGE %u", goal); break;
-    case 1: snprintf(b, n, goal == 1 ? "PLAY THE ARCADE ONCE" : "PLAY THE ARCADE %u TIMES", goal); break;
-    case 2: snprintf(b, n, "COLLECT %u DOTS", goal); break;
-    case 3: snprintf(b, n, "COLLECT %u STARS", goal); break;
-    case 4: snprintf(b, n, "STAGE %u WITHOUT A REVIVE", goal); break;
-    case 5: snprintf(b, n, "ALL DOTS IN %u STAGES", goal); break;
-    case 6: snprintf(b, n, "SCORE %u IN ONE RUN", goal); break;
-    default: snprintf(b, n, "SPIN THE WHEEL %u TIMES", goal); break;
+    case 0: snprintf(b, n, T("COMPLETE STAGE %u"), goal); break;
+    case 1: snprintf(b, n, goal == 1 ? T("PLAY THE ARCADE ONCE") : T("PLAY THE ARCADE %u TIMES"), goal); break;
+    case 2: snprintf(b, n, T("COLLECT %u DOTS"), goal); break;
+    case 3: snprintf(b, n, T("COLLECT %u STARS"), goal); break;
+    case 4: snprintf(b, n, T("STAGE %u WITHOUT A REVIVE"), goal); break;
+    case 5: snprintf(b, n, T("ALL DOTS IN %u STAGES"), goal); break;
+    case 6: snprintf(b, n, T("SCORE %u IN ONE RUN"), goal); break;
+    default: snprintf(b, n, T("SPIN THE WHEEL %u TIMES"), goal); break;
   }
 }
 
 static void missions(const tm_game *g, const tm_ui *v) {
   fill(0, 0, 320, 240, BLACK);
-  text("MISSIONS", 8, 4, YELLOW);
+  text(T("MISSIONS"), 8, 4, YELLOW);
   char b[48];
   static const int icon[8] = {0, 1, 2, 3, 4, 5, 6, 0};
   for (int i = 0; i < 3; i++) {
@@ -656,14 +764,14 @@ static void missions(const tm_game *g, const tm_ui *v) {
     unsigned goal = tm_mission_goal_of(&g->p, i);
     mission_text(t, goal, b, sizeof b);
     wrap(b, 58, y + 6, 250, 12, c, false);
-    if (tm_mission_kind(t) == 2) snprintf(b, sizeof b, ready ? "DONE" : "NOT YET");
+    if (tm_mission_kind(t) == 2) snprintf(b, sizeof b, ready ? T("DONE") : T("NOT YET"));
     else snprintf(b, sizeof b, "%u/%u", (unsigned)tm_mission_shown(&g->p, i), goal);
     text(b, 58, y + 40, c2);
     num(b, sizeof b, "+%u", tm_mission_reward[g->p.mission_index[i]]);
     int w = text_w(b);
     rtext(b, 306, y + 40, c2);
     spr(S_COIN_ICON, 306 - w - 8, y + 44, 0, false, c2);
-    if (ready) rtext("READY", 306, y + 6, c2);
+    if (ready) rtext(T("READY"), 306, y + 6, c2);
     ink_only = false;
   }
 }
@@ -671,12 +779,12 @@ static void missions(const tm_game *g, const tm_ui *v) {
 /* the wheel: eight prizes round the middle, turned, and the pointer on top */
 static void chest(const tm_game *g, const tm_ui *v) {
   fill(0, 0, 320, 240, BLACK);
-  text("CHEST", 8, 4, YELLOW);
+  text(T("CHEST"), 8, 4, YELLOW);
   char b[40];
   num(b, sizeof b, "%u", g->p.coins);
   rtext(b, 312, 4, YELLOW);
   spr(S_COIN_ICON, 312 - text_w(b) - 8, 8, 0, false, YELLOW);
-  static const char *const prize[8] = {"25", "200", "25", "BOX", "25", "250", "25", "SHIELD"};
+  static const char *const prize[8] = {"25", "200", "25", T("BOX"), "25", "250", "25", T("SHIELD")};
   const tm_wheel *w = &v->wheel;
   float turn = (float)w->angle / 1024.0f;
   int cx = 160, cy = 118;
@@ -696,15 +804,15 @@ static void chest(const tm_game *g, const tm_ui *v) {
   /* the pointer */
   for (int k = 0; k < 6; k++) fill(cx - 6 + k, cy - 98 + k, 12 - 2 * k, 1, WHITE);
   if (w->done) {
-    if (w->kind == 1) snprintf(b, sizeof b, "THE %s MASK", tm_mask_name[w->amount]);
-    else if (w->kind == 3) snprintf(b, sizeof b, "A SHIELD");
-    else snprintf(b, sizeof b, "%u COINS", (unsigned)w->amount);
+    if (w->kind == 1) snprintf(b, sizeof b, T("THE %s MASK"), tm_mask_name[w->amount]);
+    else if (w->kind == 3) snprintf(b, sizeof b, T("A SHIELD"));
+    else snprintf(b, sizeof b, T("%u COINS"), (unsigned)w->amount);
     ctext(b, 160, 204, YELLOW);
   } else if (!w->spinning) {
-    if (tm_chest_free(&g->p)) snprintf(b, sizeof b, "FREE SPIN");
+    if (tm_chest_free(&g->p)) snprintf(b, sizeof b, T("FREE SPIN"));
     else {
       unsigned s = g->p.chest_wait;
-      snprintf(b, sizeof b, "%u COINS (FREE IN %u:%02u OF PLAY)", TM_CHEST_COST, s / 3600, s / 60 % 60);
+      snprintf(b, sizeof b, T("%u COINS (FREE IN %u:%02u OF PLAY)"), TM_CHEST_COST, s / 3600, s / 60 % 60);
     }
     ctext(b, 160, 204, YELLOW);
   }
@@ -712,50 +820,44 @@ static void chest(const tm_game *g, const tm_ui *v) {
 
 /* ------------------------------------------------------------------ in-game windows */
 static void pause_menu(const tm_ui *v) {
-  static const char *const items[PAUSE_COUNT] = {"RESUME", "RESTART", "HOW TO PLAY", "QUIT GAME"};
+  static const char *const items[PAUSE_COUNT] = {T("RESUME"), T("RESTART"), T("HOW TO PLAY"), T("QUIT GAME")};
   panel(70, 60, 180, 100);
-  ctext("PAUSED", 160, 68, YELLOW);
+  ctext(T("PAUSED"), 160, 68, YELLOW);
   for (int i = 0; i < PAUSE_COUNT; i++) row(78, 84 + i * 18, 164, v->sel == i, items[i], NULL);
 }
 
 static void quit_box(const tm_ui *v) {
   panel(60, 80, 200, 70);
-  ctext("QUIT THIS RUN?", 160, 90, YELLOW);
-  row(80, 112, 70, v->sel == 0, "NO", NULL);
-  row(170, 112, 70, v->sel == 1, "YES", NULL);
+  ctext(T("QUIT THIS RUN?"), 160, 90, YELLOW);
+  row(80, 112, 70, v->sel == 0, T("NO"), NULL);
+  row(170, 112, 70, v->sel == 1, T("YES"), NULL);
 }
 
 static const char *const help[TM_HELP_PAGES] = {
-  "ARROWS DASH. YOU FLY UNTIL A WALL STOPS YOU, THEN DASH AGAIN.\n"
-  "YOU CANNOT DASH INTO THE WALL YOU STAND ON.\n"
-  "DOTS GIVE POINTS. COINS PAY FOR THE SHOP, MASKS AND CHESTS.",
-  "ARCADE: CLIMB, THE LAVA RISES BEHIND YOU.\n"
-  "TAKE POWERUPS: COIN ADDICT, FREEZE, MAGNET, SCORE BOOST.\n"
-  "OK USES A SHIELD FROM THE SHOP: IT TAKES ONE HIT.",
-  "STAGES: REACH THE EXIT. TAKE THE THREE STARS.\n"
-  "ALL THE DOTS OF A STAGE PAY 25 COINS (EVERY THIRD STAGE A SHIELD).\n"
-  "BACK PAUSES. HOME SAVES AND QUITS."};
+  T("ARROWS DASH. YOU FLY UNTIL A WALL STOPS YOU, THEN DASH AGAIN.\nYOU CANNOT DASH INTO THE WALL YOU STAND ON.\nDOTS GIVE POINTS. COINS PAY FOR THE SHOP, MASKS AND CHESTS."),
+  T("ARCADE: CLIMB, THE LAVA RISES BEHIND YOU.\nTAKE POWERUPS: COIN ADDICT, FREEZE, MAGNET, SCORE BOOST.\nOK USES A SHIELD FROM THE SHOP: IT TAKES ONE HIT."),
+  T("STAGES: REACH THE EXIT. TAKE THE THREE STARS.\nALL THE DOTS OF A STAGE PAY 25 COINS (EVERY THIRD STAGE A SHIELD).\nBACK PAUSES. HOME SAVES AND QUITS.")};
 
 static void help_box(const tm_ui *v) {
   panel(10, 24, 300, 192);
   char b[24];
-  snprintf(b, sizeof b, "HOW TO PLAY %u/%u", (unsigned)v->page + 1, TM_HELP_PAGES);
+  snprintf(b, sizeof b, T("HOW TO PLAY %u/%u"), (unsigned)v->page + 1, TM_HELP_PAGES);
   ctext(b, 160, 32, YELLOW);
   wrap(help[v->page], 20, 52, 280, 14, WHITE, false);
 }
 
 static void revive_box(const tm_game *g, const tm_ui *v) {
   panel(50, 60, 220, 110);
-  ctext("REVIVE?", 160, 70, YELLOW);
+  ctext(T("REVIVE?"), 160, 70, YELLOW);
   char b[40];
-  snprintf(b, sizeof b, "200 COINS (YOU HAVE %u)", (unsigned)g->p.coins);
+  snprintf(b, sizeof b, T("200 COINS (YOU HAVE %u)"), (unsigned)g->p.coins);
   ctext(b, 160, 90, g->p.coins >= 200 ? WHITE : DIM);
   int left = tm_revives_left(g);
-  snprintf(b, sizeof b, left == 1 ? "%d REVIVE LEFT" : "%d REVIVES LEFT", left);
+  snprintf(b, sizeof b, left == 1 ? T("%d REVIVE LEFT") : T("%d REVIVES LEFT"), left);
   ctext(b, 160, 106, WHITE);
   int w = (int)(v->revive_left * 196 / 5000);
   frame(60, 126, 200, 8, 1, DIM), fill(62, 128, w, 4, YELLOW);
-  if (g->p.coins < 200) ctext("NOT ENOUGH COINS", 160, 146, DIM);
+  if (g->p.coins < 200) ctext(T("NOT ENOUGH COINS"), 160, 146, DIM);
 }
 
 static void results(const tm_game *g, const tm_ui *v) {
@@ -763,26 +865,26 @@ static void results(const tm_game *g, const tm_ui *v) {
   char b[48];
   int y = 40;
   if (g->mode == MODE_ARCADE) {
-    ctext("GAME OVER", 160, y, YELLOW);
-    snprintf(b, sizeof b, "SCORE %u", (unsigned)g->score);
+    ctext(T("GAME OVER"), 160, y, YELLOW);
+    snprintf(b, sizeof b, T("SCORE %u"), (unsigned)g->score);
     ctext(b, 160, y += 24, WHITE);
-    snprintf(b, sizeof b, g->score >= g->p.best ? "NEW BEST" : "BEST %u", (unsigned)g->p.best);
+    snprintf(b, sizeof b, g->score >= g->p.best ? T("NEW BEST") : T("BEST %u"), (unsigned)g->p.best);
     ctext(b, 160, y += 16, YELLOW);
   } else {
-    snprintf(b, sizeof b, g->ev_won ? "STAGE %u CLEAR" : "STAGE %u FAILED", (unsigned)g->stage + 1);
+    snprintf(b, sizeof b, g->ev_won ? T("STAGE %u CLEAR") : T("STAGE %u FAILED"), (unsigned)g->stage + 1);
     ctext(b, 160, y, YELLOW);
     int n = g->stars_all;
     for (int i = 0; i < n; i++) spr(S_STAR_BIG, 160 - (n - 1) * 20 + i * 40, y + 34, 0, false, i < g->stars ? YELLOW : SHADE);
     y += 48;
-    snprintf(b, sizeof b, "DOTS %u/%u", g->dots, g->dots_all);
+    snprintf(b, sizeof b, T("DOTS %u/%u"), g->dots, g->dots_all);
     ctext(b, 160, y += 8, WHITE);
   }
-  snprintf(b, sizeof b, "COINS +%u", (unsigned)(g->p.coins >= v->run_coins ? g->p.coins - v->run_coins : 0));
+  snprintf(b, sizeof b, T("COINS +%u"), (unsigned)(g->p.coins >= v->run_coins ? g->p.coins - v->run_coins : 0));
   ctext(b, 160, y += 16, WHITE);
-  if (g->ev_reward == 1) ctext("ALL DOTS: +25 COINS", 160, y += 16, YELLOW);
-  if (g->ev_reward == 2) ctext("ALL DOTS: +1 SHIELD", 160, y += 16, YELLOW);
+  if (g->ev_reward == 1) ctext(T("ALL DOTS: +25 COINS"), 160, y += 16, YELLOW);
+  if (g->ev_reward == 2) ctext(T("ALL DOTS: +1 SHIELD"), 160, y += 16, YELLOW);
   unsigned lv = tm_level(g->p.xp);
-  snprintf(b, sizeof b, "LEVEL %u", lv);
+  snprintf(b, sizeof b, T("LEVEL %u"), lv);
   ctext(b, 160, y += 20, WHITE);
   if (lv < 20) {
     uint32_t a = tm_level_xp[lv - 1], z = tm_level_xp[lv];
@@ -794,28 +896,28 @@ static void results(const tm_game *g, const tm_ui *v) {
 /* ------------------------------------------------------------------ the screen */
 static const char *keys_for(const tm_game *g, const tm_ui *v, char *b, size_t n) {
   switch (v->screen) {
-    case V_TITLE: return "UP DOWN CHOOSE  OK OPEN  BACK QUIT";
-    case V_STAGES: return "ARROWS CHOOSE  OK PLAY  BACK MENU";
+    case V_TITLE: return T("UP DOWN CHOOSE  OK OPEN  BACK QUIT");
+    case V_STAGES: return T("ARROWS CHOOSE  OK PLAY  BACK MENU");
     case V_PLAY:
-      snprintf(b, n, "ARROWS DASH  OK SHIELD (%u)  BACK PAUSE", g->p.shields);
+      snprintf(b, n, T("ARROWS DASH  OK SHIELD (%u)  BACK PAUSE"), g->p.shields);
       return b;
-    case V_PAUSE: return "UP DOWN CHOOSE  OK SELECT  BACK RESUME";
-    case V_QUIT: return "LEFT RIGHT CHOOSE  OK SELECT";
-    case V_HELP: return v->first_run ? "LEFT RIGHT PAGES  OK PLAY" : "LEFT RIGHT PAGES  BACK CLOSE";
-    case V_REVIVE: return g->p.coins >= 200 ? "OK REVIVE  BACK GIVE UP" : "BACK GIVE UP";
+    case V_PAUSE: return T("UP DOWN CHOOSE  OK SELECT  BACK RESUME");
+    case V_QUIT: return T("LEFT RIGHT CHOOSE  OK SELECT");
+    case V_HELP: return v->first_run ? T("LEFT RIGHT PAGES  OK PLAY") : T("LEFT RIGHT PAGES  BACK CLOSE");
+    case V_REVIVE: return g->p.coins >= 200 ? T("OK REVIVE  BACK GIVE UP") : T("BACK GIVE UP");
     case V_RESULTS:
-      return g->mode == MODE_STAGE && g->ev_won && g->stage < 199 ? "OK NEXT STAGE  BACK MAP" :
-             g->mode == MODE_STAGE ? "OK AGAIN  BACK MAP" : "OK AGAIN  BACK MENU";
-    case V_SHOP: return "UP DOWN CHOOSE  OK BUY  BACK MENU";
+      return g->mode == MODE_STAGE && g->ev_won && g->stage < 199 ? T("OK NEXT STAGE  BACK MAP") :
+             g->mode == MODE_STAGE ? T("OK AGAIN  BACK MAP") : T("OK AGAIN  BACK MENU");
+    case V_SHOP: return T("UP DOWN CHOOSE  OK BUY  BACK MENU");
     case V_MASKS: {
       int m = v->mask_sel;
-      if (g->p.masks >> m & 1) return m == g->p.mask ? "ARROWS CHOOSE  BACK MENU" : "ARROWS CHOOSE  OK WEAR  BACK MENU";
-      return "ARROWS CHOOSE  OK BUY  BACK MENU";
+      if (g->p.masks >> m & 1) return m == g->p.mask ? T("ARROWS CHOOSE  BACK MENU") : T("ARROWS CHOOSE  OK WEAR  BACK MENU");
+      return T("ARROWS CHOOSE  OK BUY  BACK MENU");
     }
-    case V_MISSIONS: return "UP DOWN CHOOSE  OK CLAIM  BACK MENU";
+    case V_MISSIONS: return T("UP DOWN CHOOSE  OK CLAIM  BACK MENU");
     default:
-      if (v->wheel.spinning) return "THE WHEEL IS TURNING";
-      return v->wheel.done ? "OK SPIN AGAIN  BACK MENU" : "OK SPIN  BACK MENU";
+      if (v->wheel.spinning) return T("THE WHEEL IS TURNING");
+      return v->wheel.done ? T("OK SPIN AGAIN  BACK MENU") : T("OK SPIN  BACK MENU");
   }
 }
 

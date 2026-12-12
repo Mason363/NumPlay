@@ -3,6 +3,7 @@
  * (RouletteController). */
 #include <string.h>
 #include "game.h"
+#include "../../common/np_text.h"
 
 const uint32_t tm_level_xp[20] = {0, 1000, 3600, 8670, 17458, 31738, 54015, 87802, 138000, 211415, 317460, 469104,
                                   684163, 987038, 1411063, 2001669, 2820643, 3951851, 5508926, 7645579};
@@ -13,8 +14,8 @@ const uint8_t tm_powerup_secs[4][10] = {{10, 12, 15, 18, 21, 24, 27, 30, 35, 40}
 const uint16_t tm_mask_cost[16] = {0, 200, 500, 1000, 1000, 1000, 2000, 3000, 4000, 5000, 5000, 5000, 5000, 5000,
                                    5000, 5000};
 const uint8_t tm_mask_level[16] = {0, 2, 2, 3, 4, 5, 6, 6, 8, 9, 10, 12, 14, 16, 18, 20};
-const char *const tm_mask_name[16] = {"Travelboy", "Cyclop", "Crow", "Dog", "Kitty", "Pirate", "Rabbit", "Shapito",
-                                      "Skull", "Voodoo", "Koala", "Piggy", "Robot", "Froggy", "Knight", "Agent"};
+const char *const tm_mask_name[16] = {T("Travelboy"), T("Cyclop"), T("Crow"), T("Dog"), T("Kitty"), T("Pirate"), T("Rabbit"), T("Shapito"),
+                                      T("Skull"), T("Voodoo"), T("Koala"), T("Piggy"), T("Robot"), T("Froggy"), T("Knight"), T("Agent")};
 /* MaskFeatures0..15: (feature, value): 1 more coins, 2..5 more coin addicts, freezes, magnets, boosters, 6 more
  * bonus zones, 7 no snakes, 8 no monkeys */
 const uint8_t tm_mask_feature[16][3][2] = {

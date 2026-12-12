@@ -179,3 +179,6 @@ Based on Donkey Kong by Nintendo	改编自任天堂的《大金刚》
 Moto X3M	Moto X3M
 Flip the bike, beat the clock	空翻摩托，挑战时间
 Based on Moto X3M by Madpuffers	改编自 Madpuffers 的 Moto X3M
+Tomb of the Mask	Tomb of the Mask
+Dash through the tomb ahead of the lava	在岩浆追上之前冲过古墓
+Based on Tomb of the Mask by Playgendary	改编自 Playgendary 的 Tomb of the Mask
