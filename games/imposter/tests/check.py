@@ -11,6 +11,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))
+import np_saves  # noqa: E402
 from concurrent.futures import ThreadPoolExecutor
 
 PLAY = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("-") else "build/play")
@@ -260,8 +263,9 @@ check(st and st["phase"] == 1 and st["turn"] == 2 and st2 and st2["word"] == st[
 SAV, COPY = os.path.join(SAVES, "imposter.sav"), os.path.join(SAVES, "imposter_saves.py")
 fresh()
 run(["--players", ",".join(NAMES), "--imposters", 2, "--frames", 2])
-good_sav, good_copy = open(SAV, "rb").read(), open(COPY, "rb").read()
-check(good_copy.startswith(b"\0#>imposter.sav:"), "the copy is a Python script")
+good_copy = open(COPY, "rb").read()
+good_sav = np_saves.lines(COPY)["imposter.sav"]
+check(good_copy[:1] == b"\0" and good_copy[-1:] == b"\0" and not os.path.exists(SAV), "the save a line of a Python script")
 
 
 def with_files(sav, copy, what, want_names):
@@ -274,12 +278,13 @@ def with_files(sav, copy, what, want_names):
     check(st is not None and st["names"] == want_names, "%s: %s" % (what, st and (st["names"] or "a new game")))
 
 
-with_files(good_sav[:10], good_copy, "a cut save: back from the copy", NAMES)
-with_files(b"", good_copy, "an empty save: back from the copy", NAMES)
-with_files(None, good_copy, "no save, the copy: back", NAMES)
-with_files(good_sav, None, "the save without its copy", NAMES)
+with_files(good_sav[:10], good_copy, "a cut file of its own: the line", NAMES)
+with_files(b"", good_copy, "an empty file of its own: the line", NAMES)
+with_files(None, good_copy, "the line alone", NAMES)
+with_files(good_sav, None, "an older version's file alone", NAMES)
+check(not os.path.exists(SAV) and np_saves.lines(COPY).get("imposter.sav") == good_sav, "...taken in")
 with_files(bytes(len(good_sav)), b"junk", "both broken: a new game", [])
-with_files(None, good_copy[:60] + b"!!!!" + good_copy[64:], "no save, a broken copy: a new game", [])
+with_files(None, good_copy[:60] + b"!!!!" + good_copy[64:], "a broken line: a new game", [])
 rng = random.Random(7)
 bad = 0
 for k in range(150):

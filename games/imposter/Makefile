@@ -15,7 +15,7 @@ BUILD_DIR = output
 
 LAUNCHER = ../../launcher/src
 SRC = $(filter-out src/plat_host.c,$(wildcard src/*.c)) $(LAUNCHER)/gfx.c $(LAUNCHER)/font_data.c $(LAUNCHER)/xfont.c
-HEADERS = $(wildcard src/*.h) ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_text.h \
+HEADERS = $(wildcard src/*.h) ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h ../common/np_text.h \
   $(LAUNCHER)/gfx.h $(LAUNCHER)/np.h $(LAUNCHER)/font.h
 
 CFLAGS = -std=gnu11 $(shell $(NWLINK) eadk-cflags-device)

@@ -2,6 +2,7 @@
 #include "game.h"
 #include <string.h>
 #include "plat.h"
+#include "../../common/np_saves.h"
 
 save_t sv;
 const uint8_t timer_minutes[N_TIMERS] = {0, 1, 2, 3, 5};
@@ -102,67 +103,12 @@ void round_end(void) {
   game_save();
 }
 
-/* ---- the save, and its copy in a Python script: installing apps from the NumWorks website keeps only scripts */
+/* ---- the save, a line of a Python script (games/common/np_saves.h): installing apps from the NumWorks website
+ * keeps only scripts */
 void game_defaults(void) {
   memset(&sv, 0, sizeof sv);
   sv.imposters = 1, sv.hint = 1;
   sv.word = sv.last = NO_WORD;
-}
-
-static const char copy_head[] = "#>" SAVE_NAME ":";
-static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-#define COPY_SIZE (1 + sizeof copy_head - 1 + (sizeof(save_t) + 2) / 3 * 4 + 2)
-static uint8_t copy[COPY_SIZE];
-
-static void write_copy(void) {
-  const uint8_t *d = (const uint8_t *)&sv;
-  uint8_t *p = copy;
-  *p++ = 0; /* (a script's first byte: not imported) */
-  memcpy(p, copy_head, sizeof copy_head - 1), p += sizeof copy_head - 1;
-  for (uint32_t i = 0; i < sizeof sv; i += 3, p += 4) {
-    uint32_t left = (uint32_t)sizeof sv - i;
-    uint32_t v = (uint32_t)d[i] << 16 | (uint32_t)(left > 1 ? d[i + 1] : 0) << 8 | (left > 2 ? d[i + 2] : 0);
-    p[0] = (uint8_t)b64[v >> 18 & 63], p[1] = (uint8_t)b64[v >> 12 & 63];
-    p[2] = left > 1 ? (uint8_t)b64[v >> 6 & 63] : '=';
-    p[3] = left > 2 ? (uint8_t)b64[v & 63] : '=';
-  }
-  *p++ = '\n';
-  *p++ = 0;
-  plat_save(COPY_NAME, copy, (uint32_t)(p - copy));
-}
-
-static int b64_value(uint8_t c) {
-  for (int i = 0; i < 64; i++)
-    if ((uint8_t)b64[i] == c) return i;
-  return -1;
-}
-
-/* the save's line in the copy, past its tag; found anywhere (an older copy has a longer head) */
-static const uint8_t *copy_line(const uint8_t *c, uint32_t n) {
-  for (uint32_t i = 0; c && i + sizeof copy_head - 1 <= n; i++)
-    if (!memcmp(c + i, copy_head, sizeof copy_head - 1)) return c + i + sizeof copy_head - 1;
-  return 0;
-}
-/* the save in the copy, into out; false if it isn't one */
-static bool read_copy(save_t *out) {
-  uint32_t n;
-  const uint8_t *c = plat_load(COPY_NAME, &n);
-  uint32_t len = (sizeof(save_t) + 2) / 3 * 4;
-  const uint8_t *l = copy_line(c, n);
-  if (!l || (uint32_t)(c + n - l) < len) return false;
-  uint8_t *o = (uint8_t *)out;
-  uint32_t k = 0;
-  for (uint32_t i = 0; i < len; i += 4) {
-    const uint8_t *q = l + i;
-    int v[4];
-    for (int j = 0; j < 4; j++) {
-      v[j] = q[j] == '=' ? 0 : b64_value(q[j]);
-      if (v[j] < 0) return false;
-    }
-    uint32_t w = (uint32_t)v[0] << 18 | (uint32_t)v[1] << 12 | (uint32_t)v[2] << 6 | (uint32_t)v[3];
-    for (int j = 0; j < 3 && k < sizeof(save_t); j++) o[k++] = (uint8_t)(w >> (16 - 8 * j));
-  }
-  return true;
 }
 
 static bool name_ok(const char *s) {
@@ -177,8 +123,9 @@ static bool name_ok(const char *s) {
 
 static bool word_ok(uint16_t w) { return w >> 6 < N_CATS && (int)(w & 63) < word_count(w >> 6); }
 
-static bool usable(const save_t *s) {
-  return !memcmp(s->magic, "IMPS", 4) && s->version == VERSION;
+static bool usable(const void *d, uint32_t n) {
+  const save_t *s = d;
+  return n == sizeof *s && !memcmp(s->magic, "IMPS", 4) && s->version == VERSION;
 }
 
 /* whatever the file held: a save this game could have written */
@@ -214,18 +161,8 @@ static void sanitize(void) {
 }
 
 void game_load(void) {
-  uint32_t n;
-  const uint8_t *d = plat_load(SAVE_NAME, &n);
-  save_t s;
-  if (d && n == sizeof s) {
-    memcpy(&s, d, sizeof s);
-    if (usable(&s)) {
-      sv = s;
-      sanitize();
-      return;
-    }
-  }
-  if (read_copy(&s) && usable(&s)) {
+  static save_t s;
+  if (np_save_load(COPY_NAME, SAVE_NAME, &s, sizeof s, usable) == sizeof s && usable(&s, sizeof s)) {
     sv = s;
     sanitize();
     return;
@@ -236,6 +173,5 @@ void game_load(void) {
 void game_save(void) {
   memcpy(sv.magic, "IMPS", 4);
   sv.version = VERSION;
-  plat_save(SAVE_NAME, &sv, sizeof sv);
-  write_copy();
+  np_save_write(COPY_NAME, SAVE_NAME, &sv, sizeof sv);
 }
