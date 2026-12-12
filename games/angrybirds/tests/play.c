@@ -58,6 +58,14 @@ const uint8_t *plat_load(const char *name, uint32_t *len) {
     }
   return NULL;
 }
+bool plat_remove(const char *name) {
+  for (int k = 0; k < 4; k++)
+    if (files[k].used && !strcmp(files[k].name, name)) files[k].used = false;
+  return true;
+}
+#define NP_SAVES_IMPL
+#define NP_SAVES_PLAT
+#include "../../common/np_saves.h"
 void *plat_heap(int *size) {
   *size = ARENA_BYTES;
   return arena_mem;
@@ -342,46 +350,45 @@ static void saves(void) {
   p.last = 123, p.guide = 1, p.eagle_lock_on = 1, p.eagle_level = 77, p.eagle_since = 4242, p.played = 99999;
   CHECK(save_write(&p), "a save is written");
   CHECK(save_load(&q) && !memcmp(&p, &q, sizeof p), "the save comes back as it was");
-  for (int k = 0; k < 4; k++)
-    if (!strcmp(files[k].name, AB_SAVE_NAME)) files[k].used = false;
-  memset(&q, 0, sizeof q);
-  CHECK(save_load(&q) && !memcmp(&p, &q, sizeof p), "the copy brings it back when the save is gone");
+  uint32_t len;
+  CHECK(!plat_load(AB_SAVE_NAME, &len) && plat_load(AB_COPY_NAME, &len), "a line of angrybirds_saves.py, no file");
+  /* an older version's file (version 1, as it was), its copy in the script: read, then taken in */
+  Progress old = p;
+  old.played = 5;
+  SaveFile v1 = {AB_MAGIC, 1, sizeof v1, old, 0};
+  v1.sum = save_sum(&v1, offsetof(SaveFile, sum));
+  plat_save(AB_SAVE_NAME, &v1, sizeof v1);
+  CHECK(save_load(&q) && !memcmp(&old, &q, sizeof q) && !plat_load(AB_SAVE_NAME, &len), "a version 1 file read, taken in");
+  CHECK(save_load(&q) && !memcmp(&old, &q, sizeof q), "then read from the script");
+  /* a damaged file of its own: the line read */
   int n = 0;
-  for (int k = 0; k < 4; k++) {
-    if (strcmp(files[k].name, AB_SAVE_NAME)) continue;
-    for (uint32_t i = 0; i < files[k].len; i += 5) {
-      files[k].data[i] ^= 0x5A;
-      CHECK(save_load(&q) && !memcmp(&p, &q, sizeof p), "a damaged save (byte %u) comes back from its copy", i);
-      files[k].data[i] ^= 0x5A;
-      n++;
-    }
+  for (uint32_t i = 0; i < sizeof v1; i += 37, n++) {
+    ((uint8_t *)&v1)[i] ^= 0x5A;
+    plat_save(AB_SAVE_NAME, &v1, sizeof v1);
+    CHECK(save_load(&q) && !memcmp(&old, &q, sizeof q), "a damaged file (byte %u): the line read", i);
+    ((uint8_t *)&v1)[i] ^= 0x5A;
   }
-  for (int k = 0; k < 4; k++) {
-    if (!files[k].used) continue;
-    files[k].data[files[k].len / 2] ^= 0xFF;
-    files[k].len -= 3;
-  }
-  CHECK(!save_load(&q) && !memcmp(&q, &z, sizeof q), "a save and its copy both damaged start afresh");
-  memset(files, 0, sizeof files);
-  CHECK(!save_load(&q) && !memcmp(&q, &z, sizeof q), "no save: a fresh start");
+  plat_remove(AB_SAVE_NAME);
+  /* a full storage: not saved, what was there stays */
   storage_full = true;
   CHECK(!save_write(&p), "a full storage says so");
   storage_full = false;
-  /* version 1's file, as it was: still read */
-  SaveFile v1 = {AB_MAGIC, 1, sizeof v1, p, 0};
-  v1.sum = save_sum(&v1, offsetof(SaveFile, sum));
-  plat_save(AB_SAVE_NAME, &v1, sizeof v1);
-  CHECK(save_load(&q) && !memcmp(&p, &q, sizeof p), "a version 1 save is read");
-  /* a few levels played: under 512 bytes, not 3 KB */
+  CHECK(save_load(&q) && !memcmp(&old, &q, sizeof q), "a full storage: what was there stays");
+  /* a damaged line: a fresh start */
+  for (int k = 0; k < 4; k++)
+    if (files[k].used && !strcmp(files[k].name, AB_COPY_NAME)) files[k].data[files[k].len - 3] = '!';
+  CHECK(!save_load(&q) && !memcmp(&q, &z, sizeof q), "a damaged line: a fresh start");
   memset(files, 0, sizeof files);
+  CHECK(!save_load(&q) && !memcmp(&q, &z, sizeof q), "no save: a fresh start");
+  /* a few levels played: a small line, not 3 KB */
   save_fresh(&q);
   for (int l = 0; l < 12; l++) q.best[l] = 30000 + (uint32_t)l * 1337u, q.stars[l] = 3, q.flags[l] = LV_CLEARED | LV_OPEN;
   q.guide = 1, q.played = 1800;
   save_write(&q);
-  uint32_t small = 0;
-  CHECK(plat_load(AB_SAVE_NAME, &small) && small < 512, "a save of 12 levels is small (%u bytes)", small);
-  printf("saves: round trip, the copy, %d damaged saves, both damaged, none, a full storage, version 1, %u bytes\n", n,
-         small);
+  uint32_t small = np_save_room(AB_COPY_NAME, AB_SAVE_NAME);
+  CHECK(small && small < 700, "a save of 12 levels is small (%u bytes)", small);
+  printf("saves: a line, round trip, version 1 taken in, %d damaged files, a full storage, a damaged line, none, %u bytes\n",
+         n, small);
 }
 
 /* ------------------------------------------------------------------ the same twice */

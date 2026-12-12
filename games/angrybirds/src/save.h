@@ -1,10 +1,10 @@
-/* Angry Birds: what is kept, in angrybirds.sav, and a copy of it in a Python script, angrybirds_saves.py
- * (installing apps from the NumWorks website keeps only scripts, so the save comes back from it).
+/* Angry Birds: what is kept, angrybirds.sav, a line of the Python script angrybirds_saves.py
+ * (games/common/np_saves.h: installing apps from the NumWorks website keeps only scripts).
  *
  * A magic, a version, the file's size, then the progress, then a checksum of all before it. Version 2 packs the
  * progress (games/common/np_lz.h): mostly zeros, 3 KB become a few hundred bytes of the calculator's 42 KB.
- * Version 1 (as it is) is still read. A file that is damaged, cut short or from elsewhere is not read: the copy is
- * tried, then a fresh start. */
+ * Version 1 (as it is) is still read. A save that is damaged, cut short or from elsewhere is not read: a fresh
+ * start. */
 #ifndef AB_SAVE_H
 #define AB_SAVE_H
 #include <stdbool.h>
