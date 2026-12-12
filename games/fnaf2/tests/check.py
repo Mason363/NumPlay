@@ -14,6 +14,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))
+import np_saves  # noqa: E402
+
 PLAY = sys.argv[1] if len(sys.argv) > 1 else "build/play"
 PICTURES = sys.argv[2] if len(sys.argv) > 2 else "build/pictures"
 QUICK = "--quick" in sys.argv
@@ -61,6 +64,11 @@ def record(saves, name):
     return open(p, "rb").read() if os.path.exists(p) else None
 
 
+def line(saves, name):
+    """save `name`: a line of fnaf2_saves.py, and no file of its own"""
+    return None if record(saves, name) else np_saves.lines(os.path.join(saves, "fnaf2_saves.py")).get(name)
+
+
 def scared_by(ev, who):
     return any(e["kind"] == "scare" and int(e["who"]) == who for e in ev)
 
@@ -77,8 +85,7 @@ saves = tempfile.mkdtemp(prefix="fnaf2_check_")
 s, _ = run(["--keys", "60:ok,200:ok,700:ok"], 1400, saves, "a new game")
 if s:
     check(s["scene"] == SC_NIGHT and s["night"] == 1 and s["keys_seen"] == 1, f"a new game: {s}")
-    check(record(saves, "fnaf2.sav") is not None and record(saves, "fnaf2_saves.py") is not None,
-          "a new game: no save, or no copy of it")
+    check(line(saves, "fnaf2.sav") is not None, "a new game: no save, a line of fnaf2_saves.py")
 # Back pauses; Quit night asks, and Yes goes back to the title
 s, _ = run(["--night", "1", "--keys", "400:back,430:down,450:down,470:ok,500:right,520:ok"], 600, saves, "quitting")
 if s:
@@ -161,52 +168,54 @@ if s:
     check(s["scene"] == SC_NIGHT and s["night"] == 7 and s["ai"][WF:FOXY + 1] == [20, 20, 20, 20] and s["ai"][PUPPET] == 15,
           f"custom night 20/20/20/20: {s}")
 
-# Home keeps the night: the next start is back in it, paused, at the same moment; installing apps keeps only the
-# scripts, and it comes back from the copy
+# Home keeps the night, a line of fnaf2_saves.py (installing apps keeps only the scripts): the next start is back in
+# it, paused, at the same moment
 saves = tempfile.mkdtemp(prefix="fnaf2_check_")
 s, _ = run(["--night", "1", "--keys", "300:2,1500:home"], 1600, saves, "Home")
-if s and record(saves, "fnaf2res.sav") is None:
+if s and line(saves, "fnaf2res.sav") is None:
     check(False, f"Home: no kept night ({s})")
 elif s:
     check(s["running"] == 0, f"Home: {s}")
-    os.remove(os.path.join(saves, "fnaf2res.sav"))
     s2, _ = run([], 30, saves, "back after Home")
     if s2:
         check(s2["scene"] == SC_NIGHT and s2["paused"] == 1 and s2["night"] == 1 and abs(s2["t"] - s["t"]) < 0.5
-              and s2["mask"] == 1, f"back after Home, from the copy: {s2} (left at {s})")
-        check(record(saves, "fnaf2res.sav") is None, "the kept night is read once")
+              and s2["mask"] == 1, f"back after Home: {s2} (left at {s})")
+        check(line(saves, "fnaf2res.sav") is None and record(saves, "fnaf2res.sav") is None,
+              "the kept night is read once")
 shutil.rmtree(saves, ignore_errors=True)
 
-# the progress: lost (comes back from the copy), and damaged (starts over, never crashes)
+# the progress: an older version's file (read, then taken into the script), and damaged files (the line read; with
+# none, a start over, never a crash)
 saves = tempfile.mkdtemp(prefix="fnaf2_check_")
 s, _ = run(["--night", "1", "--hour", "5", "--ai", "0,0,0,0,0,0,0,0,-1,0,0", "--bot"], 68 * 60 + 1400, saves,
            "night 1 won")
-if s and record(saves, "fnaf2.sav"):
-    os.remove(os.path.join(saves, "fnaf2.sav"))
-    s2, _ = run([], 30, saves, "after a reinstall")
-    check(record(saves, "fnaf2.sav") is not None and s2 and s2["reached"] == 2,
-          f"after a reinstall: fnaf2.sav not restored from fnaf2_saves.py ({s2})")
-shutil.rmtree(saves, ignore_errors=True)
-good = None
-saves = tempfile.mkdtemp(prefix="fnaf2_check_")
-run(["--keys", "60:ok"], 100, saves, "a save")
-good = record(saves, "fnaf2.sav")
+good, script = line(saves, "fnaf2.sav"), record(saves, "fnaf2_saves.py")
+if s and good:
+    os.remove(os.path.join(saves, "fnaf2_saves.py"))
+    open(os.path.join(saves, "fnaf2.sav"), "wb").write(good)
+    s2, _ = run([], 30, saves, "an older version's file")
+    check(line(saves, "fnaf2.sav") == good and s2 and s2["reached"] == 2,
+          f"an older version's file: not read, or not taken in ({s2})")
+else:
+    check(False, f"night 1 won: no line ({s})")
 shutil.rmtree(saves, ignore_errors=True)
 damaged = {"empty": b"", "short": good[:7], "long": good + b"\0", "magic": b"XXXX" + good[4:],
            "version": good[:4] + b"\x63" + good[5:], "garbage": bytes(range(len(good))),
            "levels": good[:8] + bytes([200] * 10) + good[18:]}
-for name, data in damaged.items():
+for (name, data), with_line in [(d, w) for d in damaged.items() for w in (False, True)]:
     saves = tempfile.mkdtemp(prefix="fnaf2_check_")
+    if with_line:
+        open(os.path.join(saves, "fnaf2_saves.py"), "wb").write(script)
     open(os.path.join(saves, "fnaf2.sav"), "wb").write(data)
     s, _ = run(["--keys", "60:down,80:ok"], 400, saves, f"a damaged save ({name})")
     if s:
-        check(1 <= s["reached"] <= 5 and s["scene"] in (SC_TITLE, SC_INTRO, SC_NIGHT, SC_CUSTOM),
-              f"a damaged save ({name}): {s}")
+        check((s["reached"] == 2 if with_line else 1 <= s["reached"] <= 5)
+              and s["scene"] in (SC_TITLE, SC_INTRO, SC_NIGHT, SC_CUSTOM), f"a damaged save ({name}, {with_line}): {s}")
     shutil.rmtree(saves, ignore_errors=True)
 # a damaged kept night: thrown away, the title
 saves = tempfile.mkdtemp(prefix="fnaf2_check_")
 run(["--night", "3", "--keys", "500:home"], 600, saves, "a kept night")
-night_bytes = record(saves, "fnaf2res.sav")
+night_bytes = line(saves, "fnaf2res.sav")
 shutil.rmtree(saves, ignore_errors=True)
 if night_bytes:
     for name, data in {"short": night_bytes[:40], "garbage": bytes((i * 37) & 255 for i in range(len(night_bytes))),

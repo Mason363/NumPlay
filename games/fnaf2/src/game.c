@@ -44,7 +44,6 @@ void game_init(void) {
   if (!seed) seed = 0x2C1B3C6Du;
   g.running = true;
   g.held = 0xFFFFFFFFu;   /* (the key that opened the app is not a press) */
-  save_restore_copy();
   save_load();
   if (save_resume_load()) {   /* Home left a night: back in it, paused */
     go(SC_NIGHT);
