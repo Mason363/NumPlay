@@ -4,6 +4,7 @@
 #include <string.h>
 #include "../../common/np_lz.h"
 #include "art.h"
+#include "../../common/np_text.h"
 #include "draw.h"
 
 #define W 320
@@ -117,6 +118,54 @@ static void segment(float x0, float y0, float x1, float y1, float width, uint16_
 
 /* ---------------------------------------------------------------- text: JUNEGULL, with the interface's shadow */
 
+/* one letter's 2-bit pixels at (x, y) */
+static void glyph(int x, int y, int w, int h, const uint8_t *g, uint16_t c, unsigned k) {
+  int stride = (w + 3) / 4;
+  for (int j = 0; j < h; j++) {
+    int yy = y + j;
+    if (yy < top || yy >= top + BAND) continue;
+    uint16_t *row = band + (yy - top) * W;
+    for (int i = 0; i < w; i++) {
+      unsigned a = g[j * stride + i / 4] >> (2 * (i % 4)) & 3, xx = (unsigned)(x + i);
+      if (a && xx < W) row[xx] = a == 3 && k >= 256 ? c : mix(row[xx], c, a * k / 3);
+    }
+  }
+}
+
+#if NP_TEXT_EXTRA
+/* in French or Chinese: the accented capitals are the font's own (art.c's sh_xfont, their accents over the
+ * capitals' top), Chinese letters the 12-pixel font's, as big as the text (2x in the big font) */
+static const sh_xfont *xfont(const sh_font *f) { return f == &sh_font_big ? &sh_xfont_big : &sh_xfont_small; }
+static int xscale(const sh_font *f) { return f == &sh_font_big ? 2 : 1; }
+static int xletter(uint32_t c) {
+  if ((c >= 0xE0 && c <= 0xFE && c != 0xF7) || c == 0xFF) c = c == 0xFF ? 0x178 : c - 0x20;   /* (in capitals) */
+  if (c == 0x153) c = 0x152;
+  for (int k = 0; k < SH_XLETTERS; k++)
+    if (sh_xletters[k] == c) return k;
+  return -1;
+}
+/* the advance of the letter c, or 0 when there's none */
+static int advance(const sh_font *f, uint32_t c) {
+  if (c == 0xA0) c = ' ';   /* (a no-break space) */
+  if (c >= 'a' && c <= 'z') c -= 32;
+  if (c >= 32 && c < 96) return f->advance[c - 32] + 1;
+  int k = xletter(c);
+  if (k >= 0) return xfont(f)->advance[k] + 1;
+  return np_xglyph(c) ? np_xadvance(c, xscale(f)) + 1 : 0;
+}
+static int text_width(const sh_font *f, const char *s) {
+  int w = 0;
+  while (*s) w += advance(f, np_utf8(&s));
+  return w ? w - 1 : 0;
+}
+typedef struct { uint16_t c; unsigned k; } Ink;
+static void plot(int x, int y, void *ctx) {
+  const Ink *p = ctx;
+  if (y < top || y >= top + BAND || (unsigned)x >= W) return;
+  uint16_t *q = band + (y - top) * W + x;
+  *q = p->k >= 256 ? p->c : mix(*q, p->c, p->k);
+}
+#else
 static int text_width(const sh_font *f, const char *s) {
   int w = 0;
   for (; *s; s++) {
@@ -126,6 +175,7 @@ static int text_width(const sh_font *f, const char *s) {
   }
   return w ? w - 1 : 0;
 }
+#endif
 
 #ifdef HOST
 int sh_clipped;   /* text that didn't fit (the tests look) */
@@ -134,25 +184,39 @@ static void glyphs(const sh_font *f, int x, int y, const char *s, uint16_t c, un
 #ifdef HOST
   if (x < 0 || x + text_width(f, s) > W || y < 0 || y + f->height > H) sh_clipped++;
 #endif
+#if NP_TEXT_EXTRA
+  if (y - 2 * f->height >= top + BAND || y + 2 * f->height <= top) return;
+  while (*s) {
+    uint32_t ch = np_utf8(&s);
+    if (ch == 0xA0) ch = ' ';
+    if (ch >= 'a' && ch <= 'z') ch -= 32;
+    if (ch >= 32 && ch < 96) {
+      ch -= 32;
+      glyph(x, y, f->width[ch], f->height, f->glyphs + f->offset[ch], c, k);
+      x += f->advance[ch] + 1;
+      continue;
+    }
+    int n = xletter(ch);
+    if (n >= 0) {
+      const sh_xfont *xf = xfont(f);
+      glyph(x, y - xf->above, xf->width[n], xf->height, xf->glyphs + xf->offset[n], c, k);
+      x += xf->advance[n] + 1;
+    } else if (np_xglyph(ch)) {
+      Ink ink = {c, k};
+      x += np_xdraw(ch, x, y + (f->height - 12 * xscale(f)) / 2, xscale(f), plot, &ink) + 1;
+    }
+  }
+#else
   if (y >= top + BAND || y + f->height <= top) return;
   for (; *s; s++) {
     unsigned ch = (unsigned char)*s;
     if (ch >= 'a' && ch <= 'z') ch -= 32;
     if (ch < 32 || ch >= 96) continue;
     ch -= 32;
-    int w = f->width[ch], stride = (w + 3) / 4;
-    const uint8_t *g = f->glyphs + f->offset[ch];
-    for (int j = 0; j < f->height; j++) {
-      int yy = y + j;
-      if (yy < top || yy >= top + BAND) continue;
-      uint16_t *row = band + (yy - top) * W;
-      for (int i = 0; i < w; i++) {
-        unsigned a = g[j * stride + i / 4] >> (2 * (i % 4)) & 3, xx = (unsigned)(x + i);
-        if (a && xx < W) row[xx] = a == 3 && k >= 256 ? c : mix(row[xx], c, a * k / 3);
-      }
-    }
+    glyph(x, y, f->width[ch], f->height, f->glyphs + f->offset[ch], c, k);
     x += f->advance[ch] + 1;
   }
+#endif
 }
 
 static void text(const sh_font *f, int x, int y, const char *s, uint16_t c) {
@@ -364,7 +428,7 @@ static void level_hud(void) {
   rect(118, 14, 102, 9, INK, 128);
   rect(117, 11, 102, 9, GREY, 256);
   rect(117, 11, (int)lroundf(102 * G->progress), 9, WHITE, 256);
-  if (G->completed) center(&sh_font_big, W / 2, 32, "LEVEL CLEARED!", WHITE);
+  if (G->completed) center(&sh_font_big, W / 2, 32, T("LEVEL CLEARED!"), WHITE);
 }
 
 /* ---------------------------------------------------------------- menus */
@@ -425,8 +489,8 @@ static void dancer(int skin, float x, float y) {   /* the dance, at 0.125 frame 
 }
 
 static const char *const skin_names[SH_SKINS] = {
-    "CLASSIC", "DRAGON", "PLANT", "MUMMY", "ANGEL", "EVIL", "RAINBOW", "THUG", "KING", "SUPERSTICK", "BURGER", "CACTUS",
-    "CORGI", "UNICORN", "BANANA", "NINJA", "SHEEP", "PANDA", "ROBOT", "TIKI", "HOT DOG", "LEMONMAN", "PLANTMONSTER"};
+    T("CLASSIC"), T("DRAGON"), T("PLANT"), T("MUMMY"), T("ANGEL"), T("EVIL"), T("RAINBOW"), T("THUG"), T("KING"), T("SUPERSTICK"), T("BURGER"), T("CACTUS"),
+    T("CORGI"), T("UNICORN"), T("BANANA"), T("NINJA"), T("SHEEP"), T("PANDA"), T("ROBOT"), T("TIKI"), T("HOT DOG"), T("LEMONMAN"), T("PLANTMONSTER")};
 
 #define TILE 34
 #define TILE_X(i) (13 + (i) % 8 * (TILE + 3))
@@ -507,16 +571,16 @@ static void under(void) {
     segment(160, HELP_HOOK_Y, 160 + w->x * 240 - TITLE_HOOK_X, HELP_HOOK_Y + w->y * 240 - TITLE_HOOK_Y, 1, WHITE, 256);
   } else if (V->screen == S_SKINS) {
     sunburst(160, 48, 0, 80, 0, W, (float)(V->clock % 6283) / 1000);   /* a turn a second... of a radian */
-    of_goal(s, "LEVEL ", V->current + 1, V->current);
+    of_goal(s, T("LEVEL "), V->current + 1, V->current);
     right(&sh_font_small, W - 6, 5, s, WHITE);
     int k = V->sel;
     rect(0, 80, W, 17, WHITE, 256);
     glyphs(&sh_font_small, W / 2 - text_width(&sh_font_small, skin_names[k]) / 2, 84, skin_names[k], CYAN, 256);
     rect(0, 97, W, 15, CYAN, 256);
     rect(0, 112, W, 2, INK, 90);
-    const char *about = k == 0 ? "THE ORIGINAL" : !sh_unlock_level[k] ? "FREE" : 0;
+    const char *about = k == 0 ? T("THE ORIGINAL") : !sh_unlock_level[k] ? T("FREE") : 0;
     if (!about) {
-      number(append(s, "FINISH LEVEL "), sh_unlock_level[k]);
+      number(append(s, T("FINISH LEVEL ")), sh_unlock_level[k]);
       about = s;
     }
     center(&sh_font_small, W / 2, 99, about, WHITE);
@@ -537,61 +601,61 @@ static void over(void) {
   switch (V->screen) {
     case S_PLAY:
       level_hud();
-      if (!G->completed) level_keys("HOLD OK TO HOOK   BACK PAUSE");
+      if (!G->completed) level_keys(T("HOLD OK TO HOOK   BACK PAUSE"));
       break;
     case S_PAUSE: {
-      static const char *const items[SH_PAUSE_ITEMS] = {"RESUME", "RESTART", "LEVELS", "HOW TO PLAY", "QUIT GAME"};
+      static const char *const items[SH_PAUSE_ITEMS] = {T("RESUME"), T("RESTART"), T("LEVELS"), T("HOW TO PLAY"), T("QUIT GAME")};
       level_hud();
       dim();
-      center(&sh_font_big, W / 2, 24, "PAUSED", WHITE);
+      center(&sh_font_big, W / 2, 24, T("PAUSED"), WHITE);
       for (int i = 0; i < SH_PAUSE_ITEMS; i++) button(85, 60 + i * 31, 150, 24, items[i], V->sel == i);
-      keys("OK SELECT   BACK RESUME");
+      keys(T("OK SELECT   BACK RESUME"));
       break;
     }
     case S_QUIT:
       level_hud();
       dim();
-      center(&sh_font_big, W / 2, 72, "QUIT GAME?", WHITE);
-      button(70, 118, 80, 26, "NO", V->sel == 0);
-      button(170, 118, 80, 26, "YES", V->sel == 1);
-      keys("OK SELECT   BACK NO");
+      center(&sh_font_big, W / 2, 72, T("QUIT GAME?"), WHITE);
+      button(70, 118, 80, 26, T("NO"), V->sel == 0);
+      button(170, 118, 80, 26, T("YES"), V->sel == 1);
+      keys(T("OK SELECT   BACK NO"));
       break;
     case S_TITLE:
-      center(&sh_font_small, PLAY_X + 71, PLAY_Y + 9, "PLAY", WHITE);
+      center(&sh_font_small, PLAY_X + 71, PLAY_Y + 9, T("PLAY"), WHITE);
       of_goal(s, "", V->current + 1, V->current);
       center(&sh_font_small, PLAY_X + 71, PLAY_Y + 26, s, WHITE);
       if (V->sel == 0) focus(PLAY_X, PLAY_Y, sh_sprites[SPR_BTN_PLAY].w, sh_sprites[SPR_BTN_PLAY].h, 12);
-      keys(V->sel == 0 ? "OK PLAY   RIGHT SKINS   BACK QUIT" : "OK SKINS   LEFT PLAY   BACK QUIT");
+      keys(V->sel == 0 ? T("OK PLAY   RIGHT SKINS   BACK QUIT") : T("OK SKINS   LEFT PLAY   BACK QUIT"));
       break;
     case S_VICTORY:
     case S_UNLOCKED:
-      of_goal(s, "LEVEL ", V->current, V->current);   /* (current: the level after the one finished) */
+      of_goal(s, T("LEVEL "), V->current, V->current);   /* (current: the level after the one finished) */
       center(&sh_font_big, W / 2, 10, s, WHITE);
       if (V->screen == S_VICTORY) {
         const sh_sprite *b = &sh_sprites[SPR_BTN_NEXT];
         if (V->sel == 0) focus(160 - b->w / 2, 172 - b->h / 2, b->w, b->h, 9);
-        keys(V->sel == 0 ? "OK NEXT LEVEL   RIGHT SKINS   BACK MENU" : "OK SKINS   LEFT NEXT LEVEL   BACK MENU");
+        keys(V->sel == 0 ? T("OK NEXT LEVEL   RIGHT SKINS   BACK MENU") : T("OK SKINS   LEFT NEXT LEVEL   BACK MENU"));
       } else {
         int x = 70, y = 34, w = 180, h = 168;
         dim();
         round_rect(x, y, w, h, 6, 0, WHITE, 256);
         rect(x + 6, y + 6, w - 12, h - 12, POPUP, 256);
         sunburst(x + w / 2, y + h / 2 - 8, y + 6, y + h - 6, x + 6, x + w - 6, (float)(V->clock % 5000) * (6.2831853f / 5000));
-        center(&sh_font_small, x + w / 2, y + 10, "NEW SKIN UNLOCKED!", WHITE);
-        button(x + 30, y + h - 36, w - 60, 24, "EQUIP NOW", true);
-        keys("OK EQUIP NOW   BACK CLOSE");
+        center(&sh_font_small, x + w / 2, y + 10, T("NEW SKIN UNLOCKED!"), WHITE);
+        button(x + 30, y + h - 36, w - 60, 24, T("EQUIP NOW"), true);
+        keys(T("OK EQUIP NOW   BACK CLOSE"));
       }
       break;
     case S_SKINS: {
       int k = V->sel;
       focus(TILE_X(k), TILE_Y(k), TILE, TILE, 6);
-      keys(!sh_skin_open(V->done, k) ? "ARROWS CHOOSE   BACK"
-           : k == V->skin            ? "ARROWS CHOOSE   OK PLAY   BACK"
-                                     : "ARROWS CHOOSE   OK SELECT   BACK");
+      keys(!sh_skin_open(V->done, k) ? T("ARROWS CHOOSE   BACK")
+           : k == V->skin            ? T("ARROWS CHOOSE   OK PLAY   BACK")
+                                     : T("ARROWS CHOOSE   OK SELECT   BACK"));
       break;
     }
     case S_LEVELS:
-      center(&sh_font_big, W / 2, 8, "LEVELS", WHITE);
+      center(&sh_font_big, W / 2, 8, T("LEVELS"), WHITE);
       for (uint32_t row = V->level_top; row < V->level_top + SH_LEVEL_ROWS; row++)
         for (uint32_t col = 0; col < SH_LEVEL_COLS; col++) {
           uint32_t lv = row * SH_LEVEL_COLS + col;
@@ -604,14 +668,14 @@ static void over(void) {
           glyphs(&sh_font_small, x + 16 - text_width(&sh_font_small, s) / 2, y + 8, s, next ? WHITE : BLUE, 256);
           if (lv == V->level_sel) focus(x, y, 32, 28, 6);
         }
-      keys("ARROWS CHOOSE   OK PLAY   BACK");
+      keys(T("ARROWS CHOOSE   OK PLAY   BACK"));
       break;
     case S_HELP: {
-      static const char *const lines[] = {"HOLD OK: GRAB THE NEAREST HOOK", "LET GO: FLY", "BUMPERS BOUNCE YOU",
-                                          "CROSS THE CHECKERED LINE", "BACK PAUSES   HOME SAVES AND QUITS"};
-      center(&sh_font_big, W / 2, 8, "HOW TO PLAY", WHITE);
+      static const char *const lines[] = {T("HOLD OK: GRAB THE NEAREST HOOK"), T("LET GO: FLY"), T("BUMPERS BOUNCE YOU"),
+                                          T("CROSS THE CHECKERED LINE"), T("BACK PAUSES   HOME SAVES AND QUITS")};
+      center(&sh_font_big, W / 2, 8, T("HOW TO PLAY"), WHITE);
       for (int i = 0; i < 5; i++) center(&sh_font_small, W / 2, 112 + i * 21, lines[i], i == 4 ? C(0xD6F1FA) : WHITE);
-      keys(V->first_run ? "OK PLAY" : "OK CONTINUE");
+      keys(V->first_run ? T("OK PLAY") : T("OK CONTINUE"));
       break;
     }
   }

@@ -1,0 +1,59 @@
+# Stickman Hook in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py); in capitals, as the game's font
+LEVEL CLEARED!	过关！
+CLASSIC	经典
+DRAGON	龙
+PLANT	植物
+MUMMY	木乃伊
+ANGEL	天使
+EVIL	恶魔
+RAINBOW	彩虹
+THUG	暴徒
+KING	国王
+SUPERSTICK	超级火柴人
+BURGER	汉堡
+CACTUS	仙人掌
+CORGI	柯基
+UNICORN	独角兽
+BANANA	香蕉
+NINJA	忍者
+SHEEP	绵羊
+PANDA	熊猫
+ROBOT	机器人
+TIKI	提基
+HOT DOG	热狗
+LEMONMAN	柠檬人
+PLANTMONSTER	植物怪物
+LEVEL 	关卡 
+THE ORIGINAL	原版
+FREE	免费
+FINISH LEVEL 	完成关卡 
+HOLD OK TO HOOK   BACK PAUSE	按住 OK 钩住   返回 暂停
+RESUME	继续
+RESTART	重新开始
+LEVELS	关卡
+HOW TO PLAY	玩法
+QUIT GAME	退出游戏
+PAUSED	暂停
+OK SELECT   BACK RESUME	OK 选择   返回 继续
+QUIT GAME?	退出游戏？
+NO	否
+YES	是
+OK SELECT   BACK NO	OK 选择   返回 否
+PLAY	开始
+OK PLAY   RIGHT SKINS   BACK QUIT	OK 开始   右 皮肤   返回 退出
+OK SKINS   LEFT PLAY   BACK QUIT	OK 皮肤   左 开始   返回 退出
+OK NEXT LEVEL   RIGHT SKINS   BACK MENU	OK 下一关   右 皮肤   返回 菜单
+OK SKINS   LEFT NEXT LEVEL   BACK MENU	OK 皮肤   左 下一关   返回 菜单
+NEW SKIN UNLOCKED!	解锁新皮肤！
+EQUIP NOW	立即装备
+OK EQUIP NOW   BACK CLOSE	OK 立即装备   返回 关闭
+ARROWS CHOOSE   BACK	方向键 选择   返回
+ARROWS CHOOSE   OK PLAY   BACK	方向键 选择   OK 开始   返回
+ARROWS CHOOSE   OK SELECT   BACK	方向键 选择   OK 装备   返回
+HOLD OK: GRAB THE NEAREST HOOK	按住 OK：抓住最近的钩子
+LET GO: FLY	松开：飞出去
+BUMPERS BOUNCE YOU	弹板会把你弹开
+CROSS THE CHECKERED LINE	越过格子终点线
+BACK PAUSES   HOME SAVES AND QUITS	返回键暂停   主页键保存并退出
+OK PLAY	OK 开始
+OK CONTINUE	OK 继续

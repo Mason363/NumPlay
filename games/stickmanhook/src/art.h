@@ -2,6 +2,7 @@
 #ifndef SH_ART_H
 #define SH_ART_H
 #include <stdint.h>
+#include "../../common/np_text.h"
 /* offset: in sh_pixels; with its top bit, packed (np_lz.h) after a 16-bit size */
 typedef struct { uint32_t offset; uint16_t palette; uint8_t w, h; int8_t x, y; } sh_sprite;
 typedef struct { uint8_t height, width[64], advance[64]; uint16_t offset[64]; const uint8_t *glyphs; } sh_font;
@@ -440,4 +441,11 @@ extern const uint16_t sh_skin_first[23], sh_skin_mini[23];
 extern const uint8_t sh_skin_dances[23];
 extern const sh_font sh_font_small;
 extern const sh_font sh_font_big;
+#if NP_TEXT_EXTRA
+/* French's accented capitals: above, the rows over the capitals' top */
+#define SH_XLETTERS 17
+typedef struct { uint8_t above, height, width[SH_XLETTERS], advance[SH_XLETTERS]; uint16_t offset[SH_XLETTERS]; const uint8_t *glyphs; } sh_xfont;
+extern const uint16_t sh_xletters[SH_XLETTERS];
+extern const sh_xfont sh_xfont_small, sh_xfont_big;
+#endif
 #endif

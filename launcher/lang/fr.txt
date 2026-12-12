@@ -210,3 +210,6 @@ Based on circloO by Florian van Strien	D'après circloO de Florian van Strien
 Sonic the Hedgehog	Sonic the Hedgehog
 Run through six zones	Traverse six zones à toute allure
 Based on the game by Sonic Team	D'après le jeu de Sonic Team
+Stickman Hook	Stickman Hook
+Swing from hook to hook	Balance-toi de crochet en crochet
+Based on Stickman Hook by Madbox	D'après Stickman Hook de Madbox

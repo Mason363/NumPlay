@@ -209,3 +209,6 @@ Based on circloO by Florian van Strien	改编自 Florian van Strien 的 circloO
 Sonic the Hedgehog	刺猬索尼克
 Run through six zones	冲过六个区域
 Based on the game by Sonic Team	改编自 Sonic Team 的《刺猬索尼克》
+Stickman Hook	Stickman Hook
+Swing from hook to hook	在钩子之间荡来荡去
+Based on Stickman Hook by Madbox	改编自 Madbox 的 Stickman Hook

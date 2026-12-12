@@ -21,6 +21,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PX = 240           # screen pixels in one world unit (the game scales its scene by the screen's height)
+XLETTERS = "ÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸŒ"   # French's accented capitals (the language builds' texts are in capitals)
 SCALE = 5e-4       # the game's Sc.SCALE: a texture pixel at scale 1
 
 
@@ -447,34 +448,48 @@ def art(b, wall_names, skins):
     rays = [1 if sun.getpixel((int(cx + 450 * math.cos(a * math.tau / 256)), int(cy + 450 * math.sin(a * math.tau / 256))))[3] > 128
             else 0 for a in range(256)]
     ray_bits = [sum(rays[i * 8 + j] << j for j in range(8)) for i in range(32)]
-    fonts, font_defs = [], []
+    fonts, font_defs, xfonts = [], [], []
+
+    def draw(f, ch, top, height, glyphs, offs, widths, advances):
+        adv = max(1, round(f.getlength(ch)))
+        w = max(adv, f.getbbox(ch)[2]) if ch != " " else adv
+        im = Image.new("L", (w + 4, height + 2))
+        ImageDraw.Draw(im).text((0, -top), ch, font=f, fill=255)
+        offs.append(len(glyphs))
+        widths.append(w)
+        advances.append(adv)
+        for y in range(height):
+            bits = 0
+            for x in range(w):
+                bits |= ((im.getpixel((x, y)) * 3 + 127) // 255) << (2 * (x % 4))
+                if x % 4 == 3 or x == w - 1:
+                    glyphs.append(bits)
+                    bits = 0
+
     for name, size in (("small", 14), ("big", 22)):
         f = ImageFont.truetype(os.path.join(b.web, "fonts", "JUNEGULL.ttf"), size)
         top = f.getbbox("H")[1]
         height = f.getbbox("HQ")[3] - top
         glyphs, offs, widths, advances = bytearray(), [], [], []
         for c in range(32, 96):     # JUNEGULL is all capitals: a-z draw A-Z
-            ch = chr(c)
-            adv = max(1, round(f.getlength(ch)))
-            w = max(adv, f.getbbox(ch)[2]) if ch != " " else adv
-            im = Image.new("L", (w + 4, height + 2))
-            ImageDraw.Draw(im).text((0, -top), ch, font=f, fill=255)
-            offs.append(len(glyphs))
-            widths.append(w)
-            advances.append(adv)
-            for y in range(height):
-                bits = 0
-                for x in range(w):
-                    bits |= ((im.getpixel((x, y)) * 3 + 127) // 255) << (2 * (x % 4))
-                    if x % 4 == 3 or x == w - 1:
-                        glyphs.append(bits)
-                        bits = 0
+            draw(f, chr(c), top, height, glyphs, offs, widths, advances)
         fonts.append(f"const sh_font sh_font_{name} = {{{height}, {{{','.join(map(str, widths))}}}, "
                      f"{{{','.join(map(str, advances))}}}, {{{','.join(map(str, offs))}}}, sh_glyphs_{name}}};")
         fonts.insert(len(fonts) - 1, table("uint8_t", f"sh_glyphs_{name}", [str(v) for v in glyphs], 32))
         font_defs.append(f"extern const sh_font sh_font_{name};")
+        # French's accented capitals, for the language builds: as tall as their accents (above the capitals' top)
+        # and cedillas
+        xtop = min(top, min(f.getbbox(ch)[1] for ch in XLETTERS))
+        xheight = max(height + top, max(f.getbbox(ch)[3] for ch in XLETTERS)) - xtop
+        glyphs, offs, widths, advances = bytearray(), [], [], []
+        for ch in XLETTERS:
+            draw(f, ch, xtop, xheight, glyphs, offs, widths, advances)
+        xfonts.append(table("uint8_t", f"sh_xglyphs_{name}", [str(v) for v in glyphs], 32))
+        xfonts.append(f"const sh_xfont sh_xfont_{name} = {{{top - xtop}, {xheight}, {{{','.join(map(str, widths))}}}, "
+                      f"{{{','.join(map(str, advances))}}}, {{{','.join(map(str, offs))}}}, sh_xglyphs_{name}}};")
     h = ["/* Stickman Hook's pictures, from its web build (tools/data.py: do not edit). */",
-         "#ifndef SH_ART_H", "#define SH_ART_H", "#include <stdint.h>",
+         "#ifndef SH_ART_H", "#define SH_ART_H", "#include <stdint.h>", '#include "../../common/np_text.h"',
+         
          "/* offset: in sh_pixels; with its top bit, packed (np_lz.h) after a 16-bit size */",
          "typedef struct { uint32_t offset; uint16_t palette; uint8_t w, h; int8_t x, y; } sh_sprite;",
          "typedef struct { uint8_t height, width[64], advance[64]; uint16_t offset[64]; const uint8_t *glyphs; } sh_font;",
@@ -482,7 +497,13 @@ def art(b, wall_names, skins):
          "extern const sh_sprite sh_sprites[];", "extern const uint8_t sh_pixels[];", "extern const uint16_t sh_palettes[];",
          "extern const uint16_t sh_gradients[2][240];", "extern const uint8_t sh_rays[32];",
          "extern const uint16_t sh_skin_first[23], sh_skin_mini[23];", "extern const uint8_t sh_skin_dances[23];",
-         *font_defs, "#endif"]
+         *font_defs,
+         "#if NP_TEXT_EXTRA", "/* French's accented capitals: above, the rows over the capitals' top */",
+         f"#define SH_XLETTERS {len(XLETTERS)}",
+         "typedef struct { uint8_t above, height, width[SH_XLETTERS], advance[SH_XLETTERS]; uint16_t offset[SH_XLETTERS]; "
+         "const uint8_t *glyphs; } sh_xfont;",
+         "extern const uint16_t sh_xletters[SH_XLETTERS];", "extern const sh_xfont sh_xfont_small, sh_xfont_big;",
+         "#endif", "#endif"]
     c = ["/* Stickman Hook's pictures, from its web build (tools/data.py: do not edit). */", '#include "art.h"',
          table("sh_sprite", "sh_sprites", rows, 4),
          table("uint8_t", "sh_pixels", [str(v) for v in pixels], 40),
@@ -491,7 +512,9 @@ def art(b, wall_names, skins):
          "const uint8_t sh_rays[32] = " + row(ray_bits) + ";",
          "const uint16_t sh_skin_first[23] = " + row(first) + ";",
          "const uint16_t sh_skin_mini[23] = " + row(mini) + ";",
-         "const uint8_t sh_skin_dances[23] = " + row(dance) + ";", *fonts]
+         "const uint8_t sh_skin_dances[23] = " + row(dance) + ";", *fonts,
+         "#if NP_TEXT_EXTRA", "const uint16_t sh_xletters[SH_XLETTERS] = " + row([ord(c) for c in XLETTERS]) + ";",
+         *xfonts, "#endif"]
     return "\n".join(h) + "\n", "\n".join(c) + "\n", len(pixels)
 
 
