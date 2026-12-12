@@ -13,6 +13,7 @@
 #include "gfx.h"
 #include "kr.h"
 #include "plat.h"
+#include "../../common/np_saves.h"
 #include "settings.h"
 #include "special.h"
 #include "hero.h"
@@ -481,17 +482,31 @@ static void test_save(void) {
   memset(&g.p, 0, sizeof g.p);
   load_progress();
   CHECK(g.p.camp[0] == 3 && g.p.camp[1] == 2 && g.p.heroic[0] == 1 && g.p.ups[UP_RAIN] == 2, "the save comes back");
-  /* the file gone (apps installed from the website): back from the Python script */
-  remove("build/host-saves/kingdomrush.sav");
+  /* a line of kingdomrush_saves.py, no file; a damaged file of its own: the line read */
+  uint32_t n;
+  uint8_t kept[64];
+  int32_t len = np_save_read("kingdomrush_saves.py", "kingdomrush.sav", kept, sizeof kept);
+  CHECK(len > 6 && len < (int32_t)sizeof kept && !plat_load("kingdomrush.sav", &n), "a line of kingdomrush_saves.py, no file");
+  kept[6] ^= 0x77;
+  plat_save("kingdomrush.sav", kept, (uint32_t)len);
   memset(&g.p, 0, sizeof g.p);
   load_progress();
-  CHECK(g.p.camp[0] == 3 && g.p.camp[1] == 2 && g.p.heroic[0] == 1 && g.p.ups[UP_RAIN] == 2, "and from its copy");
-  FILE *f = fopen("build/host-saves/kingdomrush.sav", "r+b");
-  if (f) {
-    fseek(f, 6, SEEK_SET);
-    fputc(0x77, f);
-    fclose(f);
-  }
+  CHECK(g.p.camp[0] == 3 && g.p.camp[1] == 2 && g.p.heroic[0] == 1 && g.p.ups[UP_RAIN] == 2, "a damaged file: the line read");
+  remove("build/host-saves/kingdomrush.sav");
+  /* a full storage: what was there stays */
+  g.p.camp[0] = 1;
+  host_storage_full = true;
+  save_progress();
+  host_storage_full = false;
+  load_progress();
+  CHECK(g.p.camp[0] == 3, "a full storage: what was there stays");
+  /* a damaged line: a fresh start */
+  uint8_t text[512];
+  const uint8_t *t = plat_load("kingdomrush_saves.py", &n);
+  uint8_t *at = NULL;   /* (its one line: its last character one base64 doesn't have) */
+  if (t && n < sizeof text) memcpy(text, t, n), at = memchr(text, '\n', n);
+  CHECK(at && at > text, "a line damaged");
+  if (at && at > text) at[-1] = '!', plat_save("kingdomrush_saves.py", text, n);
   load_progress();
   CHECK(g.p.camp[0] == 0 && g.p.difficulty == 1, "a broken save: a fresh start");
   CHECK(stars_won() == 0, "no stars");
