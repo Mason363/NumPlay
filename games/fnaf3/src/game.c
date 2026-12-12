@@ -42,7 +42,6 @@ void game_init(void) {
   memset(&g, 0, sizeof g);
   g.running = true;
   seed ^= plat_millis() * 2654435761u;
-  save_restore_copy();
   save_load();
   if (save_resume_load()) g.scene = SC_NIGHT, g.paused = 1;
 }
