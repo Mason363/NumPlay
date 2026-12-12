@@ -5,6 +5,8 @@
  * and the scores and stats. Made as part of NumPlay. */
 #include <stddef.h>
 #include "../../common/np_saves.h"
+#include "../../common/np_lz.h"
+#include "../../common/np_text.h"
 #include "dj.h"
 #include "gfx.h"
 #include "plat.h"
@@ -125,7 +127,7 @@ static void button(int cx, int cy, const char *s, bool on) {
 
 static void paper(void) { gfx_paper(0, 0, SCREEN_W, SCREEN_H, 141, 0, 0, 0); }
 
-static const char *const title_items[] = {"play", "scores", "how to play"};
+static const char *const title_items[] = {T("play"), T("scores"), T("how to play")};
 static void draw_title(void) {
   paper();
   gfx_spr(S_LOGO, 14, 14, 32);
@@ -141,25 +143,25 @@ static void draw_title(void) {
 
 static void draw_help(void) {
   paper();
-  gfx_text(F_BIG, 160, 30, "how to play", RED_INK, 1);
+  gfx_text(F_BIG, 160, 30, T("how to play"), RED_INK, 1);
   /* the original's tutorial, its words for the keypad */
   draw_doodler_at(48, 76, true, false);
-  gfx_text(F_SMALL, 104, 64, "left and right to move", INK, 0);
+  gfx_text(F_SMALL, 104, 64, T("left and right to move"), INK, 0);
   gfx_spr(S_P_GREEN, 28, 102, 32), gfx_spr(S_SPRING0, 32, 103, 32), gfx_spr(S_P_BLUE, 68, 110, 32);
-  gfx_text(F_SMALL, 104, 110, "jump on these", INK, 0);
+  gfx_text(F_SMALL, 104, 110, T("jump on these"), INK, 0);
   gfx_spr(S_M_HOLE, 30, 148, 32), gfx_spr(S_P_BROWN0, 72, 150, 32);
-  gfx_text(F_SMALL, 104, 154, "avoid", INK, 0);
+  gfx_text(F_SMALL, 104, 154, T("avoid"), INK, 0);
   gfx_spr(S_M_BLOB0, 52, 192, 32);
-  gfx_text(F_SMALL, 104, 186, "jump on monsters", INK, 0);
-  gfx_text(F_SMALL, 104, 204, "or press OK to shoot", INK, 0);
-  gfx_text(F_SMALL, 160, 234, "Back pauses. Home saves and quits.", INK, 1);
+  gfx_text(F_SMALL, 104, 186, T("jump on monsters"), INK, 0);
+  gfx_text(F_SMALL, 104, 204, T("or press OK to shoot"), INK, 0);
+  gfx_text(F_SMALL, 160, 234, T("Back pauses. Home saves and quits."), INK, 1);
 }
 
 static void draw_scores(void) {
   char b[16];
   paper();
-  gfx_text(F_BIG, 90, 30, "scores", tab == 0 ? RED_INK : INK, 1);
-  gfx_text(F_BIG, 230, 30, "stats", tab == 1 ? RED_INK : INK, 1);
+  gfx_text(F_BIG, 90, 30, T("scores"), tab == 0 ? RED_INK : INK, 1);
+  gfx_text(F_BIG, 230, 30, T("stats"), tab == 1 ? RED_INK : INK, 1);
   gfx_fill(tab == 0 ? 50 : 196, 36, tab == 0 ? 80 : 68, 2, RED_INK);
   if (tab == 0) {
     for (int i = 0; i < NBEST; i++) {
@@ -170,10 +172,10 @@ static void draw_scores(void) {
       if (sv.best[i]) gfx_text(F_BIG, x + 26, y, num(b, sv.best[i]) ? b : b, INK, 0);
     }
   } else { /* the original's stats, those a calculator keeps */
-    static const char *const left[] = {"total games played", "high score", "last score", "average score",
-                                       "total jumps", "monsters shot", "monsters jumped on", "UFOs shot"};
-    static const char *const right[] = {"UFOs jumped on", "jetpack flights", "propellerhat flights", "HOW YOU ENDED",
-                                        "missed a platform", "jumped into a monster", "abducted by UFO", "black hole"};
+    static const char *const left[] = {T("total games played"), T("high score"), T("last score"), T("average score"),
+                                       T("total jumps"), T("monsters shot"), T("monsters jumped on"), T("UFOs shot")};
+    static const char *const right[] = {T("UFOs jumped on"), T("jetpack flights"), T("propellerhat flights"), T("HOW YOU ENDED"),
+                                        T("missed a platform"), T("jumped into a monster"), T("abducted by UFO"), T("black hole")};
     uint32_t lv[] = {sv.games, sv.best[0], sv.last, sv.games ? sv.total / sv.games : 0, sv.jumps, sv.mon_shot,
                      sv.mon_stomped, sv.ufo_shot};
     uint32_t rv[] = {sv.ufo_stomped, sv.jets, sv.hats, 0, sv.ends[END_FELL], sv.ends[END_MONSTER], sv.ends[END_UFO],
@@ -185,16 +187,16 @@ static void draw_scores(void) {
       if (i != 3) gfx_text(F_SMALL, 314, y, num(b, rv[i]) ? b : b, RED_INK, 2);
     }
   }
-  gfx_text(F_SMALL, 160, 230, "Left Right: scores or stats", INK, 1);
+  gfx_text(F_SMALL, 160, 230, T("Left Right: scores or stats"), INK, 1);
 }
 
 static void draw_over(void) {
   paper();
   gfx_spr(S_GAMEOVER, 160, 10, 32);
-  gfx_text(F_BIG, 160, 92, label("your score: ", W.score), INK, 1);
-  gfx_text(F_BIG, 160, 120, label("your high score: ", sv.best[0]), INK, 1);
-  button(160, 160, "play again", sel == 0);
-  button(160, 208, "menu", sel == 1);
+  gfx_text(F_BIG, 160, 92, label(T("your score: "), W.score), INK, 1);
+  gfx_text(F_BIG, 160, 120, label(T("your high score: "), sv.best[0]), INK, 1);
+  button(160, 160, T("play again"), sel == 0);
+  button(160, 208, T("menu"), sel == 1);
   gfx_spr(S_T_DOODJ, 50, 214, 32);
 }
 
@@ -206,10 +208,10 @@ static void draw_margins(void) {
     gfx_paper(side ? 240 : 0, 0, 80, SCREEN_H, 141, 0, 0, 12);
     gfx_fill(side ? 240 : 78, 0, 2, SCREEN_H, RGB(120, 110, 96));
     if (!side) {
-      gfx_text(F_SMALL, 40, 30, "high score", INK, 1);
+      gfx_text(F_SMALL, 40, 30, T("high score"), INK, 1);
       gfx_text(F_BIG, 40, 56, num(b, sv.best[0]) ? b : b, RED_INK, 1);
     } else {
-      static const char *const keys[][2] = {{"Left Right", "move"}, {"OK", "shoot"}, {"Back", "pause"}};
+      static const char *const keys[][2] = {{T("Left Right"), T("move")}, {T("OK"), T("shoot")}, {T("Back"), T("pause")}};
       for (int i = 0; i < 3; i++) {
         gfx_text(F_SMALL, 280, 150 + 30 * i, keys[i][0], RED_INK, 1);
         gfx_text(F_SMALL, 280, 164 + 30 * i, keys[i][1], INK, 1);
@@ -219,19 +221,19 @@ static void draw_margins(void) {
   }
 }
 
-static const char *const pause_items[] = {"resume", "menu", "quit game"};
+static const char *const pause_items[] = {T("resume"), T("menu"), T("quit game")};
 static void draw_play(void) {
   gfx_begin(80, 0, 160, SCREEN_H);
   draw_page();
   if (screen == SC_PAUSE || screen == SC_ASK) {
     gfx_shade(80, 0, 160, SCREEN_H, RGB(247, 240, 232), 22);
     if (screen == SC_PAUSE) {
-      gfx_text(F_BIG, 160, 56, "paused", RED_INK, 1);
+      gfx_text(F_BIG, 160, 56, T("paused"), RED_INK, 1);
       for (int i = 0; i < 3; i++) button(160, 96 + 48 * i, pause_items[i], sel == i);
     } else {
-      gfx_text(F_BIG, 160, 86, "quit game?", RED_INK, 1);
-      button(160, 130, "yes", sel == 0);
-      button(160, 178, "no", sel == 1);
+      gfx_text(F_BIG, 160, 86, T("quit game?"), RED_INK, 1);
+      button(160, 130, T("yes"), sel == 0);
+      button(160, 178, T("no"), sel == 1);
     }
   }
   gfx_end();

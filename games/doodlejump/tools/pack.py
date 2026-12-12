@@ -147,6 +147,8 @@ spr('GAMEOVER', 'ui_X.png', (2, 2, 438, 102), H, (2 + 219, 2))
 FONT = plistlib.load(APK.open('assets/doodlejumpfont.plist'))['chars']
 GLYPHS = {int(c['-id']): {k[1:]: int(v) for k, v in c.items() if k != '-id' and k != '-chnl'} for c in FONT['char']}
 FONT_SIZES = [('BIG', 0.5), ('SMALL', 0.375)]  # (of the _X font: its letters 56 pixels apart)
+# its letters beyond ASCII that French needs (lang/fr.txt), in data_x.c: only in a language build (NP_TEXT_EXTRA)
+EXTRA = sorted('àâäçéèêëîïôöùûüÿœæÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸŒÆ«»’')
 
 
 # ---------------------------------------------------------------- packing
@@ -259,6 +261,19 @@ def main():
             add(f'F_{fname}_{c}', img, round(-g['xoffset'] * scale), round((base - g['yoffset']) * scale))
             glyphs.append((first, round(g['xadvance'] * scale)))
         fonts.append((fname, glyphs, round(56 * scale)))
+    # (the letters beyond ASCII: their own pictures, rows and advances, the letters' palette)
+    xspr, xpix, xadv = [], bytearray(), []
+    for fname, scale in FONT_SIZES:
+        for ch in EXTRA:
+            g = GLYPHS[ord(ch)]
+            im = atlas.crop((g['x'], g['y'], g['x'] + g['width'], g['y'] + g['height']))
+            img = shrink(im, scale)
+            img[..., :3] = 1.0
+            x0, y0, w, h, _, data = encode(img, True)
+            xspr.append((w, h, x0 + round(g['xoffset'] * scale), y0 - round((base - g['yoffset']) * scale), letters,
+                         len(xpix)))
+            xpix.extend(data)
+            xadv.append(round(g['xadvance'] * scale))
 
     with open(os.path.join(OUT, 'data.h'), 'w') as f:
         f.write('/* Doodle Jump\'s pictures and font, made by tools/pack.py from the game\'s own files. */\n')
@@ -276,6 +291,9 @@ def main():
                 'extern const uint8_t dj_pix[];\n')
         for fname, glyphs, line in fonts:
             f.write(f'extern const dj_glyph_t dj_font_{fname.lower()}[95]; /* ASCII 32 to 126, {line} pixels a line */\n')
+        f.write(f'/* in a language build (data_x.c): the letters beyond ASCII, big then small */\n#define DJ_XLETTERS {len(EXTRA)}\n'
+                'extern const uint16_t dj_xcp[];\nextern const dj_sprite_t dj_xspr[];\nextern const uint8_t dj_xadv[];\n'
+                'extern const uint8_t dj_xpix[];\n')
         f.write('#endif\n')
     with open(os.path.join(OUT, 'data.c'), 'w') as f:
         f.write('/* Doodle Jump\'s pictures and font, made by tools/pack.py from the game\'s own files. */\n')
@@ -301,6 +319,19 @@ def main():
             for i in range(0, 95, 8):
                 f.write('  ' + ' '.join(f'{{{s}, {a}}},' for s, a in glyphs[i:i + 8]) + '\n')
             f.write('};\n\n')
+    with open(os.path.join(OUT, 'data_x.c'), 'w') as f:
+        f.write('/* Doodle Jump\'s letters beyond ASCII (French), made by tools/pack.py from the game\'s own font: in a\n'
+                ' * language build only. */\n#include "data.h"\n#include "../../common/np_text.h"\n#if NP_TEXT_EXTRA\n')
+        f.write(f'const uint16_t dj_xcp[{len(EXTRA)}] = {{' + ', '.join(f'0x{ord(c):04X}' for c in EXTRA) + '};\n')
+        f.write(f'const dj_sprite_t dj_xspr[{len(xspr)}] = {{\n')
+        for i in range(0, len(xspr), 6):
+            f.write('  ' + ' '.join('{%d, %d, %d, %d, %d, %d},' % t for t in xspr[i:i + 6]) + '\n')
+        f.write('};\n')
+        f.write(f'const uint8_t dj_xadv[{len(xadv)}] = {{' + ', '.join(map(str, xadv)) + '};\n')
+        f.write(f'const uint8_t dj_xpix[{len(xpix)}] = {{\n')
+        for i in range(0, len(xpix), 32):
+            f.write('  ' + ','.join(str(b) for b in xpix[i:i + 32]) + ',\n')
+        f.write('};\n#endif\n')
     print(f'{len(sprites)} pictures, {len(pal)} colours, {len(pix)} bytes of pixels: '
           f'{len(sprites) * 10 + len(pal) * 3 + len(pix)} bytes')
 

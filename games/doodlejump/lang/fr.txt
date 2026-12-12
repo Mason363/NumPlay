@@ -1,0 +1,46 @@
+# Doodle Jump in French: the English text as in the source, a tab, the translation (see tools/lang.py).
+# The game's own words where it has them (its assets/localized/fr: play, scores, stats, the stats, your score,
+# replay, menu, resume, paused, yes, no), some shortened to fit
+play	jouer
+scores	scores
+how to play	règles
+left and right to move	gauche et droite pour bouger
+jump on these	saute sur celles-ci
+avoid	évite
+jump on monsters	saute sur les monstres
+or press OK to shoot	ou appuie sur OK pour tirer
+Back pauses. Home saves and quits.	Retour : pause. Accueil : sauve et quitte.
+stats	stats
+total games played	parties jouées
+high score	record
+last score	dernier score
+average score	score moyen
+total jumps	sauts totaux
+monsters shot	tir de monstres
+monsters jumped on	les monstres piétinés
+UFOs shot	UFOs tirés
+UFOs jumped on	UFOs piétinés
+jetpack flights	vols jetpack
+propellerhat flights	vols chapeau-hélice
+HOW YOU ENDED	COMMENT TU AS FINI
+missed a platform	raté une plate-forme
+jumped into a monster	sauté dans un monstre
+abducted by UFO	été enlevé par un UFO
+black hole	trou noir
+Left Right: scores or stats	Gauche Droite : scores ou stats
+your score: 	votre score: 
+your high score: 	votre meilleur score: 
+play again	rejouer
+menu	menu
+Left Right	Flèches
+move	bouger
+OK	OK
+shoot	tirer
+Back	Retour
+pause	pause
+resume	reprendre
+quit game	quitter
+paused	pause
+quit game?	quitter ?
+yes	oui
+no	non

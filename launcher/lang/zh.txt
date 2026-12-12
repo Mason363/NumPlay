@@ -152,3 +152,6 @@ Layouts from KMahjongg	布局来自 KMahjongg
 Snow Rider 3D	Snow Rider 3D
 Sled down the endless slope	乘雪橇冲下无尽的雪坡
 Based on Snow Rider 3D	改编自 Snow Rider 3D
+Doodle Jump	Doodle Jump
+Bounce as high as you can	能跳多高就跳多高
+Based on Doodle Jump by Lima Sky	改编自 Lima Sky 的 Doodle Jump

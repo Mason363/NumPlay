@@ -133,4 +133,10 @@ extern const uint8_t dj_alpha[];
 extern const uint8_t dj_pix[];
 extern const dj_glyph_t dj_font_big[95]; /* ASCII 32 to 126, 28 pixels a line */
 extern const dj_glyph_t dj_font_small[95]; /* ASCII 32 to 126, 21 pixels a line */
+/* in a language build (data_x.c): the letters beyond ASCII, big then small */
+#define DJ_XLETTERS 39
+extern const uint16_t dj_xcp[];
+extern const dj_sprite_t dj_xspr[];
+extern const uint8_t dj_xadv[];
+extern const uint8_t dj_xpix[];
 #endif

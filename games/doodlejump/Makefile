@@ -15,8 +15,9 @@ BUILD_DIR = output
 PYTHON ?= python3
 GAMESRC ?= $(HOME)/Documents/Assets/gamesrc/doodlejump
 
-SRC = src/main.c src/game.c src/draw.c src/gfx.c src/data.c src/plat_eadk.c
-HEADERS = src/dj.h src/data.h src/gfx.h src/plat.h ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h ../common/np_lz.h
+SRC = src/main.c src/game.c src/draw.c src/gfx.c src/data.c src/data_x.c src/plat_eadk.c
+HEADERS = src/dj.h src/data.h src/gfx.h src/plat.h ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h ../common/np_lz.h \
+  ../common/np_text.h
 
 CFLAGS = -std=gnu11 $(shell $(NWLINK) eadk-cflags-device) -DPLATFORM_DEVICE=1 -DEPSILON_XL=1 -Isrc
 CFLAGS += -O2 -Wall -Wextra -Wno-unused-parameter -fno-math-errno -fsingle-precision-constant
@@ -45,7 +46,14 @@ $(BUILD_DIR)/obj/%.o: src/%.c $(HEADERS) | $(BUILD_DIR)
 	@echo "CC      $<"
 	$(Q) $(CC) $(CFLAGS) $(if $(filter data.c main.c,$(notdir $<)),-Os) -c $< -o $@
 
-OBJ = $(patsubst src/%.c,$(BUILD_DIR)/obj/%.o,$(SRC))
+# (in another language, the text functions of ../common/np_text.h and the 12-pixel font's letters of its own texts:
+# lang/xfont.h, tools/lang.py)
+XFONT = $(wildcard lang/xfont.h)
+$(BUILD_DIR)/obj/xfont.o: ../../launcher/src/xfont.c ../../launcher/src/np_xfont.h $(XFONT) $(HEADERS) | $(BUILD_DIR)
+	@mkdir -p $(@D)
+	$(Q) $(CC) $(CFLAGS) $(if $(XFONT),-DNP_XFONT='"$(CURDIR)/$(XFONT)"') -c $< -o $@
+
+OBJ = $(patsubst src/%.c,$(BUILD_DIR)/obj/%.o,$(SRC)) $(BUILD_DIR)/obj/xfont.o
 $(BUILD_DIR)/doodlejump.nwa: $(OBJ) $(BUILD_DIR)/icon.o
 	@echo "LD      $@"
 	$(Q) $(CC) $(CFLAGS) $(LDFLAGS) $^ -o $@

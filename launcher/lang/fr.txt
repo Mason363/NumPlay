@@ -153,3 +153,6 @@ Layouts from KMahjongg	Dispositions de KMahjongg
 Snow Rider 3D	Snow Rider 3D
 Sled down the endless slope	Dévale la pente sans fin en traîneau
 Based on Snow Rider 3D	D'après Snow Rider 3D
+Doodle Jump	Doodle Jump
+Bounce as high as you can	Rebondis le plus haut possible
+Based on Doodle Jump by Lima Sky	D'après Doodle Jump de Lima Sky

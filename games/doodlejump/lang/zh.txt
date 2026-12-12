@@ -1,0 +1,44 @@
+# Doodle Jump in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py).
+play	开始
+scores	得分
+how to play	玩法
+left and right to move	左右键移动
+jump on these	踩着这些往上跳
+avoid	躲开
+jump on monsters	踩扁怪物
+or press OK to shoot	或按 OK 射击
+Back pauses. Home saves and quits.	返回：暂停。主页：保存并退出。
+stats	统计
+total games played	总局数
+high score	最高分
+last score	上局得分
+average score	平均得分
+total jumps	总跳跃次数
+monsters shot	射中的怪物
+monsters jumped on	踩扁的怪物
+UFOs shot	射中的飞碟
+UFOs jumped on	踩中的飞碟
+jetpack flights	喷气背包飞行
+propellerhat flights	螺旋桨帽飞行
+HOW YOU ENDED	结束方式
+missed a platform	踩空平台
+jumped into a monster	撞上怪物
+abducted by UFO	被飞碟抓走
+black hole	黑洞
+Left Right: scores or stats	左右键：得分或统计
+your score: 	你的得分：
+your high score: 	你的最高分：
+play again	重玩
+menu	菜单
+Left Right	左右键
+move	移动
+OK	OK
+shoot	射击
+Back	返回
+pause	暂停
+resume	继续
+quit game	退出
+paused	暂停
+quit game?	退出游戏？
+yes	是
+no	否
