@@ -1,11 +1,10 @@
 /* Saves: the run in progress (isaacrun.sav, kept on Home and at each new
- * floor, gone when the run ends), the progress over all runs (isaac.sav),
- * and a copy of both in a Python script: installing apps from the NumWorks
- * website keeps only Python scripts, so the saves come back from it when the
- * files themselves are gone. Each is a comment line "#>name:base64" (the way
- * NumPlay and its big games keep theirs). */
+ * floor, gone when the run ends) and the progress over all runs (isaac.sav),
+ * each a line of the Python script isaac_saves.py (games/common/np_saves.h:
+ * installing apps from the NumWorks website keeps only scripts). */
 #include <string.h>
 #include "game.h"
+#include "../../common/np_saves.h"
 
 #define RUN_NAME "isaacrun.sav"
 #define PROGRESS_NAME "isaac.sav"
@@ -14,91 +13,6 @@
 #define PROGRESS_MAGIC 0x31505349u   /* "ISP1" */
 
 extern uint8_t item_taken[ITEM_MAX];
-
-static const char *const kept[] = {PROGRESS_NAME, RUN_NAME};
-#define NKEPT (int)(sizeof kept / sizeof kept[0])
-static const char copy_head[] = "";
-static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-
-static void copy_write(void) {
-  uint32_t total = 1 + (sizeof copy_head - 1) + 1, len;
-  int n = 0;
-  for (int k = 0; k < NKEPT; k++)
-    if (plat_load(kept[k], &len) && len) total += 2 + (uint32_t)strlen(kept[k]) + 1 + (len + 2) / 3 * 4 + 1, n++;
-  plat_remove(COPY_NAME);
-  if (!n) return;
-  uint8_t *o = plat_reserve(COPY_NAME, total), *p = o;
-  if (!o) return;
-  *p++ = 0;   /* (the script's status byte: not imported) */
-  memcpy(p, copy_head, sizeof copy_head - 1), p += sizeof copy_head - 1;
-  for (int k = 0; k < NKEPT; k++) {
-    const uint8_t *d = plat_load(kept[k], &len);
-    if (!d || !len) continue;
-    uint32_t nl = (uint32_t)strlen(kept[k]);
-    *p++ = '#', *p++ = '>';
-    memcpy(p, kept[k], nl), p += nl;
-    *p++ = ':';
-    for (uint32_t i = 0; i < len; i += 3, p += 4) {
-      /* (written out: GCC 15.2 for the calculator got a loop over the four wrong, see NumPlay's
-       * launcher/src/storage.c) */
-      uint32_t left = len - i, v = (uint32_t)d[i] << 16 | (left > 1 ? d[i + 1] << 8 : 0) | (left > 2 ? d[i + 2] : 0);
-      p[0] = (uint8_t)b64[v >> 18 & 63];
-      p[1] = (uint8_t)b64[v >> 12 & 63];
-      p[2] = left > 1 ? (uint8_t)b64[v >> 6 & 63] : '=';
-      p[3] = left > 2 ? (uint8_t)b64[v & 63] : '=';
-    }
-    *p++ = '\n';
-  }
-  *p++ = 0;
-  plat_reserved(COPY_NAME, (uint32_t)(p - o));
-}
-
-static int b64_value(uint8_t c) {
-  for (int i = 0; i < 64; i++)
-    if ((uint8_t)b64[i] == c) return i;
-  return -1;
-}
-
-static const uint8_t *copy_line(int k, uint32_t *len) {
-  uint32_t n, nl = (uint32_t)strlen(kept[k]);
-  const uint8_t *c = plat_load(COPY_NAME, &n);
-  if (!c) return NULL;
-  for (uint32_t i = 0; i + nl + 3 <= n; i++)
-    if (c[i] == '#' && c[i + 1] == '>' && !memcmp(c + i + 2, kept[k], nl) && c[i + 2 + nl] == ':') {
-      const uint8_t *l = c + i + 3 + nl;
-      uint32_t m = 0;
-      while (l + m < c + n && l[m] != '\n' && l[m]) m++;
-      *len = m;
-      return l;
-    }
-  return NULL;
-}
-
-void save_restore_copy(void) {
-  for (int k = 0; k < NKEPT; k++) {
-    uint32_t have, len;
-    if (plat_load(kept[k], &have)) continue;
-    const uint8_t *l = copy_line(k, &len);
-    if (!l || !len || len % 4) continue;
-    uint32_t size = len / 4 * 3 - (l[len - 1] == '=') - (l[len - 2] == '=');
-    uint8_t *out = plat_reserve(kept[k], size);
-    if (!out) continue;
-    l = copy_line(k, &len);
-    bool ok = l != NULL && len / 4 * 3 - (l[len - 1] == '=') - (l[len - 2] == '=') == size;
-    uint32_t o = 0;
-    for (uint32_t i = 0; ok && i < len; i += 4) {
-      int v0 = l[i] == '=' ? 0 : b64_value(l[i]), v1 = l[i + 1] == '=' ? 0 : b64_value(l[i + 1]);
-      int v2 = l[i + 2] == '=' ? 0 : b64_value(l[i + 2]), v3 = l[i + 3] == '=' ? 0 : b64_value(l[i + 3]);
-      if (v0 < 0 || v1 < 0 || v2 < 0 || v3 < 0) ok = false;
-      uint32_t wd = (uint32_t)(v0 << 18 | v1 << 12 | v2 << 6 | v3);
-      if (o < size) out[o++] = (uint8_t)(wd >> 16);
-      if (o < size) out[o++] = (uint8_t)(wd >> 8);
-      if (o < size) out[o++] = (uint8_t)wd;
-    }
-    if (ok && o == size) plat_reserved(kept[k], size);
-    else plat_remove(kept[k]);
-  }
-}
 
 /* ---------------------------------------------------------------- the run */
 static uint8_t buf[6144];
@@ -169,16 +83,19 @@ bool save_run(void) {
     put(r->saved, sizeof(Saved) * r->nsaved);
   }
   if (over) return false;
-  bool ok = plat_save(RUN_NAME, buf, at);
-  copy_write();
-  return ok;
+  return np_save_write(COPY_NAME, RUN_NAME, buf, at);
+}
+
+static bool run_ok(const void *d, uint32_t n) {   /* (its head: the rest is checked as it is read) */
+  uint32_t magic, size;
+  memcpy(&magic, d, 4), memcpy(&size, (const uint8_t *)d + 4, 4);
+  return n >= 16 && magic == RUN_MAGIC && size == sizeof(Player);
 }
 
 bool load_run(void) {
-  uint32_t len;
-  src = plat_load(RUN_NAME, &len);
-  if (!src || len < 16) return false;
-  src_len = len, rp = 0, bad = false;
+  int32_t len = np_save_load(COPY_NAME, RUN_NAME, buf, sizeof buf, run_ok);
+  if (len < 0) return false;
+  src = buf, src_len = (uint32_t)len, rp = 0, bad = false;
   uint32_t magic, size;
   get(&magic, 4), get(&size, 4);
   if (magic != RUN_MAGIC || size != sizeof(Player)) return false;
@@ -217,18 +134,12 @@ bool load_run(void) {
 }
 
 bool run_saved(void) {
-  uint32_t len;
-  const uint8_t *d = plat_load(RUN_NAME, &len);
-  uint32_t magic, size;
-  if (!d || len < 8) return false;
-  memcpy(&magic, d, 4), memcpy(&size, d + 4, 4);
-  return magic == RUN_MAGIC && size == sizeof(Player);
+  uint32_t head[2];
+  int32_t n = np_save_read(COPY_NAME, RUN_NAME, head, sizeof head);
+  return n >= 16 && head[0] == RUN_MAGIC && head[1] == sizeof(Player);
 }
 
-void save_remove_run(void) {
-  plat_remove(RUN_NAME);
-  copy_write();
-}
+void save_remove_run(void) { np_save_remove(COPY_NAME, RUN_NAME); }
 
 /* ---------------------------------------------------------------- progress over every run */
 typedef struct {
@@ -239,17 +150,17 @@ typedef struct {
 
 void save_progress(void) {
   Progress p = {PROGRESS_MAGIC, g_runs, g_deaths, g_wins, g_best_stage, {g_swap, g_last_char}};
-  plat_save(PROGRESS_NAME, &p, sizeof p);
-  copy_write();
+  np_save_write(COPY_NAME, PROGRESS_NAME, &p, sizeof p);
+}
+
+static bool progress_ok(const void *d, uint32_t n) {
+  const Progress *p = d;
+  return n == sizeof *p && p->magic == PROGRESS_MAGIC;
 }
 
 void load_progress(void) {
-  uint32_t len;
-  const uint8_t *d = plat_load(PROGRESS_NAME, &len);
   Progress p;
-  if (!d || len != sizeof p) return;
-  memcpy(&p, d, sizeof p);
-  if (p.magic != PROGRESS_MAGIC) return;
+  if (np_save_load(COPY_NAME, PROGRESS_NAME, &p, sizeof p, progress_ok) < 0) return;
   g_runs = p.runs, g_deaths = p.deaths, g_wins = p.wins, g_best_stage = p.best_stage, g_swap = p.pad[0] & 1;
   g_last_char = p.pad[1] < CH_COUNT ? p.pad[1] : 0;
 }

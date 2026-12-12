@@ -356,7 +356,6 @@ bool run_saved(void);
 void save_remove_run(void);
 void save_progress(void);
 void load_progress(void);
-void save_restore_copy(void);
 
 static inline float clampf(float v, float a, float b) { return v < a ? a : v > b ? b : v; }
 static inline float absf(float v) { return v < 0 ? -v : v; }

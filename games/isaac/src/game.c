@@ -97,7 +97,6 @@ void game_over(void) {
 }
 
 void game_init(void) {
-  save_restore_copy();
   load_progress();
   g_mode = MODE_TITLE;
   menu_sel = run_saved() ? 1 : 0;

@@ -13,6 +13,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))
+import np_saves  # noqa: E402
+
 PLAY = sys.argv[1] if len(sys.argv) > 1 else "build/play"
 HERE = os.path.dirname(os.path.abspath(__file__))
 QUICK = "--quick" in sys.argv
@@ -66,14 +69,18 @@ expect(st and st["mode"] == MODE_MENU, f"how to play: not back to the menu ({st}
 # ---- a run kept on Home, continued
 saves = tempfile.mkdtemp(prefix="isaac_check_")
 run(["--run", "--frames", "200", "--bot", "--god", "--keys", "190:home", "--seed", "4"], "keep the run", saves)
-expect(os.path.exists(os.path.join(saves, "isaacrun.sav")), "the run wasn't kept on Home")
-expect(os.path.exists(os.path.join(saves, "isaac_saves.py")), "no copy of the saves in isaac_saves.py")
+kept = np_saves.lines(os.path.join(saves, "isaac_saves.py")).get("isaacrun.sav")
+expect(kept and not os.path.exists(os.path.join(saves, "isaacrun.sav")),
+       "the run wasn't kept on Home, a line of isaac_saves.py")
 st = run(["--frames", "60", "--keys", "5:ok,15:ok"], "continue", saves)
 expect(st and st["mode"] == MODE_PLAY, f"continue: not playing ({st})")
-# the copy brings the run back once the files are gone (as installing apps does)
-os.remove(os.path.join(saves, "isaacrun.sav"))
-st = run(["--frames", "60", "--keys", "5:ok,15:ok"], "continue from the copy", saves)
-expect(st and st["mode"] == MODE_PLAY, f"continue from the copy: not playing ({st})")
+shutil.rmtree(saves, ignore_errors=True)
+# an older version's file: read, then taken into the script
+saves = tempfile.mkdtemp(prefix="isaac_check_")
+open(os.path.join(saves, "isaacrun.sav"), "wb").write(kept or b"")
+st = run(["--frames", "60", "--keys", "5:ok,15:ok"], "an older version's file", saves)
+expect(st and st["mode"] == MODE_PLAY, f"an older version's file: not playing ({st})")
+expect(not os.path.exists(os.path.join(saves, "isaacrun.sav")), "an older version's file: not taken in")
 shutil.rmtree(saves, ignore_errors=True)
 
 # ---- each character, a while with the bot
