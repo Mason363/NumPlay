@@ -20,6 +20,4 @@ enum {
 uint32_t plat_keys(void);
 uint32_t plat_millis(void);
 void plat_msleep(uint32_t ms);
-bool plat_storage_read(const char *name, void *dst, size_t max_len, size_t *out_len);
-bool plat_storage_write(const char *name, const void *src, size_t len);
 #endif

@@ -42,22 +42,28 @@ uint32_t plat_keys(void) { return h_keys; }
 uint32_t plat_millis(void) { return h_ms; }
 void plat_msleep(uint32_t ms) { h_ms += ms; }
 
-bool plat_storage_read(const char *name, void *dst, size_t max_len, size_t *out_len) {
-  for (int i = 0; i < store_n; i++) {
-    if (strcmp(store[i].name, name) == 0) {
-      size_t n = store[i].len < max_len ? store[i].len : max_len;
-      memcpy(dst, store[i].buf, n);
-      if (out_len) *out_len = n;
-      return true;
-    }
-  }
-  return false;
+/* the files np_saves.h reads and writes */
+static bool store_full;
+static int store_find(const char *name) {
+  for (int i = 0; i < store_n; i++)
+    if (store[i].len && strcmp(store[i].name, name) == 0) return i;
+  return -1;
 }
-
-bool plat_storage_write(const char *name, const void *src, size_t len) {
+const uint8_t *plat_load(const char *name, uint32_t *len) {
+  int i = store_find(name);
+  if (i < 0) return NULL;
+  *len = (uint32_t)store[i].len;
+  return store[i].buf;
+}
+bool plat_remove(const char *name) {
+  int i = store_find(name);
+  if (i >= 0) store[i].len = 0;
+  return true;
+}
+bool plat_save(const char *name, const void *src, uint32_t len) {
+  if (store_full || len > sizeof store[0].buf) return false;
   for (int i = 0; i < store_n; i++) {
     if (strcmp(store[i].name, name) == 0) {
-      if (len > sizeof store[i].buf) len = sizeof store[i].buf;
       memcpy(store[i].buf, src, len);
       store[i].len = len;
       return true;
@@ -65,12 +71,14 @@ bool plat_storage_write(const char *name, const void *src, size_t len) {
   }
   if (store_n >= 8) return false;
   snprintf(store[store_n].name, sizeof store[store_n].name, "%s", name);
-  if (len > sizeof store[store_n].buf) len = sizeof store[store_n].buf;
   memcpy(store[store_n].buf, src, len);
   store[store_n].len = len;
   store_n++;
   return true;
 }
+#define NP_SAVES_IMPL
+#define NP_SAVES_PLAT
+#include "../../common/np_saves.h"
 
 int main(void) {
   static color_t test_strip[SCREEN_W * STRIP_H];
@@ -91,7 +99,7 @@ int main(void) {
   }
   printf("  [ok] %d sprites, 3 Lilita One fonts, 22 brawlers, 5 maps\n", SPR_COUNT);
 
-  /* 2. Saves: round trip, .py backup, bad files, version 1 */
+  /* 2. Saves: a line of brawlstars_saves.py, an older version's file taken in, bad files, a full storage */
   BSProfile p;
   save_defaults(&p);
   assert(p.unlocked_mask == 1u && p.power[0] == 1);
@@ -99,14 +107,27 @@ int main(void) {
   p.trophies[0] = 125;
   p.pp[3] = 42;
   assert(save_write(&p));
+  uint32_t fl;
+  assert(!plat_load("brawlstars.sav", &fl) && plat_load("brawlstars_saves.py", &fl));
   BSProfile p2;
   assert(save_read(&p2));
   assert(p2.coins == 777 && p2.trophies[0] == 125 && p2.pp[3] == 42);
-  store[0].buf[10] ^= 0xFF; /* broken .sav: the .py backup brings it back */
+  static uint8_t line[sizeof(BSProfile)];
+  assert(np_save_read("brawlstars_saves.py", "brawlstars.sav", line, sizeof line) == (int32_t)sizeof line);
+  plat_remove("brawlstars_saves.py");
+  plat_save("brawlstars.sav", line, sizeof line); /* an older version's file: read, taken in */
   BSProfile p3;
+  assert(save_read(&p3) && p3.coins == 777 && !plat_load("brawlstars.sav", &fl));
+  line[10] ^= 0xFF;
+  plat_save("brawlstars.sav", line, sizeof line); /* a broken file of its own: the line */
   assert(save_read(&p3));
   assert(p3.coins == 777 && p3.trophies[0] == 125);
+  p3.coins = 1, store_full = true;
+  assert(!save_write(&p3)); /* a full storage: what was there stays */
+  store_full = false;
+  assert(save_read(&p3) && p3.coins == 777);
   for (int i = 0; i < store_n; i++) { memset(store[i].buf, 0x5A, sizeof store[i].buf); store[i].len = 37; }
+  store[0].buf[0] = 0; /* (the script's status byte: a script, its line garbage) */
   assert(!save_read(&p3) && p3.coins == 0 && p3.unlocked_mask == 1u); /* garbage: clean start */
   store_n = 0;
   assert(!save_read(&p3));
@@ -120,7 +141,7 @@ int main(void) {
       if (save_parse(&q, raw, n)) assert(q.sel_brawler < BRAWLER_COUNT && q.sel_mode < MODE_COUNT);
     }
   }
-  printf("  [ok] saves: backup, bad files, random bytes\n");
+  printf("  [ok] saves: a line of a script, an older file taken in, bad files, random bytes\n");
 
   /* 3. Rules against the CSVs */
   assert(BS_BRAWLERS[0].hp == 3600 && BS_BRAWLERS[0].atk_dmg == 300 && BS_BRAWLERS[0].atk_pellets == 5);

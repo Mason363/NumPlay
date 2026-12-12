@@ -10,7 +10,7 @@ BUILD_DIR = output
 L = ../../launcher/src
 
 SRC = src/main.c src/ui.c src/game.c src/draw.c src/res.c src/save.c src/brawlers_data.c src/plat_eadk.c $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c
-HEADERS = $(wildcard src/*.h) $(L)/gfx.h $(L)/font.h $(L)/np.h ../common/epsilon_app.h ../common/epsilon_files.h
+HEADERS = $(wildcard src/*.h) $(L)/gfx.h $(L)/font.h $(L)/np.h ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_saves.h
 
 CFLAGS = -std=gnu11 $(shell $(NWLINK) eadk-cflags-device) -DEPSILON_XL=1 -Isrc -I$(L)
 CFLAGS += -Os -Wall -Wextra -Wno-unused-parameter -fno-math-errno -fsingle-precision-constant
@@ -57,7 +57,8 @@ test: build/test-game
 	@./build/test-game
 
 build/test-game: tests/test_game.c src/res.c src/save.c src/brawlers_data.c \
-                 src/game.c src/draw.c src/ui.c $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c src/data.bin $(wildcard src/*.h)
+                 src/game.c src/draw.c src/ui.c $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c src/data.bin $(wildcard src/*.h) \
+                 ../common/np_saves.h
 	@mkdir -p build
 	$(Q) $(HOST_CC) -O2 -Wall -Wextra -Wno-unused-parameter -std=gnu11 -Isrc -I$(L) \
 	  -DBS_HOST_TEST tests/test_game.c src/res.c src/save.c src/brawlers_data.c \

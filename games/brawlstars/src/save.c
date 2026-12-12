@@ -1,54 +1,16 @@
 #include <string.h>
 #include "plat.h"
 #include "save.h"
+#include "../../common/np_saves.h"
+
+/* the save: a line of a Python script (games/common/np_saves.h), the only files the NumWorks website keeps */
+#define SAVE_NAME "brawlstars.sav"
+#define COPY_NAME "brawlstars_saves.py"
 
 static uint32_t fnv1a(const uint8_t *data, size_t n) {
   uint32_t h = 2166136261u;
   for (size_t i = 0; i < n; i++) { h ^= data[i]; h *= 16777619u; }
   return h;
-}
-
-static const char B64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-
-static size_t b64_enc(const uint8_t *in, size_t len, char *out) {
-  size_t o = 0;
-  for (size_t i = 0; i < len; i += 3) {
-    uint32_t v = (uint32_t)in[i] << 16;
-    if (i + 1 < len) v |= (uint32_t)in[i + 1] << 8;
-    if (i + 2 < len) v |= (uint32_t)in[i + 2];
-    out[o++] = B64[(v >> 18) & 63];
-    out[o++] = B64[(v >> 12) & 63];
-    out[o++] = (i + 1 < len) ? B64[(v >> 6) & 63] : '=';
-    out[o++] = (i + 2 < len) ? B64[v & 63] : '=';
-  }
-  out[o] = 0;
-  return o;
-}
-
-static int b64_val(char c) {
-  if (c >= 'A' && c <= 'Z') return c - 'A';
-  if (c >= 'a' && c <= 'z') return c - 'a' + 26;
-  if (c >= '0' && c <= '9') return c - '0' + 52;
-  if (c == '+') return 62;
-  if (c == '/') return 63;
-  return -1;
-}
-
-static size_t b64_dec(const char *in, uint8_t *out, size_t max_out) {
-  size_t o = 0;
-  uint32_t acc = 0;
-  int bits = 0;
-  for (; *in && *in != '=' && *in != '"' && *in != '\n'; in++) {
-    int v = b64_val(*in);
-    if (v < 0) continue;
-    acc = (acc << 6) | (uint32_t)v;
-    bits += 6;
-    if (bits >= 8) {
-      bits -= 8;
-      if (o < max_out) out[o++] = (uint8_t)((acc >> bits) & 0xFF);
-    }
-  }
-  return o;
 }
 
 void save_defaults(BSProfile *p) {
@@ -124,21 +86,15 @@ bool save_parse(BSProfile *p, const uint8_t *buf, size_t len) {
   return false;
 }
 
+static bool file_ok(const void *d, uint32_t n) {
+  static BSProfile t;
+  return save_parse(&t, d, n);
+}
+
 bool save_read(BSProfile *p) {
   static uint8_t buf[sizeof(BSProfile) + 8];
-  size_t len = 0;
-  if (plat_storage_read("brawlstars.sav", buf, sizeof buf, &len) && save_parse(p, buf, len)) return true;
-  static char py[512];
-  len = 0;
-  if (plat_storage_read("brawlstars_saves.py", py, sizeof py - 1, &len) && len > 10) {
-    py[len] = 0;
-    for (size_t i = 0; i < len; i++) if (!py[i]) py[i] = ' '; /* the script's leading and trailing zeros */
-    const char *q = strstr(py, "#>brawlstars.sav:");
-    if (q) {
-      size_t n = b64_dec(q + 17, buf, sizeof buf);
-      if (save_parse(p, buf, n)) return true;
-    }
-  }
+  int32_t n = np_save_load(COPY_NAME, SAVE_NAME, buf, sizeof buf, file_ok);
+  if (n >= 0 && save_parse(p, buf, (size_t)n)) return true;
   save_defaults(p);
   return false;
 }
@@ -149,16 +105,5 @@ bool save_write(const BSProfile *in) {
   p.version = BS_SAVE_VER;
   p.size = (uint16_t)sizeof(BSProfile);
   p.checksum = fnv1a((const uint8_t *)&p, sizeof(BSProfile) - sizeof(uint32_t));
-  bool ok = plat_storage_write("brawlstars.sav", &p, sizeof p);
-  /* the copy NumPlay Studio's Saves reads: a script whose comment holds the save, between the zeros Epsilon wants */
-  static char py[512];
-  static const char hdr[] = "#>brawlstars.sav:";
-  py[0] = 0;
-  memcpy(py + 1, hdr, sizeof hdr - 1);
-  size_t hlen = 1 + sizeof hdr - 1;
-  size_t blen = b64_enc((const uint8_t *)&p, sizeof p, py + hlen);
-  py[hlen + blen] = '\n';
-  py[hlen + blen + 1] = 0;
-  plat_storage_write("brawlstars_saves.py", py, hlen + blen + 2);
-  return ok;
+  return np_save_write(COPY_NAME, SAVE_NAME, &p, sizeof p);
 }

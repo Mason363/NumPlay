@@ -2,6 +2,8 @@
 #include <eadk.h>
 #include "../../common/epsilon_app.h"
 #include "../../common/epsilon_files.h"
+#define NP_SAVES_IMPL
+#include "../../common/np_saves.h"
 #include "plat.h"
 
 #define KEY(k) ((uint64_t)1 << (k))
@@ -28,16 +30,3 @@ void np_push(int x, int y, int w, int h, const uint16_t *px) {
   eadk_display_push_rect((eadk_rect_t){(uint16_t)x, (uint16_t)y, (uint16_t)w, (uint16_t)h}, (const eadk_color_t *)px);
 }
 
-bool plat_storage_read(const char *name, void *dst, size_t max_len, size_t *out_len) {
-  uint32_t len = 0;
-  const uint8_t *p = ef_read(name, &len);
-  if (!p) return false;
-  if (len > max_len) len = (uint32_t)max_len;
-  memcpy(dst, p, len);
-  if (out_len) *out_len = len;
-  return true;
-}
-
-bool plat_storage_write(const char *name, const void *src, size_t len) {
-  return ef_write(name, src, (uint32_t)len);
-}
