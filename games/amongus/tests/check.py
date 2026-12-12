@@ -11,6 +11,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))
+import np_saves  # noqa: E402
+
 PLAY = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "build/play")
 FUZZ = int(sys.argv[sys.argv.index("--fuzz") + 1]) if "--fuzz" in sys.argv else 300
 WORK = tempfile.mkdtemp(prefix="amongus-check-")
@@ -96,8 +99,9 @@ print("     wins: crew %d, impostors %d" % (wins[0], wins[1]))
 # saves: Home in the middle of a round, then back where it was, paused
 saves = os.path.join(WORK, "s1")
 out = play("--start", "crew", "--frames", 400, "--keys", "100-200:left,250-300:down,399:home", "--seed", 7, saves=saves)
-check(os.path.exists(os.path.join(saves, "amongus.sav")) and os.path.exists(os.path.join(saves, "amongus_saves.py")),
-      "Home saves the game and its copy")
+lines = np_saves.lines(os.path.join(saves, "amongus_saves.py"))
+check("amongus.sav" in lines and "amongus.set" in lines and not os.path.exists(os.path.join(saves, "amongus.sav"))
+      and not os.path.exists(os.path.join(saves, "amongus.set")), "Home saves the game and the settings, lines of a script")
 out = play("--frames", 5, saves=saves, fresh=False)
 m = re.search(r"LOADED screen (\d+) back (\d+) t ([\d.]+)", out)
 check(m and m.group(1) == "9" and m.group(2) == "3" and float(m.group(3)) > 10, "the game comes back, paused: %s" %
@@ -107,12 +111,15 @@ saves3 = os.path.join(WORK, "s3")
 play("--start", "crew", "--frames", 200, "--keys", "100:back,110:down,120:ok,130:right,140:home", "--seed", 7, saves=saves3)
 out3 = play("--frames", 5, saves=saves3, fresh=False)
 check("LOADED screen 9 back 3" in out3, "Home from How to Play in a round: back paused")
-# its copy alone (installing apps from the website keeps only scripts)
+# an older version's files: taken in
+lines = np_saves.lines(os.path.join(saves, "amongus_saves.py"))
+os.remove(os.path.join(saves, "amongus_saves.py"))
 for f in ("amongus.sav", "amongus.set"):
-    os.remove(os.path.join(saves, f))
+    open(os.path.join(saves, f), "wb").write(lines[f])
 out = play("--frames", 5, saves=saves, fresh=False)
 m2 = re.search(r"LOADED screen (\d+) back (\d+) t ([\d.]+)", out)
-check(m2 and m2.group(1) == "9" and m2.group(3) == m.group(3), "and from the Python copy alone")
+check(m2 and m2.group(1) == "9" and m2.group(3) == m.group(3) and not os.path.exists(os.path.join(saves, "amongus.sav"))
+      and not os.path.exists(os.path.join(saves, "amongus.set")), "and from an older version's files, taken in")
 # a broken file: a clean start, no crash
 data = open(os.path.join(saves, "amongus_saves.py"), "rb").read()
 rnd = random.Random(5)

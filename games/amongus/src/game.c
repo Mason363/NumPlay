@@ -462,7 +462,8 @@ void move_vent(int i, int v) {
   P->pos = (V2){VENTS[v].x, VENTS[v].y + 0.05f};
 }
 
-/* ---- saves: "AUSG" and a version, then the whole game; settings and wins in their own file ---- */
+/* ---- saves: "AUSG" and a version, then the whole game; settings and wins in their own save; lines of a Python
+ * script (games/common/np_saves.h): installing apps from the NumWorks website keeps only scripts ---- */
 
 #define SAVE_GAME "amongus.sav"
 #define SAVE_SET "amongus.set"
@@ -477,64 +478,17 @@ typedef struct {
 } SaveHead;
 
 #include "../../common/np_lz.h"
+#include "../../common/np_saves.h"
 #define COPY_NAME "amongus_saves.py"
-
-/* a copy of both files in a Python script: installing apps from the NumWorks website keeps only scripts */
-static const char copy_head[] = "";
-static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-
-static uint8_t *b64_put(uint8_t *p, const uint8_t *d, uint32_t len) {
-  for (uint32_t i = 0; i < len; i += 3, p += 4) {
-    uint32_t left = len - i, v = (uint32_t)d[i] << 16 | (left > 1 ? d[i + 1] << 8 : 0) | (left > 2 ? d[i + 2] : 0);
-    p[0] = (uint8_t)b64[v >> 18 & 63];
-    p[1] = (uint8_t)b64[v >> 12 & 63];
-    p[2] = left > 1 ? (uint8_t)b64[v >> 6 & 63] : '=';
-    p[3] = left > 2 ? (uint8_t)b64[v & 63] : '=';
-  }
-  return p;
-}
-
-static int b64_value(uint8_t c) {
-  for (int i = 0; i < 64; i++)
-    if ((uint8_t)b64[i] == c) return i;
-  return -1;
-}
-
-/* the line "#>name:..." of the copy, decoded into out; its length or -1 */
-static int32_t copy_get(const char *name, uint8_t *out, uint32_t cap) {
-  uint32_t n, nl = (uint32_t)strlen(name);
-  const uint8_t *c = plat_load(COPY_NAME, &n), *l = NULL;
-  if (!c) return -1;
-  for (uint32_t i = 0; i + nl + 3 <= n && !l; i++)
-    if (c[i] == '#' && c[i + 1] == '>' && !memcmp(c + i + 2, name, nl) && c[i + 2 + nl] == ':') l = c + i + 3 + nl;
-  if (!l) return -1;
-  uint32_t len = 0;
-  while (l + len < c + n && l[len] != '\n' && l[len]) len++;
-  if (len % 4) return -1;
-  uint32_t o = 0;
-  for (uint32_t i = 0; i < len; i += 4) {
-    int v0 = b64_value(l[i]), v1 = b64_value(l[i + 1]);
-    int pad = (l[i + 2] == '=') + (l[i + 3] == '=');
-    int v2 = l[i + 2] == '=' ? 0 : b64_value(l[i + 2]), v3 = l[i + 3] == '=' ? 0 : b64_value(l[i + 3]);
-    if (v0 < 0 || v1 < 0 || v2 < 0 || v3 < 0) return -1;
-    uint32_t w = (uint32_t)(v0 << 18 | v1 << 12 | v2 << 6 | v3);
-    for (int k = 0; k < 3 - pad; k++) {
-      if (o >= cap) return -1;
-      out[o++] = (uint8_t)(w >> (16 - 8 * k));
-    }
-  }
-  return (int32_t)o;
-}
 
 /* packed game: the head, then the game LZ-packed; the room for it borrowed from the pictures' (res.c) */
 #define PACKED_MAX ((sizeof(Game) + sizeof(Game) / 8 + 64 + 3) & ~3u)
-#define COPY_MAX (1 + sizeof copy_head + 64 + (PACKED_MAX + 2) / 3 * 4 + 64)
 static uint8_t *packed;
 
 static uint32_t pack_game(void) {
   uint32_t room;
   packed = scratch_borrow(&room);
-  if (room < PACKED_MAX + 2 * NP_LZ_HASH + COPY_MAX) return 0;   /* (never: the tests check it) */
+  if (room < PACKED_MAX + 2 * NP_LZ_HASH) return 0;   /* (never: the tests check it) */
   uint16_t *table = (uint16_t *)(void *)(packed + PACKED_MAX);
   SaveHead h = {MAGIC_G, VERSION, 0, sizeof(Game)};
   memcpy(packed, &h, sizeof h);
@@ -546,24 +500,6 @@ typedef struct {
   Options opt;
   uint16_t wins_crew, wins_imp, games, pad;
 } SetFile;
-
-static void write_copy(uint32_t glen, const SetFile *s) {
-  uint32_t room;
-  uint8_t *base = scratch_borrow(&room);
-  uint8_t *o = base + PACKED_MAX + 2 * NP_LZ_HASH, *p = o;   /* (after the packed game) */
-  *p++ = 0;
-  memcpy(p, copy_head, sizeof copy_head - 1), p += sizeof copy_head - 1;
-  memcpy(p, "#>" SAVE_SET ":", 2 + sizeof SAVE_SET), p += 2 + sizeof SAVE_SET;
-  p = b64_put(p, (const uint8_t *)s, sizeof *s);
-  *p++ = '\n';
-  if (glen) {
-    memcpy(p, "#>" SAVE_GAME ":", 2 + sizeof SAVE_GAME), p += 2 + sizeof SAVE_GAME;
-    p = b64_put(p, packed, glen);
-    *p++ = '\n';
-  }
-  *p++ = 0;
-  plat_save(COPY_NAME, o, (uint32_t)(p - o));
-}
 
 SetFile set_file;
 
@@ -600,22 +536,29 @@ bool round_live(void) {
   return g.screen != S_TITLE && g.screen != S_LOBBY && g.screen != S_END;
 }
 
-void settings_save(void) {
+static void set_write(void) {
   set_file.h = (SaveHead){MAGIC_S, VERSION, 0, sizeof(SetFile)};
   set_file.opt = g.opt;
-  plat_save(SAVE_SET, &set_file, sizeof set_file);
-  write_copy(round_live() ? pack_game() : 0, &set_file);
+  np_save_write(COPY_NAME, SAVE_SET, &set_file, sizeof set_file);
+}
+
+void settings_save(void) {
+  set_write();
+  uint32_t len = round_live() ? pack_game() : 0;
+  if (len) np_save_write(COPY_NAME, SAVE_GAME, packed, len);
+}
+
+static bool set_ok(const void *d, uint32_t n) {
+  const SetFile *s = d;
+  return n == sizeof *s && s->h.magic == MAGIC_S && s->h.version == VERSION && s->h.size == sizeof(SetFile) &&
+         options_ok(&s->opt);
 }
 
 static void settings_load(void) {
   settings_defaults();
   memset(&set_file, 0, sizeof set_file);
-  uint32_t n;
-  SetFile s;
-  const uint8_t *d = plat_load(SAVE_SET, &n);
-  if (d && n == sizeof s) memcpy(&s, d, sizeof s);
-  else if (copy_get(SAVE_SET, (uint8_t *)&s, sizeof s) != (int32_t)sizeof s) return;
-  if (s.h.magic != MAGIC_S || s.h.version != VERSION || s.h.size != sizeof(SetFile) || !options_ok(&s.opt)) return;
+  static SetFile s;
+  if (np_save_load(COPY_NAME, SAVE_SET, &s, sizeof s, set_ok) != (int32_t)sizeof s || !set_ok(&s, sizeof s)) return;
   set_file = s;
   g.opt = s.opt;
 }
@@ -623,11 +566,8 @@ static void settings_load(void) {
 bool game_save(void) {
   uint32_t len = pack_game();
   if (!len) return false;
-  bool ok = plat_save(SAVE_GAME, packed, len);
-  set_file.h = (SaveHead){MAGIC_S, VERSION, 0, sizeof(SetFile)};
-  set_file.opt = g.opt;
-  plat_save(SAVE_SET, &set_file, sizeof set_file);
-  write_copy(len, &set_file);
+  bool ok = np_save_write(COPY_NAME, SAVE_GAME, packed, len);
+  set_write();
   return ok;
 }
 
@@ -654,33 +594,31 @@ static bool game_sane(const Game *G) {
   return true;
 }
 
-bool game_load(void) {
-  uint32_t n, room;
-  const uint8_t *d = plat_load(SAVE_GAME, &n);
-  uint8_t *buf = scratch_borrow(&room);
-  if (room < 2 * PACKED_MAX) return false;
-  Game *tmp = (Game *)(void *)(buf + PACKED_MAX);
-  if (d && n <= PACKED_MAX) memcpy(buf, d, n);
-  else {
-    int32_t m = copy_get(SAVE_GAME, buf, PACKED_MAX);
-    if (m < 0) return false;
-    n = (uint32_t)m;
-  }
+/* a packed game (n bytes at buf) unpacked into tmp: false if it isn't one this version wrote */
+static Game *tmp;
+static bool game_ok(const void *buf, uint32_t n) {
   SaveHead h;
   if (n < sizeof h) return false;
   memcpy(&h, buf, sizeof h);
   if (h.magic != MAGIC_G || h.version != VERSION || h.size != sizeof(Game)) return false;
-  if (np_lz_unpack(buf + sizeof h, n - sizeof h, (uint8_t *)tmp, sizeof *tmp) != (int32_t)sizeof *tmp) return false;
-  if (!game_sane(tmp)) return false;
+  const uint8_t *d = buf;
+  return np_lz_unpack(d + sizeof h, n - sizeof h, (uint8_t *)tmp, sizeof *tmp) == (int32_t)sizeof *tmp && game_sane(tmp);
+}
+
+bool game_load(void) {
+  uint32_t room;
+  uint8_t *buf = scratch_borrow(&room);
+  if (room < 2 * PACKED_MAX) return false;
+  tmp = (Game *)(void *)(buf + PACKED_MAX);
+  int32_t n = np_save_load(COPY_NAME, SAVE_GAME, buf, PACKED_MAX, game_ok);
+  if (n < 0 || !game_ok(buf, (uint32_t)n)) return false;
   g = *tmp;
   return true;
 }
 
 void game_forget(void) {
-  plat_remove(SAVE_GAME);
-  set_file.h = (SaveHead){MAGIC_S, VERSION, 0, sizeof(SetFile)};
-  set_file.opt = g.opt;
-  write_copy(0, &set_file);
+  np_save_remove(COPY_NAME, SAVE_GAME);
+  set_write();
 }
 
 void game_init(void) {
