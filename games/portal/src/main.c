@@ -3,6 +3,7 @@
 #include <string.h>
 #include "../../common/epsilon_app.h"
 #include "../../common/epsilon_files.h"
+#include "../../common/np_file.h"
 #include "../../common/jump.h"
 #include "portal.h"
 #include "assets.h"
@@ -85,7 +86,7 @@ static u8 checksum(const save_t *s) {
 void save_write(void) {
   save.magic = 'P', save.version = 1;
   save.sum = checksum(&save);
-  ef_write(SAVE_NAME, &save, sizeof save);
+  np_file_write(SAVE_NAME, &save, sizeof save);
 }
 
 static void save_load(void) {
@@ -93,11 +94,8 @@ static void save_load(void) {
   save.unlocked[0] = save.unlocked[1] = 1;
   save.level[0] = save.level[1] = 1;
   save.scheme = 1;
-  uint32_t n;
-  const u8 *p = ef_read(SAVE_NAME, &n);
-  if (!p || n != sizeof save) return;
   save_t s;
-  memcpy(&s, p, sizeof s);
+  if (np_file_read(SAVE_NAME, &s, sizeof s) != sizeof save) return;
   if (s.magic != 'P' || s.version != 1 || s.sum != checksum(&s)) return;
   for (int k = 0; k < 2; k++) {
     int max = pack_levels(k);

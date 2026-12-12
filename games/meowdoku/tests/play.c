@@ -28,7 +28,11 @@ bool eadk_display_wait_for_vblank(void) { return true; }
 void *np_alloc(uint32_t size) { return malloc(size); }
 static uint8_t file[4096];
 static uint32_t file_len, has_file;
-const uint8_t *np_file_read(const char *name, uint32_t *len) { return has_file ? (*len = file_len, file) : NULL; }
+int32_t np_file_read(const char *name, void *out, uint32_t cap) {
+  if (!has_file) return -1;
+  memcpy(out, file, file_len < cap ? file_len : cap);
+  return (int32_t)file_len;
+}
 bool np_file_write(const char *name, const void *data, uint32_t len) {
   if (len > sizeof file) return false;
   memcpy(file, data, len), file_len = len, has_file = 1;
@@ -268,10 +272,7 @@ static void check_keys(void) {
   press(eadk_key_ok, 400); /* Next level */
   press(eadk_key_home, 300);
   meowdoku_main();
-  uint32_t len;
-  const uint8_t *d = np_file_read(SAVE_NAME, &len);
-  CHECK(d && len == sizeof sv, "no save");
-  if (d) memcpy(&sv, d, sizeof sv);
+  CHECK(np_file_read(SAVE_NAME, &sv, sizeof sv) == sizeof sv, "no save");
   CHECK(sv.level == 2 && sv.wins == 1 && (sv.flags & 2) && sv.lives == 3, "level 1 isn't won with the keys (level %d)", sv.level);
 }
 
@@ -301,10 +302,7 @@ static void check_fuzz(void) {
     }
     press(eadk_key_home, 100);
     meowdoku_main();
-    uint32_t len;
-    const uint8_t *d = np_file_read(SAVE_NAME, &len);
-    CHECK(d && len == sizeof sv, "run %d: no save", run);
-    if (d) memcpy(&sv, d, sizeof sv);
+    CHECK(np_file_read(SAVE_NAME, &sv, sizeof sv) == sizeof sv, "run %d: no save", run);
     CHECK(sane(), "run %d: a save it can't read back", run);
   }
   printf("300 runs of random keys on good and broken saves\n");

@@ -5,7 +5,12 @@
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-function"
 #include "../../common/epsilon_files.h"
+#include "../../common/np_file.h"
 #pragma GCC diagnostic pop
+
+int32_t platform_save_read(const char *name, uint8_t *out, uint32_t cap) { return np_file_read(name, out, cap); }
+bool platform_save_write(const char *name, const uint8_t *data, uint32_t len) { return np_file_write(name, data, len); }
+bool platform_save_remove(const char *name) { return np_file_remove(name); }
 
 bool platform_begin(void) {
   np_app_begin();

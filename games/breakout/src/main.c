@@ -14,6 +14,7 @@
 #include <stdint.h>
 #include "../../common/epsilon_app.h"
 #include "../../common/epsilon_files.h"
+#include "../../common/np_file.h"
 #include "../../common/np_text.h"
 
 #ifdef __ELF__ /* app name and API level, for the calculator's installer */
@@ -158,14 +159,14 @@ static void save(void) {
   const uint8_t *a = (const uint8_t *)&sv, *b = (const uint8_t *)&saved;
   unsigned i = 0;
   while (i < sizeof sv && a[i] == b[i]) i++;
-  if (i < sizeof sv && ef_write(SAVE_NAME, &sv, sizeof sv)) saved = sv;
+  if (i < sizeof sv && np_file_write(SAVE_NAME, &sv, sizeof sv)) saved = sv;
 }
 static void load(void) {
-  uint32_t n = 0;
-  const uint8_t *d = ef_read(SAVE_NAME, &n);
+  uint8_t d[sizeof sv];
+  int32_t n = np_file_read(SAVE_NAME, d, sizeof d);
   sv.magic = 'B', sv.version = 2, sv.reached = 1, sv.speed = 1, sv.shake = 1;
-  if (d && n == sizeof sv && d[0] == 'B' && d[1] == 2 && d[2] >= 1 && d[2] <= 99 && d[3] < 3 && d[4] < 2) {
-    for (uint32_t i = 0; i < n; i++) ((uint8_t *)&sv)[i] = d[i];
+  if (n == sizeof sv && d[0] == 'B' && d[1] == 2 && d[2] >= 1 && d[2] <= 99 && d[3] < 3 && d[4] < 2) {
+    for (uint32_t i = 0; i < sizeof sv; i++) ((uint8_t *)&sv)[i] = d[i];
     if (sv.best > 99999) sv.best = 0;
     saved = sv;
   }

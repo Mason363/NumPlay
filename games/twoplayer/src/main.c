@@ -25,8 +25,7 @@
 #else
 #include "../../common/epsilon_app.h"
 #include "../../common/epsilon_files.h"
-#define np_file_read ef_read
-#define np_file_write ef_write
+#include "../../common/np_file.h"
 #ifndef NP_PORT /* (another target: platform/port.mk names the app) */
 const char eadk_app_name[] __attribute__((section(".rodata.eadk_app_name"))) = "2 Players";
 const uint32_t eadk_api_level __attribute__((section(".rodata.eadk_api_level"))) = 0;
@@ -1671,12 +1670,13 @@ int main(void) {
   static const uint32_t TEAM[2] = {0xEF4136, 0x2E7CF6};
   for (int p = 0; p < 2; p++)
     team[p] = gfx_rgb(TEAM[p]), light[p] = gfx_rgb(gfx_lerp888(TEAM[p], 0xFFFFFF, 120)), dark[p] = gfx_rgb(gfx_lerp888(TEAM[p], 0, 110));
-  uint32_t last = (uint32_t)eadk_timing_millis(), n = 0;
+  uint32_t last = (uint32_t)eadk_timing_millis();
   seed = eadk_random() ^ last;
   if (!seed) seed = 1;
-  const uint8_t *d = np_file_read(SAVE_NAME, &n);
-  if (d && n >= 4 && n <= sizeof sv && d[0] == 'P' && d[1] == 1) /* (a save with fewer games: the first ones) */
-    for (uint32_t i = 0; i < n; i++) ((uint8_t *)&sv)[i] = d[i];
+  uint8_t d[sizeof sv];
+  int32_t got = np_file_read(SAVE_NAME, d, sizeof d);
+  if (got >= 4 && got <= (int32_t)sizeof sv && d[0] == 'P' && d[1] == 1) /* (a save with fewer games: the first ones) */
+    for (int32_t i = 0; i < got; i++) ((uint8_t *)&sv)[i] = d[i];
   game = sv.game % NG, cpu = sv.cpu & 3;
   top = clampi(game - 2, 0, NG - ROWS);
   uint64_t held = eadk_keyboard_scan(), stale = held; /* keys still down from the launcher wait to be let go */

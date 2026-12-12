@@ -28,7 +28,11 @@ uint64_t eadk_keyboard_scan(void) { return 0; }
 uint64_t eadk_timing_millis(void) { return 0; }
 void eadk_timing_msleep(uint32_t ms) { (void)ms; }
 void *np_alloc(uint32_t size) { return malloc(size); }
-const uint8_t *np_file_read(const char *name, uint32_t *len) { *len = disk_len; return disk_len ? disk : 0; }
+int32_t np_file_read(const char *name, void *out, uint32_t cap) {
+  if (!disk_len) return -1;
+  memcpy(out, disk, disk_len < cap ? disk_len : cap);
+  return (int32_t)disk_len;
+}
 bool np_file_write(const char *name, const void *d, uint32_t len) {
   if (len > sizeof disk) return false;
   memcpy(disk, d, disk_len = len);

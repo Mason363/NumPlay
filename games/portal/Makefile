@@ -9,7 +9,7 @@ CC = arm-none-eabi-gcc
 NWLINK = npx --yes -- nwlink@1.0.0
 BUILD_DIR = output
 SRC = src/main.c src/game.c src/gfx.c src/inflate.c src/libc.c
-HDR = src/portal.h src/assets.h src/inflate.h ../common/np_text.h
+HDR = src/portal.h src/assets.h src/inflate.h ../common/np_text.h ../common/np_file.h ../common/np_saves.h
 
 CFLAGS = -std=c99 $(shell $(NWLINK) eadk-cflags-device)
 CFLAGS += -Os -Wall -fno-math-errno -fno-tree-loop-distribute-patterns -fno-reorder-functions -flto-partition=one
@@ -58,13 +58,13 @@ clean:
 .PHONY: module sim-module
 module: $(BUILD_DIR)/module.o
 $(BUILD_DIR)/module.o: $(SRC) $(HDR) | $(BUILD_DIR)
-	$(Q) $(CC) $(CFLAGS) -Wl,--relocatable -nostartfiles -nostdlib -Wl,-e,main -flinker-output=nolto-rel $(SRC) -o $@
+	$(Q) $(CC) $(CFLAGS) -DNP_MODULE=1 -Wl,--relocatable -nostartfiles -nostdlib -Wl,-e,main -flinker-output=nolto-rel $(SRC) -o $@
 
 sim-module: $(BUILD_DIR)/sim-module.o
 $(BUILD_DIR)/sim-module.o: $(SRC) $(HDR) | $(BUILD_DIR)
 	$(Q) mkdir -p $(BUILD_DIR)/sim
 	$(Q) for f in main game gfx inflate; do cc -std=c99 -O2 -fPIC $(shell $(NWLINK) eadk-cflags-simulator) \
-	  -Dmain=np_portal_main -c src/$$f.c -o $(BUILD_DIR)/sim/$$f.o || exit 1; done
+	  -DNP_MODULE=1 -Dmain=np_portal_main -c src/$$f.c -o $(BUILD_DIR)/sim/$$f.o || exit 1; done
 	$(Q) ld -r $(BUILD_DIR)/sim/*.o -exported_symbol _np_portal_main -o $@
 
 # test/host: the chambers on the computer, frame by frame (tools/compare.py)

@@ -1,33 +1,33 @@
 /* Files and app lifetime for the Rust games, on the calculator.
  *
- * The file functions wrap games/common/epsilon_files.h, which finds Epsilon's
- * file system through the userland header of the running software, keeps the
- * record list terminated and clears Epsilon's record cache when records move.
- * (They replace the earlier helpers, which could write through a null header
- * address after a cold boot and could corrupt the records that follow an
- * erased one.)
+ * A file is a save of NumPlay's, a line of numplay_saves.py (games/common/np_saves.h, on
+ * games/common/epsilon_files.h). Read, it comes here first: a save is at most 32 words.
  *
  * np_app_run() runs the game with Home held back by Epsilon, so that leaving
  * cleans up first (see games/common/epsilon_app.h); np_app_leave() leaves
  * from anywhere, for Home or a panic. */
 #include "storage.h"
 #include "../../../../common/epsilon_files.h"
+#define NP_SAVES_IMPL
+#include "../../../../common/np_saves.h"
 #include "../../../../common/jump.h"
 
-bool extapp_fileExists(const char *filename) {
-  uint32_t len;
-  return ef_read(filename, &len) != NULL;
-}
+static uint8_t file[256];
+
+bool extapp_fileExists(const char *filename) { return np_save_read(NP_SAVES_NUMPLAY, filename, NULL, 0) >= 0; }
 
 const char *extapp_fileRead(const char *filename, uint32_t *len) {
-  return (const char *)ef_read(filename, len);
+  int32_t n = np_save_read(NP_SAVES_NUMPLAY, filename, file, sizeof file);
+  if (n < 0) return NULL;
+  *len = n < (int32_t)sizeof file ? (uint32_t)n : sizeof file;
+  return (const char *)file;
 }
 
 bool extapp_fileWrite(const char *filename, const char *content, uint32_t len) {
-  return ef_write(filename, content, len);
+  return np_save_write(NP_SAVES_NUMPLAY, filename, content, len);
 }
 
-bool extapp_fileErase(const char *filename) { return ef_remove(filename); }
+bool extapp_fileErase(const char *filename) { return np_save_remove(NP_SAVES_NUMPLAY, filename); }
 
 static np_jump_t leave;
 static bool running;

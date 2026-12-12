@@ -22,12 +22,11 @@
 #else
 #include "../../common/epsilon_app.h"
 #ifdef HOST /* (the tests keep the file in memory, and have no app header) */
-const uint8_t *np_file_read(const char *name, uint32_t *len);
+int32_t np_file_read(const char *name, void *out, uint32_t cap);
 bool np_file_write(const char *name, const void *data, uint32_t len);
 #else
 #include "../../common/epsilon_files.h"
-#define np_file_read ef_read
-#define np_file_write ef_write
+#include "../../common/np_file.h"
 #ifndef NP_PORT /* (another target: platform/port.mk names the app) */
 const char eadk_app_name[] __attribute__((section(".rodata.eadk_app_name"))) = "Meowdoku";
 const uint32_t eadk_api_level __attribute__((section(".rodata.eadk_api_level"))) = 0;
@@ -731,10 +730,8 @@ int main(void) {
   color_t *their_strip = gfx_buf;
   gfx_buf = strip;
   now = (uint32_t)eadk_timing_millis();
-  uint32_t len = 0, repeat_at = 0, last_ok = 0, ok_at = ~0u;
-  const uint8_t *d = np_file_read(SAVE_NAME, &len);
-  for (uint32_t i = 0; i < sizeof sv; i++) ((uint8_t *)&sv)[i] = d && len == sizeof sv ? d[i] : 0;
-  if (!sane()) {
+  uint32_t repeat_at = 0, last_ok = 0, ok_at = ~0u;
+  if (np_file_read(SAVE_NAME, &sv, sizeof sv) != sizeof sv || !sane()) {
     for (uint32_t i = 0; i < sizeof sv; i++) ((uint8_t *)&sv)[i] = 0;
     sv.magic = 'M', sv.version = 1, sv.level = 1, sv.strat = 1;
     deal();

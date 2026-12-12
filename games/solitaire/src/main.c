@@ -13,6 +13,7 @@
 #include <stdint.h>
 #include "../../common/epsilon_app.h"
 #include "../../common/epsilon_files.h"
+#include "../../common/np_file.h"
 #include "../../common/jump.h"
 #include "../../common/np_text.h"
 
@@ -1110,16 +1111,15 @@ static void save(void) {
     V.n[p] = pn[p];
     for (int i = 0; i < pn[p] && k < 52; i++) V.cards[k++] = pl[p][i];
   }
-  ef_write(SAVE_NAME, &V, sizeof V);
+  np_file_write(SAVE_NAME, &V, sizeof V);
 }
 
 /* reads the save, keeping only what makes sense */
 static void load(void) {
-  uint32_t n = 0;
-  const uint8_t *d = ef_read(SAVE_NAME, &n);
+  uint8_t d[sizeof V];
   V.draw = 1, V.timed = 1;
-  if (!d || n != sizeof V || d[0] != 'S' || d[1] != 1) return;
-  for (uint32_t i = 0; i < n; i++) ((uint8_t *)&V)[i] = d[i];
+  if (np_file_read(SAVE_NAME, d, sizeof d) != sizeof V || d[0] != 'S' || d[1] != 1) return;
+  for (uint32_t i = 0; i < sizeof V; i++) ((uint8_t *)&V)[i] = d[i];
   if (V.draw != 1 && V.draw != 3) V.draw = V.draw == 2 ? 3 : 1;
   V.scoring %= 3, V.timed &= 1, V.keep &= 1, V.back &= 3;
   uint64_t seen = 0;

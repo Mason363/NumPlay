@@ -39,7 +39,7 @@ ifeq ($(PLATFORM),device)
 	$(Q) arm-none-eabi-strip --strip-unneeded -R .comment $@
 endif
 
-$(BUILD_DIR)/%.o: src/%.c src/*.h ../common/np_text.h | $(BUILD_DIR)
+$(BUILD_DIR)/%.o: src/%.c src/*.h ../common/np_text.h ../common/np_file.h ../common/np_saves.h | $(BUILD_DIR)
 	@echo "CC      $<"
 	$(Q) $(CC) $(CFLAGS) -c $< -o $@
 
@@ -69,7 +69,10 @@ test: host
 # calculator, and as a relocatable object for the simulator build.
 .PHONY: module sim-module
 module: output/device/module.o
-output/device/module.o: $(addprefix output/device/,$(SOURCES:.c=.o)) output/device/pack_data.o
+output/device/module-save.o: src/save.c src/*.h ../common/np_file.h | output/device
+	$(Q) arm-none-eabi-gcc $(CFLAGS) -DNP_MODULE=1 -c $< -o $@
+output/device/module.o: $(addprefix output/device/,$(filter-out save.o,$(SOURCES:.c=.o))) output/device/module-save.o \
+  output/device/pack_data.o
 	@echo "LD      $@"
 	$(Q) arm-none-eabi-gcc $(CFLAGS) -Wl,--relocatable -nostartfiles -nostdlib -Wl,-e,main -flinker-output=nolto-rel $^ -o $@
 

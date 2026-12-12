@@ -89,6 +89,73 @@ function plans(r, size, steps) {
   }
 }
 
+// what a game's saves are like: runs of a few values, or noise
+const saveLike = (r, n) => { const d = new Uint8Array(n), noise = r() < 0.3; let v = 0; for (let i = 0; i < n; i++) d[i] = noise ? r() * 256 : r() < 0.8 ? v : (v = r() * 9 | 0); return d; };
+async function oneScript(c, r, size, steps) {
+  await c.ask('size ' + size);
+  const SCR = [S.COPY, 'g_saves.py'], NAMES = [['a.sav', 'bb.sav', 'numplay.set', 'nb1r0.nbe'], ['hk1.sav', 'x.cfg']];
+  const model = new Map(SCR.map((x) => [x, new Map()])), own = new Map(), other = new Map(), where = (n) => (NAMES[1].includes(n) ? SCR[1] : SCR[0]);
+  const dump = async () => unhex(await c.ask('dump'));
+  for (let step = 0; step < steps; step++) {
+    const si = r() * 2 | 0, scr = SCR[si], name = NAMES[si][r() * NAMES[si].length | 0], x = r(), at = `(${size} bytes, step ${step})`;
+    if (x < 0.4) {  // a save written: its line, its own file gone; no room: as it was, or into its own file there
+      const d = saveLike(r, r() < 0.1 ? r() * size | 0 : r() * 300 | 0), before = await dump();
+      const done = (await c.ask(`sw ${scr} ${name} ${d.length ? hex(d) : '-'}`))[0] === '1';
+      const file = S.files(await dump()).find((f) => f.name === name);
+      if (!done) ok(hex(await dump()) === hex(before), `a save with no room changed the files ${at}`);
+      else if (file) { ok(own.has(name) && d.length && S.same(file.data, d), `a save written into its own file ${at}`); own.set(name, d); }
+      else { own.delete(name); if (d.length) model.get(scr).set(name, d); else model.get(scr).delete(name); }
+    } else if (x < 0.5) {
+      ok((await c.ask(`sx ${scr} ${name}`))[0] === '1', `a save taken off ${at}`);
+      model.get(scr).delete(name); own.delete(name);
+    } else if (x < 0.7) {  // read: its own file first, then taken in (if read whole)
+      const want = own.get(name) || model.get(scr).get(name), cap = r() < 0.2 ? r() * 40 | 0 : 70000;
+      const got = (await c.ask(`sr ${scr} ${name} ${cap}`)).split(' ');
+      if (!want) ok(got[0] === '-1', `a save that isn't there read as ${got[0]} ${at}`);
+      else ok(+got[0] === want.length && got[1] === hex(want.subarray(0, Math.min(cap, want.length))), `${name} read ${at}`);
+      if (own.has(name) && cap >= want.length && !S.files(await dump()).some((f) => f.name === name)) { model.get(scr).set(name, want); own.delete(name); }
+    } else if (x < 0.78) {  // a file of its own put there (by an older version, or here)
+      const d = saveLike(r, 1 + r() * 200 | 0);
+      if ((await c.ask(`w ${name} ${hex(d)}`))[0] === '1') own.set(name, d);
+    } else if (x < 0.84) {  // struck out here (Studio forgets it), then the struck lines taken out there
+      const b = await dump(), gone = model.get(S.COPY);
+      const names = [...gone.keys()].filter(() => r() < 0.5);
+      S.forget(b, (n) => names.includes(n));
+      await c.ask('load ' + hex(b));
+      for (const n of names) gone.delete(n);
+      if (r() < 0.5) {
+        ok((await c.ask(`ss ${S.COPY}`))[0] === '1', `struck lines taken out ${at}`);
+        const f = S.files(await dump()).find((g) => g.name === S.COPY);
+        ok(!f || !/(^|\n)#-/.test(Buffer.from(f.data).toString('latin1')), `a struck line left ${at}`);
+      }
+    } else if (x < 0.88) {  // lines starting so taken out, their files left
+      const prefix = r() < 0.5 ? 'nb' : 'b';
+      ok((await c.ask(`sd ${S.COPY} ${prefix}`))[0] === '1', `lines of ${prefix}* taken out ${at}`);
+      for (const n of [...model.get(S.COPY).keys()]) if (n.startsWith(prefix)) model.get(S.COPY).delete(n);
+    } else {  // another app's file
+      const o = ['o1.dat', 'o2.dat', 'p.py'][r() * 3 | 0];
+      if (r() < 0.3) { await c.ask('r ' + o); other.delete(o); } else { const d = blob(r, r() * 200 | 0); if ((await c.ask(`w ${o} ${d.length ? hex(d) : '-'}`))[0] === '1') other.set(o, d); }
+    }
+    const list = S.files(await dump());
+    if (!ok(list, `not a list of files ${at}`)) return;
+    const by = new Map(list.map((f) => [f.name, f.data]));
+    for (const scr2 of SCR) {
+      const m = model.get(scr2), f = by.get(scr2);
+      const live = f ? S.copyLines(f).length : 0;
+      if (!m.size) { ok(!live, `${scr2} holds a save it shouldn't ${at}`); continue; }
+      if (!ok(f && f[0] === 0 && f[f.length - 1] === 0 && !f.subarray(1, -1).includes(0), `${scr2}: a script, its status byte, its text, a zero ${at}`)) continue;
+      const got = S.copySaves(f);
+      ok(live === m.size && [...m].every(([n, d]) => got.has(n) && S.same(got.get(n), d)), `${scr2} holds ${[...got.keys()]}, not ${[...m.keys()]} ${at}`);
+    }
+    for (const [o, d] of other) ok(by.has(o) && S.same(by.get(o), d), `another app's ${o} changed ${at}`);
+    for (const [n, d] of own) ok(by.has(n) && S.same(by.get(n), d), `${n}'s own file changed ${at}`);
+    for (const f of list) ok(SCR.includes(f.name) || other.has(f.name) || own.has(f.name), `${f.name} there ${at}`);
+    const all = S.saves(list);  // what this page sees: the saves, own files first
+    for (const scr2 of SCR) for (const [n, d] of model.get(scr2)) ok(all.has(n) && S.same(all.get(n), own.get(n) || d), `${n} as this page sees it ${at}`);
+    if (failed > 10) return;
+  }
+}
+
 async function main() {
   const c = cside(), r = rng(facts.seed);
   console.log(`saves.js (seed ${facts.seed})`);
@@ -289,6 +356,11 @@ async function main() {
     ok(S.compare(left, backup, 'numblocks') === 'missing', 'and the backup has it to put back');
   }
   console.log('  a backup is compared and put back game by game');
+
+  // 8. a game's saves in one script (games/common/np_saves.h): written, read, taken off and struck out at random
+  //    there, read back here; a save's own file (an older version's, or put back here) read first and taken in
+  for (const size of [600, 3000, 43008]) for (let k = 0; k < facts.rounds; k++) await oneScript(c, r, size, 90);
+  console.log('  saves in one script read here as the calculator writes them');
 
   c.end();
   if (failed) { console.error(`saves.js: ${failed} failed (seed ${facts.seed})`); process.exit(1); }

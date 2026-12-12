@@ -13,6 +13,7 @@
 #include <stdint.h>
 #include "../../common/epsilon_app.h"
 #include "../../common/epsilon_files.h"
+#include "../../common/np_file.h"
 #include "../../common/np_text.h"
 
 #ifdef __ELF__ /* app name and API level, for the calculator's installer */
@@ -492,14 +493,13 @@ static void save(void) {
       V.board[i / 2] = (uint8_t)(i & 1 ? V.board[i / 2] | v << 4 : v);
     }
   }
-  uint32_t n = 0;
-  const uint8_t *d = ef_read(SAVE_NAME, &n);
-  if (d && n == sizeof V) {
+  uint8_t d[sizeof V];
+  if (np_file_read(SAVE_NAME, d, sizeof d) == sizeof V) {
     uint32_t i = 0;
-    while (i < n && d[i] == ((uint8_t *)&V)[i]) i++;
-    if (i == n) return; /* nothing new */
+    while (i < sizeof V && d[i] == ((uint8_t *)&V)[i]) i++;
+    if (i == sizeof V) return; /* nothing new */
   }
-  ef_write(SAVE_NAME, &V, sizeof V);
+  np_file_write(SAVE_NAME, &V, sizeof V);
 }
 /* unpacks the saved game into the field; false if it makes no sense */
 static bool unpack(void) {
@@ -517,10 +517,9 @@ static bool unpack(void) {
   return mines == nm && nm <= (bw - 1) * (bh - 1) && left > 0 && left < bw * bh - nm;
 }
 static void load(void) {
-  uint32_t n = 0;
-  const uint8_t *d = ef_read(SAVE_NAME, &n);
-  bool ok = d && n == sizeof V && d[0] == 'M' && d[1] == 1;
-  for (uint32_t i = 0; i < sizeof V; i++) ((uint8_t *)&V)[i] = ok ? d[i] : 0;
+  uint8_t *v = (uint8_t *)&V;
+  bool ok = np_file_read(SAVE_NAME, &V, sizeof V) == sizeof V && v[0] == 'M' && v[1] == 1;
+  for (uint32_t i = 0; i < sizeof V && !ok; i++) v[i] = 0;
   if (V.diff > 3) V.diff = 0;
   V.opts &= 15;
   if (V.cw < 8 || V.cw > MW || V.ch < 8 || V.ch > MH) V.cw = 16, V.ch = 12;

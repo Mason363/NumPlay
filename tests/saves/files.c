@@ -7,7 +7,15 @@
  *   w NAME HEX    ef_write(NAME, the bytes; "-" for none)  -> "1" or "0", then the list's checksum
  *   r NAME        ef_remove(NAME)                          -> "1" or "0", then the list's checksum
  *   dump          the whole list                           -> its bytes in hex
- *   pack HEX      np_lz_pack of the bytes                  -> the packed bytes in hex ("-" for none) */
+ *   load HEX      the whole list given                     -> "ok"
+ *   pack HEX      np_lz_pack of the bytes                  -> the packed bytes in hex ("-" for none)
+ * and a game's saves in one script (games/common/np_saves.h):
+ *   sw PY NAME HEX np_save_write                           -> "1" or "0", then the list's checksum
+ *   sr PY NAME CAP np_save_read into CAP bytes             -> its size and the bytes read in hex, or "-1"
+ *   sx PY NAME     np_save_remove                          -> "1" or "0", then the list's checksum
+ *   room PY NAME   np_save_room                            -> the room it takes
+ *   sd PY PREFIX   np_save_drop_lines                      -> "1" or "0", then the list's checksum
+ *   ss PY          np_save_drop_struck                     -> "1" or "0", then the list's checksum */
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -28,6 +36,8 @@ static uint8_t *epsilon_storage(uint32_t *size) {
 static void np_storage_changed(void) {}
 #include "../../games/common/epsilon_files.h"
 #include "../../games/common/np_lz.h"
+#define NP_SAVES_IMPL
+#include "../../games/common/np_saves.h"
 
 static uint32_t sum(void) { /* FNV-1a */
   uint32_t h = 0x811C9DC5u;
@@ -68,9 +78,37 @@ int main(void) {
       arg[strcspn(arg, "\n")] = 0;
       int done = ef_remove(arg);
       printf("%d %08x\n", done, (unsigned)sum());
+    } else if (!strcmp(line, "load")) {
+      unhex(arg, store);
+      puts("ok");
+    } else if (!strcmp(line, "ss")) {
+      arg[strcspn(arg, "\n")] = 0;
+      int done = np_save_drop_struck(arg);
+      printf("%d %08x\n", done, (unsigned)sum());
     } else if (!strncmp(line, "dump", 4)) {
       for (uint32_t i = 0; i < store_size; i++) printf("%02x", store[i]);
       putchar('\n');
+    } else if (!strcmp(line, "sw") || !strcmp(line, "sr") || !strcmp(line, "sx") || !strcmp(line, "sd") || !strcmp(line, "room")) {
+      char *nm = strchr(arg, ' '), *rest;
+      *nm++ = 0;
+      nm[strcspn(nm, " \n")] = 0;
+      rest = nm + strlen(nm) + 1;
+      if (line[1] == 'w') {
+        uint32_t n = unhex(rest, data);
+        int done = np_save_write(arg, nm, data, n);
+        printf("%d %08x\n", done, (unsigned)sum());
+      } else if (line[1] == 'x' || line[1] == 'd') {
+        int done = line[1] == 'x' ? np_save_remove(arg, nm) : np_save_drop_lines(arg, nm);
+        printf("%d %08x\n", done, (unsigned)sum());
+      } else if (line[0] == 'r') {
+        printf("%u\n", (unsigned)np_save_room(arg, nm));
+      } else {
+        uint32_t cap = (uint32_t)atoi(rest);
+        int32_t got = np_save_read(arg, nm, data, cap);
+        printf("%d ", (int)got);
+        for (int32_t i = 0; i < got && (uint32_t)i < cap; i++) printf("%02x", data[i]);
+        printf(" %08x\n", (unsigned)sum());
+      }
     } else if (!strcmp(line, "pack")) {
       uint32_t n = unhex(arg, data), p = np_lz_pack(data, n, packed, table);
       if (!p) putchar('-');

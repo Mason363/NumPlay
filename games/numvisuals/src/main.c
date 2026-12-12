@@ -5,6 +5,7 @@
 #include <eadk.h>
 #include "../../common/epsilon_app.h"
 #include "../../common/epsilon_files.h"
+#include "../../common/np_file.h"
 #include "../../common/np_text.h"
 #include "vis.h"
 
@@ -261,7 +262,7 @@ static void ui_draw(void) {
 
 static void save(void) {
   V.magic = 'V', V.version = 1;
-  ef_write(SAVE_NAME, &V, sizeof V);
+  np_file_write(SAVE_NAME, &V, sizeof V);
 }
 
 /* frames drawn, the slowest one's work and how many took over 33 ms (tools/emu.py reads them) */
@@ -271,10 +272,9 @@ int main(void) {
   np_app_begin();
   now = eadk_timing_millis();
   core_init(now);
-  uint32_t n = 0;
-  const uint8_t *d = ef_read(SAVE_NAME, &n);
-  if (d && n == sizeof V && d[0] == 'V' && d[1] == 1) {
-    for (uint32_t i = 0; i < n; i++) ((uint8_t *)&V)[i] = d[i];
+  uint8_t d[sizeof V];
+  if (np_file_read(SAVE_NAME, d, sizeof d) == sizeof V && d[0] == 'V' && d[1] == 1) {
+    for (uint32_t i = 0; i < sizeof V; i++) ((uint8_t *)&V)[i] = d[i];
     V.text[23] = 0;
     V.addon %= A_COUNT;
     if (now < V.sw_t0) V.sw_t0 = now; /* the calculator restarted */

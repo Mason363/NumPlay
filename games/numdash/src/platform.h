@@ -27,7 +27,13 @@ void platform_frame_begin(bool vsync);
 void platform_strip(int y, int h, const uint16_t *pixels);
 void platform_frame_end(void);
 
-/* Epsilon's record file system (magic words excluded), or NULL. Writes go
+/* A save of NumPlay's, a line of numplay_saves.py (games/common/np_saves.h): its size (only its first cap bytes read
+ * into out), -1 if none; written (false: no room, what was there stays); gone. Not on a computer (ND_RECORDS). */
+int32_t platform_save_read(const char *name, uint8_t *out, uint32_t cap);
+bool platform_save_write(const char *name, const uint8_t *data, uint32_t len);
+bool platform_save_remove(const char *name);
+
+/* Epsilon's record file system (magic words excluded), or NULL. On a computer (ND_RECORDS) writes go
  * through save.c's move-safe helpers; commit persists them where needed. */
 uint8_t *platform_storage(size_t *size);
 void platform_storage_commit(void);

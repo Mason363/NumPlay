@@ -14,6 +14,7 @@
 #include <stdint.h>
 #include "../../common/epsilon_app.h"
 #include "../../common/epsilon_files.h"
+#include "../../common/np_file.h"
 #include "../../common/np_text.h"
 
 #ifdef __ELF__ /* app name and API level, for the calculator's installer */
@@ -1248,7 +1249,7 @@ static void cells(void) {
 
 static void save(void) {
   V.magic = 'S', V.version = 2;
-  ef_write(SAVE_NAME, &V, sizeof V);
+  np_file_write(SAVE_NAME, &V, sizeof V);
 }
 
 /* the arrow keys, or 6 2 4 8, as directions */
@@ -1270,10 +1271,9 @@ int main(void) {
   now = eadk_timing_millis();
   seed = eadk_random() ^ now ^ 0x9E3779B9u;
   if (!seed) seed = 1;
-  uint32_t n = 0;
-  const uint8_t *d = ef_read(SAVE_NAME, &n);
-  if (d && n == sizeof V && d[0] == 'S' && d[1] == 2) {
-    for (uint32_t i = 0; i < n; i++) ((uint8_t *)&V)[i] = d[i];
+  uint8_t d[sizeof V];
+  if (np_file_read(SAVE_NAME, d, sizeof d) == sizeof V && d[0] == 'S' && d[1] == 2) {
+    for (uint32_t i = 0; i < sizeof V; i++) ((uint8_t *)&V)[i] = d[i];
     for (int i = 0; i < NBEST; i++)
       if (V.best[i] > MAXN) V.best[i] = 0;
   }

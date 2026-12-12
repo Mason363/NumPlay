@@ -13,6 +13,7 @@
 #include <stdint.h>
 #include "../../common/epsilon_app.h"
 #include "../../common/epsilon_files.h"
+#include "../../common/np_file.h"
 #include "../../common/np_text.h"
 
 #ifdef __ELF__ /* app name and API level, for the calculator's installer */
@@ -679,11 +680,9 @@ static const uint8_t cells_at[4] = {0, 9, 25, 50};
 
 static void check_save(void);
 static void load(void) {
-  uint32_t len = 0;
-  const uint8_t *d = ef_read(SAVE_NAME, &len);
   uint8_t *v = (uint8_t *)&sv;
-  bool ok = d && len == sizeof sv && d[0] == '2' && d[1] == 1;
-  for (uint32_t i = 0; i < sizeof sv; i++) v[i] = ok ? d[i] : 0;
+  bool ok = np_file_read(SAVE_NAME, &sv, sizeof sv) == sizeof sv && v[0] == '2' && v[1] == 1;
+  for (uint32_t i = 0; i < sizeof sv && !ok; i++) v[i] = 0;
   if (!ok) sv.size = 1; /* 4 x 4 */
   check_save();
 }
@@ -708,7 +707,7 @@ static void check_save(void) {
 
 static void save(void) {
   sv.magic = '2', sv.version = 1;
-  ef_write(SAVE_NAME, &sv, sizeof sv);
+  np_file_write(SAVE_NAME, &sv, sizeof sv);
 }
 
 /* ------------------------------------------------------------ screens */

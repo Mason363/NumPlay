@@ -2,12 +2,13 @@
 """Checks that progress survives an update of NumPlay.
 
 Installing apps restarts the calculator and the NumWorks installer puts back
-the Python scripts only, so NumPlay keeps a copy of every save in
-numplay_saves.py. In the ARM emulator:
+the Python scripts only, so NumPlay keeps every save in a line of
+numplay_saves.py (games/common/np_saves.h). In the ARM emulator:
 
-1. saves of every game (records named by a pattern too, like NumBlocks' regions): NumPlay writes the
-   copy, a valid Python script;
-2. "update" (every file but the scripts deleted): the saves come back, byte
+1. saves of every game as files of their own, as older versions left them (records named by a pattern too,
+   like NumBlocks' regions): NumPlay takes them into its script, a valid Python script, and they are files no
+   more, but those of a game that reads its files where they are (NumBlocks), which keep a copy there;
+2. "update" (every file but the scripts deleted): the saves are all there, byte
    for byte, and the other scripts are untouched;
 3. Reset asks for OK to be held: a short press resets nothing;
 4. holding OK resets the game, and the copy follows: after another update,
@@ -111,6 +112,35 @@ def copy_lines(text):
     return copied
 
 
+def held(recs):
+    """The saves the files stand for: the lines of NumPlay's script, then the files of their own (newer)."""
+    out = {}
+    c = recs.get(COPY)
+    if c:
+        try:
+            out = copy_lines(c[1:].split(b"\0")[0].decode("ascii"))
+        except (UnicodeDecodeError, ValueError):
+            pass
+    out.update((n, v) for n, v in recs.items() if not n.endswith(".py"))
+    return out
+
+
+def in_place(games):
+    """whether a save stays a file of its own: one of a game that reads its files where they are (a '*' record)"""
+    rs = [r for g in games if any(x.endswith("*") for x in g["records"]) for r in g["records"]]
+    return lambda n: any(n == r or (r.endswith("*") and n.startswith(r[:-1])) for r in rs)
+
+
+def check_held(recs, expected, keep, what):
+    """the files hold exactly `expected`, and only the saves `keep` says are files"""
+    have = held(recs)
+    problems = [f"{what}, {n} " + ("missing" if n not in have else "differs") for n, v in expected.items() if have.get(n) != v]
+    problems += [f"{what}, {n} there" for n in have if n not in expected]
+    problems += [f"{what}, {n} still a file of its own" for n in recs if n in expected and not keep(n)]
+    problems += [f"{what}, {n} not a file" for n in expected if keep(n) and n not in recs]
+    return problems
+
+
 def check_copy(recs, expected):
     """The copy is a Python script holding exactly `expected`."""
     problems = []
@@ -158,24 +188,22 @@ def main():
                 saves.setdefault(n, data)
     first = games[0]
     reset_files = set(first.get("reset", first["records"]))
+    keep = in_place(games)
     problems = []
     with tempfile.TemporaryDirectory() as d:
         st = os.path.join(d, "storage.bin")
         write_storage(st, [script] + sorted(saves.items()))
-        # 1. the copy is written
+        # 1. the saves are taken into the script
         recs, p = run(a.nwa, st, [], 2500, a.out, "1_copy")
-        problems += p + check_copy(recs, saves)
+        problems += p + check_copy(recs, saves) + check_held(recs, saves, keep, "first run")
 
         def update():  # what the installer leaves: the Python scripts
             write_storage(st, [(n, v) for n, v in records(open(st, "rb").read()) if n.endswith(".py")])
 
-        # 2. after an update, everything comes back
+        # 2. after an update, everything is there
         update()
         recs, p = run(a.nwa, st, [], 2500, a.out, "2_restore")
-        problems += p
-        for n, v in saves.items():
-            if recs.get(n) != v:
-                problems.append(f"after an update, {n} " + ("missing" if n not in recs else "differs"))
+        problems += p + check_held(recs, saves, keep, "after an update")
         if recs.get(script[0]) != script[1]:
             problems.append("the other script changed")
 
@@ -188,24 +216,22 @@ def main():
         keys = presses(*lead, (t, "ok"), (t + 700, "back"), (t + 1500, "back"))
         recs, p = run(a.nwa, st, keys, t + 2500, a.out, "3_short")
         problems += p
-        if any(recs.get(f) != saves[f] for f in reset_files):
+        if any(held(recs).get(f) != saves[f] for f in reset_files):
             problems.append("a short press of OK reset the game")
         # 4. held, it resets; the copy follows, so an update doesn't bring it back
         keys = presses(*lead, (t, "ok", 1900), (t + 2600, "ok"), (t + 3300, "back"))
         recs, p = run(a.nwa, st, keys, t + 4300, a.out, "4_hold")
         problems += p
-        if any(f in recs for f in reset_files):
+        if any(f in held(recs) for f in reset_files):
             problems.append(f"holding OK did not reset {first['title']}")
         kept = {k: v for k, v in saves.items() if k not in reset_files}
-        problems += check_copy(recs, kept)
+        problems += check_copy(recs, kept) + check_held(recs, kept, keep, "after a reset")
         update()
         recs, p = run(a.nwa, st, [], 2500, a.out, "5_update_after_reset")
         problems += p
-        if any(f in recs for f in reset_files):
+        if any(f in held(recs) for f in reset_files):
             problems.append(f"{first['title']} came back after an update, though it was reset")
-        for k, v in kept.items():
-            if recs.get(k) != v:
-                problems.append(f"after reset and update, {k} " + ("missing" if k not in recs else "differs"))
+        problems += check_held(recs, kept, keep, "after reset and update")
     for x in problems:
         print("   ", x)
     print("PASS" if not problems else "FAIL")

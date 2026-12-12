@@ -27,8 +27,7 @@
 #else
 #include "../../common/epsilon_app.h"
 #include "../../common/epsilon_files.h"
-#define np_file_read ef_read
-#define np_file_write ef_write
+#include "../../common/np_file.h"
 #ifndef HOST /* (a computer build of the tests has no app header) */
 #ifndef NP_PORT /* (another target: platform/port.mk names the app) */
 const char eadk_app_name[] __attribute__((section(".rodata.eadk_app_name"))) = "Space Invaders";
@@ -588,9 +587,8 @@ static void tick(uint32_t keys) {
 }
 
 static void load(void) {
-  uint32_t len = 0;
-  const uint8_t *d = np_file_read(SAVE_NAME, &len);
-  if (d && len == sizeof sv && d[0] == 'I' && d[1] == 1)
+  uint8_t d[sizeof sv];
+  if (np_file_read(SAVE_NAME, d, sizeof d) == sizeof sv && d[0] == 'I' && d[1] == 1)
     for (uint32_t i = 0; i < sizeof sv; i++) ((uint8_t *)&sv)[i] = d[i];
 }
 

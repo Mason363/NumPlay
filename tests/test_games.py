@@ -7,9 +7,11 @@ what used to crash calculators or lose saves:
   memory pools come back safely;
 - no unaligned multi-word access (a fault on the Cortex-M7), no write to flash
   or to the firmware's RAM outside the file system;
-- the file system stays valid: the game's save is there, the other files are
-  untouched, and a file added after the save does not stop the game from
-  updating it on the second run.
+- the file system stays valid: the game's save is there (a file of its own, or a
+  line of numplay_saves.py, then not a file too), the other files are untouched,
+  and a file added after the save does not stop the game from updating it on the
+  second run; a save kept in a script is there after an update (the scripts only
+  left).
 
 Usage: test_games.py build/compiled/games [--game NAME] [--out DIR]
 """
@@ -23,6 +25,10 @@ import zlib
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
 import emu  # noqa: E402
+from test_progress import COPY, copy_lines, held, in_place  # noqa: E402
+
+# (a game that reads its files where they are keeps them, with copies in NumPlay's script)
+IN_PLACE = in_place(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "games", "games.json"))))
 
 K = emu.KEYS
 
@@ -998,12 +1004,17 @@ def play(name, path, out, index=None, copy=None, tag=None, start=800):
         open(storage, "wb").write(buf)
         c, problems, stack = run_once(path, storage, keys1, home1, out, f"{tag}_1")
         recs = dict(records(open(storage, "rb").read()))
+        have = held(recs)
         if recs.get("pi.py") != pre[0][1]:
             problems.append("pi.py changed")
-        if save and save not in recs:
+        if save and save not in have:
             problems.append(f"{save} not written")
-        elif name in CHECKS and not CHECKS[name][0](recs[save]):
+        elif name in CHECKS and not CHECKS[name][0](have[save]):
             problems.append(f"{save} not updated")
+        lined = save and not IN_PLACE(save) and save in held({COPY: recs[COPY]} if COPY in recs else {})
+        if lined and save in recs:
+            problems.append(f"{save} both a file and a line of {COPY}")
+        copy = copy or (COPY if lined else None)
         # a script added after the save, then a second session
         buf = bytearray(open(storage, "rb").read())
         lst = records(buf)
@@ -1013,9 +1024,11 @@ def play(name, path, out, index=None, copy=None, tag=None, start=800):
                 problems.append(f"{n} does not end with a zero")
         if copy:
             text = dict(lst).get(copy, b"")
-            mark = b"#>" + save.encode() + b":"
-            line = text[text.find(mark) + len(mark):].split(b"\n")[0] if mark in text else b""
-            if not line or __import__("base64").b64decode(line) != dict(lst).get(save):
+            try:
+                kept = copy_lines(text[1:].split(b"\0")[0].decode("ascii")).get(save)
+            except (UnicodeDecodeError, ValueError):
+                kept = None
+            if kept is None or kept != have.get(save):
                 problems.append(f"{copy} does not hold {save}")
             lst = [(n, v) for n, v in lst if n.endswith(".py")]
             buf = bytearray(emu.STORAGE_SIZE)
@@ -1036,12 +1049,15 @@ def play(name, path, out, index=None, copy=None, tag=None, start=800):
         problems += [f"second run: {x}" for x in problems2]
         try:
             recs2 = dict(records(open(storage, "rb").read()))
+            have2 = held(recs2)
             if recs2.get("pi.py") != pre[0][1] or recs2.get("late.py") != late:
                 problems.append("second run: other files changed")
-            if save and save not in recs2:
+            if save and save not in have2:
                 problems.append(f"second run: {save} lost")
-            elif name in CHECKS and not CHECKS[name][1](recs2[save]):
+            elif name in CHECKS and not CHECKS[name][1](have2[save]):
                 problems.append(f"second run: {save} not updated")
+            if lined and save in recs2:
+                problems.append(f"second run: {save} both a file and a line of {COPY}")
         except ValueError as e:
             problems.append(f"second run: file system corrupt ({e})")
     return problems, max(stack, stack2), recs

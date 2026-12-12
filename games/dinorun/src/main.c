@@ -14,6 +14,7 @@
 #include <stdint.h>
 #include "../../common/epsilon_app.h"
 #include "../../common/epsilon_files.h"
+#include "../../common/np_file.h"
 #include "../../common/np_lz.h"
 #include "../../common/np_text.h"
 #include "sprites.h"
@@ -204,12 +205,12 @@ static void save_best(void) {
   uint8_t d[12] = {'D', 'I', 'N', 'O', 2};
   uint32_t v = g.highest_score;
   for (int i = 0; i < 4; i++) d[8 + i] = (uint8_t)(v >> (8 * i));
-  ef_write(SAVE_NAME, d, sizeof d);
+  np_file_write(SAVE_NAME, d, sizeof d);
 }
 static void load_best(void) {
-  uint32_t len = 0;
-  const uint8_t *s = ef_read(SAVE_NAME, &len);
-  if (!s || len < 8 || s[0] != 'D' || s[1] != 'I' || s[2] != 'N' || s[3] != 'O') return;
+  uint8_t s[12];
+  int32_t len = np_file_read(SAVE_NAME, s, sizeof s);
+  if (len < 8 || s[0] != 'D' || s[1] != 'I' || s[2] != 'N' || s[3] != 'O') return;
   if (len == 12 && s[4] == 2) {
     uint32_t v = (uint32_t)s[8] | (uint32_t)s[9] << 8 | (uint32_t)s[10] << 16 | (uint32_t)s[11] << 24;
     if (v < 40000000u) g.highest_score = v;

@@ -70,7 +70,8 @@ Plug the calculator in, open [my.numworks.com/apps](https://my.numworks.com/apps
 | **2D drawing** in 16-row strips, so no frame buffer has to fit in RAM: rectangles, rounded boxes, circles, gradients, see-through fills, palette pictures, masks | `launcher/src/gfx.h` | Block Blast, Sokoban, Sudoku, Space Invaders, 2 Players, the template |
 | **Text**: NumPlay's three fonts, centered, right-aligned and word-wrapped | `launcher/src/gfx.h`, `font.h` | every small game |
 | **Translations**: mark texts with `T("...")`, add `lang/fr.txt` and `lang/zh.txt`, and the French and Chinese builds are made for you (accents and Chinese letters included) | `games/common/np_text.h`, `tools/lang.py` | every game in NumPlay |
-| **Saves**: files in the calculator's storage, read and written in place | `games/common/epsilon_files.h` (`ef_read`, `ef_write`) | almost every game |
+| **Saves**: a line of `numplay_saves.py`, which survives a reinstall; an older version's file taken in | `games/common/np_file.h` (`np_file_read`, `np_file_write`), `np_saves.h` | NumPlay's games |
+| **Files** read and written in place | `games/common/epsilon_files.h` (`ef_read`, `ef_write`) | NumBlocks, Retro-Go |
 | **Saves that survive a reinstall**: a copy kept in a Python script, which the NumWorks website keeps | `games/celeste/src/save.c` (`save_copy`) | Celeste, Hollow Knight, Undertale, the big games |
 | **Safety**: Home handled cleanly, the slower models and Upsilon recognised, keys let go before quitting | `games/common/epsilon_app.h` | every game |
 | **Compression**: LZ for pictures, DEFLATE for levels | `games/common/np_lz.h`, `launcher/src/inflate.c` | Chrome Dino, Sokoban, NumDash |

@@ -22,8 +22,7 @@
 #else
 #include "../../common/epsilon_app.h"
 #include "../../common/epsilon_files.h"
-#define np_file_read ef_read
-#define np_file_write ef_write
+#include "../../common/np_file.h"
 #ifndef HOST /* (a computer build of the tests has no app header) */
 #ifndef NP_PORT /* (another target: platform/port.mk names the app) */
 const char eadk_app_name[] __attribute__((section(".rodata.eadk_app_name"))) = "Suika Game";
@@ -630,12 +629,10 @@ static void scene(void *ctx) {
 
 /* ------------------------------------------------------------ the game */
 static void load(void) {
-  uint32_t len = 0;
-  const uint8_t *d = np_file_read(SAVE_NAME, &len);
   uint8_t *v = (uint8_t *)&sv;
-  bool ok = d && len == sizeof sv && d[0] == 'S' && d[1] == 1;
+  bool ok = np_file_read(SAVE_NAME, &sv, sizeof sv) == sizeof sv && v[0] == 'S' && v[1] == 1;
   for (int i = 0; i < MAXF; i++) f[i] = (fruit_t){0};
-  for (uint32_t i = 0; i < sizeof sv; i++) v[i] = ok ? d[i] : 0;
+  for (uint32_t i = 0; i < sizeof sv && !ok; i++) v[i] = 0;
   if (sv.sum != checksum() || sv.cur - 1u > 4 || sv.next - 1u > 4 || sv.drop > MAXF)
     for (uint32_t i = 0; i < sizeof sv; i++) v[i] = 0;
   unpack();

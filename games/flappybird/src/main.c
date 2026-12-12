@@ -12,6 +12,7 @@
 #include <stdint.h>
 #include "../../common/epsilon_app.h"
 #include "../../common/epsilon_files.h"
+#include "../../common/np_file.h"
 #include "../../common/np_text.h"
 
 #ifdef __ELF__ /* app name and API level, for the calculator's installer */
@@ -662,14 +663,13 @@ static const char *opt_text(int r) {
 static void save(void) {
   if (!save_dirty) return;
   sv.magic = 'F', sv.version = 1, sv.pad = 0;
-  if (ef_write(SAVE_NAME, &sv, sizeof sv)) save_dirty = false;
+  if (np_file_write(SAVE_NAME, &sv, sizeof sv)) save_dirty = false;
 }
 static void load(void) {
-  uint32_t n = 0;
-  const uint8_t *d = ef_read(SAVE_NAME, &n);
-  bool ok = d && n == sizeof sv && d[0] == 'F' && d[1] == 1;
+  uint8_t d[sizeof sv];
+  bool ok = np_file_read(SAVE_NAME, d, sizeof d) == sizeof sv && d[0] == 'F' && d[1] == 1;
   if (ok)
-    for (uint32_t i = 0; i < n; i++) ((uint8_t *)&sv)[i] = d[i];
+    for (uint32_t i = 0; i < sizeof sv; i++) ((uint8_t *)&sv)[i] = d[i];
   if (!ok || sv.mode > 1) sv.mode = 0;
   for (int i = 0; i < 2; i++)
     if (!ok || sv.best[i] > 9999) sv.best[i] = 0;

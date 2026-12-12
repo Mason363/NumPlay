@@ -24,8 +24,7 @@
 #else
 #include "../../common/epsilon_app.h"
 #include "../../common/epsilon_files.h"
-#define np_file_read ef_read
-#define np_file_write ef_write
+#include "../../common/np_file.h"
 #ifndef HOST /* (a computer build of the tests has no app header) */
 #ifndef NP_PORT /* (another target: platform/port.mk names the app) */
 const char eadk_app_name[] __attribute__((section(".rodata.eadk_app_name"))) = "Sudoku";
@@ -387,13 +386,13 @@ int main(void) {
   gfx_pure = true; /* (draws only with gfx_*) */
 #endif
   units();
-  uint32_t now = (uint32_t)eadk_timing_millis(), tick = now, repeat_at = 0, shown = ~0u, len = 0;
+  uint32_t now = (uint32_t)eadk_timing_millis(), tick = now, repeat_at = 0, shown = ~0u;
   seed = eadk_random() ^ now;
   if (!seed) seed = 1;
   /* the save; whatever it holds, a game this one could have saved */
-  const uint8_t *d = np_file_read(SAVE_NAME, &len);
-  bool ok = d && len == sizeof sv && d[0] == 'S' && d[1] == 1;
-  for (uint32_t i = 0; i < sizeof sv; i++) ((uint8_t *)&sv)[i] = ok ? d[i] : 0;
+  uint8_t *v = (uint8_t *)&sv;
+  bool ok = np_file_read(SAVE_NAME, &sv, sizeof sv) == sizeof sv && v[0] == 'S' && v[1] == 1;
+  for (uint32_t i = 0; i < sizeof sv && !ok; i++) v[i] = 0;
   for (int c = 0; c < 81; c++)
     if (sv.sol[c] - 1u > 8 || (sv.val[c] & 15) > 9) sv.flags &= (uint8_t)~1;
   sel = sv.sel % 81, sv.diff &= 3;

@@ -15,6 +15,7 @@ fn main() {
     println!("cargo::rerun-if-changed=src/storage/storage.c");
     println!("cargo::rerun-if-changed=../../common/epsilon_app.h");
     println!("cargo::rerun-if-changed=../../common/epsilon_files.h");
+    println!("cargo::rerun-if-changed=../../common/np_saves.h");
     println!("cargo::rerun-if-env-changed=NWLINK");
     if !std::env::var("TARGET").unwrap_or_default().starts_with("thumb") {
         return;

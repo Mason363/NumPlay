@@ -11,7 +11,7 @@ NWLINK = npx --yes -- nwlink@1.0.0
 PY ?= python3
 BUILD_DIR = output
 SRC = $(wildcard src/*.c)
-HDR = $(wildcard src/*.h)
+HDR = $(wildcard src/*.h) ../common/np_file.h ../common/np_saves.h
 # NumPlay's language builds (NP_TEXT_EXTRA on in ../common/np_text.h): the names and descriptions,
 # translated in src/texts.h, become output/texts.c (tools/mktexts.py) instead of data.c's
 ifeq ($(shell grep -q 'define NP_TEXT_EXTRA 1' ../common/np_text.h && echo 1),1)
@@ -73,13 +73,13 @@ test: $(BUILD_DIR)/test_decks
 # calculator, and as a relocatable object for the simulator build.
 module: $(BUILD_DIR)/module.o
 $(BUILD_DIR)/module.o: $(SRC) $(HDR) | $(BUILD_DIR)
-	$(Q) $(CC) $(CFLAGS) -Wl,--relocatable -nostartfiles -nostdlib -Wl,-e,main -flinker-output=nolto-rel $(SRC) -o $@
+	$(Q) $(CC) $(CFLAGS) -DNP_MODULE=1 -Wl,--relocatable -nostartfiles -nostdlib -Wl,-e,main -flinker-output=nolto-rel $(SRC) -o $@
 
 sim-module: $(BUILD_DIR)/sim-module.o
 $(BUILD_DIR)/sim-module.o: $(SRC) $(HDR) | $(BUILD_DIR)
 	$(Q) mkdir -p $(BUILD_DIR)/sim
 	$(Q) for f in $(basename $(notdir $(filter-out src/libc.c,$(SRC)))); do cc -std=c99 -O2 -fPIC \
-	  $(shell $(NWLINK) eadk-cflags-simulator) -Dmain=np_balatro_main -c src/$$f.c -o $(BUILD_DIR)/sim/$$f.o || exit 1; done
+	  $(shell $(NWLINK) eadk-cflags-simulator) -DNP_MODULE=1 -Dmain=np_balatro_main -c src/$$f.c -o $(BUILD_DIR)/sim/$$f.o || exit 1; done
 	$(Q) ld -r $(BUILD_DIR)/sim/*.o -exported_symbol _np_balatro_main -o $@
 
 # the other targets (platform/port.mk): make port TARGET=sdl, web, nspire, ti84ce

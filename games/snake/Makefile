@@ -6,7 +6,7 @@ CC = arm-none-eabi-gcc
 NWLINK ?= npx --yes -- nwlink@1.0.0
 BUILD_DIR = output
 SRC = src/main.c
-HEADERS = ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_text.h
+HEADERS = ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_text.h ../common/np_file.h ../common/np_saves.h
 
 CFLAGS = -std=c11 $(shell $(NWLINK) eadk-cflags-device)
 CFLAGS += -Os -Wall -Wextra -Wno-unused-parameter -fno-math-errno -fsingle-precision-constant
@@ -46,13 +46,15 @@ clean:
 # calculator, and as a relocatable object for the simulator build.
 .PHONY: module sim-module
 module: $(BUILD_DIR)/module.o
-$(BUILD_DIR)/module.o: $(BUILD_DIR)/main.o
+$(BUILD_DIR)/module-main.o: $(SRC) $(HEADERS) | $(BUILD_DIR)
+	$(Q) $(CC) $(CFLAGS) -DNP_MODULE=1 -c $(SRC) -o $@
+$(BUILD_DIR)/module.o: $(BUILD_DIR)/module-main.o
 	$(Q) $(CC) $(CFLAGS) -Wl,--relocatable -nostartfiles -nostdlib -Wl,-e,main -flinker-output=nolto-rel $< -o $@
 
 sim-module: $(BUILD_DIR)/sim-module.o
 $(BUILD_DIR)/sim-module.o: $(SRC) $(HEADERS) | $(BUILD_DIR)
 	$(Q) mkdir -p $(BUILD_DIR)/sim
-	$(Q) cc -std=c11 -O2 -fPIC $(shell $(NWLINK) eadk-cflags-simulator) -Dmain=np_snake_main -c $(SRC) -o $(BUILD_DIR)/sim/main.o
+	$(Q) cc -std=c11 -O2 -fPIC $(shell $(NWLINK) eadk-cflags-simulator) -DNP_MODULE=1 -Dmain=np_snake_main -c $(SRC) -o $(BUILD_DIR)/sim/main.o
 	$(Q) ld -r $(BUILD_DIR)/sim/main.o -exported_symbol _np_snake_main -o $@
 
 # the other targets (platform/port.mk): make port TARGET=sdl, TARGET=ti84ce

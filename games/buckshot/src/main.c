@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include "../../common/epsilon_app.h"
 #include "../../common/epsilon_files.h"
+#include "../../common/np_file.h"
 #include "../../common/jump.h"
 #include "game.h"
 #include "scene.h"
@@ -58,7 +59,7 @@ static void write_save(void) {
   if (have_checkpoint) S.match = checkpoint;
   else S.match = (match_t){0};
   S.check = checksum((const uint8_t *)&S, offsetof(save_t, check));
-  ef_write(SAVE_NAME, &S, sizeof S);
+  np_file_write(SAVE_NAME, &S, sizeof S);
 }
 
 void save_profile(void) { write_save(); }
@@ -74,12 +75,9 @@ void save_match(void) {
 }
 
 static void load_save(void) {
-  uint32_t n;
-  const uint8_t *p = ef_read(SAVE_NAME, &n);
-  if (!p || n != sizeof S) return;
   save_t s;
   uint8_t *d = (uint8_t *)&s;
-  for (uint32_t i = 0; i < n; i++) d[i] = p[i]; /* the record may be unaligned */
+  if (np_file_read(SAVE_NAME, &s, sizeof s) != sizeof S) return;
   if (s.magic != SAVE_MAGIC || s.version != SAVE_VERSION || s.check != checksum(d, offsetof(save_t, check))) return;
   P = s.profile;
   P.last_name[6] = 0;

@@ -10,7 +10,8 @@ and writes back is what the calculator's own code reads and writes.
   content;
 - Epsilon's memory of the last file looked up is found as the games find it, with Epsilon's checksums
   (tools/emu.py's);
-- the copies of saves in Python scripts unpack as games/common/np_lz.h packed them;
+- the saves in lines of Python scripts unpack as games/common/np_lz.h packed them, and read as
+  games/common/np_saves.h writes, takes in and takes off them;
 - the calculator, over USB (tests/saves/usb_check.js, with tests/saves/fake_calculator.js, which answers as
   Epsilon's own DFU code does): found on every model and software, read, changed, read back, and left whole when
   the cable is pulled at any transfer.
@@ -18,9 +19,9 @@ and writes back is what the calculator's own code reads and writes.
 With the kit (--kit, `make kit`): its kit.json tells the website every game's files ("saves"), as games.json has them.
 
 With NumPlay.nwa, in the ARM emulator too, with the launcher itself:
-- the launcher's own copy (numplay_saves.py) reads back to its saves;
-- a game's saves deleted by the website stay deleted when NumPlay opens (its line in the copy is struck out);
-- every file put back by the website after a reset is there when NumPlay opens, and its copy follows.
+- the launcher's script (numplay_saves.py) reads back to its saves;
+- a game's saves deleted by the website stay deleted when NumPlay opens (its lines are struck out, then taken out);
+- every save put back by the website after a reset is there when NumPlay opens, taken into its script.
 
 Usage: test_saves.py [build/compiled/NumPlay.nwa] [--kit build/data/site-kit] [--seed N] [--rounds N] [--out DIR]
 """
@@ -85,11 +86,12 @@ def launcher(nwa, out, games):
             return None
         return json.loads(r.stdout)
 
-    # 1. the launcher writes its copy: saves.js reads the saves back from it (check.js, with this list)
+    keep = tp.in_place(mine)
+    # 1. the launcher takes the saves into its script: saves.js reads them back from it (check.js, with this list)
     st = os.path.join(out, "with_copy.bin")
     tp.write_storage(st, [script] + sorted(saves.items()))
     recs, p = tp.run(nwa, st, [], 2500, out, "saves_copy")
-    problems += p + tp.check_copy(recs, saves)
+    problems += p + tp.check_copy(recs, saves) + tp.check_held(recs, saves, keep, "taken in")
     image = {"path": st, "files": {n: v.hex() for n, v in saves.items()}}
 
     # 2. the website deletes two games' saves: NumPlay opens, and they stay deleted
@@ -102,14 +104,11 @@ def launcher(nwa, out, games):
             problems.append(f"deleting {[g['id'] for g in gone]}: {did['failed']}")
         recs, p = tp.run(nwa, st2, [], 2500, out, "saves_deleted")
         problems += p
-        back = sorted(f for f in files if f in recs)
-        if back:
-            problems.append(f"deleted by the website, back when NumPlay opened: {back}")
         kept = {n: v for n, v in saves.items() if n not in files}
-        for n, v in kept.items():
-            if recs.get(n) != v:
-                problems.append(f"after the website deleted other games' saves, {n} " + ("is missing" if n not in recs else "differs"))
+        problems += tp.check_held(recs, kept, keep, "after the website deleted two games' saves")
         problems += tp.check_copy(recs, kept)
+        if b"\n#-" in recs.get(tp.COPY, b""):
+            problems.append("the lines the website struck out are still in NumPlay's script")
         if recs.get(script[0]) != script[1]:
             problems.append("the other script changed when the website deleted saves")
 
@@ -121,25 +120,19 @@ def launcher(nwa, out, games):
         if did["failed"]:
             problems.append(f"putting a backup back: {did['failed']}")
         recs, p = tp.run(nwa, st3, [], 2500, out, "saves_restored")
-        problems += p
-        for n, v in saves.items():
-            if recs.get(n) != v:
-                problems.append(f"put back by the website, {n} " + ("is missing" if n not in recs else "differs") + " when NumPlay opened")
+        problems += p + tp.check_held(recs, saves, keep, "put back by the website after a reset")
         problems += tp.check_copy(recs, saves)
         if recs.get(script[0]) != script[1]:
             problems.append("the script put back by the website changed")
 
-    # 4. an update (the installer leaves the scripts only), then the website puts back the files that are missing
-    #    over what is there: the same again
+    # 4. an update (the installer leaves the scripts only), then the website puts back what is missing over what is
+    #    there: the same again
     st4 = os.path.join(out, "updated.bin")
     tp.write_storage(st4, [(n, v) for n, v in tp.records(open(st, "rb").read()) if n.endswith(".py")])
     did = apply(st4, st4, {"restore": st})
     if did is not None:
         recs, p = tp.run(nwa, st4, [], 2500, out, "saves_updated")
-        problems += p
-        for n, v in saves.items():
-            if recs.get(n) != v:
-                problems.append(f"put back after an update, {n} " + ("is missing" if n not in recs else "differs"))
+        problems += p + tp.check_held(recs, saves, keep, "put back after an update")
     return image, problems
 
 

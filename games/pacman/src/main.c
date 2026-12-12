@@ -15,6 +15,7 @@
 #include <stdint.h>
 #include "../../common/epsilon_app.h"
 #include "../../common/epsilon_files.h"
+#include "../../common/np_file.h"
 #include "../../common/np_text.h"
 #ifdef __TICE__
 #include <string.h>
@@ -1000,7 +1001,7 @@ static void save(void) {
   uint8_t *b = (uint8_t *)&saved;
   for (unsigned i = 0; i < sizeof S; i++)
     if (a[i] != b[i]) { /* changed: write it (and try again next time if that failed) */
-      if (ef_write(SAVE_NAME, &S, sizeof S))
+      if (np_file_write(SAVE_NAME, &S, sizeof S))
         for (i = 0; i < sizeof S; i++) b[i] = a[i];
       return;
     }
@@ -1016,12 +1017,8 @@ static void keep_game(void) {
       if (dot_at(tx, ty)) S.dots[n >> 3] |= (uint8_t)((next || cell[ty][tx]) << (n & 7)), n++;
 }
 static void load(void) {
-  uint32_t n = 0;
-  const uint8_t *d = ef_read(SAVE_NAME, &n);
   uint8_t *s = (uint8_t *)&S;
-  if (d && n == sizeof S && d[0] == 'P' && d[1] == 1)
-    for (unsigned i = 0; i < sizeof S; i++) s[i] = d[i];
-  else
+  if (np_file_read(SAVE_NAME, &S, sizeof S) != sizeof S || s[0] != 'P' || s[1] != 1)
     for (unsigned i = 0; i < sizeof S; i++) s[i] = 0;
   /* anything out of range gets its default */
   if (S.magic != 'P') S.speed = 1, S.lives = 2, S.buffer = 2;

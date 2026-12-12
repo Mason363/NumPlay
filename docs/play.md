@@ -17,7 +17,7 @@ The last card, **Settings**, can:
 - **Uninstall** the games you don't play, to free up space
 - **Start as Matrices**: NumPlay opens as a plain matrix calculator. Your secret way in opens the games: pick the x,n,t key, var, Toolbox, π, √, *Examples* in the Toolbox menu, or the Konami code (up, up, down, down, left, right, left, right; [LanoCodes17](https://github.com/LanoCodes17)'s idea). A small gray hint in the corner names it (turn it off with **Show a hint**)
 
-Your progress is also copied into a Python script, `numplay_saves.py`, so updating NumPlay doesn't erase it. Leave it there; if it gets deleted, NumPlay writes it again.
+Your progress is kept in a Python script, `numplay_saves.py`, so updating NumPlay doesn't erase it. Leave it there: deleting it deletes your saves.
 
 In every game, **Back** pauses, and the pause menu has a small **Quit game** button. It always asks first, since Back sits right next to OK.
 

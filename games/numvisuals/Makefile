@@ -8,7 +8,7 @@ NWLINK ?= npx --yes -- nwlink@1.0.0
 BUILD_DIR = output
 SRC = src/main.c src/core.c src/scenes.c
 SIM_O = $(addprefix $(BUILD_DIR)/sim/,$(notdir $(SRC:.c=.o)))
-HEADERS = src/vis.h src/font_sdf.h ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_text.h
+HEADERS = src/vis.h src/font_sdf.h ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_text.h ../common/np_file.h ../common/np_saves.h
 
 CFLAGS = -std=c11 $(shell $(NWLINK) eadk-cflags-device)
 CFLAGS += -Os -Wall -Wextra -Wno-unused-parameter -fno-math-errno -fsingle-precision-constant
@@ -44,12 +44,12 @@ clean:
 .PHONY: module sim-module
 module: $(BUILD_DIR)/module.o
 $(BUILD_DIR)/module.o: $(SRC) $(HEADERS) | $(BUILD_DIR)
-	$(Q) $(CC) $(CFLAGS) -Wl,--relocatable -nostartfiles -nostdlib -Wl,-e,main -flinker-output=nolto-rel $(SRC) -o $@
+	$(Q) $(CC) $(CFLAGS) -DNP_MODULE=1 -Wl,--relocatable -nostartfiles -nostdlib -Wl,-e,main -flinker-output=nolto-rel $(SRC) -o $@
 
 sim-module: $(BUILD_DIR)/sim-module.o
 $(BUILD_DIR)/sim/%.o: src/%.c $(HEADERS) | $(BUILD_DIR)
 	$(Q) mkdir -p $(BUILD_DIR)/sim
-	$(Q) cc -std=c11 -O2 -fPIC $(shell $(NWLINK) eadk-cflags-simulator) -Dmain=np_numvisuals_main -c $< -o $@
+	$(Q) cc -std=c11 -O2 -fPIC $(shell $(NWLINK) eadk-cflags-simulator) -DNP_MODULE=1 -Dmain=np_numvisuals_main -c $< -o $@
 $(BUILD_DIR)/sim-module.o: $(SIM_O)
 	$(Q) ld -r $(SIM_O) -exported_symbol _np_numvisuals_main -o $@
 

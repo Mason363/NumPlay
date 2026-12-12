@@ -188,8 +188,6 @@ struct State {
   float char_k;                       // the character's size (its voxels' in 1/40 tile, over 2)
   int gen_next, set_left, set_type, prev_dir, start_end;
   uint32_t rng_s;
-  uint8_t *fs_buf;
-  uint32_t fs_size;
   struct {
     float x, y, z, base;    // position; base = standing height of the surface
     int face, row, best;
@@ -263,8 +261,6 @@ static struct State G;
 #define start_end G.start_end
 #define reach_prev G.reach_prev
 #define rng_s G.rng_s
-#define fs_buf G.fs_buf
-#define fs_size G.fs_size
 #define P G.P
 #define shade G.shade
 #define fpal G.fpal
@@ -2080,66 +2076,31 @@ static void render(void) {
 // (after the global register variable: this header defines functions)
 #include "../../common/epsilon_app.h"
 
-// The calculator keeps its files in RAM; the userland header of the running
-// firmware slot tells where. Top score, coins, the characters won and the one played go in a
-// tiny record named "crossyroad.sav", written only after the whole file system checks out
-// (one from before the characters, top score and coins, is read and replaced).
-#if (PLATFORM_DEVICE && !defined(HOST)) || defined(SAVE_TEST) || defined(NP_PORT)
-#define FS_MAGIC 0xEE0BDDBAu
+// Top score, coins, the characters won and the one played: 20 bytes named "crossyroad.sav", a line of
+// numplay_saves.py (np_file.h; one from before the characters, top score and coins, is read and replaced).
+#if (PLATFORM_DEVICE && !defined(HOST)) || defined(NP_PORT)
+#pragma push_macro("parts")
+#undef parts
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-function"
+#include "../../common/epsilon_files.h"
+#include "../../common/np_file.h"
+#pragma GCC diagnostic pop
+#pragma pop_macro("parts")
 #define SAVE_LEN 20
 #define SAVE_LEN1 12
-
-static uint16_t rd16(const uint8_t *p) { return (uint16_t)(p[0] | p[1] << 8); }
-static void wr16(uint8_t *p, uint32_t v) { p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8); }
-
-// Walks all records; returns the end marker position or 0 if anything looks wrong.
-static uint8_t *fs_walk(uint8_t **found) {
-  uint8_t *p = fs_buf, *end = fs_buf + fs_size;
-  *found = 0;
-  for (;;) {
-    if (p + 2 > end) return 0;
-    uint32_t n = rd16(p);
-    if (!n) return p;
-    if (n < 4 || p + n > end) return 0;
-    const char *a = (const char *)p + 2, *b = save_name;
-    while (*a && *a == *b) a++, b++;
-    if (!*a && !*b && (n == 2 + sizeof(save_name) + SAVE_LEN || n == 2 + sizeof(save_name) + SAVE_LEN1)) *found = p;
-    p += n;
-  }
-}
-
-#ifdef SAVE_TEST
-static void fs_locate(void) {
-  extern void *dlsym(void *, const char *);
-  uint8_t *fs = dlsym((void *)0, "_ZN3Ion7Storage10FileSystem16sharedFileSystemE");
-  if (!fs || *(uint32_t *)fs != FS_MAGIC) return;
-  fs_buf = fs + 4;
-  fs_size = 42 * 1024;
-}
-#else
-static void fs_locate(void) {
-  // the userland header can be at four places (two firmware slots, with or
-  // without an extra data sector): N0120s use the second one
-  uint32_t n = 0;
-  fs_buf = epsilon_storage(&n);
-  fs_size = n;
-  uint8_t *f;
-  if (fs_buf && !fs_walk(&f)) fs_buf = 0;
-}
-#endif
 
 static uint32_t save_sum(uint32_t a, uint32_t b) { return (a * 2654435761u) ^ (b + 0x5A17u); }
 
 static void load_save(void) {
-  fs_locate();
-  uint8_t *f;
-  if (!fs_buf || !fs_walk(&f) || !f) return;
-  const uint8_t *d = f + 2 + sizeof(save_name);
+  uint8_t d[SAVE_LEN];
+  int32_t n = np_file_read(save_name, d, sizeof d);
+  if (n != SAVE_LEN && n != SAVE_LEN1) return;
   uint32_t v[5];
   for (int i = 0; i < 5; i++) v[i] = d[4 * i] | d[4 * i + 1] << 8 | d[4 * i + 2] << 16 | (uint32_t)d[4 * i + 3] << 24;
   /* (coins below zero: what the prize machine left from the characters' screen before 1.24.12; they come back as 0) */
   if (v[0] > 999999999 || (v[1] > 999999999 && v[1] < 0x80000000u)) return;
-  if (rd16(f) == 2 + sizeof(save_name) + SAVE_LEN1) {
+  if (n == SAVE_LEN1) {
     if (save_sum(v[0], v[1]) != v[2]) return;
   } else if (save_sum(save_sum(v[0], v[1]), v[2] * 31u + v[3]) != v[4] || v[3] >= NCHARS || !(v[2] >> v[3] & 1)) {
     return;
@@ -2152,30 +2113,12 @@ static void load_save(void) {
 }
 
 static NOINLINE void write_save(void) {
-  uint8_t *f, *end;
-  if (!fs_buf || !(end = fs_walk(&f))) return;
-  uint32_t n = 2 + sizeof(save_name) + SAVE_LEN;
-  if (f && rd16(f) != n) {  // (one from before the characters: out, the rest moved down over it)
-    uint32_t old = rd16(f);
-    for (uint8_t *q = f; q + old < end + 2; q++) *q = q[old];
-    end -= old;
-    f = 0;
-  }
-  if (!f) {  // append a new record if it fits
-    if (end + n + 2 > fs_buf + fs_size) return;
-    f = end;
-    wr16(f + n, 0);
-    memcpy(f + 2, save_name, sizeof(save_name));
-    wr16(f, n);
-  }
   uint32_t v[5] = {(uint32_t)top_score, (uint32_t)coins, owned, (uint32_t)chr, 0};
   v[4] = save_sum(save_sum(v[0], v[1]), v[2] * 31u + v[3]);
-  uint8_t *d = f + 2 + sizeof(save_name);
+  uint8_t d[SAVE_LEN];
   for (int i = 0; i < 5; i++)
     for (int j = 0; j < 4; j++) d[4 * i + j] = (uint8_t)(v[i] >> (8 * j));
-#ifdef NP_PORT
-  np_storage_changed();
-#endif
+  np_file_write(save_name, d, sizeof d);
 }
 #elif defined(HOST)
 // (on a computer: coins and characters to start with, for trying the prize machine)

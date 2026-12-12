@@ -22,8 +22,7 @@
 #else
 #include "../../common/epsilon_app.h"
 #include "../../common/epsilon_files.h"
-#define np_file_read ef_read
-#define np_file_write ef_write
+#include "../../common/np_file.h"
 #ifndef NP_PORT /* (another target: platform/port.mk names the app) */
 const char eadk_app_name[] __attribute__((section(".rodata.eadk_app_name"))) = "Block Blast";
 const uint32_t eadk_api_level __attribute__((section(".rodata.eadk_api_level"))) = 0;
@@ -417,11 +416,9 @@ static void scene(void *ctx) {
 
 /* ------------------------------------------------------------ the game */
 static void load(void) {
-  uint32_t len = 0;
-  const uint8_t *d = np_file_read(SAVE_NAME, &len);
   uint8_t *v = (uint8_t *)&sv;
-  bool ok = d && len == sizeof sv && d[0] == 'B' && d[1] == 1;
-  for (uint32_t i = 0; i < sizeof sv; i++) v[i] = ok ? d[i] : 0;
+  bool ok = np_file_read(SAVE_NAME, &sv, sizeof sv) == sizeof sv && v[0] == 'B' && v[1] == 1;
+  for (uint32_t i = 0; i < sizeof sv && !ok; i++) v[i] = 0;
   /* whatever it holds, a game this one could have saved */
   for (int k = 0; k < N * N; k++)
     if (sv.board[k] > 7) sv.board[k] = 0;

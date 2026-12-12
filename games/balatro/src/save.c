@@ -1,10 +1,11 @@
-/* The save: one record, balatro.sav. A header, the settings and lifetime
+/* The save: balatro.sav (np_file.h). A header, the settings and lifetime
  * stats, then the run (only the used parts of its arrays), and a checksum.
  * Anything that does not check out is ignored. */
 #include <stddef.h>
 #include <string.h>
 #include "../../common/epsilon_app.h"
 #include "../../common/epsilon_files.h"
+#include "../../common/np_file.h"
 #include "game.h"
 #include "save.h"
 
@@ -85,16 +86,15 @@ void save_write(int with_run) {
   uint32_t h = sum(buf, pos);
   blk(&h, 4);
   if (bad) return;
-  ef_write(NAME, buf, (uint32_t)pos);
+  np_file_write(NAME, buf, (uint32_t)pos);
 }
 
 /* returns 1 if a run was restored into R */
 int save_read(void) {
-  uint32_t n = 0;
-  const uint8_t *p = ef_read(NAME, &n);
   buf = g_scratch(&bufsize);
-  if (!p || n < 3 + sizeof S + 4 || n > (uint32_t)bufsize) return 0;
-  memcpy(buf, p, n);
+  int32_t got = np_file_read(NAME, buf, (uint32_t)bufsize);
+  if (got < (int32_t)(3 + sizeof S + 4) || got > bufsize) return 0;
+  uint32_t n = (uint32_t)got;
   len = (int)n;
   uint32_t h;
   memcpy(&h, buf + n - 4, 4);

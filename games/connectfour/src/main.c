@@ -12,6 +12,7 @@
 #include <stdint.h>
 #include "../../common/epsilon_app.h"
 #include "../../common/epsilon_files.h"
+#include "../../common/np_file.h"
 #include "../../common/np_text.h"
 
 #ifdef __ELF__ /* app name and API level, for the calculator's installer */
@@ -82,16 +83,14 @@ static void save(void) {
   uint8_t *a = (uint8_t *)&V, *b = (uint8_t *)&saved;
   bool same = true;
   for (unsigned i = 0; i < sizeof V; i++) same &= a[i] == b[i];
-  if (!same && ef_write(SAVE_NAME, &V, sizeof V)) saved = V;
+  if (!same && np_file_write(SAVE_NAME, &V, sizeof V)) saved = V;
 }
 
 static void load(void) {
   V.magic = 'C', V.version = 1, V.cpu = 1, V.players = 2, V.level = 1, V.tcfg = 0xFF;
-  uint32_t n = 0;
-  const uint8_t *d = ef_read(SAVE_NAME, &n);
-  if (d && n == sizeof V && d[0] == 'C' && d[1] == 1) {
-    __typeof__(V) t;
-    for (uint32_t i = 0; i < n; i++) ((uint8_t *)&t)[i] = d[i];
+  __typeof__(V) t;
+  const uint8_t *d = (const uint8_t *)&t;
+  if (np_file_read(SAVE_NAME, &t, sizeof t) == sizeof V && d[0] == 'C' && d[1] == 1) {
     /* (any tcfg or starter is harmless) */
     bool ok = t.cpu < 2 && t.players - 2u < 2 && t.level < 3 && t.dark < 2;
     for (int i = 0; i < 4; i++) ok &= t.wins[i] < 1000;

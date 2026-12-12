@@ -27,15 +27,17 @@
 #include "gw/gw.h"
 #include "md/md.h"
 
-#if NP_MODULE /* (np_file_read, np_file_write, np_storage_delete: NumPlay's, launcher/src/np.h) */
+#if NP_MODULE /* (np_record_read, np_record_write, np_storage_delete: NumPlay's, launcher/src/np.h) */
 #define np_app_begin()
 #define np_app_end() 0
+#define file_read np_record_read
+#define file_write np_record_write
 #define file_delete np_storage_delete
 #else
 #include "../../common/epsilon_app.h"
 #include "../../common/epsilon_files.h"
-#define np_file_read ef_read
-#define np_file_write ef_write
+#define file_read ef_read
+#define file_write ef_write
 #define file_delete ef_remove
 #ifndef NP_PORT /* (another target: platform/port.mk names the app) */
 const char eadk_app_name[] __attribute__((section(".rodata.eadk_app_name"))) = "Retro-Go";
@@ -202,7 +204,7 @@ static void cfg_defaults(void) {
 
 static void cfg_load(void) {
   uint32_t len = 0;
-  const uint8_t *d = np_file_read(CFG_NAME, &len);
+  const uint8_t *d = file_read(CFG_NAME, &len);
   cfg_defaults();
   if (!d || d[0] != 'R' ||
       (!(len == sizeof cfg && d[1] == 3) && !(len == CFG_V2_SIZE && d[1] == 2) && !(len == CFG_V1_SIZE && d[1] == 1)))
@@ -220,7 +222,7 @@ static void cfg_load(void) {
   if (cfg.autosave > 99) cfg.autosave = 10;
 }
 
-static void cfg_save(void) { np_file_write(CFG_NAME, &cfg, sizeof cfg); }
+static void cfg_save(void) { file_write(CFG_NAME, &cfg, sizeof cfg); }
 
 /* ------------------------------------------------------------ the games */
 static rg_rom_t roms[RG_MAX_ROMS];
@@ -772,9 +774,9 @@ static bool save_parts(const char *name, uint32_t magic, uint32_t rom, const rg_
     packed[i] = rg_pack(parts[i].at, parts[i].size, NULL, table);
     total += packed[i];
   }
-  if (total > 0xFF00 || !np_file_write(name, NULL, total)) return false;
+  if (total > 0xFF00 || !file_write(name, NULL, total)) return false;
   uint32_t len = 0;
-  uint8_t *f = (uint8_t *)(uintptr_t)np_file_read(name, &len);
+  uint8_t *f = (uint8_t *)(uintptr_t)file_read(name, &len);
   if (!f || len != total) return false;
   uint8_t *o = f + sizeof(save_head_t) + 8 * n, *body = o;
   for (int i = 0; i < n; i++) {
@@ -790,7 +792,7 @@ static bool save_parts(const char *name, uint32_t magic, uint32_t rom, const rg_
 /* a state's header, if it is one of this game's: its sequence number, 0 if none */
 static uint32_t state_seq(const char *name, uint32_t rom, int system) {
   uint32_t len = 0;
-  const uint8_t *f = np_file_read(name, &len);
+  const uint8_t *f = file_read(name, &len);
   save_head_t h;
   if (!f || len < sizeof h) return 0;
   memcpy(&h, f, sizeof h);
@@ -802,7 +804,7 @@ static uint32_t state_seq(const char *name, uint32_t rom, int system) {
    (the parts are not to be trusted) */
 static int load_parts(const char *name, uint32_t magic, uint32_t rom, const rg_chunk_t *parts, int n) {
   uint32_t len = 0;
-  const uint8_t *f = np_file_read(name, &len);
+  const uint8_t *f = file_read(name, &len);
   save_head_t h;
   if (!f || len < sizeof h) return 0;
   memcpy(&h, f, sizeof h);
@@ -1585,7 +1587,7 @@ static int file_menu(const rg_rom_t *r) {
   char name[20];
   uint32_t len;
   save_name(name, r, -1);
-  has_sram = np_file_read(name, &len) != NULL;
+  has_sram = file_read(name, &len) != NULL;
   item_t items[] = {ITEM(0, T("Resume game")), ITEM(1, T("New game")), ITEM(2, T("Delete save")),
                     ITEM(4, T("Properties"))};
   if (!has_save) items[0].flags = IT_DISABLED;

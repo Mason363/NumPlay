@@ -67,7 +67,7 @@ clean:
 .PHONY: module sim-module
 module: $(BUILD)/module.o
 $(BUILD)/module.o: src/crossy.c $(BUILD)/rom.inc | $(BUILD)
-	$(CC_DEVICE) $(DEVICE_CFLAGS) -DROM_PACKED='"rom.inc"' -I$(BUILD) -Wl,--relocatable -nostartfiles -nostdlib \
+	$(CC_DEVICE) $(DEVICE_CFLAGS) -DNP_MODULE=1 -DROM_PACKED='"rom.inc"' -I$(BUILD) -Wl,--relocatable -nostartfiles -nostdlib \
 	  -Wl,-e,main -flinker-output=nolto-rel src/crossy.c -o $@
 
 sim-module: $(BUILD)/sim-module.o

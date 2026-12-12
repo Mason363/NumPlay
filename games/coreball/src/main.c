@@ -20,8 +20,7 @@
 #else
 #include "../../common/epsilon_app.h"
 #include "../../common/epsilon_files.h"
-#define np_file_read ef_read
-#define np_file_write ef_write
+#include "../../common/np_file.h"
 #ifndef HOST /* (a computer build of the tests has no app header) */
 #ifndef NP_PORT /* (another target: platform/port.mk names the app) */
 const char eadk_app_name[] __attribute__((section(".rodata.eadk_app_name"))) = "Core Ball";
@@ -102,10 +101,9 @@ static void save(void) {
   np_file_write(SAVE_NAME, &sv, sizeof sv);
 }
 static void load(void) {
-  uint32_t len = 0;
-  const uint8_t *d = np_file_read(SAVE_NAME, &len);
   uint8_t *v = (uint8_t *)&sv;
-  for (uint32_t i = 0; i < sizeof sv; i++) v[i] = d && len == sizeof sv ? d[i] : 0;
+  if (np_file_read(SAVE_NAME, &sv, sizeof sv) != sizeof sv)
+    for (uint32_t i = 0; i < sizeof sv; i++) v[i] = 0;
   if (sv.magic != 'C' || sv.version != 1 || sv.sum != checksum() || sv.level < 1 || sv.best > LAST + 1 ||
       sv.level > sv.best)
     for (uint32_t i = 0; i < sizeof sv; i++) v[i] = 0;

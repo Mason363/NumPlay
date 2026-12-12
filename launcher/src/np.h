@@ -89,10 +89,12 @@ void *np_sbrk(ptrdiff_t incr);
 
 /* ---- storage (storage.c): Epsilon's record file system */
 bool np_storage_delete(const char *name);   /* true if gone (or never there) */
-uint32_t np_storage_record_size(const char *name);
-/* a record's content (NULL if none), and writing one: for the games too */
-const uint8_t *np_file_read(const char *name, uint32_t *len);
+/* a game's save (a line of numplay_saves.py): its size (only its first cap bytes read), -1 if none */
+int32_t np_file_read(const char *name, void *out, uint32_t cap);
 bool np_file_write(const char *name, const void *data, uint32_t len);
+/* a file where it is (NULL if none), and writing one: for a game that reads its files in place (Retro-Go) */
+const uint8_t *np_record_read(const char *name, uint32_t *len);
+bool np_record_write(const char *name, const void *data, uint32_t len);
 /* deletes a game's progress (np_game_t.progress); true if all of it is gone */
 bool np_reset_game(int game);
 
@@ -107,10 +109,9 @@ void np_config_load(np_config_t *c);
 bool np_config_save(const np_config_t *c);
 bool np_bg_load(int *mode);   /* the home screen's live background chosen last; false when none was saved */
 bool np_bg_save(int mode);
-/* A copy of every save in numplay_saves.py, a Python script: the only kind of
-   file the NumWorks installer keeps when NumPlay is updated. */
-void np_progress_backup(void);
-void np_progress_restore(void); /* only when none of the saves are left */
+/* The saves into numplay_saves.py, a Python script: the only kind of file the NumWorks installer keeps when
+   NumPlay is updated (storage.c). At the start, then after each game. */
+void np_saves_tidy(bool start);
 /* Matrices, the disguise: true when the secret was used (open NumPlay), false to quit */
 bool np_matrices(const np_config_t *c);
 

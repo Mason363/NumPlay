@@ -11,7 +11,7 @@ CC = arm-none-eabi-gcc
 NWLINK ?= npx --yes -- nwlink@1.0.0
 BUILD_DIR = output
 SRC = src/main.c
-HEADERS = src/levels.h src/art.h ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_text.h \
+HEADERS = src/levels.h src/art.h ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_text.h ../common/np_file.h ../common/np_saves.h \
   ../../launcher/src/gfx.h ../../launcher/src/np.h ../../launcher/src/font.h
 
 CFLAGS = -std=c11 $(shell $(NWLINK) eadk-cflags-device)

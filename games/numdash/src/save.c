@@ -1,4 +1,5 @@
-/* Progress, settings and custom levels in Epsilon's record storage.
+/* Progress, settings and custom levels: saves of NumPlay's (platform glue, at the end), or on a computer records of
+ * a buffer laid out as Epsilon's.
  *
  * Epsilon caches a pointer to the last record it looked up, so moving a
  * record behind its back could make it read or write the wrong bytes after
@@ -349,7 +350,36 @@ bool storage_remove_last(uint8_t *a, size_t size, const char *name) {
   return true;
 }
 
-/* ------------------------------------------------------------ platform glue */
+/* ------------------------------------------------------------ platform glue
+ * On the calculator and the other targets each file is a save of NumPlay's, a line of numplay_saves.py
+ * (platform_save_*, games/common/np_saves.h); on a computer (ND_RECORDS: the simulator, the tests) a record of
+ * platform_storage's. */
+
+#if ND_RECORDS
+static int32_t file_read(const char *name, uint8_t *out, uint32_t cap) {
+  size_t size, len;
+  const uint8_t *a = platform_storage(&size), *d;
+  if (!a || !(d = storage_read(a, size, name, &len))) return -1;
+  if (cap) memcpy(out, d, len < cap ? len : cap);
+  return (int32_t)len;
+}
+static bool file_write(const char *name, const uint8_t *data, size_t len, size_t granule) {
+  size_t size;
+  uint8_t *a = platform_storage(&size);
+  if (!a || !storage_put(a, size, name, data, len, granule)) return false;
+  platform_storage_commit();
+  return true;
+}
+static void file_drop(const char *name) { /* (if nothing follows it: nothing moves) */
+  size_t size;
+  uint8_t *a = platform_storage(&size);
+  if (a) storage_remove_last(a, size, name);
+}
+#else
+#define file_read(name, out, cap) platform_save_read(name, out, cap)
+#define file_write(name, data, len, granule) platform_save_write(name, data, (uint32_t)(len))
+#define file_drop(name) platform_save_remove(name)
+#endif
 
 static const char *slot_name(int slot) {
   static const char *names[CUSTOM_SLOTS] = {"numdash1.ndl", "numdash2.ndl", "numdash3.ndl"};
@@ -357,52 +387,41 @@ static const char *slot_name(int slot) {
 }
 
 bool save_write_progress(const Progress *p) {
-  size_t size;
-  uint8_t *a = platform_storage(&size);
   uint8_t buf[PROGRESS_BYTES];
   progress_encode(p, buf);
-  if (!a || !storage_put(a, size, "numdash.nds", buf, sizeof(buf), 1)) return false;
+  if (!file_write("numdash.nds", buf, sizeof(buf), 1)) return false;
 #if ND_EXTRA_LEVELS
   uint8_t ext[EXTRA_BYTES];
   extra_encode(p, ext);
-  bool ok = storage_put(a, size, "numdash.ndx", ext, sizeof(ext), 1);
-  platform_storage_commit();
-  return ok;
+  return file_write("numdash.ndx", ext, sizeof(ext), 1);
 #else
-  platform_storage_commit();
   return true;
 #endif
 }
 
-
 bool save_write_custom(int slot, const LObj *objs, unsigned count, const CustomMeta *m) {
-  size_t size;
-  uint8_t *a = platform_storage(&size);
   size_t n = custom_encode(objs, count, m, level_scratch, sizeof(level_scratch));
-  if (!a || !n || !storage_put(a, size, slot_name(slot), level_scratch, n, 512)) return false;
-  platform_storage_commit();
-  return true;
+  return n && file_write(slot_name(slot), level_scratch, n, 512);
 }
 
 bool save_read_custom(int slot, LObj *objs, unsigned cap, CustomMeta *m) {
-  size_t size, len;
-  const uint8_t *a = platform_storage(&size), *d;
-  if (!a || !(d = storage_read(a, size, slot_name(slot), &len))) return false;
-  return custom_decode(d, len, objs, cap, m);
+  /* (a record from before could be longer, padded) */
+  int32_t n = file_read(slot_name(slot), level_scratch, sizeof(level_scratch));
+  return n >= 0 && custom_decode(level_scratch, (size_t)n < sizeof(level_scratch) ? (size_t)n : sizeof(level_scratch),
+                                 objs, cap, m);
 }
 
 bool save_load_all(Progress *p, CustomMeta metas[CUSTOM_SLOTS]) {
   progress_defaults(p);
   memset(metas, 0, sizeof(CustomMeta) * CUSTOM_SLOTS);
-  size_t size, len;
-  uint8_t *a = platform_storage(&size);
-  if (!a) return false;
-  const uint8_t *d = storage_read(a, size, "numdash.nds", &len);
-  if (d) {
-    bool ok = progress_decode(p, d, len);
+  uint8_t d[PROGRESS_BYTES];
+  int32_t len = file_read("numdash.nds", d, sizeof(d));
+  if (len >= 0) {
+    bool ok = progress_decode(p, d, (size_t)len < sizeof(d) ? (size_t)len : sizeof(d));
 #if ND_EXTRA_LEVELS
-    const uint8_t *x = ok ? storage_read(a, size, "numdash.ndx", &len) : NULL;
-    if (x) extra_decode(p, x, len);
+    _Static_assert(EXTRA_BYTES <= PROGRESS_BYTES, "numdash.ndx read where numdash.nds was");
+    if (ok && (len = file_read("numdash.ndx", d, EXTRA_BYTES)) >= 0)
+      extra_decode(p, d, (size_t)len < EXTRA_BYTES ? (size_t)len : EXTRA_BYTES);
 #endif
     for (int s = 0; s < CUSTOM_SLOTS; s++) {
       CustomMeta m;
@@ -410,13 +429,20 @@ bool save_load_all(Progress *p, CustomMeta metas[CUSTOM_SLOTS]) {
     }
     return ok;
   }
-  d = storage_read(a, size, "numdash.ndd", &len);
-  if (!d) return true;   /* first run */
+  len = file_read("numdash.ndd", NULL, 0);
+  if (len < 0) return true;   /* first run */
   unsigned counts[CUSTOM_SLOTS], cap;
   LObj *objs = level_big_scratch(&cap);
-  if (!legacy_decode(d, len, p, objs, cap, counts, metas)) { progress_defaults(p); return false; }
-  /* Everything is decoded: drop the old record if nothing follows it. */
-  storage_remove_last(a, size, "numdash.ndd");
+  /* The old save goes to the end of the objects' room: they fill it from its start, slower than it is read. */
+  size_t room = cap * sizeof(LObj);
+  uint8_t *old = (uint8_t *)objs + room - (size_t)len;
+  if ((size_t)len + 16 > room || file_read("numdash.ndd", old, (uint32_t)len) != len ||
+      !legacy_decode(old, (size_t)len, p, objs, cap, counts, metas)) {
+    progress_defaults(p);
+    return false;
+  }
+  /* Everything is decoded: the old save goes. */
+  file_drop("numdash.ndd");
   unsigned first = 0;
   for (int s = 0; s < CUSTOM_SLOTS; s++) {
     if (counts[s]) {

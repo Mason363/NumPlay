@@ -22,8 +22,7 @@
 #else
 #include "../../common/epsilon_app.h"
 #include "../../common/epsilon_files.h"
-#define np_file_read ef_read
-#define np_file_write ef_write
+#include "../../common/np_file.h"
 #ifndef HOST /* (a computer build of the tests has no app header) */
 #ifndef NP_PORT /* (another target: platform/port.mk names the app) */
 const char eadk_app_name[] __attribute__((section(".rodata.eadk_app_name"))) = "Sokoban";
@@ -315,9 +314,8 @@ int main(void) {
 #ifdef __TICE__
   gfx_pure = true; /* (draws only with gfx_*) */
 #endif
-  uint32_t len = 0;
-  const uint8_t *d = np_file_read(SAVE_NAME, &len);
-  if (d && len == sizeof sv && d[0] == 'S' && d[1] == 1) memcpy(&sv, d, len);
+  uint8_t d[sizeof sv];
+  if (np_file_read(SAVE_NAME, d, sizeof d) == sizeof sv && d[0] == 'S' && d[1] == 1) memcpy(&sv, d, sizeof sv);
   if (sv.level >= LEVELS) sv.level = 0;
   pick = sv.level, top = pick / 10 > 3 ? pick / 10 - 3 : 0;
   if (!(sv.flags & 1)) ov = OV_HELP;

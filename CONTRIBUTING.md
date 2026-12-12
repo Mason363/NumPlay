@@ -64,7 +64,7 @@ A **big game** builds as its own `.nwa` (like `games/finalearth2`), with a build
 - **Keys anyone gets**: arrows move, OK or EXE acts, Back pauses or goes back, Home quits from anywhere. The keys are written on the screen whenever there's something to learn.
 - **A pause menu in the game's own look**, with Quit game, which asks first.
 - **An icon** of 55 x 56 pixels with NumPlay's rounded corners: `python3 tools/icon.py picture.png games/<game>/src/icon.png`. For a port, start from the original's own icon.
-- **Saves that always come back**: packed bytes with a magic and a version number; old versions read or reset cleanly, never a crash. Save on Home, on quitting and every so often while playing. Name every file the game writes in `games/games.json` (`"records"`): NumPlay's reset, its copy of the saves and [NumPlay Studio's Saves](docs/saves.md) all go by that list.
+- **Saves that always come back**: packed bytes with a magic and a version number; old versions read or reset cleanly, never a crash. Save on Home, on quitting and every so often while playing. Name every file the game writes in `games/games.json` (`"records"`): NumPlay's reset, its script of saves and [NumPlay Studio's Saves](docs/saves.md) all go by that list.
 - **Every calculator**: it runs on the N0110, N0115 and N0120 (the first two are 2.5 times slower: keep the game's speed with a fixed tick rate and catch-up), fits the RAM (`make check`), and says so if it needs more than Upsilon gives (107 KB).
 - **Speed**: 30 frames a second on the N0120.
 - **Honest credits**: the original's makers, every borrowed picture, font and library, and "not affiliated with" them.

@@ -16,7 +16,7 @@ BUILD_DIR = output
 SRC = src/main.c
 LEVELS = $(BUILD_DIR)/levels.inc
 NUMPLAY_LEVELS ?= 35
-HEADERS = ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_text.h ../../launcher/src/gfx.h \
+HEADERS = ../common/epsilon_app.h ../common/epsilon_files.h ../common/np_text.h ../../launcher/src/gfx.h ../common/np_file.h ../common/np_saves.h \
   ../../launcher/src/np.h ../../launcher/src/font.h ../../launcher/src/inflate.h
 
 CFLAGS = -std=c11 $(shell $(NWLINK) eadk-cflags-device) -I$(BUILD_DIR)

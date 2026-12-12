@@ -26,9 +26,10 @@ void np_push(int x, int y, int w, int h, const color_t *p) {
     for (int i = 0; i < w; i++) fb[y + j][x + i] = p[j * w + i];
 }
 void *np_alloc(uint32_t size) { return malloc(size); }
-const uint8_t *np_file_read(const char *name, uint32_t *len) {
-  *len = disk_len;
-  return disk_len ? disk : 0;
+int32_t np_file_read(const char *name, void *out, uint32_t cap) {
+  if (!disk_len) return -1;
+  memcpy(out, disk, disk_len < cap ? disk_len : cap);
+  return (int32_t)disk_len;
 }
 bool np_file_write(const char *name, const void *d, uint32_t len) {
   if (strcmp(name, "twoplayer.sav") || len > sizeof disk) return false;

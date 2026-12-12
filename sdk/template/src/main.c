@@ -16,14 +16,12 @@
 #include "../../../launcher/src/gfx.h"
 #include "../../../games/common/np_text.h"
 
-#if NP_MODULE /* (np_file_read and np_file_write: NumPlay's, launcher/src/np.h) */
+#if NP_MODULE
 #define np_app_begin()
 #define np_app_end() 0
 #else
 #include "../../../games/common/epsilon_app.h"
 #include "../../../games/common/epsilon_files.h"
-#define np_file_read ef_read
-#define np_file_write ef_write
 #ifndef HOST /* (a computer build has no app header) */
 const char eadk_app_name[] __attribute__((section(".rodata.eadk_app_name"))) = "Star Catcher";
 const uint32_t eadk_api_level __attribute__((section(".rodata.eadk_api_level"))) = 0;
@@ -32,6 +30,7 @@ void np_push(int x, int y, int w, int h, const color_t *px) {
   eadk_display_push_rect((eadk_rect_t){(uint16_t)x, (uint16_t)y, (uint16_t)w, (uint16_t)h}, px);
 }
 #endif
+#include "../../../games/common/np_file.h" /* (the save: a line of numplay_saves.py) */
 
 #define KEY(k) (1ull << (k))
 #define TICK_MS 20 /* the game thinks 50 times a second */
@@ -76,10 +75,9 @@ static void save(void) {
   np_file_write(SAVE_NAME, &sv, sizeof sv);
 }
 static void load(void) {
-  uint32_t len = 0;
-  const uint8_t *d = np_file_read(SAVE_NAME, &len);
-  if (d && len == sizeof sv && d[0] == 'C' && d[1] == 1)
-    for (uint32_t i = 0; i < len; i++) ((uint8_t *)&sv)[i] = d[i]; /* (a record isn't aligned: byte by byte) */
+  uint8_t d[sizeof sv];
+  if (np_file_read(SAVE_NAME, d, sizeof d) == sizeof sv && d[0] == 'C' && d[1] == 1)
+    for (uint32_t i = 0; i < sizeof sv; i++) ((uint8_t *)&sv)[i] = d[i];
 }
 
 /* one step of the game, TICK_MS long */

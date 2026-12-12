@@ -4,6 +4,8 @@
 #include <eadk.h>
 #include "../../common/epsilon_app.h"
 #include "../../common/epsilon_files.h"
+#define NP_SAVES_IMPL
+#include "../../common/np_saves.h"
 #include "nb.h"
 
 /* The NumWorks's keys are a matrix of rows of six (a key's number: its row x 6 + its column) with nothing to stop
@@ -43,11 +45,15 @@ void plat_push(int x, int y, int w, int h, const uint16_t *px) {
 void plat_pull(int x, int y, int w, int h, uint16_t *px) {
   eadk_display_pull_rect((eadk_rect_t){(uint16_t)x, (uint16_t)y, (uint16_t)w, (uint16_t)h}, px);
 }
-/* (no room: the copies of the saves, only copies, make way for the saves themselves) */
+/* (no room: the copies of the saves, only copies, make way for the saves themselves; numplay_saves.py holds other
+ * games' saves, only NumBlocks' lines go) */
+static void drop_copies(void) {
+  ef_remove("numblocks_saves.py");
+  np_save_drop_lines(NP_SAVES_NUMPLAY, "nb");
+}
 bool plat_save(const char *name, const void *data, uint32_t len) {
   if (ef_write(name, data, len)) return true;
-  ef_remove("numblocks_saves.py");
-  ef_remove("numplay_saves.py");
+  drop_copies();
   return ef_write(name, data, len);
 }
 uint8_t *plat_save_open(const char *name, uint32_t len) {
@@ -58,8 +64,7 @@ void plat_save_close(const char *name) { (void)name; }
 uint8_t *plat_save_grow(const char *name, uint32_t len) {
   uint8_t *p = ef_resize(name, len);
   if (p) return p;
-  ef_remove("numblocks_saves.py");
-  ef_remove("numplay_saves.py");
+  drop_copies();
   return ef_resize(name, len);
 }
 void plat_save_done(const char *name, uint32_t len) { ef_resize(name, len); }
