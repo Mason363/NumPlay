@@ -1,0 +1,40 @@
+# Snow Rider 3D in French: the English text as in the source, a tab, the translation (see tools/lang.py).
+# The game's own words where it has them (its Language.fr.bytes: the sleds, Best, Buy, Gifts, Paused, Score,
+# Selected), in the singular as here
+Toboggan	LUGE
+Metal Sleigh	TRAÎNEAU EN MÉTAL
+Evil Sleigh	MAUVAIS TRAÎNEAU
+Plastic Sleigh	TRAÎNEAU EN PLASTIQUE
+Santa Sleigh	TRAÎNEAU DE SANTA
+Round Sleigh	TRAÎNEAU ROND
+Chroma Sleigh	CHROMA TRAÎNEAU
+Eskimo Sleigh	TRAÎNEAU ESQUIMAU
+Ancient Sleigh	ANCIEN TRAÎNEAU
+Modern Sleigh	TRAÎNEAU MODERNE
+Hill Racing Sleigh	TRAÎNEAU DE COURSE
+PRESS OK TO START	APPUIE SUR OK POUR COMMENCER
+PRESS OK TO PLAY !	APPUIE SUR OK POUR JOUER !
+LEFT  SLEDS	GAUCHE  TRAÎNEAUX
+SELECTED	CHOISI
+SELECT	CHOISIR
+BUY	ACHETER
+OK CHOOSE    BACK DONE	OK CHOISIR    RETOUR FINI
+UP ARROW TO JUMP	FLÈCHE HAUT POUR SAUTER
+STEER LEFT	TOURNE À GAUCHE
+STEER RIGHT	TOURNE À DROITE
+NEW BEST	RECORD !
+SCORE	SCORE
+BEST	MEILLEUR
+GIFTS	CADEAUX
+PRESS OK TO RESTART	APPUIE SUR OK POUR REJOUER
+BACK MENU	RETOUR MENU
+HOW TO PLAY	COMMENT JOUER
+Left and Right steer the sled. Up or OK jumps. Dodge the trees, rocks, snowmen and walls, and pick up gifts to buy new sleds.	Gauche et Droite dirigent le traîneau, Haut ou OK saute. Évite les arbres, rochers, bonshommes de neige et murs, et ramasse des cadeaux pour acheter des traîneaux.
+PRESS OK TO RIDE !	APPUIE SUR OK POUR GLISSER !
+PAUSED	EN PAUSE
+QUIT GAME?	QUITTER ?
+RESUME	REPRENDRE
+RESTART	RECOMMENCER
+QUIT GAME	QUITTER
+NO	NON
+YES	OUI

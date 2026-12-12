@@ -425,16 +425,56 @@ static void ui_pic(int pic, int x, int y) {
     }
   }
 }
+#if NP_TEXT_EXTRA
+/* Other languages (games/common/np_text.h): an accented letter is the lettering's own with its accent over it (a
+   cedilla under it); a Chinese one the 12-pixel font's, twice as big but in the small lettering, its middle on the
+   capitals' */
+static uint16_t pen;
+static void pen_px(int x, int y, void *ctx) { gfx_fill(x, y, 1, 1, pen); }
+static const np_glyph_t *ui_glyph(const np_font_t *f, char ch) {
+  unsigned i = (unsigned char)ch - f->first;
+  return &f->glyphs[i < f->count ? i : '?' - f->first];
+}
+static int ui_letter(const np_font_t *f, int x, int y, const char **s, bool draw) {
+  uint32_t cp = np_utf8(s);
+  char b = (char)cp, b2 = 0, one[2] = {0, 0};
+  int acc = 0, sc = f == &sr_font_small ? 1 : 2;
+  if (cp >= 0x80 && (acc = np_latin(cp, &b, &b2), !b)) {
+    const np_glyph_t *cap = ui_glyph(f, 'A');
+    if (draw) np_xdraw(cp, x, y + cap->y + cap->h / 2 - 6 * sc, sc, pen_px, 0);
+    return np_xadvance(cp, sc);
+  }
+  const np_glyph_t *g = ui_glyph(f, b);
+  if (draw) {
+    one[0] = b, gfx_text(f, x, y, one, pen, 256);
+    np_accent(acc, x + g->x + (g->w - 5 * sc) / 2, acc == NP_ACC_CEDIL ? y + g->y + g->h : y + g->y - 3 * sc, sc, pen_px, 0);
+    if (b2) one[0] = b2, gfx_text(f, x + g->advance, y, one, pen, 256);
+  }
+  return g->advance + (b2 ? ui_glyph(f, b2)->advance : 0);
+}
+static int ui_width(const np_font_t *f, const char *s) {
+  int w = 0;
+  while (*s) w += ui_letter(f, 0, 0, &s, false);
+  return w;
+}
+static void ui_draw(const np_font_t *f, int x, int y, const char *s, uint16_t c) {
+  pen = c;
+  while (*s) x += ui_letter(f, x, y, &s, true);
+}
+#else
+#define ui_width gfx_text_width
+static void ui_draw(const np_font_t *f, int x, int y, const char *s, uint16_t c) { gfx_text(f, x, y, s, c, 256); }
+#endif
 /* its lettering: light grey with a black outline, as the game's (align: -1 left, 0 centre, 1 right) */
 static void ui_text(const np_font_t *f, int x, int y, const char *s, uint16_t c, bool outline, int align) {
-  int w = gfx_text_width(f, s);
+  int w = ui_width(f, s);
   x -= align < 0 ? 0 : align == 0 ? w / 2 : w;
   if (outline)
     for (int d = 0; d < 8; d++) {
       static const int8_t o[8][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {-1, -1}, {1, 1}, {-1, 1}, {1, -1}};
-      gfx_text(f, x + o[d][0], y + o[d][1], s, 0, 256);
+      ui_draw(f, x + o[d][0], y + o[d][1], s, 0);
     }
-  gfx_text(f, x, y, s, c, 256);
+  ui_draw(f, x, y, s, c);
 }
 static void ui_gifts(int v) {   /* the game's GiftGUI: its gift and the count, at the top left */
   char s[12];
@@ -465,12 +505,12 @@ static void overlay(void) {
   } else if (screen == S_SLEDS) {
     ui_gifts(gifts);
     const Skin *sk = &skins[shop_skin];
-    ui_text(&sr_font_big, SCREEN_W / 2, 176, T(sk->name), UI_GREY, true, 0);
+    ui_text(&sr_font_big, SCREEN_W / 2, 176, sk->name, UI_GREY, true, 0);
     if (shop_skin == skin) ui_text(&sr_font_big, SCREEN_W / 2, 212, T("SELECTED"), UI_GREEN, true, 0);
     else if (owned >> shop_skin & 1) ui_text(&sr_font_big, SCREEN_W / 2, 212, T("SELECT"), UI_YELLOW, true, 0);
     else {
       number(s, sk->price);
-      int w = gfx_text_width(&sr_font_mid, s), bw = gfx_text_width(&sr_font_big, T("BUY"));
+      int w = gfx_text_width(&sr_font_mid, s), bw = ui_width(&sr_font_big, T("BUY"));
       int x = SCREEN_W / 2 - (bw + 30 + w) / 2;
       ui_text(&sr_font_big, x, 212, T("BUY"), gifts >= sk->price ? UI_YELLOW : UI_GREY, true, -1);
       ui_pic(UI_GIFT, x + bw + 6, 192);
@@ -524,12 +564,12 @@ static void overlay(void) {
   if (screen == S_PAUSE || screen == S_ASK) {
     gfx_fill_alpha(0, 0, SCREEN_W, SCREEN_H, 0, 120);
     ui_text(&sr_font_big, SCREEN_W / 2, 84, screen == S_PAUSE ? T("PAUSED") : T("QUIT GAME?"), UI_GREY, true, 0);
-    static const char *const pause_items[3] = {"RESUME", "RESTART", "QUIT GAME"}, *const ask_items[2] = {"NO", "YES"};
+    static const char *const pause_items[3] = {T("RESUME"), T("RESTART"), T("QUIT GAME")}, *const ask_items[2] = {T("NO"), T("YES")};
     int n = screen == S_PAUSE ? 3 : 2;
     for (int i = 0; i < n; i++) {
-      const char *t = screen == S_PAUSE ? T(pause_items[i]) : T(ask_items[i]);
+      const char *t = screen == S_PAUSE ? pause_items[i] : ask_items[i];
       ui_text(&sr_font_mid, SCREEN_W / 2, 122 + i * 28, t, sel == i ? UI_YELLOW : UI_GREY, true, 0);
-      if (sel == i) ui_text(&sr_font_mid, SCREEN_W / 2 - gfx_text_width(&sr_font_mid, t) / 2 - 12, 122 + i * 28, ">", UI_YELLOW, true, 0);
+      if (sel == i) ui_text(&sr_font_mid, SCREEN_W / 2 - ui_width(&sr_font_mid, t) / 2 - 12, 122 + i * 28, ">", UI_YELLOW, true, 0);
     }
   }
   if (fade > 0) gfx_fill_alpha(0, 0, SCREEN_W, SCREEN_H, 0, (int)(fade * 256));   /* (over everything) */

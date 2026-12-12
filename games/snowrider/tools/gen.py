@@ -434,7 +434,8 @@ def q16(pts):
     return s, [[int(round(c / s)) for c in p] for p in pts]
 
 
-c = ['/* Made by tools/gen.py from Snow Rider 3D\'s Unity project: do not edit. */', '#include "data.h"', '']
+c = ['/* Made by tools/gen.py from Snow Rider 3D\'s Unity project: do not edit. */', '#include "data.h"',
+     '#include "../../common/np_text.h"', '']
 for i, m in enumerate(rmeshes):
     s, q = q16(m['v'])
     v = np.array(m['v'])
@@ -500,7 +501,7 @@ c.append('const Rand rands[] = {%s};' % ','.join('{%d,{%s},{%s},ra%d,%d}' % (pf,
 c.append('const Skin skins[] = {')
 for name, price, pf, pieces, campt, box in skins:
     bc, bs = box
-    c.append('  {"%s", %d, %d, %d, {%s}, {%s}, {%s}},' % (name, price, pf, pieces, ','.join(F(x) for x in campt), ','.join(F(x) for x in bc), ','.join(F(x / 2) for x in bs)))
+    c.append('  {T("%s"), %d, %d, %d, {%s}, {%s}, {%s}},' % (name, price, pf, pieces, ','.join(F(x) for x in campt), ','.join(F(x) for x in bc), ','.join(F(x / 2) for x in bs)))
 c.append('};')
 c.append('const uint16_t palette[] = {%s};' % ','.join('0x%04X' % (((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3)) for r, g, b in palette))
 c.append('const uint8_t palette888[][3] = {%s};' % ','.join('{%d,%d,%d}' % p for p in palette))

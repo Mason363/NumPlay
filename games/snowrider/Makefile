@@ -26,6 +26,9 @@ CFLAGS = -std=gnu11 $(shell $(NWLINK) eadk-cflags-device) -DPLATFORM_DEVICE=1 -D
 CFLAGS += -O2 -Wall -Wextra -Wno-unused-parameter -fno-math-errno -fsingle-precision-constant
 CFLAGS += -fno-tree-loop-distribute-patterns -flto -fno-fat-lto-objects -fwhole-program -fvisibility=internal
 CFLAGS += -ffunction-sections -fdata-sections $(EXTRA)
+# (in another language, the 12-pixel font's letters of its own texts: lang/xfont.h, tools/lang.py)
+XFONT = $(wildcard lang/xfont.h)
+CFLAGS += $(if $(XFONT),-DNP_XFONT='"$(CURDIR)/$(XFONT)"')
 LDFLAGS = -Wl,--relocatable -nostartfiles --specs=nano.specs
 LDFLAGS += -Wl,-e,main -Wl,-u,eadk_app_name -Wl,-u,eadk_app_icon -Wl,-u,eadk_api_level
 LDFLAGS += -Wl,--gc-sections -flinker-output=nolto-rel
@@ -38,7 +41,7 @@ check: $(BUILD_DIR)/snowrider.nwa
 	$(Q) $(NWLINK) nwa-bin --ram-length 133652 $< $(BUILD_DIR)/snowrider.bin
 	@echo "BIN     $(BUILD_DIR)/snowrider.bin: $$(wc -c < $(BUILD_DIR)/snowrider.bin) bytes"
 
-$(BUILD_DIR)/snowrider.nwa: $(SRC) $(HEADERS) $(BUILD_DIR)/icon.o
+$(BUILD_DIR)/snowrider.nwa: $(SRC) $(HEADERS) $(XFONT) $(BUILD_DIR)/icon.o
 	@echo "LD      $@"
 	$(Q) $(CC) $(CFLAGS) $(LDFLAGS) $(SRC) $(BUILD_DIR)/icon.o -lm -o $@
 	$(Q) $(STRIP) $@

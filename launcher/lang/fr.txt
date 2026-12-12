@@ -150,3 +150,6 @@ Based on Level Devil by Unept	D'après Level Devil d'Unept
 Mahjong	Mahjong
 Match free tiles, clear the board	Associe les tuiles libres, vide le plateau
 Layouts from KMahjongg	Dispositions de KMahjongg
+Snow Rider 3D	Snow Rider 3D
+Sled down the endless slope	Dévale la pente sans fin en traîneau
+Based on Snow Rider 3D	D'après Snow Rider 3D

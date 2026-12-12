@@ -1,0 +1,38 @@
+# Snow Rider 3D in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py).
+Toboggan	平底雪橇
+Metal Sleigh	金属雪橇
+Evil Sleigh	恶魔雪橇
+Plastic Sleigh	塑料雪橇
+Santa Sleigh	圣诞雪橇
+Round Sleigh	圆形雪橇
+Chroma Sleigh	炫彩雪橇
+Eskimo Sleigh	爱斯基摩雪橇
+Ancient Sleigh	古代雪橇
+Modern Sleigh	现代雪橇
+Hill Racing Sleigh	竞速雪橇
+PRESS OK TO START	按 OK 开始
+PRESS OK TO PLAY !	按 OK 开玩！
+LEFT  SLEDS	左键  雪橇
+SELECTED	已选择
+SELECT	选择
+BUY	购买
+OK CHOOSE    BACK DONE	OK 选择    返回 完成
+UP ARROW TO JUMP	上键跳跃
+STEER LEFT	向左转
+STEER RIGHT	向右转
+NEW BEST	新纪录
+SCORE	得分
+BEST	最佳
+GIFTS	礼物
+PRESS OK TO RESTART	按 OK 重来
+BACK MENU	返回 菜单
+HOW TO PLAY	玩法
+Left and Right steer the sled. Up or OK jumps. Dodge the trees, rocks, snowmen and walls, and pick up gifts to buy new sleds.	左右键控制雪橇方向，上键或 OK 键跳跃。躲开树木、岩石、雪人和墙壁，收集礼物来购买新雪橇。
+PRESS OK TO RIDE !	按 OK 出发！
+PAUSED	暂停
+QUIT GAME?	退出游戏？
+RESUME	继续
+RESTART	重新开始
+QUIT GAME	退出游戏
+NO	否
+YES	是
