@@ -225,3 +225,5 @@ Five Nights at Freddy's 2	Five Nights at Freddy's 2
 Survive the new pizzeria	Survis dans la nouvelle pizzeria
 Five Nights at Freddy's	Five Nights at Freddy's
 Survive five nights	Survis cinq nuits
+FNAF World	FNAF World
+Battle through the world	Bats-toi à travers le monde

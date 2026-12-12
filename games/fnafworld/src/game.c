@@ -9,6 +9,7 @@
 #include "game.h"
 #include "gfx.h"
 #include "plat.h"
+#include "../../common/np_text.h"
 
 Game g;
 void world_after_battle(void);
@@ -38,6 +39,49 @@ void game_init(void) {
 }
 
 /* words over lines no wider than w, centred on cx */
+#if NP_TEXT_EXTRA
+/* (French and Chinese letters are 2 or 3 bytes, taken whole; a line may also end before a Chinese letter, but not
+   before a closing mark or after an opening one) */
+static bool mark_in(const char *p, const char *marks) {
+  uint32_t c = np_utf8(&p);
+  for (const char *m = marks; *m;)
+    if (np_utf8(&m) == c) return true;
+  return false;
+}
+
+/* the lines of s at most w wide from y, step apart: centred on x, or from x */
+static void wrap_lines(int font, int x, int y, int w, int step, const char *s, uint16_t c, bool centred) {
+  char line[160];
+  while (*s) {
+    int n = 0, last = 0, prev = 0;
+    while (s[n]) {
+      const char *p = s + n;
+      np_utf8(&p);
+      int len = (int)(p - s);
+      if (len > (int)sizeof line - 1) break;
+      if (n && (s[n] == ' ' || ((uint8_t)s[n] >= 0xE0 && !mark_in(s + n, "、。，！？；：）》」』…”’")
+                                && !mark_in(s + prev, "（《「『“‘"))))
+        last = n;
+      memcpy(line, s, (size_t)len);
+      line[len] = 0;
+      if (gfx_text_w(font, line) > w && last) break;
+      prev = n, n = len;
+    }
+    if (s[n] && last) n = last;
+    memcpy(line, s, (size_t)n);
+    line[n] = 0;
+    if (centred) gfx_text_c(font, x, y, line, c);
+    else gfx_text(font, x, y, line, c);
+    y += step;
+    s += n;
+    while (*s == ' ') s++;
+  }
+}
+
+static void text_wrap(int font, int cx, int y, int w, const char *s, uint16_t c) {
+  wrap_lines(font, cx, y, w, gfx_line_h(font), s, c, true);
+}
+#else
 static void text_wrap(int font, int cx, int y, int w, const char *s, uint16_t c) {
   char line[64];
   while (*s) {
@@ -57,6 +101,24 @@ static void text_wrap(int font, int cx, int y, int w, const char *s, uint16_t c)
     s += n;
     while (*s == ' ') s++;
   }
+}
+#endif
+
+static void num(char *out, int32_t v);
+
+/* fmt with its %d as v, into out (in another language the words move round the number) */
+static void with_number(char *out, int size, const char *fmt, int32_t v) {
+  char t[12];
+  num(t, v);
+  int k = 0;
+  for (; *fmt && k < size - 1; fmt++) {
+    if (fmt[0] == '%' && fmt[1] == 'd') {
+      for (const char *d = t; *d && k < size - 1; d++) out[k++] = *d;
+      fmt++;
+    } else
+      out[k++] = *fmt;
+  }
+  out[k] = 0;
 }
 
 static void num(char *out, int32_t v) {
@@ -141,61 +203,60 @@ static void button_pic(int pic, int cx, int y, bool sel) {
 static struct { uint8_t mode, diff, h, m; bool st; } summary[3];
 static void files_band(void) {
   pic_part(PIC_MENU, 0, 0, 0, 0, 320, 240);
-  static const char *const MODE[3] = {"Empty", "Adventure", "Fixed Party"};
+  static const char *const MODE[3] = {T("Empty"), T("Adventure"), T("Fixed Party")};
   if (g.sub == 0) {
-    gfx_text_c(FONT_BIG, 160, 14, "Pick a file", WHITE);
+    gfx_text_c(FONT_BIG, 160, 14, T("Pick a file"), WHITE);
     for (int i = 0; i < 3; i++) {
       uint8_t mode = summary[i].mode, diff = summary[i].diff, h = summary[i].h, m = summary[i].m;
       bool st = summary[i].st;
       int y = 50 + 52 * i;
       gfx_fill(40, y, 240, 42, g.menu == i ? RGB(0x5A3A9A) : RGB(0x2A1A5A));
       gfx_frame_rect(40, y, 240, 42, g.menu == i ? HILITE : WHITE);
-      char s[48], t[8];
-      strcpy(s, "File ");
-      s[5] = (char)('1' + i), s[6] = 0;
+      char s[64], t[8];
+      with_number(s, sizeof s, T("File %d"), i + 1);
       gfx_text(FONT_BIG, 52, y + 4, s, WHITE);
       if (st) {
         strcpy(s, MODE[mode < 3 ? mode : 0]);
-        strcat(s, diff == 2 ? ", Hard " : ", Normal ");
+        strcat(s, diff == 2 ? T(", Hard ") : T(", Normal "));
         num(t, h);
         strcat(s, t);
         strcat(s, m < 10 ? ":0" : ":");
         num(t, m);
         strcat(s, t);
       } else
-        strcpy(s, "Empty");
+        strcpy(s, T("Empty"));
       gfx_text(FONT_SMALL, 52, y + 26, s, RGB(0xD0C8F0));
     }
   } else if (g.sub == 1) {
-    gfx_text_c(FONT_BIG, 160, 30, "File", WHITE);
+    gfx_text_c(FONT_BIG, 160, 30, T("File"), WHITE);
     button_pic(PIC_B_NEWGAME, 160, 100, g.menu == 0);
     button_pic(PIC_B_CONTINUE, 160, 150, g.menu == 1);
     if (!g.f.started) gfx_blend(160 - 70, 150 - 18, 140, 36, BLACK, 18);
   } else if (g.sub == 2) {
-    gfx_text_c(FONT_BIG, 160, 30, "Erase this file?", WHITE);
+    gfx_text_c(FONT_BIG, 160, 30, T("Erase this file?"), WHITE);
     button_pic(PIC_B_YES, 160, 100, g.menu == 0);
     button_pic(PIC_B_NO, 160, 150, g.menu == 1);
   } else if (g.sub == 4) {
-    gfx_text_c(FONT_BIG, 160, 22, "Game mode", WHITE);
+    gfx_text_c(FONT_BIG, 160, 22, T("Game mode"), WHITE);
     button_pic(PIC_B_ADVENTURE, 160, 80, g.menu == 0);
-    gfx_text_c(FONT_SMALL, 160, 100, "Find new characters as you play.", WHITE);
+    gfx_text_c(FONT_SMALL, 160, 100, T("Find new characters as you play."), WHITE);
     button_pic(PIC_B_FIXED, 160, 148, g.menu == 1);
-    gfx_text_c(FONT_SMALL, 160, 168, "Start with two fixed teams.", WHITE);
-    gfx_text_c(FONT_SMALL, 160, 181, "(more difficult)", WHITE);
+    gfx_text_c(FONT_SMALL, 160, 168, T("Start with two fixed teams."), WHITE);
+    gfx_text_c(FONT_SMALL, 160, 181, T("(more difficult)"), WHITE);
   } else {
-    gfx_text_c(FONT_BIG, 160, 22, "Difficulty", WHITE);
+    gfx_text_c(FONT_BIG, 160, 22, T("Difficulty"), WHITE);
     button_pic(PIC_B_NORMAL, 160, 90, g.menu == 0);
     button_pic(PIC_B_HARD, 160, 150, g.menu == 1);
   }
   gfx_blend(0, 226, 320, 14, BLACK, 18);
-  gfx_text(FONT_SMALL, 4, 227, "Arrows pick  OK choose  Back go back", KEYS);
+  gfx_text(FONT_SMALL, 4, 227, T("Arrows pick  OK choose  Back go back"), KEYS);
 }
 
 static void title_band(void) {
   pic_part(PIC_TITLE, 0, 0, 0, 0, 320, 240);
   if ((g.t / 30) & 1) gfx_frame_rect(160 - 49, 240 - 33, 98, 27, HILITE);
   gfx_blend(0, 0, 320, 13, BLACK, 14);
-  gfx_text(FONT_SMALL, 3, 0, "OK start   Back quit", KEYS);
+  gfx_text(FONT_SMALL, 3, 0, T("OK start   Back quit"), KEYS);
 }
 
 /* ------------------------------------------------------------------ the party (character select) */
@@ -277,18 +338,14 @@ static void party_band(void) {
     int an = AN_IDLE1 + 2 * (c - 1);
     int pic = ANIM_PICS[ANIMS[an].first + (g.t / 2) % ANIMS[an].n];
     pic_draw(pic, 278, 110);
-    char s[32], t[12];
+    char s[32];
     const char *name = CHAR_NAME[c];
     int w = gfx_text_w(FONT_SMALL, name);
     if (w > 72) gfx_text(FONT_SMALL, 242, 112, name, WHITE);
     else gfx_text_c(FONT_SMALL, 278, 112, name, WHITE);
-    strcpy(s, "Level ");
-    num(t, g.f.lv[c] + 1);
-    strcat(s, t);
+    with_number(s, sizeof s, T("Level %d"), g.f.lv[c] + 1);
     gfx_text(FONT_SMALL, 244, 126, s, WHITE);
-    strcpy(s, "Next ");
-    num(t, exp_needed(c, g.f.lv[c]) - (int32_t)g.f.next[c]);
-    strcat(s, t);
+    with_number(s, sizeof s, T("Next %d"), exp_needed(c, g.f.lv[c]) - (int32_t)g.f.next[c]);
     gfx_text(FONT_SMALL, 244, 139, s, WHITE);
     for (int i = 0; i < 3; i++) {
       int a = CHAR_ATTACKS[c][i];
@@ -299,15 +356,15 @@ static void party_band(void) {
     gfx_text_c(FONT_TEXT, 278, 100, "???", WHITE);
   }
   gfx_blend(0, 226, 320, 14, BLACK, 18);
-  if (g.f.locked) gfx_text(FONT_SMALL, 4, 227, "Fixed party.  0 or Back done", KEYS);
-  else if (g.pick_mode == 0) gfx_text(FONT_SMALL, 4, 227, "Arrows slot  OK change  0 done", KEYS);
-  else gfx_text(FONT_SMALL, 4, 227, "Arrows pick  OK put in  Back cancel", KEYS);
+  if (g.f.locked) gfx_text(FONT_SMALL, 4, 227, T("Fixed party.  0 or Back done"), KEYS);
+  else if (g.pick_mode == 0) gfx_text(FONT_SMALL, 4, 227, T("Arrows slot  OK change  0 done"), KEYS);
+  else gfx_text(FONT_SMALL, 4, 227, T("Arrows pick  OK put in  Back cancel"), KEYS);
 }
 
 /* ------------------------------------------------------------------ the pause menu */
 enum { P_RESUME, P_PARTY, P_CHIPS, P_BYTES, P_JUMP, P_SAVE, P_HOWTO, P_QUIT, P_COUNT };
-static const char *const PAUSE_ITEM[P_COUNT] = {"Resume", "Party", "Chips", "Bytes", "Jump", "Save", "How to play",
-                                                "Quit"};
+static const char *const PAUSE_ITEM[P_COUNT] = {T("Resume"), T("Party"), T("Chips"), T("Bytes"), T("Jump"), T("Save"), T("How to play"),
+                                                T("Quit")};
 static bool warp_open(int k) {   /* 1798-1803 */
   switch (k) {
     case 0: return true;
@@ -377,7 +434,7 @@ static void pause_band(void) {
   if (g.back == SC_BATTLE) battle_draw_band_dim();
   else world_band_dim();
   gfx_blend(0, 0, 320, 240, BLACK, 18);
-  gfx_text_c(FONT_BIG, 160, 8, "Paused", WHITE);
+  gfx_text_c(FONT_BIG, 160, 8, T("Paused"), WHITE);
   uint8_t dim[P_COUNT] = {0};
   bool battle = g.back == SC_BATTLE;
   dim[P_PARTY] = battle || g.f.mode == 2;
@@ -387,11 +444,11 @@ static void pause_band(void) {
   if (g.confirm) {
     gfx_fill(40, 90, 240, 56, RGB(0x0A1430));
     gfx_frame_rect(40, 90, 240, 56, WHITE);
-    gfx_text_c(FONT_TEXT, 160, 98, "Save and quit?", WHITE);
-    gfx_text_c(FONT_SMALL, 160, 122, "OK yes   Back no", KEYS);
+    gfx_text_c(FONT_TEXT, 160, 98, T("Save and quit?"), WHITE);
+    gfx_text_c(FONT_SMALL, 160, 122, T("OK yes   Back no"), KEYS);
   }
   gfx_blend(0, 226, 320, 14, BLACK, 18);
-  gfx_text(FONT_SMALL, 4, 227, "Arrows pick  OK choose  Back resume", KEYS);
+  gfx_text(FONT_SMALL, 4, 227, T("Arrows pick  OK choose  Back resume"), KEYS);
 }
 
 /* ------------------------------------------------------------------ jumps */
@@ -409,12 +466,12 @@ static void warp_step(void) {
 static void warp_band(void) {
   world_band_dim();
   gfx_blend(0, 0, 320, 240, BLACK, 18);
-  gfx_text_c(FONT_BIG, 160, 8, "Jump", WHITE);
+  gfx_text_c(FONT_BIG, 160, 8, T("Jump"), WHITE);
   uint8_t dim[6];
   for (int k = 0; k < 6; k++) dim[k] = !warp_open(k);
   menu_list(WARP_NAME, 6, g.menu, 70, 40, 180, dim);
   gfx_blend(0, 226, 320, 14, BLACK, 18);
-  gfx_text(FONT_SMALL, 4, 227, "Arrows pick  OK jump  Back go back", KEYS);
+  gfx_text(FONT_SMALL, 4, 227, T("Arrows pick  OK jump  Back go back"), KEYS);
 }
 
 /* ------------------------------------------------------------------ chips and bytes (4 worn each) */
@@ -453,9 +510,9 @@ static void wear_band(bool bytes) {
   int n = bytes ? NBYTE : NCHIP;
   int nworn = 0;
   for (int k = 0; k < 4; k++) nworn += worn[k] != 0;
-  gfx_text(FONT_BIG, 6, 0, bytes ? "Bytes" : "Chips", WHITE);
-  char s[16] = "Worn _ of 4";
-  s[5] = (char)('0' + nworn);
+  gfx_text(FONT_BIG, 6, 0, bytes ? T("Bytes") : T("Chips"), WHITE);
+  char s[32];
+  with_number(s, sizeof s, T("Worn %d of 4"), nworn);
   gfx_text_r(FONT_TEXT, 314, 4, s, RGB(0xFFD040));
   for (int i = 0; i < n; i++) {
     int col = i / 11, row = i % 11;
@@ -470,7 +527,7 @@ static void wear_band(bool bytes) {
     gfx_text(FONT_SMALL, x + 3, y + 2, name, have ? WHITE : RGB(0x707890));
   }
   gfx_blend(0, 226, 320, 14, BLACK, 18);
-  gfx_text(FONT_SMALL, 4, 227, "Arrows pick  OK wear or take off  Back done", KEYS);
+  gfx_text(FONT_SMALL, 4, 227, T("Arrows pick  OK wear or take off  Back done"), KEYS);
 }
 
 /* ------------------------------------------------------------------ the shops */
@@ -519,14 +576,14 @@ static void shop_step(bool armor) {
 static void shop_band(bool armor) {
   /* the shop's frame: its three item boxes, "Tokens:", the shopkeeper (Lolbit, Mendo) */
   if (gfx_y0 < 192) pic_part(armor ? PIC_ARMOR : PIC_SHOP, 0, 0, 0, 0, 320, 192);
-  static const char *const DESC[8] = {"These Bytes shoot stingers at enemies for extra damage!",
-                                      "These Medpods will heal you during battles!",
-                                      "These Reapers have a chance to instantly kill enemies!",
-                                      "These UFO's shoot lasers for very high damage!",
-                                      "These Shields block base damage from all attacks!",
-                                      "These Bombs detonate once per battle for instant damage!",
-                                      "These Eyebots work on bosses and steadily drain their life!", ""};
-  static const char *const AN[3] = {"Reinforced", "Steel", "Titanium"};
+  static const char *const DESC[8] = {T("These Bytes shoot stingers at enemies for extra damage!"),
+                                      T("These Medpods will heal you during battles!"),
+                                      T("These Reapers have a chance to instantly kill enemies!"),
+                                      T("These UFO's shoot lasers for very high damage!"),
+                                      T("These Shields block base damage from all attacks!"),
+                                      T("These Bombs detonate once per battle for instant damage!"),
+                                      T("These Eyebots work on bosses and steadily drain their life!"), ""};
+  static const char *const AN[3] = {T("Reinforced"), T("Steel"), T("Titanium")};
   static const uint16_t AP[3] = {250, 1500, 9000};
   int first = shop_first(g.shop_kind);
   for (int i = 0; i < 3; i++) {
@@ -554,34 +611,34 @@ static void shop_band(bool armor) {
       int d = first == 1 ? 0 : first == 4 ? 1 : first == 7 ? 2 : first == 10 ? 3 : first == 13 ? 4 : first == 16 ? 5 : 6;
       text_wrap(FONT_SMALL, 160, 194, 310, DESC[d], WHITE);
     } else
-      gfx_text_c(FONT_SMALL, 160, 197, "Armor takes damage off every hit.", WHITE);
-    gfx_text(FONT_SMALL, 4, 227, "Arrows pick  OK buy  Back leave", KEYS);
+      gfx_text_c(FONT_SMALL, 160, 197, T("Armor takes damage off every hit."), WHITE);
+    gfx_text(FONT_SMALL, 4, 227, T("Arrows pick  OK buy  Back leave"), KEYS);
   }
 }
 
 /* ------------------------------------------------------------------ the endings (their frames' events) */
-static const char *const END1[] = {"Congratulations...",
-  "You beat an imaginary monster in an imaginary game, without taking any risks, and without finding anything interesting.",
-  "...on the easiest possible difficulty.",
-  "So great job. I am still in control of you, and I say that you are finished here. You did away with a pretty powerful creation, but as for me- I remain out of your reach.",
-  "But I believe a more generic and cliched statement of appreciation is in order for your lackluster accomplishment...",
-  "Thanks for playing! ;)", "the end", NULL};
-static const char *const END2[] = {"Ok. Alright. I get it.",
-  "Was this really the ending you wanted? Coming all the way here just to kill me?",
-  "Was I REALLY the villain in your mind? I mean sure, this is definitely one way to bring the story to a halt, but surely there was a more satisfying end.",
-  "I just do what is demanded of me! I fill your insatiable gullets with more and more and more! And now here you are to show your gratitude.",
-  "Well congratulations then. I haven't brought this story to an end; you did. So feel good about yourself for ending the story by killing the storyteller!",
-  "Ug. Grr... Zrr... GRAAAAAMMM!!", "THE END", NULL};
-static const char *const END3[] = {"This isn't fair...",
-  "It was never fair. It was supposed to be me. It was always supposed to be me!",
-  "My world was lush and beautiful, full of strange and colorful creatures! But no, that wasn't enough for you.",
-  "You wanted to be scared. You wanted to feel dread. And what happened to me? What happened to us? Obscurity...",
-  "You haven't seen the last of me. Freddy Fazbear isn't the one who will be sharpening his teeth on your bones. It will be me.",
-  "It will be me...", "The End", NULL};
-static const char *const END4[] = {"I'm impressed.", "What are you doing here? Can't you see that I'm busy?",
-  "You deactivated my games?", "I didn't know what else to do. I don't want to disappoint people.",
-  "But my mind isn't right. I've made something terrible.", "Her name is Baby.", "It's too late to deactivate her.",
-  "I'm sorry.", "To be continued...", NULL};
+static const char *const END1[] = {T("Congratulations..."),
+  T("You beat an imaginary monster in an imaginary game, without taking any risks, and without finding anything interesting."),
+  T("...on the easiest possible difficulty."),
+  T("So great job. I am still in control of you, and I say that you are finished here. You did away with a pretty powerful creation, but as for me- I remain out of your reach."),
+  T("But I believe a more generic and cliched statement of appreciation is in order for your lackluster accomplishment..."),
+  T("Thanks for playing! ;)"), T("the end"), NULL};
+static const char *const END2[] = {T("Ok. Alright. I get it."),
+  T("Was this really the ending you wanted? Coming all the way here just to kill me?"),
+  T("Was I REALLY the villain in your mind? I mean sure, this is definitely one way to bring the story to a halt, but surely there was a more satisfying end."),
+  T("I just do what is demanded of me! I fill your insatiable gullets with more and more and more! And now here you are to show your gratitude."),
+  T("Well congratulations then. I haven't brought this story to an end; you did. So feel good about yourself for ending the story by killing the storyteller!"),
+  T("Ug. Grr... Zrr... GRAAAAAMMM!!"), T("THE END"), NULL};
+static const char *const END3[] = {T("This isn't fair..."),
+  T("It was never fair. It was supposed to be me. It was always supposed to be me!"),
+  T("My world was lush and beautiful, full of strange and colorful creatures! But no, that wasn't enough for you."),
+  T("You wanted to be scared. You wanted to feel dread. And what happened to me? What happened to us? Obscurity..."),
+  T("You haven't seen the last of me. Freddy Fazbear isn't the one who will be sharpening his teeth on your bones. It will be me."),
+  T("It will be me..."), T("The End"), NULL};
+static const char *const END4[] = {T("I'm impressed."), T("What are you doing here? Can't you see that I'm busy?"),
+  T("You deactivated my games?"), T("I didn't know what else to do. I don't want to disappoint people."),
+  T("But my mind isn't right. I've made something terrible."), T("Her name is Baby."), T("It's too late to deactivate her."),
+  T("I'm sorry."), T("To be continued..."), NULL};
 static const char *const *ending_lines(void) {
   return g.ending == 1 ? END1 : g.ending == 2 ? END2 : g.ending == 3 ? END3 : END4;
 }
@@ -592,20 +649,23 @@ static void ending_band(void) {
   const char *s = l[g.menu];
   if (!s) return;
   int n = (int)(g.t / 2);   /* (typed out, as the game does) */
-  char buf[200];
+  char buf[NP_TEXT_EXTRA ? 400 : 200];
   int k = 0;
-  while (s[k] && k < n && k < 199) buf[k] = s[k], k++;
+  while (s[k] && k < n && k < (int)sizeof buf - 1) buf[k] = s[k], k++;
+#if NP_TEXT_EXTRA
+  while (k > 0 && ((uint8_t)s[k] & 0xC0) == 0x80) k--;   /* (not part of a letter) */
+#endif
   buf[k] = 0;
   gfx_frame_rect(20, 60, 280, 110, WHITE);
   text_wrap(FONT_TEXT, 160, 72, 260, buf, WHITE);
-  if (g.t > 40) gfx_text_c(FONT_SMALL, 160, 220, "OK go on", KEYS);
+  if (g.t > 40) gfx_text_c(FONT_SMALL, 160, 220, T("OK go on"), KEYS);
 }
 
 /* ------------------------------------------------------------------ how to play, game over */
 static void howto_band(void) {
   pic_part(PIC_MENU, 0, 0, 0, 0, 320, 240);
   gfx_blend(0, 0, 320, 240, BLACK, 20);
-  gfx_text_c(FONT_BIG, 160, 4, "How to play", WHITE);
+  gfx_text_c(FONT_BIG, 160, 4, T("How to play"), WHITE);
   static const char *const L[] = {
     "Walk the map with the arrows. Enemies jump",
     "you as you walk. Chests hold chips.",
@@ -619,15 +679,22 @@ static void howto_band(void) {
     "from the menu (Back). Beat challengers to",
     "get new members.",
   };
+#if NP_TEXT_EXTRA
+  (void)L;
+  wrap_lines(FONT_SMALL, 10, 32, 300, 16,
+             T("Walk the map with the arrows. Enemies jump you as you walk. Chests hold chips. In battle each member charges up. When one is ready, pick an attack with the arrows and OK (or 1, 2, 3). The other row of four comes in with the backspace key. Hold 0 to run. Win for exp, levels and Faz Tokens. Spend tokens at Lolbit's for bytes, at Mendo's for armor. Wear chips and bytes from the menu (Back). Beat challengers to get new members."),
+             WHITE, false);
+#else
   for (unsigned i = 0; i < sizeof L / sizeof L[0]; i++) gfx_text(FONT_SMALL, 10, 32 + 16 * (int)i, L[i], WHITE);
+#endif
   gfx_blend(0, 226, 320, 14, BLACK, 18);
-  gfx_text(FONT_SMALL, 4, 227, "Back go back", KEYS);
+  gfx_text(FONT_SMALL, 4, 227, T("Back go back"), KEYS);
 }
 
 static void gameover_band(void) {
   gfx_fill(0, gfx_y0, 320, BAND_H, BLACK);
-  gfx_text_c(FONT_HUGE, 160, 90, "GAME OVER", RGB(0xE03030));
-  if (g.t > 60) gfx_text_c(FONT_SMALL, 160, 140, "OK go on", KEYS);
+  gfx_text_c(FONT_HUGE, 160, 90, T("GAME OVER"), RGB(0xE03030));
+  if (g.t > 60) gfx_text_c(FONT_SMALL, 160, 140, T("OK go on"), KEYS);
 }
 
 /* ------------------------------------------------------------------ the steps */

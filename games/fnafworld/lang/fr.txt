@@ -1,0 +1,186 @@
+# FNAF World in French (no official translation: translated for NumPlay)
+
+# the menus and keys
+Empty	Vide
+Adventure	Aventure
+Fixed Party	Équipe fixe
+Pick a file	Choisis une sauvegarde
+File %d	Sauvegarde %d
+, Hard 	, Difficile 
+, Normal 	, Normal 
+File	Sauvegarde
+Erase this file?	Effacer la sauvegarde ?
+Game mode	Mode de jeu
+Find new characters as you play.	Trouve de nouveaux personnages en jouant.
+Start with two fixed teams.	Commence avec deux équipes fixes.
+(more difficult)	(plus difficile)
+Difficulty	Difficulté
+Arrows pick  OK choose  Back go back	Flèches choisir  OK valider  Retour revenir
+OK start   Back quit	OK jouer   Retour quitter
+Level %d	Niveau %d
+Next %d	Reste %d
+Fixed party.  0 or Back done	Équipe fixe.  0 ou Retour fini
+Arrows slot  OK change  0 done	Flèches place  OK changer  0 fini
+Arrows pick  OK put in  Back cancel	Flèches choisir  OK placer  Retour annuler
+Resume	Reprendre
+Party	Équipe
+Chips	Puces
+Bytes	Bytes
+Jump	Voyage
+Save	Sauvegarder
+How to play	Comment jouer
+Quit	Quitter
+Paused	Pause
+Save and quit?	Sauvegarder et quitter ?
+OK yes   Back no	OK oui   Retour non
+Arrows pick  OK choose  Back resume	Flèches choisir  OK valider  Retour reprendre
+Arrows pick  OK jump  Back go back	Flèches choisir  OK y aller  Retour revenir
+Worn %d of 4	Portés : %d sur 4
+Arrows pick  OK wear or take off  Back done	Flèches choisir  OK mettre ou ôter  Retour fini
+These Bytes shoot stingers at enemies for extra damage!	Ces Bytes tirent des dards sur les ennemis pour plus de dégâts !
+These Medpods will heal you during battles!	Ces Medpods te soignent pendant les combats !
+These Reapers have a chance to instantly kill enemies!	Ces Reapers peuvent tuer les ennemis sur le coup !
+These UFO's shoot lasers for very high damage!	Ces OVNI tirent des lasers aux dégâts très élevés !
+These Shields block base damage from all attacks!	Ces boucliers bloquent les dégâts de base de toutes les attaques !
+These Bombs detonate once per battle for instant damage!	Ces bombes explosent une fois par combat, pour des dégâts immédiats !
+These Eyebots work on bosses and steadily drain their life!	Ces Eyebots agissent sur les boss et drainent leur vie peu à peu !
+Reinforced	Renforcée
+Steel	Acier
+Titanium	Titane
+Armor takes damage off every hit.	L'armure réduit les dégâts de chaque coup.
+Arrows pick  OK buy  Back leave	Flèches choisir  OK acheter  Retour partir
+OK go on	OK continuer
+Back go back	Retour revenir
+GAME OVER	GAME OVER
+ tokens	 jetons
+Arrows walk  Back menu  Home save and quit	Flèches bouger  Retour menu  Accueil sauve, sort
+Found new chip!	Nouvelle puce trouvée !
+A switch!	Un interrupteur !
+Something opened.	Quelque chose s'est ouvert.
+Found a key!	Une clé trouvée !
+Locked doors open now.	Les portes fermées s'ouvrent.
+You have a new party member!	Un nouveau membre rejoint l'équipe !
+A new challenger has appeared!	Un nouveau challenger est apparu !
+Saved.	Sauvegardé.
+OK attack  1 2 3  Back pause	OK attaque  Retour pause
+Back pause	Retour pause
+switch  hold 0 run	change  tiens 0 fuis
+hold 0 run	tiens 0 fuis
+Walk the map with the arrows. Enemies jump you as you walk. Chests hold chips. In battle each member charges up. When one is ready, pick an attack with the arrows and OK (or 1, 2, 3). The other row of four comes in with the backspace key. Hold 0 to run. Win for exp, levels and Faz Tokens. Spend tokens at Lolbit's for bytes, at Mendo's for armor. Wear chips and bytes from the menu (Back). Beat challengers to get new members.	Marche sur la carte avec les flèches. Des ennemis t'attaquent en chemin. Les coffres cachent des puces. En combat, chaque membre se charge. Quand l'un est prêt, choisis une attaque avec les flèches et OK (ou 1, 2, 3). L'autre rangée de quatre entre avec Effacer. Tiens 0 pour fuir. Gagne de l'expérience, des niveaux et des Faz Tokens. Dépense tes jetons chez Lolbit pour des Bytes, chez Mendo pour une armure. Équipe puces et Bytes depuis le menu (Retour). Bats les challengers pour recruter.
+
+# the endings
+Congratulations...	Félicitations...
+You beat an imaginary monster in an imaginary game, without taking any risks, and without finding anything interesting.	Tu as vaincu un monstre imaginaire dans un jeu imaginaire, sans prendre aucun risque et sans rien trouver d'intéressant.
+...on the easiest possible difficulty.	...dans la difficulté la plus facile qui soit.
+So great job. I am still in control of you, and I say that you are finished here. You did away with a pretty powerful creation, but as for me- I remain out of your reach.	Alors, beau travail. Je te contrôle toujours, et je dis que tu en as fini ici. Tu as éliminé une création plutôt puissante, mais moi... je reste hors de ta portée.
+But I believe a more generic and cliched statement of appreciation is in order for your lackluster accomplishment...	Mais je crois qu'un remerciement plus banal et plus convenu s'impose pour ton exploit sans éclat...
+Thanks for playing! ;)	Merci d'avoir joué ! ;)
+the end	fin
+Ok. Alright. I get it.	OK. D'accord. J'ai compris.
+Was this really the ending you wanted? Coming all the way here just to kill me?	C'était vraiment la fin que tu voulais ? Venir jusqu'ici juste pour me tuer ?
+Was I REALLY the villain in your mind? I mean sure, this is definitely one way to bring the story to a halt, but surely there was a more satisfying end.	J'étais VRAIMENT le méchant, pour toi ? Bon, c'est une façon d'arrêter l'histoire, d'accord, mais il y avait sûrement une fin plus satisfaisante.
+I just do what is demanded of me! I fill your insatiable gullets with more and more and more! And now here you are to show your gratitude.	Je fais seulement ce qu'on me demande ! Je remplis vos gosiers insatiables, encore et encore et encore ! Et te voilà, pour me montrer ta gratitude.
+Well congratulations then. I haven't brought this story to an end; you did. So feel good about yourself for ending the story by killing the storyteller!	Eh bien, félicitations. Ce n'est pas moi qui ai mis fin à cette histoire, c'est toi. Alors sois fier d'avoir fini l'histoire en tuant le conteur !
+Ug. Grr... Zrr... GRAAAAAMMM!!	Ug. Grr... Zrr... GRAAAAAMMM !!
+THE END	FIN
+This isn't fair...	Ce n'est pas juste...
+It was never fair. It was supposed to be me. It was always supposed to be me!	Ça n'a jamais été juste. Ça devait être moi. Ça a toujours dû être moi !
+My world was lush and beautiful, full of strange and colorful creatures! But no, that wasn't enough for you.	Mon monde était luxuriant et magnifique, plein de créatures étranges et colorées ! Mais non, ça ne te suffisait pas.
+You wanted to be scared. You wanted to feel dread. And what happened to me? What happened to us? Obscurity...	Tu voulais avoir peur. Tu voulais ressentir l'effroi. Et moi, que suis-je devenu ? Et nous, que sommes-nous devenus ? L'oubli...
+You haven't seen the last of me. Freddy Fazbear isn't the one who will be sharpening his teeth on your bones. It will be me.	Tu n'as pas fini de me voir. Ce n'est pas Freddy Fazbear qui se fera les dents sur tes os. Ce sera moi.
+It will be me...	Ce sera moi...
+The End	Fin
+I'm impressed.	Je suis impressionné.
+What are you doing here? Can't you see that I'm busy?	Qu'est-ce que tu fais là ? Tu ne vois pas que je suis occupé ?
+You deactivated my games?	Tu as désactivé mes jeux ?
+I didn't know what else to do. I don't want to disappoint people.	Je ne savais pas quoi faire d'autre. Je ne veux pas décevoir les gens.
+But my mind isn't right. I've made something terrible.	Mais mon esprit ne va pas bien. J'ai créé quelque chose de terrible.
+Her name is Baby.	Elle s'appelle Baby.
+It's too late to deactivate her.	Il est trop tard pour la désactiver.
+I'm sorry.	Je suis désolé.
+To be continued...	À suivre...
+
+# the attacks
+Mic Toss	Jet de micro
+Bite	Morsure
+Hook	Crochet
+Eye Beam	Œil laser
+Bite 2	Morsure 2
+Pizza Wheel	Roue pizza
+Bash Jam	Riff choc
+Jumpscare	Jumpscare
+Balloons	Ballons
+Springlocks	Springlocks
+Cupcake	Cupcake
+Happy Jam	Air joyeux
+Party Favors	Cotillons
+Happy Jam 2	Air joyeux 2
+Regen Song	Chant soin
+Toxic Bite	Croc nocif
+Toxic Balloon	Ballon nocif
+Toxic Song	Chant nocif
+Toxic Bite 2	Croc nocif 2
+Bad Pizza	Pizza ratée
+Gloom Balloon	Ballon noir
+Gloom Song	Chant noir
+Sludge	Boue
+Rainy Day	Averse
+Rainy Day 2	Averse 2
+Birthday	Anniversaire
+Power Song	Chant force
+Armor Song	Chant acier
+Speed Song	Chant vif
+Cosmic Song	Chant astral
+Hot Cheese	Fondue
+Munchies	Grignotage
+Freddles	Freddles
+Poppers	Pétards
+Hot Cheese 2	Fondue 2
+Prize Ball	Tombola
+Prize Ball 2	Tombola 2
+Mystery Box	Mystère
+Mystery Box 2	Mystère 2
+Esc Key	Échap
+Unscrew	Dévissage
+Unscrew 2	Dévissage 2
+Pizza Wheel 2	Roue pizza 2
+Waterhose	Jet d'eau
+Waterhose 2	Jet d'eau 2
+Haunting	Hantise
+Endo Army	Armée endo
+Neon Wall	Mur néon
+Mimic Ball	Boule mime
+Gift Boxes	Cadeaux
+Mega Bite	Méga croc
+Slasher	Slasher
+4th Wall	4e mur
+Jack-O-Bomb	Jack-O-Bomb
+Bubble Breath	Souffle bulle
+Balloons 2	Ballons 2
+Buzzsaw	Scie ronde
+Mega Virus	Méga virus
+Hocus Pocus	Abracadabra
+Neon Wall 2	Mur néon 2
+
+# the chips
+Headstart: Defense	Départ : Défense
+Headstart: Strength	Départ : Force
+Headstart: Speed	Départ : Vitesse
+Evercomet: Weak	Comète : Faible
+Quickstart: Party	Élan : Équipe
+Block: Jumpscare	Bloque : Jumpscare
+Run: Luck	Fuite : Chance
+Endless: Defense	Sans fin : Défense
+Endless: Strength	Sans fin : Force
+Endless: Speed	Sans fin : Vitesse
+Evercomet: Strong	Comète : Forte
+Auto: Giftboxes	Auto : Cadeaux
+Auto: Regen	Auto : Soin
+Find: Characters	Trouve : Personnages
+Curse: Status	Malédiction : État
+Freddle: Fury	Freddle : Furie
+Auto: Shield	Auto : Bouclier
+Auto: Mimic	Auto : Mimique
+Counter: Bite	Riposte : Morsure
+Pizza: Fury	Pizza : Furie
+Block: Unscrew	Bloque : Dévissage

@@ -7,6 +7,7 @@
 #include "anims.h"
 #include "data.h"
 #include "game.h"
+#include "../../common/np_text.h"
 #include "gfx.h"
 #include "res.h"
 
@@ -334,28 +335,31 @@ void world_band_dim(void) {
     do t[--p] = (char)('0' + v % 10), v /= 10; while (v && p > 0);
     const char *lbl = " Faz Tokens";
     for (int i = 0; lbl[i] && p + i < 23; i++) {}
-    gfx_text_r(FONT_SMALL, 316 - gfx_text_w(FONT_SMALL, " tokens"), 1, t + p, RGB(0xFFD040));
-    gfx_text_r(FONT_SMALL, 316, 1, " tokens", WHITE);
+    gfx_text_r(FONT_SMALL, 316 - gfx_text_w(FONT_SMALL, T(" tokens")), 1, t + p, RGB(0xFFD040));
+    gfx_text_r(FONT_SMALL, 316, 1, T(" tokens"), WHITE);
   }
   if (gfx_y0 + BAND_H > 226 && g.scene == SC_WORLD) {
     gfx_blend(0, 226, 320, 14, BLACK, 16);
-    gfx_text_s(FONT_SMALL, 4, 227, "Arrows walk  Back menu  Home save and quit", RGB(0xD0D8F0));
+    gfx_text_s(FONT_SMALL, 4, 227, T("Arrows walk  Back menu  Home save and quit"), RGB(0xD0D8F0));
   }
   if (W.note_t > 0 && W.note && g.scene == SC_WORLD) {
     char s2[48];
     const char *a = "", *b = "";
     switch (W.note) {
-      case N_CHIP: a = "Found new chip!", b = CHIP_NAME[W.note_n]; break;
-      case N_SWITCH: a = "A switch!", b = "Something opened."; break;
-      case N_KEY: a = "Found a key!", b = "Locked doors open now."; break;
-      case N_MEMBER: a = "You have a new party member!", b = CHAR_NAME[W.note_n]; break;
-      case N_CHALLENGER: a = "A new challenger has appeared!", b = ""; break;
-      case N_SAVED: a = "Saved.", b = ""; break;
+      case N_CHIP: a = T("Found new chip!"), b = CHIP_NAME[W.note_n]; break;
+      case N_SWITCH: a = T("A switch!"), b = T("Something opened."); break;
+      case N_KEY: a = T("Found a key!"), b = T("Locked doors open now."); break;
+      case N_MEMBER: a = T("You have a new party member!"), b = CHAR_NAME[W.note_n]; break;
+      case N_CHALLENGER: a = T("A new challenger has appeared!"), b = ""; break;
+      case N_SAVED: a = T("Saved."), b = ""; break;
     }
     (void)s2;
     int y = 92;
-    gfx_fill(30, y, 260, b[0] ? 40 : 24, RGB(0x0A1430));
-    gfx_frame_rect(30, y, 260, b[0] ? 40 : 24, WHITE);
+    int w = gfx_text_w(FONT_TEXT, a), wb = gfx_text_w(FONT_TEXT, b);
+    w = (w > wb ? w : wb) + 16;   /* (260, or more for longer words) */
+    if (w < 260) w = 260;
+    gfx_fill(160 - w / 2, y, w, b[0] ? 40 : 24, RGB(0x0A1430));
+    gfx_frame_rect(160 - w / 2, y, w, b[0] ? 40 : 24, WHITE);
     gfx_text_c(FONT_TEXT, 160, y + 4, a, WHITE);
     if (b[0]) gfx_text_c(FONT_TEXT, 160, y + 21, b, RGB(0xFFD040));
   }

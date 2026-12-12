@@ -1,0 +1,186 @@
+# FNAF World in Chinese (no official translation: translated for NumPlay)
+
+# the menus and keys
+Empty	空
+Adventure	冒险
+Fixed Party	固定队伍
+Pick a file	选择存档
+File %d	存档 %d
+, Hard 	，困难 
+, Normal 	，普通 
+File	存档
+Erase this file?	删除这个存档？
+Game mode	游戏模式
+Find new characters as you play.	在游戏中寻找新角色。
+Start with two fixed teams.	从两支固定队伍开始。
+(more difficult)	（更难）
+Difficulty	难度
+Arrows pick  OK choose  Back go back	方向键 选择  OK 确定  返回 上一步
+OK start   Back quit	OK 开始   返回 退出
+Level %d	等级 %d
+Next %d	下一级 %d
+Fixed party.  0 or Back done	固定队伍。  0 或 返回 完成
+Arrows slot  OK change  0 done	方向键 位置  OK 更换  0 完成
+Arrows pick  OK put in  Back cancel	方向键 选择  OK 放入  返回 取消
+Resume	继续
+Party	队伍
+Chips	芯片
+Bytes	字节
+Jump	传送
+Save	保存
+How to play	玩法
+Quit	退出
+Paused	暂停
+Save and quit?	保存并退出？
+OK yes   Back no	OK 是   返回 否
+Arrows pick  OK choose  Back resume	方向键 选择  OK 确定  返回 继续
+Arrows pick  OK jump  Back go back	方向键 选择  OK 传送  返回 上一步
+Worn %d of 4	已装备 %d/4
+Arrows pick  OK wear or take off  Back done	方向键 选择  OK 装备或卸下  返回 完成
+These Bytes shoot stingers at enemies for extra damage!	这些字节会向敌人发射毒刺，造成额外伤害！
+These Medpods will heal you during battles!	这些 Medpod 会在战斗中为你治疗！
+These Reapers have a chance to instantly kill enemies!	这些 Reaper 有几率瞬间消灭敌人！
+These UFO's shoot lasers for very high damage!	这些 UFO 会发射激光，造成极高伤害！
+These Shields block base damage from all attacks!	这些护盾能抵挡所有攻击的基础伤害！
+These Bombs detonate once per battle for instant damage!	这些炸弹每场战斗引爆一次，造成即时伤害！
+These Eyebots work on bosses and steadily drain their life!	这些 Eyebot 对首领有效，会持续吸取其生命！
+Reinforced	强化
+Steel	钢
+Titanium	钛
+Armor takes damage off every hit.	护甲能减少每次受到的伤害。
+Arrows pick  OK buy  Back leave	方向键 选择  OK 购买  返回 离开
+OK go on	OK 继续
+Back go back	返回 上一步
+GAME OVER	游戏结束
+ tokens	 代币
+Arrows walk  Back menu  Home save and quit	方向键 行走  返回 菜单  主页 保存并退出
+Found new chip!	找到新芯片！
+A switch!	一个开关！
+Something opened.	有什么打开了。
+Found a key!	找到一把钥匙！
+Locked doors open now.	上锁的门现在能打开了。
+You have a new party member!	你有了一名新队员！
+A new challenger has appeared!	新的挑战者出现了！
+Saved.	已保存。
+OK attack  1 2 3  Back pause	OK 攻击  1 2 3  返回 暂停
+Back pause	返回 暂停
+switch  hold 0 run	换人  按住 0 逃跑
+hold 0 run	按住 0 逃跑
+Walk the map with the arrows. Enemies jump you as you walk. Chests hold chips. In battle each member charges up. When one is ready, pick an attack with the arrows and OK (or 1, 2, 3). The other row of four comes in with the backspace key. Hold 0 to run. Win for exp, levels and Faz Tokens. Spend tokens at Lolbit's for bytes, at Mendo's for armor. Wear chips and bytes from the menu (Back). Beat challengers to get new members.	用方向键在地图上行走。走路时会遇到敌人。宝箱里有芯片。战斗中每个队员都会蓄力，准备好后用方向键和 OK（或 1、2、3）选择攻击。按退格键换上另一排四人。按住 0 逃跑。获胜可得经验、等级和 Faz Tokens。在 Lolbit 处用代币买字节，在 Mendo 处买护甲。在菜单（返回）中装备芯片和字节。打败挑战者可获得新队员。
+
+# the endings
+Congratulations...	恭喜……
+You beat an imaginary monster in an imaginary game, without taking any risks, and without finding anything interesting.	你在一个虚构的游戏里打败了一个虚构的怪物，没冒任何风险，也没发现任何有趣的东西。
+...on the easiest possible difficulty.	……还是在最简单的难度下。
+So great job. I am still in control of you, and I say that you are finished here. You did away with a pretty powerful creation, but as for me- I remain out of your reach.	干得漂亮。我仍然掌控着你，我说你在这里的事结束了。你消灭了一个相当强大的造物，但至于我——你还是够不着。
+But I believe a more generic and cliched statement of appreciation is in order for your lackluster accomplishment...	不过我想，对于你这平庸的成就，还是来一句更普通、更老套的感谢吧……
+Thanks for playing! ;)	感谢游玩！;)
+the end	完
+Ok. Alright. I get it.	好吧。行。我明白了。
+Was this really the ending you wanted? Coming all the way here just to kill me?	这真的是你想要的结局吗？大老远跑到这里，就只为了杀我？
+Was I REALLY the villain in your mind? I mean sure, this is definitely one way to bring the story to a halt, but surely there was a more satisfying end.	在你心里，我真的是反派吗？当然，这确实是让故事停下来的一种办法，但肯定还有更令人满意的结局吧。
+I just do what is demanded of me! I fill your insatiable gullets with more and more and more! And now here you are to show your gratitude.	我只是做别人要我做的事！我一次又一次地填满你们那永不满足的胃口！现在你却跑来这样表达你的感激。
+Well congratulations then. I haven't brought this story to an end; you did. So feel good about yourself for ending the story by killing the storyteller!	那就恭喜你了。结束这个故事的不是我，是你。你杀死了讲故事的人，结束了这个故事，好好得意一下吧！
+Ug. Grr... Zrr... GRAAAAAMMM!!	Ug。Grr……Zrr……GRAAAAAMMM！！
+THE END	完
+This isn't fair...	这不公平……
+It was never fair. It was supposed to be me. It was always supposed to be me!	从来就不公平。本该是我的。一直都该是我的！
+My world was lush and beautiful, full of strange and colorful creatures! But no, that wasn't enough for you.	我的世界繁茂又美丽，满是奇异多彩的生物！可是不行，这对你来说还不够。
+You wanted to be scared. You wanted to feel dread. And what happened to me? What happened to us? Obscurity...	你想被吓到。你想感受恐惧。那我呢？我们又怎么样了？无人问津……
+You haven't seen the last of me. Freddy Fazbear isn't the one who will be sharpening his teeth on your bones. It will be me.	你还会再见到我的。在你骨头上磨牙的不会是 Freddy Fazbear，而是我。
+It will be me...	会是我……
+The End	完
+I'm impressed.	我很佩服。
+What are you doing here? Can't you see that I'm busy?	你在这里干什么？没看见我正忙着吗？
+You deactivated my games?	你把我的游戏停用了？
+I didn't know what else to do. I don't want to disappoint people.	我不知道还能怎么办。我不想让大家失望。
+But my mind isn't right. I've made something terrible.	但我的脑子不对劲。我造出了一个可怕的东西。
+Her name is Baby.	她叫 Baby。
+It's too late to deactivate her.	要停用她已经太迟了。
+I'm sorry.	对不起。
+To be continued...	未完待续……
+
+# the attacks
+Mic Toss	扔麦克风
+Bite	咬
+Hook	钩子
+Eye Beam	眼部光束
+Bite 2	咬 2
+Pizza Wheel	披萨轮
+Bash Jam	重击演奏
+Jumpscare	惊吓
+Balloons	气球
+Springlocks	弹簧锁
+Cupcake	纸杯蛋糕
+Happy Jam	欢乐演奏
+Party Favors	派对礼物
+Happy Jam 2	欢乐演奏 2
+Regen Song	回复之歌
+Toxic Bite	毒咬
+Toxic Balloon	毒气球
+Toxic Song	毒之歌
+Toxic Bite 2	毒咬 2
+Bad Pizza	坏披萨
+Gloom Balloon	阴郁气球
+Gloom Song	阴郁之歌
+Sludge	污泥
+Rainy Day	雨天
+Rainy Day 2	雨天 2
+Birthday	生日
+Power Song	力量之歌
+Armor Song	护甲之歌
+Speed Song	速度之歌
+Cosmic Song	宇宙之歌
+Hot Cheese	热奶酪
+Munchies	零食
+Freddles	Freddles
+Poppers	爆竹
+Hot Cheese 2	热奶酪 2
+Prize Ball	奖品球
+Prize Ball 2	奖品球 2
+Mystery Box	神秘盒
+Mystery Box 2	神秘盒 2
+Esc Key	Esc 键
+Unscrew	拧松
+Unscrew 2	拧松 2
+Pizza Wheel 2	披萨轮 2
+Waterhose	水管
+Waterhose 2	水管 2
+Haunting	作祟
+Endo Army	骨架大军
+Neon Wall	霓虹墙
+Mimic Ball	模仿球
+Gift Boxes	礼物盒
+Mega Bite	超级咬
+Slasher	砍杀者
+4th Wall	第四面墙
+Jack-O-Bomb	南瓜炸弹
+Bubble Breath	泡泡吐息
+Balloons 2	气球 2
+Buzzsaw	电锯
+Mega Virus	超级病毒
+Hocus Pocus	魔法咒语
+Neon Wall 2	霓虹墙 2
+
+# the chips
+Headstart: Defense	开局：防御
+Headstart: Strength	开局：力量
+Headstart: Speed	开局：速度
+Evercomet: Weak	永恒彗星：弱
+Quickstart: Party	快速开局：队伍
+Block: Jumpscare	格挡：惊吓
+Run: Luck	逃跑：幸运
+Endless: Defense	无尽：防御
+Endless: Strength	无尽：力量
+Endless: Speed	无尽：速度
+Evercomet: Strong	永恒彗星：强
+Auto: Giftboxes	自动：礼物盒
+Auto: Regen	自动：回复
+Find: Characters	寻找：角色
+Curse: Status	诅咒：状态
+Freddle: Fury	Freddle：狂怒
+Auto: Shield	自动：护盾
+Auto: Mimic	自动：模仿
+Counter: Bite	反击：咬
+Pizza: Fury	披萨：狂怒
+Block: Unscrew	格挡：拧松

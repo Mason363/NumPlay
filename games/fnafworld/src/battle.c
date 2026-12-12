@@ -8,6 +8,7 @@
 #include "anims.h"
 #include "data.h"
 #include "game.h"
+#include "../../common/np_text.h"
 #include "gfx.h"
 
 #define B g.b
@@ -1570,13 +1571,13 @@ void battle_draw_band_dim(void) {
       bar(x + 1, FIELD_H + 18, 72, 5, l, m, l > m / 3 ? RGB(0x40E040) : RGB(0xE04040));
       bar(x + 1, FIELD_H + 26, 72, 3, B.charge[(B.row - 1) * 4 + k], 10, RGB(0xFFD040));
     }
-    const char *keys = B.stage == 2 ? "" : B.ready ? "OK attack  1 2 3  Back pause" : "Back pause";
+    const char *keys = B.stage == 2 ? "" : B.ready ? T("OK attack  1 2 3  Back pause") : T("Back pause");
     gfx_text(FONT_SMALL, 3, FIELD_H + 34, keys, RGB(0xB0C0E0));
     if (B.stage < 2 && B.team_ok[2 - B.row] && !B.moving) {
-      gfx_text_r(FONT_SMALL, 317, FIELD_H + 34, "switch  hold 0 run", RGB(0xB0C0E0));
-      gfx_img(IMG_DEL, 317 - gfx_text_w(FONT_SMALL, "switch  hold 0 run") - 16, FIELD_H + 36, RGB(0xB0C0E0));
+      gfx_text_r(FONT_SMALL, 317, FIELD_H + 34, T("switch  hold 0 run"), RGB(0xB0C0E0));
+      gfx_img(IMG_DEL, 317 - gfx_text_w(FONT_SMALL, T("switch  hold 0 run")) - 16, FIELD_H + 36, RGB(0xB0C0E0));
     }
-    else if (B.stage < 2 && !B.boss) gfx_text_r(FONT_SMALL, 317, FIELD_H + 34, "hold 0 run", RGB(0xB0C0E0));
+    else if (B.stage < 2 && !B.boss) gfx_text_r(FONT_SMALL, 317, FIELD_H + 34, T("hold 0 run"), RGB(0xB0C0E0));
   }
 }
 

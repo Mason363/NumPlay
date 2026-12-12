@@ -298,7 +298,7 @@ $(foreach l,$(LANGS),$(B)/NumPlay-$(LANG_$(l)).nwa): $(B)/NumPlay-%.nwa: FORCE |
 	for f in $(B)/lang/$(L)/$(B)/apps/*-$*.nwa; do [ ! -e "$$f" ] || cp "$$f" $(B)/apps/ || exit 1; done
 
 # In a language's tree: its big games, each on its own, $(B)/apps/<App>-<Language>.nwa (APP_<game>'s name). Each
-# must still fit the calculator's app space and RAM.
+# must still fit the calculator's app space (Enlarged Extra Apps' for those not in APP_SPACE_APPS) and RAM.
 LANG_APP = $(word 1,$(subst :, ,$(APP_$(1)))):$(basename $(word 2,$(subst :, ,$(APP_$(1)))))-$(LANG_NAME).nwa
 lang-apps: | $(B)
 	@for x in $(foreach g,$(LANG_GAMES),$(g):$(call LANG_APP,$(g))); do \
@@ -307,8 +307,10 @@ lang-apps: | $(B)
 	  cp $$src $$out && $(PY) tools/onoff.py $$out && $(PY) tools/nwa_data.py $$out || exit 1; \
 	  $(NWLINK) nwa-bin --ram-length $(CUSTOM_RAM) $$out $${out%.nwa}.bin >/dev/null || \
 	    { echo "$${out##*/} needs more RAM than custom builds of 25.2 give apps ($(CUSTOM_RAM) bytes)"; exit 1; }; \
-	  n=$$(wc -c < $${out%.nwa}.bin | tr -d " "); echo "$${out##*/} installs as $$n bytes ($$(( $(APP_SPACE) - n )) to spare)"; \
-	  [ $$n -le $(APP_SPACE) ] || { echo "$${out##*/} is bigger than the calculator's app space"; exit 1; }; \
+	  a=$${out##*/}; a=$${a%-$(LANG_NAME).nwa}; space=$(XL_APP_SPACE); \
+	  case " $(APP_SPACE_APPS) " in *" $$a "*) space=$(APP_SPACE);; esac; \
+	  n=$$(wc -c < $${out%.nwa}.bin | tr -d " "); echo "$${out##*/} installs as $$n bytes ($$(( space - n )) to spare)"; \
+	  [ $$n -le $$space ] || { echo "$${out##*/} is bigger than the calculator's app space ($$space bytes)"; exit 1; }; \
 	done
 
 # ------------------------------------------------------------------ games on their own

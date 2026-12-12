@@ -1,5 +1,6 @@
 /* FNAF World: its numbers, from its events (gamesrc spec/fnafworld_spec.md and fnafworld_spec2.md). */
 #include "game.h"
+#include "../../common/np_text.h"
 
 const char *const CHAR_NAME[NCHAR + 1] = {
   "", "Freddy", "Bonnie", "Chica", "Foxy", "Toy Bonnie", "Toy Chica", "Toy Freddy", "Mangle", "Balloon Boy", "JJ",
@@ -20,14 +21,14 @@ const uint8_t CHAR_ATTACKS[NCHAR + 1][3] = {
   {46, 54, 52}, {46, 54, 57}, {48, 58, 53}, {49, 57, 59}, {51, 55, 56}, {37, 55, 53}, {50, 58, 60}, {29, 52, 59}};
 
 const char *const ATTACK_NAME[61] = {
-  "", "Mic Toss", "Bite", "Hook", "Eye Beam", "Bite 2", "Pizza Wheel", "Bash Jam", "Jumpscare", "Balloons",
-  "Springlocks", "Cupcake", "Happy Jam", "Party Favors", "Happy Jam 2", "Regen Song", "Toxic Bite",
-  "Toxic Balloon", "Toxic Song", "Toxic Bite 2", "Bad Pizza", "Gloom Balloon", "Gloom Song", "Sludge", "Rainy Day",
-  "Rainy Day 2", "Birthday", "Power Song", "Armor Song", "Speed Song", "Cosmic Song", "Hot Cheese", "Munchies",
-  "Freddles", "Poppers", "Hot Cheese 2", "Prize Ball", "Prize Ball 2", "Mystery Box", "Mystery Box 2", "Esc Key",
-  "Unscrew", "Unscrew 2", "Pizza Wheel 2", "Waterhose", "Waterhose 2", "Haunting", "Endo Army", "Neon Wall",
-  "Mimic Ball", "Gift Boxes", "Mega Bite", "Slasher", "4th Wall", "Jack-O-Bomb", "Bubble Breath", "Balloons 2",
-  "Buzzsaw", "Mega Virus", "Hocus Pocus", "Neon Wall 2"};
+  "", T("Mic Toss"), T("Bite"), T("Hook"), T("Eye Beam"), T("Bite 2"), T("Pizza Wheel"), T("Bash Jam"), T("Jumpscare"), T("Balloons"),
+  T("Springlocks"), T("Cupcake"), T("Happy Jam"), T("Party Favors"), T("Happy Jam 2"), T("Regen Song"), T("Toxic Bite"),
+  T("Toxic Balloon"), T("Toxic Song"), T("Toxic Bite 2"), T("Bad Pizza"), T("Gloom Balloon"), T("Gloom Song"), T("Sludge"), T("Rainy Day"),
+  T("Rainy Day 2"), T("Birthday"), T("Power Song"), T("Armor Song"), T("Speed Song"), T("Cosmic Song"), T("Hot Cheese"), T("Munchies"),
+  T("Freddles"), T("Poppers"), T("Hot Cheese 2"), T("Prize Ball"), T("Prize Ball 2"), T("Mystery Box"), T("Mystery Box 2"), T("Esc Key"),
+  T("Unscrew"), T("Unscrew 2"), T("Pizza Wheel 2"), T("Waterhose"), T("Waterhose 2"), T("Haunting"), T("Endo Army"), T("Neon Wall"),
+  T("Mimic Ball"), T("Gift Boxes"), T("Mega Bite"), T("Slasher"), T("4th Wall"), T("Jack-O-Bomb"), T("Bubble Breath"), T("Balloons 2"),
+  T("Buzzsaw"), T("Mega Virus"), T("Hocus Pocus"), T("Neon Wall 2")};
 
 /* the colour of each button's end (the game's button pictures): 0 orange, 1 red, 2 pink, 3 green, 4 purple, 5 white,
  * 6 yellow, 7 black */
@@ -46,10 +47,10 @@ const char *const BOSS_NAME[20] = {
   "Snowcone", "Supergoon", "Overclock", "Security", "Chipper's Revenge", "", "", "", "PurpleGeist"};
 
 const char *const CHIP_NAME[NCHIP + 1] = {
-  "", "Headstart: Defense", "Headstart: Strength", "Headstart: Speed", "Evercomet: Weak", "Quickstart: Party",
-  "Block: Jumpscare", "Run: Luck", "Endless: Defense", "Endless: Strength", "Endless: Speed", "Evercomet: Strong",
-  "Auto: Giftboxes", "Auto: Regen", "Find: Characters", "Curse: Status", "Freddle: Fury", "Auto: Shield",
-  "Auto: Mimic", "Counter: Bite", "Pizza: Fury", "Block: Unscrew"};
+  "", T("Headstart: Defense"), T("Headstart: Strength"), T("Headstart: Speed"), T("Evercomet: Weak"), T("Quickstart: Party"),
+  T("Block: Jumpscare"), T("Run: Luck"), T("Endless: Defense"), T("Endless: Strength"), T("Endless: Speed"), T("Evercomet: Strong"),
+  T("Auto: Giftboxes"), T("Auto: Regen"), T("Find: Characters"), T("Curse: Status"), T("Freddle: Fury"), T("Auto: Shield"),
+  T("Auto: Mimic"), T("Counter: Bite"), T("Pizza: Fury"), T("Block: Unscrew")};
 
 const char *const BYTE_NAME[NBYTE + 1] = {
   "", "Gnat", "Neon Bee", "Neon Wasp", "Medpod 1", "Medpod 2", "Mega-Med", "Mini-Reaper", "Reaper", "X-Reaper",
