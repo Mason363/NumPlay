@@ -185,3 +185,6 @@ Based on Tomb of the Mask by Playgendary	改编自 Playgendary 的 Tomb of the M
 Flappy Dunk	Flappy Dunk
 Flap the ball down through every hoop	扇动翅膀，让球穿过每个篮圈
 Based on Flappy Dunk by Voodoo	改编自 Voodoo 的 Flappy Dunk
+UNO	UNO
+Match the cards, shout UNO	出相配的牌，大喊 UNO
+Based on UNO by Mattel	改编自 Mattel 的 UNO

@@ -1,0 +1,135 @@
+# UNO in French: the English text as in the source, a tab, the translation (see tools/lang.py)
+Red	Rouge
+Yellow	Jaune
+Green	Vert
+Blue	Bleu
+You	Toi
+Bot 1	Bot 1
+Bot 2	Bot 2
+Bot 3	Bot 3
+Wild	Joker
+Wild +4	Joker +4
+%s %s	%s %s
+Skip	Passe
+Reverse	Inversion
+Forgot UNO!	UNO oublié !
+UNO!	UNO !
+Catch!	Contre !
+Said!	Dit !
+One hand	Une manche
+Hand %u	Manche %u
+to 500	en 500
+You  %u	Toi  %u
+Call a colour	Choisis une couleur
+%s played a Wild Draw Four	%s a joué un Joker +4
+The colour was %s	La couleur était %s
+Take %u cards	Prendre %u cartes
+Challenge: a bluff?	Contester : un bluff ?
+Play your Wild Draw Four	Jouer ton Joker +4
+%s wins the game	%s gagne la partie
+%s wins the hand	%s gagne la manche
+You win the game!	Tu gagnes la partie !
+You win the hand!	Tu gagnes la manche !
++%u points	+%u points
+Play again	Rejouer
+Menu	Menu
+Next hand	Manche suivante
+%s's hand	Main de %s
+It had %s: a bluff	Il avait du %s : bluff
+No %s: no bluff	Pas de %s : pas de bluff
+%s takes 4 cards, and you play	%s prend 4 cartes, et tu joues
+You take 6 cards	Tu prends 6 cartes
+Continue	Continuer
+New game	Nouvelle partie
+How to play	Comment jouer
+Easy	Facile
+Normal	Normal
+Hard	Difficile
+Stack Draw Twos	Cumuler les +2
+Stack Wild Draw Fours	Cumuler les Jokers +4
+Draw until you can play	Piocher jusqu'à pouvoir jouer
+Must play a drawn card	Jouer la carte piochée
+UNO said for everyone	UNO annoncé pour tous
+Players	Joueurs
+Bots	Bots
+Game	Partie
+You + %u bot	Toi + %u bot
+You + %u bots	Toi + %u bots
+To 500 points	En 500 points
+House rules	Règles maison
+On	Oui
+Off	Non
+Deal	Distribuer
+Your turn	Ton tour
+Action cards	Cartes action
+Wild Draw Four	Joker +4
+Scoring	Points
+Match the top card by colour, number or symbol, or play a Wild. Or draw a card, and play it if it goes. Play all your cards to win the hand.	Pose une carte de même couleur, chiffre ou symbole, ou un Joker. Sinon, pioche une carte et joue-la si elle va. Pose toutes tes cartes pour gagner la manche.
+Skip: the next player misses a turn. Reverse: play changes direction (a Skip with two players). Draw Two: the next player draws 2 and misses a turn.	Passe : le suivant passe son tour. Inversion : le sens du jeu change (une Passe à deux joueurs). +2 : le suivant pioche 2 cartes et passe son tour.
+Call a colour; the next player draws 4 and misses a turn. Only allowed with no card of the colour in play. Challenge it: a bluffer draws 4, else you draw 6.	Choisis la couleur ; le suivant pioche 4 et passe son tour. Permis sans carte de la couleur en jeu. Conteste-le : un bluffeur pioche 4, sinon tu pioches 6.
+Press shift as you play your next-to-last card. Caught without it before the next player starts: draw 2. Shift also catches a bot that forgot.	Appuie sur shift en jouant ton avant-dernière carte. Pris sans l'avoir fait avant que le suivant joue : pioche 2. Shift attrape aussi un bot qui a oublié.
+The winner scores the cards left in the others' hands: numbers as shown, Skip, Reverse, Draw Two 20, Wilds 50. First to 500 points wins.	Le gagnant marque les cartes restées en main chez les autres : les chiffres à leur valeur, Passe, Inversion, +2 20, Jokers 50. Le premier à 500 points gagne.
+Paused	Pause
+Resume	Reprendre
+Quit game	Quitter
+Quit the game?	Quitter le jeu ?
+Keep playing	Continuer
+Quit	Quitter
+%s deals: %s	%s distribue : %s
+You deal: %s	Tu distribues : %s
+, %s draws 2	, %s pioche 2
+, you draw 2	, tu pioches 2
+%s played %s	%s a joué %s
+You played %s	Tu as joué %s
+: %s draws %u	 : %s pioche %u
+: you draw %u	 : tu pioches %u
+, UNO!	, UNO !
+: 	 : 
+%s called %s	%s a choisi %s
+You called %s	Tu as choisi %s
+%s had nothing to draw	%s n'avait rien à piocher
+You had nothing to draw	Tu n'avais rien à piocher
+%s drew a card	%s a pioché une carte
+You drew a card	Tu as pioché une carte
+%s drew %u cards	%s a pioché %u cartes
+You drew %u cards	Tu as pioché %u cartes
+%s kept it	%s l'a gardée
+You kept it	Tu l'as gardée
+%s took %u cards	%s a pris %u cartes
+You took %u cards	Tu as pris %u cartes
+%s challenged: 	%s conteste : 
+You challenged: 	Tu contestes : 
+%s bluffed, draws 4	%s bluffait, pioche 4
+you bluffed, draw 4	tu bluffais, pioche 4
+%s challenged and took %u	%s a contesté et pris %u
+You challenged and took %u	Tu as contesté et pris %u
+%s: UNO!	%s : UNO !
+You: UNO!	Toi : UNO !
+%s caught %s: 2 cards	%s a contré %s : 2 cartes
+%s caught you: 2 cards	%s t'a contré : 2 cartes
+You caught %s: 2 cards	Tu as contré %s : 2 cartes
+UNO is for your next-to-last card	UNO, c'est à l'avant-dernière carte
+Only the new card can be played	Seule la carte piochée peut être jouée
+That card doesn't go	Cette carte ne va pas
+Up Down|choose|OK|open|Back|quit	Haut Bas|choisir|OK|ouvrir|Retour|quitter
+Up Down|choose|Left Right|change|OK|deal|Back|menu	Flèches|choisir, changer|OK|distribuer|Retour|menu
+Up Down|choose|OK|on or off|Back|menu	Haut Bas|choisir|OK|oui ou non|Retour|menu
+Up Down|choose|OK|deal|Back|menu	Haut Bas|choisir|OK|distribuer|Retour|menu
+Left Right|pages|OK|next|Back|skip	Gauche Droite|pages|OK|suivant|Retour|passer
+Left Right|pages|Back|close	Gauche Droite|pages|Retour|fermer
+OK|go on	OK|continuer
+Up Down|choose|OK|select|Back|resume	Haut Bas|choisir|OK|valider|Retour|reprendre
+Left Right|choose|OK|select	Gauche Droite|choisir|OK|valider
+Back|menu	Retour|menu
+OK|next hand|Back|menu	OK|manche suivante|Retour|menu
+Left Right|look|shift|catch!|Back|menu	Gauche Droite|voir|shift|contrer|Retour|menu
+Left Right|look|shift|UNO!|Back|menu	Gauche Droite|voir|shift|UNO !|Retour|menu
+Left Right|look at your cards|Back|menu	Gauche Droite|voir tes cartes|Retour|menu
+Left Right|colour|OK|call it	Gauche Droite|couleur|OK|choisir
+OK|play the new card|shift|UNO|Back|menu	OK|jouer la carte piochée|shift|UNO|Retour|menu
+OK|play it|Up|keep it|shift|UNO|Back|menu	OK|la jouer|Haut|la garder|shift|UNO|Retour|menu
+Up Down|choose|OK|select	Haut Bas|choisir|OK|valider
+Left Right|pick|OK|stack|Up|take|Back|menu	Gauche Droite|carte|OK|cumuler|Haut|prendre
+Left Right|pick|OK|play|Up|draw|shift|catch!	Gauche Droite|carte|OK|jouer|Haut|piocher|shift|contrer
+Left Right|pick|OK|play|Up|draw|shift|UNO!	Gauche Droite|carte|OK|jouer|Haut|piocher|shift|UNO !
+Left Right|pick|OK|play|Up|draw|Back|menu	Gauche Droite|carte|OK|jouer|Haut|piocher|Retour|menu

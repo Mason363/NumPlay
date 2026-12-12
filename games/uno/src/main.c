@@ -8,6 +8,7 @@
 #include "game.h"
 #include "plat.h"
 #include "save.h"
+#include "../../common/np_text.h"
 
 static uno_progress sv;
 #define G (&sv.g)
@@ -21,7 +22,7 @@ __attribute__((used, externally_visible))
 #endif
 uint32_t perf_frames, perf_max, perf_slow;
 
-static const char *const COLOR_NAME[4] = {"Red", "Yellow", "Green", "Blue"};
+static const char *const COLOR_NAME[4] = {T("Red"), T("Yellow"), T("Green"), T("Blue")};
 
 static char *cat(char *p, const char *s) {
   while (*s) *p++ = *s++;
@@ -36,14 +37,18 @@ static char *num(char *p, unsigned v) {
   *p = 0;
   return p;
 }
-/* "Bot 1 draws" / "You draw" (mid: "you draw") */
-static char *verb_as(char *p, int who, const char *one, const char *you, bool mid) {
-  p = cat(p, who || !mid ? uno_name(who) : "you");
-  *p++ = ' ';
-  return cat(p, who ? one : you);
+/* f with its %s filled in (a, then b) and its %u (n): whole sentences, for other languages' word order */
+static char *fill(char *p, const char *f, const char *a, const char *b, unsigned n) {
+  for (*p = 0; *f; f++)
+    if (f[0] == '%' && f[1] == 's') p = cat(p, a), a = b, f++;
+    else if (f[0] == '%' && f[1] == 'u') p = num(p, n), f++;
+    else *p++ = *f, *p = 0;
+  return p;
 }
-static char *verb(char *p, int who, const char *one, const char *you) { return verb_as(p, who, one, you, false); }
-static char *verb_mid(char *p, int who, const char *one, const char *you) { return verb_as(p, who, one, you, true); }
+/* "Bot 1 draws 2" (one, with the bot's name) / "You draw 2" (you) */
+static char *verb(char *p, int who, const char *one, const char *you, const char *a, unsigned n) {
+  return fill(p, who ? one : you, who ? uno_name(who) : a, a, n);
+}
 
 static void save(void) {
   sv.setup = ui.setup, sv.has_game = ui.has_game;
@@ -58,40 +63,33 @@ static void describe(void) {
   int who = g->ev_who;
   switch (g->ev) {
     case E_DEAL:
-      p = verb(p, g->dealer, "deals: ", "deal: ");
       uno_card_name(g->ev_card, card);
-      p = cat(p, card);
-      if (g->ev_victim != UNO_NONE) p = cat(p, ", "), p = verb_mid(p, g->ev_victim, "draws 2", "draw 2");
+      p = verb(p, g->dealer, T("%s deals: %s"), T("You deal: %s"), card, 0);
+      if (g->ev_victim != UNO_NONE) p = verb(p, g->ev_victim, T(", %s draws 2"), T(", you draw 2"), 0, 0);
       break;
     case E_PLAY:
       uno_card_name(g->ev_card, card);
-      p = verb(p, who, "played ", "played ");
-      p = cat(p, card);
-      if (g->ev_victim != UNO_NONE) {
-        p = cat(p, ": ");
-        p = verb_mid(p, g->ev_victim, "draws ", "draw ");
-        p = num(p, g->ev_n);
-      }
-      if (g->ev_by == who) p = cat(p, ", UNO!");
+      p = verb(p, who, T("%s played %s"), T("You played %s"), card, 0);
+      if (g->ev_victim != UNO_NONE) p = verb(p, g->ev_victim, T(": %s draws %u"), T(": you draw %u"), 0, g->ev_n);
+      if (g->ev_by == who) p = cat(p, T(", UNO!"));
       break;
-    case E_COLOR: p = verb(p, who, "called ", "called "), p = cat(p, COLOR_NAME[g->ev_n & 3]); break;
+    case E_COLOR: p = verb(p, who, T("%s called %s"), T("You called %s"), COLOR_NAME[g->ev_n & 3], 0); break;
     case E_DRAW:
-      if (!g->ev_n) p = verb(p, who, "had nothing to draw", "had nothing to draw");
-      else if (g->ev_n == 1) p = verb(p, who, "drew a card", "drew a card");
-      else p = verb(p, who, "drew ", "drew "), p = num(p, g->ev_n), p = cat(p, " cards");
+      if (!g->ev_n) p = verb(p, who, T("%s had nothing to draw"), T("You had nothing to draw"), 0, 0);
+      else if (g->ev_n == 1) p = verb(p, who, T("%s drew a card"), T("You drew a card"), 0, 0);
+      else p = verb(p, who, T("%s drew %u cards"), T("You drew %u cards"), 0, g->ev_n);
       break;
-    case E_KEEP: p = verb(p, who, "kept it", "kept it"); break;
-    case E_TAKE: p = verb(p, who, "took ", "took "), p = num(p, g->ev_n), p = cat(p, " cards"); break;
+    case E_KEEP: p = verb(p, who, T("%s kept it"), T("You kept it"), 0, 0); break;
+    case E_TAKE: p = verb(p, who, T("%s took %u cards"), T("You took %u cards"), 0, g->ev_n); break;
     case E_CHALLENGE_WON:
-      p = verb(p, who, "challenged: ", "challenged: ");
-      p = verb_mid(p, g->ev_victim, "bluffed, draws 4", "bluffed, draw 4");
+      p = verb(p, who, T("%s challenged: "), T("You challenged: "), 0, 0);
+      p = verb(p, g->ev_victim, T("%s bluffed, draws 4"), T("you bluffed, draw 4"), 0, 0);
       break;
-    case E_CHALLENGE_LOST: p = verb(p, who, "challenged and took ", "challenged and took "), p = num(p, g->ev_n); break;
-    case E_UNO: p = cat(p, uno_name(who)), p = cat(p, ": UNO!"); break;
+    case E_CHALLENGE_LOST: p = verb(p, who, T("%s challenged and took %u"), T("You challenged and took %u"), 0, g->ev_n); break;
+    case E_UNO: p = verb(p, who, T("%s: UNO!"), T("You: UNO!"), 0, 0); break;
     case E_CAUGHT:
-      p = verb(p, g->ev_by, "caught ", "caught ");
-      p = cat(p, who ? uno_name(who) : "you");
-      p = cat(p, ": 2 cards");
+      if (g->ev_by) p = fill(p, who ? T("%s caught %s: 2 cards") : T("%s caught you: 2 cards"), uno_name(g->ev_by), uno_name(who), 0);
+      else p = fill(p, T("You caught %s: 2 cards"), uno_name(who), 0, 0);
       break;
     default: break;
   }
@@ -158,9 +156,8 @@ static void bot_step(void) {
     bot_do(g, bot_move(g, g->r.level));
     char card[24], *q = ui.msg;
     uno_card_name(g->pile[g->pn - 1], card);
-    q = cat(q, uno_name(p)), q = cat(q, " played "), q = cat(q, card), q = cat(q, ": ");
-    q = cat(q, COLOR_NAME[g->color & 3]);
-    if (said) cat(q, ", UNO!");
+    q = fill(q, T("%s played %s"), uno_name(p), card, 0), q = cat(q, T(": ")), q = cat(q, COLOR_NAME[g->color & 3]);
+    if (said) cat(q, T(", UNO!"));
   }
   after(m.act == M_DRAW && g->phase == P_DRAWN ? 700 : 1000);
 }
@@ -173,7 +170,7 @@ static void shift_key(void) {
     describe();
     after(g->turn == 0 ? 0 : 1000);
   } else {
-    strcpy(ui.msg, "UNO is for your next-to-last card");
+    strcpy(ui.msg, T("UNO is for your next-to-last card"));
     dirty = true;
   }
 }
@@ -181,7 +178,7 @@ static void shift_key(void) {
 static void human_play(int i) {
   uno_game *g = G;
   if (!uno_play(g, i, false)) {
-    strcpy(ui.msg, g->phase == P_DRAWN ? "Only the new card can be played" : "That card doesn't go");
+    strcpy(ui.msg, g->phase == P_DRAWN ? T("Only the new card can be played") : T("That card doesn't go"));
     dirty = true;
     return;
   }

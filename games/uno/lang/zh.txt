@@ -1,0 +1,135 @@
+# UNO in Chinese: the English text as in the source, a tab, the translation (see tools/lang.py)
+Red	红色
+Yellow	黄色
+Green	绿色
+Blue	蓝色
+You	你
+Bot 1	电脑 1
+Bot 2	电脑 2
+Bot 3	电脑 3
+Wild	万能牌
+Wild +4	万能 +4
+%s %s	%s %s
+Skip	跳过
+Reverse	反转
+Forgot UNO!	忘喊 UNO！
+UNO!	UNO！
+Catch!	抓！
+Said!	已喊！
+One hand	一局
+Hand %u	第 %u 局
+to 500	到 500 分
+You  %u	你  %u
+Call a colour	选择颜色
+%s played a Wild Draw Four	%s 出了万能 +4
+The colour was %s	之前的颜色是%s
+Take %u cards	拿 %u 张牌
+Challenge: a bluff?	质疑：诈唬？
+Play your Wild Draw Four	出你的万能 +4
+%s wins the game	%s 赢得游戏
+%s wins the hand	%s 赢得本局
+You win the game!	你赢得游戏！
+You win the hand!	你赢得本局！
++%u points	+%u 分
+Play again	再玩一次
+Menu	菜单
+Next hand	下一局
+%s's hand	%s 的手牌
+It had %s: a bluff	有%s：诈唬
+No %s: no bluff	没有%s：没有诈唬
+%s takes 4 cards, and you play	%s 拿 4 张牌，你继续出牌
+You take 6 cards	你拿 6 张牌
+Continue	继续
+New game	新游戏
+How to play	玩法
+Easy	简单
+Normal	普通
+Hard	困难
+Stack Draw Twos	+2 可叠加
+Stack Wild Draw Fours	万能 +4 可叠加
+Draw until you can play	摸牌直到能出
+Must play a drawn card	摸到能出的牌必须出
+UNO said for everyone	所有人自动喊 UNO
+Players	玩家
+Bots	电脑
+Game	赛制
+You + %u bot	你 + %u 个电脑
+You + %u bots	你 + %u 个电脑
+To 500 points	到 500 分
+House rules	自定规则
+On	开
+Off	关
+Deal	发牌
+Your turn	你的回合
+Action cards	功能牌
+Wild Draw Four	万能 +4
+Scoring	计分
+Match the top card by colour, number or symbol, or play a Wild. Or draw a card, and play it if it goes. Play all your cards to win the hand.	出一张颜色、数字或符号与顶牌相同的牌，或出万能牌。也可以摸一张牌，能出就出。出完所有手牌就赢得本局。
+Skip: the next player misses a turn. Reverse: play changes direction (a Skip with two players). Draw Two: the next player draws 2 and misses a turn.	跳过：下家停一轮。反转：出牌方向改变（两人时等于跳过）。+2：下家摸 2 张牌并停一轮。
+Call a colour; the next player draws 4 and misses a turn. Only allowed with no card of the colour in play. Challenge it: a bluffer draws 4, else you draw 6.	选择一种颜色；下家摸 4 张牌并停一轮。只有手中没有当前颜色的牌时才能出。可以质疑：诈唬者摸 4 张，否则你摸 6 张。
+Press shift as you play your next-to-last card. Caught without it before the next player starts: draw 2. Shift also catches a bot that forgot.	出倒数第二张牌时按 shift。下家出牌前被抓到没喊：摸 2 张。按 shift 也能抓住忘记喊的电脑。
+The winner scores the cards left in the others' hands: numbers as shown, Skip, Reverse, Draw Two 20, Wilds 50. First to 500 points wins.	赢家得到其他人手中剩余牌的分数：数字牌按面值，跳过、反转、+2 各 20 分，万能牌 50 分。先到 500 分者获胜。
+Paused	暂停
+Resume	继续
+Quit game	退出游戏
+Quit the game?	退出游戏？
+Keep playing	继续玩
+Quit	退出
+%s deals: %s	%s 发牌：%s
+You deal: %s	你发牌：%s
+, %s draws 2	，%s 摸 2 张
+, you draw 2	，你摸 2 张
+%s played %s	%s 出了 %s
+You played %s	你出了 %s
+: %s draws %u	：%s 摸 %u 张
+: you draw %u	：你摸 %u 张
+, UNO!	，UNO！
+: 	：
+%s called %s	%s 选了%s
+You called %s	你选了%s
+%s had nothing to draw	%s 无牌可摸
+You had nothing to draw	你无牌可摸
+%s drew a card	%s 摸了一张牌
+You drew a card	你摸了一张牌
+%s drew %u cards	%s 摸了 %u 张牌
+You drew %u cards	你摸了 %u 张牌
+%s kept it	%s 留下了它
+You kept it	你留下了它
+%s took %u cards	%s 拿了 %u 张牌
+You took %u cards	你拿了 %u 张牌
+%s challenged: 	%s 质疑：
+You challenged: 	你质疑：
+%s bluffed, draws 4	%s 诈唬，摸 4 张
+you bluffed, draw 4	你诈唬，摸 4 张
+%s challenged and took %u	%s 质疑失败，拿了 %u 张
+You challenged and took %u	你质疑失败，拿了 %u 张
+%s: UNO!	%s：UNO！
+You: UNO!	你：UNO！
+%s caught %s: 2 cards	%s 抓到了 %s：2 张牌
+%s caught you: 2 cards	%s 抓到了你：2 张牌
+You caught %s: 2 cards	你抓到了 %s：2 张牌
+UNO is for your next-to-last card	倒数第二张牌时才喊 UNO
+Only the new card can be played	只能出刚摸到的牌
+That card doesn't go	这张牌不能出
+Up Down|choose|OK|open|Back|quit	上下|选择|OK|打开|返回|退出
+Up Down|choose|Left Right|change|OK|deal|Back|menu	上下|选择|左右|更改|OK|发牌|返回|菜单
+Up Down|choose|OK|on or off|Back|menu	上下|选择|OK|开关|返回|菜单
+Up Down|choose|OK|deal|Back|menu	上下|选择|OK|发牌|返回|菜单
+Left Right|pages|OK|next|Back|skip	左右|翻页|OK|下一页|返回|跳过
+Left Right|pages|Back|close	左右|翻页|返回|关闭
+OK|go on	OK|继续
+Up Down|choose|OK|select|Back|resume	上下|选择|OK|确定|返回|继续
+Left Right|choose|OK|select	左右|选择|OK|确定
+Back|menu	返回|菜单
+OK|next hand|Back|menu	OK|下一局|返回|菜单
+Left Right|look|shift|catch!|Back|menu	左右|查看|shift|抓！|返回|菜单
+Left Right|look|shift|UNO!|Back|menu	左右|查看|shift|UNO！|返回|菜单
+Left Right|look at your cards|Back|menu	左右|查看你的牌|返回|菜单
+Left Right|colour|OK|call it	左右|颜色|OK|选定
+OK|play the new card|shift|UNO|Back|menu	OK|出刚摸的牌|shift|UNO|返回|菜单
+OK|play it|Up|keep it|shift|UNO|Back|menu	OK|出牌|上|留着|shift|UNO|返回|菜单
+Up Down|choose|OK|select	上下|选择|OK|确定
+Left Right|pick|OK|stack|Up|take|Back|menu	左右|选牌|OK|叠加|上|拿牌|返回|菜单
+Left Right|pick|OK|play|Up|draw|shift|catch!	左右|选牌|OK|出牌|上|摸牌|shift|抓！
+Left Right|pick|OK|play|Up|draw|shift|UNO!	左右|选牌|OK|出牌|上|摸牌|shift|UNO！
+Left Right|pick|OK|play|Up|draw|Back|menu	左右|选牌|OK|出牌|上|摸牌|返回|菜单

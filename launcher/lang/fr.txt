@@ -186,3 +186,6 @@ Based on Tomb of the Mask by Playgendary	D'après Tomb of the Mask de Playgendar
 Flappy Dunk	Flappy Dunk
 Flap the ball down through every hoop	Fais tomber la balle dans chaque panier
 Based on Flappy Dunk by Voodoo	D'après Flappy Dunk de Voodoo
+UNO	UNO
+Match the cards, shout UNO	Associe les cartes, crie UNO
+Based on UNO by Mattel	D'après UNO de Mattel

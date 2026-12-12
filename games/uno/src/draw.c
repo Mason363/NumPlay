@@ -3,6 +3,7 @@
 #include <string.h>
 #include "gfx.h"
 #include "draw.h"
+#include "../../common/np_text.h"
 
 void plat_push(int x, int y, int w, int h, const uint16_t *px);   /* (plat.h: its key names are the launcher's too) */
 
@@ -16,8 +17,8 @@ static color_t strip[SCREEN_W * STRIP_H];
 #define PANEL HEX(0x1B2436)
 #define CARD_BLACK HEX(0x1C1C1E)
 static const color_t CARD[5] = {HEX(0xE53935), HEX(0xF7C21B), HEX(0x2EA34F), HEX(0x1E7BD8), HEX(0x1C1C1E)};
-static const char *const COLOR_NAME[4] = {"Red", "Yellow", "Green", "Blue"};
-static const char *const NAMES[4] = {"You", "Bot 1", "Bot 2", "Bot 3"};
+static const char *const COLOR_NAME[4] = {T("Red"), T("Yellow"), T("Green"), T("Blue")};
+static const char *const NAMES[4] = {T("You"), T("Bot 1"), T("Bot 2"), T("Bot 3")};
 
 const char *uno_name(int p) { return p >= 0 && p < 4 ? NAMES[p] : ""; }
 
@@ -34,15 +35,22 @@ static char *num(char *p, unsigned v) {
   *p = 0;
   return p;
 }
+/* f with its %s filled in (a, then b) and its %u (n): whole sentences, for other languages' word order */
+static char *fill(char *p, const char *f, const char *a, const char *b, unsigned n) {
+  for (*p = 0; *f; f++)
+    if (f[0] == '%' && f[1] == 's') p = put(p, a), a = b, f++;
+    else if (f[0] == '%' && f[1] == 'u') p = num(p, n), f++;
+    else *p++ = *f, *p = 0;
+  return p;
+}
 
 void uno_card_name(int c, char *out) {
-  if (c == C_WILD) { put(out, "Wild"); return; }
-  if (c == C_WILD4) { put(out, "Wild +4"); return; }
-  char *p = put(out, COLOR_NAME[uno_color(c)]);
-  *p++ = ' ';
+  if (c == C_WILD) { put(out, T("Wild")); return; }
+  if (c == C_WILD4) { put(out, T("Wild +4")); return; }
   int v = uno_value(c);
-  if (v < 10) num(p, (unsigned)v);
-  else put(p, v == V_SKIP ? "Skip" : v == V_REVERSE ? "Reverse" : "+2");
+  char k[8];
+  num(k, (unsigned)v);
+  fill(out, T("%s %s"), COLOR_NAME[uno_color(c)], v < 10 ? k : v == V_SKIP ? T("Skip") : v == V_REVERSE ? T("Reverse") : "+2", 0);
 }
 
 /* ------------------------------------------------------------------ shapes, smoothed */
@@ -438,10 +446,10 @@ static void opponent(const uno_game *g, int p, bool live) {
   big_label(&np_font_title, x + w - 16, y + 41, b, 256, 0, WHITE, 0, 0);
   if (live && g->uno_open == p) {
     gfx_rrect(x + 6, y + 44, w - 12, 14, 7, FOCUS, 256);
-    ctext(&np_font_small, x + w / 2, y + 55, "Forgot UNO!", INK);
+    ctext(&np_font_small, x + w / 2, y + 55, T("Forgot UNO!"), INK);
   } else if (n == 1) {
     gfx_rrect(x + 6, y + 44, w - 12, 14, 7, CARD[RED], 256);
-    ctext(&np_font_small, x + w / 2, y + 55, "UNO!", WHITE);
+    ctext(&np_font_small, x + w / 2, y + 55, T("UNO!"), WHITE);
   }
 }
 
@@ -505,29 +513,27 @@ static void uno_button(const uno_game *g, const uno_ui *v) {
   if (g->phase >= P_HAND_OVER) catchable = mine = false;
   if (catchable) {
     gfx_rrect(x, y, w, h, 9, FOCUS, 256);
-    ctext(&np_font_body, x + w / 2, y + 14, "Catch!", INK);
+    ctext(&np_font_body, x + w / 2, y + 14, T("Catch!"), INK);
   } else if (mine) {
     gfx_rrect(x, y, w, h, 9, CARD[RED], 256);
     gfx_rrect_outline(x - 2, y - 2, w + 4, h + 4, 11, 2, FOCUS, 256);
-    ctext(&np_font_body, x + w / 2, y + 14, "UNO!", WHITE);
+    ctext(&np_font_body, x + w / 2, y + 14, T("UNO!"), WHITE);
   } else {
     gfx_rrect_outline(x, y, w, h, 9, 1, HEX(0x5C8A73), 256);
-    ctext(&np_font_body, x + w / 2, y + 14, g->uno_said == 0 ? "Said!" : "UNO", HEX(0x7FA893));
+    ctext(&np_font_body, x + w / 2, y + 14, g->uno_said == 0 ? T("Said!") : "UNO", HEX(0x7FA893));
   }
 }
 
 static void info(const uno_game *g) {
   if (gfx_y0 >= 44) return;
-  char b[24], *p;
+  char b[32];
   if (g->r.one_hand) {
-    text(6, 14, "One hand", MUTED);
+    text(6, 14, T("One hand"), MUTED);
   } else {
-    p = put(b, "Hand ");
-    num(p, g->hands);
+    fill(b, T("Hand %u"), 0, 0, g->hands);
     text(6, 14, b, MUTED);
-    text(6 + gfx_text_width(&np_font_small, b) + 6, 14, "to 500", HEX(0x7FA893));
-    p = put(b, "You  ");
-    num(p, g->score[0]);
+    text(6 + gfx_text_width(&np_font_small, b) + 6, 14, T("to 500"), HEX(0x7FA893));
+    fill(b, T("You  %u"), 0, 0, g->score[0]);
     gfx_text(&np_font_body, 6, 32, b, WHITE, 256);
   }
 }
@@ -547,7 +553,7 @@ static void piles(const uno_game *g) {
 
 static void color_picker(const uno_ui *v) {
   panel(40, 54, 240, 112);
-  ctext(&np_font_body, 160, 76, "Call a colour", WHITE);
+  ctext(&np_font_body, 160, 76, T("Call a colour"), WHITE);
   for (int i = 0; i < 4; i++) {
     int x = 56 + i * 54, y = 88, s = 44;
     bool f = v->sel == i;
@@ -561,20 +567,17 @@ int uno_pen_count(const uno_game *g) { return 2 + uno_can_stack(g); }
 
 static void penalty_panel(const uno_game *g, const uno_ui *v) {
   panel(36, 40, 248, 136);
-  char b[48], *p = put(b, uno_name(g->offender));
-  put(p, " played a Wild Draw Four");
+  char b[64];
+  fill(b, T("%s played a Wild Draw Four"), uno_name(g->offender), 0, 0);
   ctext(&np_font_body, 160, 60, b, WHITE);
-  p = put(b, "The colour was ");
-  put(p, COLOR_NAME[g->prev_color]);
+  fill(b, T("The colour was %s"), COLOR_NAME[g->prev_color], 0, 0);
   ctext(&np_font_small, 160, 78, b, MUTED);
   int n = uno_pen_count(g);
   for (int i = 0; i < n; i++) {
     int item = i;
-    const char *s = item == PEN_TAKE ? "Take 4 cards" : item == PEN_CHALLENGE ? "Challenge: a bluff?" : "Play your Wild Draw Four";
+    const char *s = item == PEN_CHALLENGE ? T("Challenge: a bluff?") : T("Play your Wild Draw Four");
     if (item == PEN_TAKE) {
-      p = put(b, "Take ");
-      p = num(p, g->pending);
-      put(p, " cards");
+      fill(b, T("Take %u cards"), 0, 0, g->pending);
       s = b;
     }
     button(56, 88 + i * 28, 208, 22, s, v->sel == i);
@@ -586,13 +589,11 @@ static void end_panel(const uno_game *g, const uno_ui *v) {
   int n = g->r.players, h = 96 + n * 18;
   int y = (226 - h) / 2;
   panel(28, y, 264, h);
-  char b[48], *p;
-  p = put(b, uno_name(g->winner));
-  put(p, g->winner ? (over ? " wins the game" : " wins the hand") : (over ? " win the game!" : " win the hand!"));
+  char b[64];
+  fill(b, g->winner ? (over ? T("%s wins the game") : T("%s wins the hand")) : (over ? T("You win the game!") : T("You win the hand!")),
+       uno_name(g->winner), 0, 0);
   ctext(&np_font_body, 160, y + 22, b, g->winner == 0 ? FOCUS : WHITE);
-  p = put(b, "+");
-  p = num(p, g->gained);
-  put(p, " points");
+  fill(b, T("+%u points"), 0, 0, g->gained);
   ctext(&np_font_small, 160, y + 40, b, MUTED);
   for (int q = 0; q < n; q++) {
     int ry = y + 50 + q * 18;
@@ -608,17 +609,17 @@ static void end_panel(const uno_game *g, const uno_ui *v) {
   }
   int by = y + 56 + n * 18;
   if (over) {
-    button(48, by, 104, 24, "Play again", v->sel == 0);
-    button(168, by, 104, 24, "Menu", v->sel == 1);
+    button(48, by, 104, 24, T("Play again"), v->sel == 0);
+    button(168, by, 104, 24, T("Menu"), v->sel == 1);
   } else {
-    button(90, by, 140, 24, "Next hand", true);
+    button(90, by, 140, 24, T("Next hand"), true);
   }
 }
 
 static void reveal_panel(const uno_ui *v) {
   panel(16, 36, 288, 160);
-  char b[56], *p = put(b, uno_name(v->reveal_who));
-  put(p, "'s hand");
+  char b[72];
+  fill(b, T("%s's hand"), uno_name(v->reveal_who), 0, 0);
   ctext(&np_font_body, 160, 58, b, WHITE);
   int n = v->reveal_n, sp = n > 1 ? NP_MIN(32, 228 / (n - 1)) : 0, w = 30, h = 45, x0 = 160 - (w + (n - 1) * sp) / 2;
   for (int i = 0; i < n; i++) {
@@ -626,12 +627,9 @@ static void reveal_panel(const uno_ui *v) {
     card_face(c, x, 70, w + 2, h);
     if (uno_color(c) != v->reveal_color) dim_card(x, 70, w + 2, h);
   }
-  p = v->reveal_guilty ? put(b, "It had ") : put(b, "No ");
-  p = put(p, COLOR_NAME[v->reveal_color]);
-  put(p, v->reveal_guilty ? ": a bluff" : ": no bluff");
+  fill(b, v->reveal_guilty ? T("It had %s: a bluff") : T("No %s: no bluff"), COLOR_NAME[v->reveal_color], 0, 0);
   ctext(&np_font_body, 160, 140, b, v->reveal_guilty ? FOCUS : WHITE);
-  p = v->reveal_guilty ? put(b, uno_name(v->reveal_who)) : put(b, "You");
-  put(p, v->reveal_guilty ? " takes 4 cards, and you play" : " take 6 cards");
+  fill(b, v->reveal_guilty ? T("%s takes 4 cards, and you play") : T("You take 6 cards"), uno_name(v->reveal_who), 0, 0);
   ctext(&np_font_small, 160, 160, b, MUTED);
 }
 
@@ -670,61 +668,55 @@ static void title_screen(const uno_ui *v) {
   }
   logo(84, 62, 250);
   int n = uno_menu_count(v);
-  static const char *const items[3] = {"Continue", "New game", "How to play"};
+  static const char *const items[3] = {T("Continue"), T("New game"), T("How to play")};
   for (int i = 0; i < n; i++) button(60, 124 + i * 32, 200, 24, items[uno_menu_item(v, i)], v->sel == i);
 }
 
-static const char *const LEVELS[3] = {"Easy", "Normal", "Hard"};
-static const char *const HOUSE[5] = {"Stack Draw Twos", "Stack Wild Draw Fours", "Draw until you can play",
-                                     "Must play a drawn card", "UNO said for everyone"};
+static const char *const LEVELS[3] = {T("Easy"), T("Normal"), T("Hard")};
+static const char *const HOUSE[5] = {T("Stack Draw Twos"), T("Stack Wild Draw Fours"), T("Draw until you can play"),
+                                     T("Must play a drawn card"), T("UNO said for everyone")};
 
 static void setup_screen(const uno_ui *v) {
   background();
-  ctext(&np_font_body, 160, 20, "New game", WHITE);
+  ctext(&np_font_body, 160, 20, T("New game"), WHITE);
   const uno_rules *r = &v->setup;
-  char b[32], *p;
+  char b[48];
   for (int i = 0; i < 3; i++) {
     int y = 28 + i * 21;
     bool f = v->sel == i;
     gfx_rrect(10, y, 300, 19, 8, f ? FOCUS : HEX(0x1E2940), 256);
-    static const char *const label[3] = {"Players", "Bots", "Game"};
+    static const char *const label[3] = {T("Players"), T("Bots"), T("Game")};
     gfx_text(&np_font_body, 20, y + 14, label[i], f ? INK : WHITE, 256);
     if (i == 0) {
-      p = put(b, "You + ");
-      p = num(p, (unsigned)(r->players - 1));
-      put(p, r->players == 2 ? " bot" : " bots");
+      fill(b, r->players == 2 ? T("You + %u bot") : T("You + %u bots"), 0, 0, (unsigned)(r->players - 1));
     } else if (i == 1) {
       put(b, LEVELS[r->level]);
     } else {
-      put(b, r->one_hand ? "One hand" : "To 500 points");
+      put(b, r->one_hand ? T("One hand") : T("To 500 points"));
     }
     gfx_text_right(&np_font_body, f ? 286 : 298, y + 14, b, f ? INK : WHITE, 256);
     if (f) text(292, y + 13, ">", INK), text(286 - gfx_text_width(&np_font_body, b) - 10, y + 13, "<", INK);
   }
-  text(14, 103, "House rules", MUTED);
+  text(14, 103, T("House rules"), MUTED);
   for (int k = 0; k < 5; k++) {
     int y = 107 + k * 18, row = ROW_HOUSE + k;
     bool f = v->sel == row, on = r->house >> k & 1;
     gfx_rrect(10, y, 300, 16, 7, f ? FOCUS : HEX(0x1E2940), 256);
     gfx_text(&np_font_small, 20, y + 12, HOUSE[k], f ? INK : WHITE, 256);
     gfx_rrect(262, y + 2, 40, 12, 6, on ? HEX(0x2EA34F) : f ? HEX(0xC9A92C) : HEX(0x37425A), 256);
-    ctext(&np_font_small, 282, y + 12, on ? "On" : "Off", WHITE);
+    ctext(&np_font_small, 282, y + 12, on ? T("On") : T("Off"), WHITE);
   }
-  button(90, 199, 140, 22, "Deal", v->sel == ROW_DEAL);
+  button(90, 199, 140, 22, T("Deal"), v->sel == ROW_DEAL);
 }
 
-static const char *const HELP_TITLE[UNO_HELP_PAGES] = {"Your turn", "Action cards", "Wild Draw Four", "UNO!", "Scoring"};
+static const char *const HELP_TITLE[UNO_HELP_PAGES] = {T("Your turn"), T("Action cards"), T("Wild Draw Four"), T("UNO!"),
+                                                        T("Scoring")};
 static const char *const HELP[UNO_HELP_PAGES] = {
-    "Match the top card by colour, number or symbol, or play a Wild. Or draw a card, and play it if it goes. "
-    "Play all your cards to win the hand.",
-    "Skip: the next player misses a turn. Reverse: play changes direction (a Skip with two players). Draw Two: "
-    "the next player draws 2 and misses a turn.",
-    "Call a colour; the next player draws 4 and misses a turn. Only allowed with no card of the colour in play. "
-    "Challenge it: a bluffer draws 4, else you draw 6.",
-    "Press shift as you play your next-to-last card. Caught without it before the next player starts: draw 2. "
-    "Shift also catches a bot that forgot.",
-    "The winner scores the cards left in the others' hands: numbers as shown, Skip, Reverse, Draw Two 20, Wilds "
-    "50. First to 500 points wins."};
+    T("Match the top card by colour, number or symbol, or play a Wild. Or draw a card, and play it if it goes. Play all your cards to win the hand."),
+    T("Skip: the next player misses a turn. Reverse: play changes direction (a Skip with two players). Draw Two: the next player draws 2 and misses a turn."),
+    T("Call a colour; the next player draws 4 and misses a turn. Only allowed with no card of the colour in play. Challenge it: a bluffer draws 4, else you draw 6."),
+    T("Press shift as you play your next-to-last card. Caught without it before the next player starts: draw 2. Shift also catches a bot that forgot."),
+    T("The winner scores the cards left in the others' hands: numbers as shown, Skip, Reverse, Draw Two 20, Wilds 50. First to 500 points wins.")};
 
 /* where page `page`'s text ends (its last baseline + a line): for the tests */
 int uno_help_bottom(int page) {
@@ -738,7 +730,8 @@ int uno_help_bottom(int page) {
 static void help_screen(const uno_ui *v) {
   background();
   panel(12, 10, 296, 208);
-  char b[24], *p = put(b, "How to play  ");
+  char b[40], *p = put(b, T("How to play"));
+  p = put(p, "  ");
   p = num(p, (unsigned)v->page + 1);
   p = put(p, "/");
   num(p, UNO_HELP_PAGES);
@@ -768,45 +761,45 @@ static void scene(void *ctx) {
   if (v->screen == V_REVEAL) reveal_panel(v);
   if (v->screen == V_PAUSE) {
     panel(60, 40, 200, 160);
-    ctext(&np_font_body, 160, 62, "Paused", WHITE);
-    static const char *const items[PAUSE_COUNT] = {"Resume", "New game", "How to play", "Quit game"};
+    ctext(&np_font_body, 160, 62, T("Paused"), WHITE);
+    static const char *const items[PAUSE_COUNT] = {T("Resume"), T("New game"), T("How to play"), T("Quit game")};
     for (int i = 0; i < PAUSE_COUNT; i++) button(84, 76 + i * 30, 152, 24, items[i], v->sel == i);
   } else if (v->screen == V_QUIT) {
     panel(50, 82, 220, 72);
-    ctext(&np_font_body, 160, 104, "Quit the game?", WHITE);
-    button(64, 118, 92, 24, "Keep playing", v->sel == 0);
-    button(164, 118, 92, 24, "Quit", v->sel == 1);
+    ctext(&np_font_body, 160, 104, T("Quit the game?"), WHITE);
+    button(64, 118, 92, 24, T("Keep playing"), v->sel == 0);
+    button(164, 118, 92, 24, T("Quit"), v->sel == 1);
   }
   if (gfx_y1 > 226) keyline(uno_keys(g, v));
 }
 
 const char *uno_keys(const uno_game *g, const uno_ui *v) {
   switch (v->screen) {
-    case V_TITLE: return "Up Down|choose|OK|open|Back|quit";
-    case V_SETUP: return v->sel < ROW_HOUSE ? "Up Down|choose|Left Right|change|OK|deal|Back|menu" :
-                         v->sel < ROW_DEAL ? "Up Down|choose|OK|on or off|Back|menu" : "Up Down|choose|OK|deal|Back|menu";
-    case V_HELP: return v->first_run ? "Left Right|pages|OK|next|Back|skip" : "Left Right|pages|Back|close";
-    case V_REVEAL: return "OK|go on";
-    case V_PAUSE: return "Up Down|choose|OK|select|Back|resume";
-    case V_QUIT: return "Left Right|choose|OK|select";
+    case V_TITLE: return T("Up Down|choose|OK|open|Back|quit");
+    case V_SETUP: return v->sel < ROW_HOUSE ? T("Up Down|choose|Left Right|change|OK|deal|Back|menu") :
+                         v->sel < ROW_DEAL ? T("Up Down|choose|OK|on or off|Back|menu") : T("Up Down|choose|OK|deal|Back|menu");
+    case V_HELP: return v->first_run ? T("Left Right|pages|OK|next|Back|skip") : T("Left Right|pages|Back|close");
+    case V_REVEAL: return T("OK|go on");
+    case V_PAUSE: return T("Up Down|choose|OK|select|Back|resume");
+    case V_QUIT: return T("Left Right|choose|OK|select");
     default: break;
   }
-  if (g->phase >= P_HAND_OVER) return !v->show_end ? "Back|menu" : g->phase == P_GAME_OVER ? "Left Right|choose|OK|select" : "OK|next hand|Back|menu";
+  if (g->phase >= P_HAND_OVER) return !v->show_end ? T("Back|menu") : g->phase == P_GAME_OVER ? T("Left Right|choose|OK|select") : T("OK|next hand|Back|menu");
   bool catchable = g->uno_open != UNO_NONE && g->uno_open != 0;
   if (g->turn != 0)
-    return catchable ? "Left Right|look|shift|catch!|Back|menu" : g->uno_open == 0 ? "Left Right|look|shift|UNO!|Back|menu" :
-                       "Left Right|look at your cards|Back|menu";
+    return catchable ? T("Left Right|look|shift|catch!|Back|menu") : g->uno_open == 0 ? T("Left Right|look|shift|UNO!|Back|menu") :
+                       T("Left Right|look at your cards|Back|menu");
   switch (g->phase) {
-    case P_COLOR: return "Left Right|colour|OK|call it";
+    case P_COLOR: return T("Left Right|colour|OK|call it");
     case P_DRAWN:
-      return g->r.house & H_MUST_PLAY ? "OK|play the new card|shift|UNO|Back|menu" : "OK|play it|Up|keep it|shift|UNO|Back|menu";
+      return g->r.house & H_MUST_PLAY ? T("OK|play the new card|shift|UNO|Back|menu") : T("OK|play it|Up|keep it|shift|UNO|Back|menu");
     case P_PENALTY:
-      if (g->challengeable) return "Up Down|choose|OK|select";
-      return "Left Right|pick|OK|stack|Up|take|Back|menu";
+      if (g->challengeable) return T("Up Down|choose|OK|select");
+      return T("Left Right|pick|OK|stack|Up|take|Back|menu");
     default:
-      if (catchable) return "Left Right|pick|OK|play|Up|draw|shift|catch!";
-      if (g->count[0] == 2) return "Left Right|pick|OK|play|Up|draw|shift|UNO!";
-      return "Left Right|pick|OK|play|Up|draw|Back|menu";
+      if (catchable) return T("Left Right|pick|OK|play|Up|draw|shift|catch!");
+      if (g->count[0] == 2) return T("Left Right|pick|OK|play|Up|draw|shift|UNO!");
+      return T("Left Right|pick|OK|play|Up|draw|Back|menu");
   }
 }
 
