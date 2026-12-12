@@ -48,7 +48,9 @@ static struct {
   uint32_t len;
   bool on;
 } files[4];
+static bool storage_full;
 bool plat_save(const char *name, const void *data, uint32_t len) {
+  if (storage_full) return false;
   int k = -1;
   for (int i = 0; i < 4; i++)
     if (files[i].on && !strcmp(files[i].name, name)) k = i;
@@ -68,9 +70,23 @@ static uint8_t *file_data(const char *name, uint32_t *len) {
     if (files[i].on && !strcmp(files[i].name, name)) return *len = files[i].len, files[i].data;
   return 0;
 }
-static void forget(const char *name) {
+bool plat_remove(const char *name) {
   for (int i = 0; i < 4; i++)
     if (files[i].on && !strcmp(files[i].name, name)) files[i].on = false;
+  return true;
+}
+#define forget plat_remove
+#define NP_SAVES_IMPL
+#define NP_SAVES_PLAT
+#include "../../common/np_saves.h"
+/* a save as the game wrote it (a line of its script), in a buffer of the test's */
+static uint8_t *save_data(const char *script, const char *name, uint32_t *len) {
+  static uint8_t buf[2][16384];
+  static int turn;
+  int32_t n = np_save_read(script, name, buf[turn ^= 1], sizeof buf[0]);
+  if (n < 0 || n > (int32_t)sizeof buf[0]) return 0;
+  *len = (uint32_t)n;
+  return buf[turn];
 }
 
 static void shot(const char *dir, const char *name) {
@@ -860,10 +876,10 @@ static void session(uint32_t frames) {
   pc_app_main();
   script = 0, quit_at = 0xFFFFFFFFu;
 }
-static bool save_ok(void) {
-  uint32_t n;
-  const uint8_t *d = file_data(PC_SAVE_NAME, &n);
-  return d && pc_file_ok(d, n);
+static bool save_ok(void) {   /* (a line of the script: no file) */
+  uint32_t n, m;
+  const uint8_t *d = save_data(PC_COPY_NAME, PC_SAVE_NAME, &n);
+  return d && pc_file_ok(d, n) && !file_data(PC_SAVE_NAME, &m);
 }
 
 static void app(void) {
@@ -874,7 +890,7 @@ static void app(void) {
   session(80);
   CHECK(save_ok(), "saved on Home");
   uint32_t n;
-  CHECK(file_data(PC_COPY_NAME, &n) && n > PC_FILE_SIZE, "and copied into paperclips_saves.py");
+  CHECK(file_data(PC_COPY_NAME, &n), "a line of paperclips_saves.py");
   CHECK(game.clips >= 15 && game.clips <= 30, "OK held: a clip, then one every 70 ms after 400 ms (%g)", game.clips);
   double clips = game.clips;
   /* again: no guide; Back pauses, How to play, its pages, back; Quit game asks, then quits */
@@ -901,11 +917,11 @@ static uint8_t keep_main[PC_FILE_SIZE + 16], keep_copy[16384];
 static uint32_t keep_main_n, keep_copy_n;
 static void keep(void) {
   /* (the lengths are known once file_data is back: not in the same call, whose arguments come in any order) */
-  const uint8_t *m = file_data(PC_SAVE_NAME, &keep_main_n), *c = file_data(PC_COPY_NAME, &keep_copy_n);
+  const uint8_t *m = save_data(PC_COPY_NAME, PC_SAVE_NAME, &keep_main_n), *c = file_data(PC_COPY_NAME, &keep_copy_n);
   memcpy(keep_main, m, keep_main_n);
   memcpy(keep_copy, c, keep_copy_n);
 }
-static void restore(void) {
+static void restore(void) {   /* (the save as a file of its own too) */
   memset(files, 0, sizeof files);
   plat_save(PC_SAVE_NAME, keep_main, keep_main_n);
   plat_save(PC_COPY_NAME, keep_copy, keep_copy_n);
@@ -924,31 +940,40 @@ static void saves(void) {
   CHECK(clips > 50 && save_ok(), "a game saved");
   keep();
   nkeyplan = 0;
-  /* damaged: the copy is read, and written back */
+  /* an older version's file: read, then taken in */
+  restore();
+  forget(PC_COPY_NAME);
+  session(10);
+  CHECK(game.clips == clips && save_ok(), "an older version's file: read, taken in (%g)", game.clips);
+  /* a file of its own damaged, or cut short: the line read */
   restore();
   uint32_t n;
   uint8_t *d = file_data(PC_SAVE_NAME, &n);
   d[200] ^= 0x40;
   session(10);
-  CHECK(game.clips == clips && save_ok(), "a damaged save: from the copy (%g)", game.clips);
-  restore();
-  forget(PC_SAVE_NAME);
-  session(10);
-  CHECK(game.clips == clips && save_ok(), "no save, the copy: from it");
+  CHECK(game.clips == clips && save_ok(), "a damaged file: the line read (%g)", game.clips);
   restore();
   d = file_data(PC_SAVE_NAME, &n);
-  files[0].len = n - 1;
   for (int i = 0; i < 4; i++)
     if (files[i].on && !strcmp(files[i].name, PC_SAVE_NAME)) files[i].len = n - 1;
   session(10);
-  CHECK(game.clips == clips, "cut short: from the copy");
-  /* both damaged: a fresh start, with how to play */
+  CHECK(game.clips == clips && save_ok(), "cut short: the line read");
+  /* a full storage: what was there stays */
   restore();
-  file_data(PC_SAVE_NAME, &n)[100] ^= 1;
-  uint8_t *c = file_data(PC_COPY_NAME, &n);
-  c[n / 2] = '!';
+  forget(PC_SAVE_NAME);
+  storage_full = true;
+  PLAN({5, 6, PK_OK}, {10, 40, PK_OK});
+  session(50);
+  storage_full = false;
+  nkeyplan = 0;
+  d = save_data(PC_COPY_NAME, PC_SAVE_NAME, &n);
+  CHECK(d && n == keep_main_n && !memcmp(d, keep_main, n), "a full storage: what was there stays");
+  /* a damaged line: a fresh start, with how to play */
+  restore();
+  forget(PC_SAVE_NAME);
+  CHECK(np_save_damage(PC_COPY_NAME, PC_SAVE_NAME), "a line damaged");
   session(10);
-  CHECK(game.clips == 0 && ui.overlay == O_GUIDE, "both damaged: a new game (%g)", game.clips);
+  CHECK(game.clips == 0 && ui.overlay == O_GUIDE, "a damaged line: a new game (%g)", game.clips);
   /* a sum that's right over numbers that aren't: not read */
   restore();
   forget(PC_COPY_NAME);
@@ -986,7 +1011,7 @@ static void saves(void) {
   }
   PLAN({5, 6, PK_OK}, {10, 40, PK_OK});
   session(50);
-  CHECK(game.clips > 0 && !file_data(PC_SAVE_NAME, &n), "no room to save: it plays on");
+  CHECK(game.clips > 0 && !save_data(PC_COPY_NAME, PC_SAVE_NAME, &n), "no room to save: it plays on");
 }
 
 /* ---------------------------------------------------------------- random keys */

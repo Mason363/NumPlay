@@ -1,7 +1,8 @@
-/* save.h: anything damaged, cut short or from elsewhere is not read: the copy in the Python script is tried, then a
- * fresh start. Past the checksum, every number the game uses as a place in a table is checked too. */
+/* save.h: anything damaged, cut short or from elsewhere is not read: a fresh start. Past the checksum, every number
+ * the game uses as a place in a table is checked too. */
 #include <string.h>
 #include "plat.h"
+#include "../../common/np_saves.h"
 #include "save.h"
 
 uint32_t pc_sum(const void *data, uint32_t n) {
@@ -79,76 +80,11 @@ void save_pack(const pc_game *s, uint8_t guide, uint8_t tab, uint8_t *out) {
   memcpy(out + PC_FILE_SIZE - 4, &sum, 4);
 }
 
-static const char head[] = "";
-static const char b64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 static uint8_t file[PC_FILE_SIZE];
-static uint8_t copy[1 + sizeof head + 2 + sizeof PC_SAVE_NAME + 1 + (PC_FILE_SIZE + 2) / 3 * 4 + 2];
-
-static bool copy_write(void) {
-  uint32_t len = PC_FILE_SIZE, nl = sizeof PC_SAVE_NAME - 1;
-  uint8_t *p = copy;
-  *p++ = 0;   /* (a script's first byte: not imported) */
-  memcpy(p, head, sizeof head - 1), p += sizeof head - 1;
-  *p++ = '#', *p++ = '>';
-  memcpy(p, PC_SAVE_NAME, nl), p += nl;
-  *p++ = ':';
-  for (uint32_t i = 0; i < len; i += 3, p += 4) {
-    uint32_t left = len - i;
-    uint32_t v = (uint32_t)file[i] << 16 | (left > 1 ? (uint32_t)file[i + 1] << 8 : 0) | (left > 2 ? file[i + 2] : 0);
-    p[0] = (uint8_t)b64[v >> 18 & 63];
-    p[1] = (uint8_t)b64[v >> 12 & 63];
-    p[2] = left > 1 ? (uint8_t)b64[v >> 6 & 63] : '=';
-    p[3] = left > 2 ? (uint8_t)b64[v & 63] : '=';
-  }
-  *p++ = '\n';
-  *p++ = 0; /* (a script's text ends with a zero) */
-  return plat_save(PC_COPY_NAME, copy, (uint32_t)(p - copy));
-}
-
-static int b64v(uint8_t c) {
-  for (int i = 0; i < 64; i++)
-    if ((uint8_t)b64[i] == c) return i;
-  return -1;
-}
-
-static bool copy_read(void) {
-  uint32_t n, nl = sizeof PC_SAVE_NAME - 1;
-  const uint8_t *c = plat_load(PC_COPY_NAME, &n);
-  if (!c) return false;
-  for (uint32_t i = 0; i + nl + 3 <= n; i++) {
-    if (c[i] != '#' || c[i + 1] != '>' || memcmp(c + i + 2, PC_SAVE_NAME, nl) || c[i + 2 + nl] != ':') continue;
-    const uint8_t *l = c + i + 3 + nl;
-    uint32_t m = 0;
-    while (l + m < c + n && l[m] != '\n' && l[m]) m++;
-    if (m != (PC_FILE_SIZE + 2) / 3 * 4) return false;
-    uint32_t o = 0;
-    for (uint32_t k = 0; k < m; k += 4) {
-      int v0 = b64v(l[k]), v1 = b64v(l[k + 1]), v2 = l[k + 2] == '=' ? 0 : b64v(l[k + 2]),
-          v3 = l[k + 3] == '=' ? 0 : b64v(l[k + 3]);
-      if (v0 < 0 || v1 < 0 || v2 < 0 || v3 < 0) return false;
-      uint32_t w = (uint32_t)(v0 << 18 | v1 << 12 | v2 << 6 | v3);
-      if (o < PC_FILE_SIZE) file[o++] = (uint8_t)(w >> 16);
-      if (o < PC_FILE_SIZE) file[o++] = (uint8_t)(w >> 8);
-      if (o < PC_FILE_SIZE) file[o++] = (uint8_t)w;
-    }
-    return true;
-  }
-  return false;
-}
+static bool file_ok(const void *d, uint32_t n) { return pc_file_ok(d, n); }
 
 bool save_load(pc_game *s, uint8_t *guide, uint8_t *tab) {
-  uint32_t n;
-  const uint8_t *d = plat_load(PC_SAVE_NAME, &n);
-  bool ok = false;
-  if (d && n == PC_FILE_SIZE) {
-    memcpy(file, d, PC_FILE_SIZE);
-    ok = pc_file_ok(file, PC_FILE_SIZE);
-  }
-  if (!ok && copy_read() && pc_file_ok(file, PC_FILE_SIZE)) {
-    ok = true;
-    plat_save(PC_SAVE_NAME, file, PC_FILE_SIZE);   /* back where it belongs */
-  }
-  if (!ok) return false;
+  if (np_save_load(PC_COPY_NAME, PC_SAVE_NAME, file, PC_FILE_SIZE, file_ok) < 0) return false;
   pc_head h;
   memcpy(&h, file, sizeof h);
   memset(s->msg, 0, sizeof s->msg);
@@ -160,7 +96,5 @@ bool save_load(pc_game *s, uint8_t *guide, uint8_t *tab) {
 
 bool save_write(const pc_game *s, uint8_t guide, uint8_t tab) {
   save_pack(s, guide, tab, file);
-  bool ok = plat_save(PC_SAVE_NAME, file, PC_FILE_SIZE);
-  copy_write();
-  return ok;
+  return np_save_write(PC_COPY_NAME, PC_SAVE_NAME, file, PC_FILE_SIZE);
 }

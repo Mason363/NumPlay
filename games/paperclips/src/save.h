@@ -1,6 +1,6 @@
 /* The save: paperclips.sav, the game's state as bytes (pc.h's pc_game, but for the console), with a magic, a
- * version, its size and a checksum, and a copy of it in a Python script, paperclips_saves.py (installing apps from
- * the NumWorks website keeps only scripts, so the save comes back from it). */
+ * version, its size and a checksum, a line of the Python script paperclips_saves.py (games/common/np_saves.h:
+ * installing apps from the NumWorks website keeps only scripts). */
 #ifndef PC_SAVE_H
 #define PC_SAVE_H
 #include <stddef.h>
