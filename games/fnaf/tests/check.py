@@ -13,6 +13,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))
+import np_saves  # noqa: E402
+
 PLAY = sys.argv[1] if len(sys.argv) > 1 else "build/play"
 PICTURES = sys.argv[2] if len(sys.argv) > 2 else "build/pictures"
 QUICK = "--quick" in sys.argv
@@ -62,6 +65,11 @@ def record(saves, name):
     return open(p, "rb").read() if os.path.exists(p) else None
 
 
+def line(saves, name):
+    """save `name`: a line of fnaf_saves.py, and no file of its own"""
+    return None if record(saves, name) else np_saves.lines(os.path.join(saves, "fnaf_saves.py")).get(name)
+
+
 # every picture decodes
 d = tempfile.mkdtemp(prefix="fnaf_pics_")
 p = subprocess.run([PICTURES, d], capture_output=True, text=True, env=ENV, timeout=600)
@@ -74,8 +82,7 @@ saves = tempfile.mkdtemp(prefix="fnaf_check_")
 s, _ = run(["--keys", "60:ok,200:ok,700:ok"], 1400, saves, "a new game")
 if s:
     check(s["scene"] == SC_NIGHT and s["night"] == 1 and s["keys_seen"] == 1, f"a new game: {s}")
-    check(record(saves, "fnaf.sav") is not None and record(saves, "fnaf_saves.py") is not None,
-          "a new game: no save, or no copy of it")
+    check(line(saves, "fnaf.sav") is not None, "a new game: no save, a line of fnaf_saves.py")
 # Back pauses; Quit night asks, and Yes goes back to the title
 s, _ = run(["--night", "1", "--keys", "400:back,430:down,450:down,470:ok,500:right,520:ok"], 600, saves, "quitting")
 if s:
@@ -159,26 +166,34 @@ s, ev = run(["--stars", "3", "--keys", "100:down,120:down,140:down,160:ok,200:up
 if s:
     check(s["running"] == 0 and any(e["kind"] == "golden" for e in ev), f"custom night 1/9/8/7: {s} {ev}")
 
-# Home keeps the night: the next start is back in it, paused, at the same moment; installing apps keeps only the
-# scripts, and it comes back from the copy
+# Home keeps the night, a line of fnaf_saves.py (installing apps keeps only the scripts): the next start is back in
+# it, paused, at the same moment
 saves = tempfile.mkdtemp(prefix="fnaf_check_")
 s, _ = run(["--night", "2", "--keys", "200:7,1500:home"], 1600, saves, "Home")
 if s:
-    check(s["running"] == 0 and record(saves, "fnafres.sav") is not None, f"Home: {s}")
-    os.remove(os.path.join(saves, "fnafres.sav"))
+    check(s["running"] == 0 and line(saves, "fnafres.sav") is not None, f"Home: {s}")
     s2, _ = run([], 30, saves, "back after Home")
     if s2:
         check(s2["scene"] == SC_NIGHT and s2["paused"] == 1 and s2["night"] == 2 and abs(s2["t"] - s["t"]) < 0.5
-              and s2["doors"][0] == 1, f"back after Home, from the copy: {s2} (left at {s})")
-        check(record(saves, "fnafres.sav") is None, "the kept night is read once")
+              and s2["doors"][0] == 1, f"back after Home: {s2} (left at {s})")
+        check(line(saves, "fnafres.sav") is None and record(saves, "fnafres.sav") is None, "the kept night is read once")
 shutil.rmtree(saves, ignore_errors=True)
-# the progress too
+# an older version's files: read, then taken into the script
 saves = tempfile.mkdtemp(prefix="fnaf_check_")
-s, _ = run(["--keys", "60:ok,200:ok,700:ok"], 900, saves, "a new game")
-if s and record(saves, "fnaf.sav"):
-    os.remove(os.path.join(saves, "fnaf.sav"))
-    run([], 30, saves, "after a reinstall")
-    check(record(saves, "fnaf.sav") is not None, "after a reinstall: fnaf.sav not restored from fnaf_saves.py")
+run(["--keys", "60:ok,200:ok,700:ok"], 900, saves, "a new game")
+s, _ = run(["--night", "2", "--keys", "200:7,1500:home"], 1600, saves, "Home")
+old = {n: line(saves, n) for n in ("fnaf.sav", "fnafres.sav")}
+if s and all(old.values()):
+    os.remove(os.path.join(saves, "fnaf_saves.py"))
+    for n, d in old.items():
+        open(os.path.join(saves, n), "wb").write(d)
+    s2, _ = run([], 30, saves, "an older version's files")
+    if s2:
+        check(s2["scene"] == SC_NIGHT and s2["night"] == 2 and abs(s2["t"] - s["t"]) < 0.5, f"older files: {s2}")
+        check(line(saves, "fnaf.sav") == old["fnaf.sav"] and record(saves, "fnafres.sav") is None,
+              "an older version's files: not taken in")
+else:
+    check(False, f"Home: no lines {old}")
 shutil.rmtree(saves, ignore_errors=True)
 
 # the call: 0 mutes it

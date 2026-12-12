@@ -48,7 +48,6 @@ void game_init(void) {
   seed ^= plat_millis() * 2654435761u;
   g.running = true;
   g.held = 0xFFFFFFFFu;   /* (the key that opened the app is not a press) */
-  save_restore_copy();
   save_load();
   if (save_resume_load()) {   /* Home left a night: back in it, paused */
     go(SC_NIGHT);

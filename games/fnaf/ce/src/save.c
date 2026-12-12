@@ -33,8 +33,6 @@ void save_open(void) {
   if (!save) save = &fallback;
 }
 
-void save_restore_copy(void) {}
-
 void save_progress(void) {
   Progress p;
   memset(&p, 0, sizeof p);

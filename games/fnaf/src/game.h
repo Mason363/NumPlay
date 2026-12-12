@@ -105,7 +105,6 @@ const char *call_line(int night, float t);
 float call_end(int night);
 
 /* save.c */
-void save_restore_copy(void);
 void save_progress(void);
 void save_load(void);
 void save_resume(void);     /* the night as it is (Home) */
