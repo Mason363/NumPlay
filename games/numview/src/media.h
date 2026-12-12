@@ -1,6 +1,13 @@
-/* NumView's file: np_media, a table in the app's flash made by tools/mediapack.py (or NumPlay Studio), read in
- * place. All numbers little-endian, offsets from the table's start, every part 4-byte aligned.
+/* NumView's files: np_media, in the app's flash, read in place: one file's table (tools/mediapack.py, or NumPlay
+ * Studio for one file), or a library of several (NumPlay Studio), listed on the calculator. All numbers
+ * little-endian, offsets from the table's start, every part 4-byte aligned.
  *
+ * A library (magic "NPML"): u32 magic, u16 version 1, u16 count, u32 jpeg, u32 jpeg_len (the headers its thumbnails'
+ *   JPEG tiles are decoded with), then count entries of 40 bytes: u32 at, u32 bytes (its file: a table as below),
+ *   u32 thumb, u32 thumb_bytes (a tile, NV_THUMB_W x NV_THUMB_H: its first screen, small; 0 bytes: none),
+ *   char tag[24] (what it is, "PDF, 16 pages": UTF-8, zero-padded).
+ *
+ * A file's table:
  *   header (64 bytes): u32 magic "NPMV", u16 version 1, u8 kind, u8 flags, u32 count, u32 jpeg, u32 jpeg_len,
  *     u32 index, u16 backdrop (RGB565), u16 spare, char title[36] (UTF-8, zero-padded)
  *   jpeg: the JPEG headers every JPEG tile is decoded with (DQT, DHT, SOF0, SOS: one set per file)
@@ -30,6 +37,9 @@
 
 #define NV_MAGIC 0x564D504Eu
 #define NV_VERSION 1
+#define NV_LIBRARY 0x4C4D504Eu
+#define NV_THUMB_W 40
+#define NV_THUMB_H 30
 #define NV_CHUNK 4096
 enum { NV_PICTURES = 1, NV_VIDEO = 2, NV_BOOK = 3 };
 enum { NV_SOLID = 0, NV_JPEG = 1, NV_PALETTE = 2 };
@@ -43,6 +53,17 @@ typedef struct {
   uint16_t backdrop, spare;
   char title[36];
 } nv_header_t;
+
+typedef struct {
+  uint32_t magic;
+  uint16_t version, count;
+  uint32_t jpeg, jpeg_len;
+} nv_library_t;
+
+typedef struct {
+  uint32_t at, bytes, thumb, thumb_bytes;
+  char tag[24];
+} nv_entry_t;
 
 typedef struct {
   uint16_t w, h;

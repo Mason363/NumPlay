@@ -1,8 +1,10 @@
-/* NumView: one file of yours (a picture, a PDF, a video, a book) as an app on the calculator.
+/* NumView: your files (pictures, PDFs, videos, books) on the calculator.
  *
- * The file comes in a table in the app's flash, np_media (media.h: tools/mediapack.py, or NumPlay Studio), read in
- * place. The app shows it and nothing else: the screen is the file. A control appears only while it's used and goes
- * away on its own:
+ * They come in the app's flash, np_media (media.h: tools/mediapack.py, or NumPlay Studio), read in place: one file,
+ * shown at once, or several, listed with their first screens, small, on NumPlay's own colours (its Settings' list):
+ * Up and Down pick, OK opens, Back from a file comes back to the list.
+ * A file is shown and nothing else: the screen is the file. A control appears only while it's used and goes away on
+ * its own:
  *   pictures and documents: + and - (or OK and Back) zoom, the arrows move around, a small map of the page shows
  *     where you are; at full view the arrows turn the pages, whose number shows for a moment;
  *   video: it plays at once; OK pauses and shows where you are, Left and Right go back and forward 5 seconds;
@@ -22,12 +24,12 @@
 #include "read_font.h"
 
 const uint32_t eadk_api_level __attribute__((section(".rodata.eadk_api_level"))) = 0;
-/* the kinds of file this build shows (1 pictures, 2 video, 4 books): NumPlay Studio takes the one for a file's kind,
-   so a picture doesn't bring the books' fonts along */
+/* the kinds of file this build shows (1 pictures, 2 video, 4 books): NumPlay Studio takes the one for the kinds it
+   has, so pictures don't bring the books' fonts along */
 #ifndef NV_KINDS
 #define NV_KINDS 7
 #endif
-/* the file (eadk_app_name, the app's name, comes with it), up to the end of its block (media.ld) */
+/* the files (eadk_app_name, the app's name, comes with them), up to the end of their block (media.ld) */
 extern const uint8_t np_media[] __attribute__((weak));
 extern const uint8_t np_numview_end[];
 
@@ -45,6 +47,7 @@ void *np_alloc(uint32_t n) { return NULL; } /* (gfx_init's: not used here) */
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
+static const uint8_t *med; /* the file shown: its table */
 static const nv_header_t *hdr;
 static jpeg_t jpg;
 static color_t strip[SCREEN_W * STRIP_H];
@@ -163,17 +166,20 @@ static union {
     uint8_t chunk[2][NV_CHUNK];
     uint32_t page_at[4097];
   } book;
+  struct {
+    color_t thumb[8][NV_THUMB_W * NV_THUMB_H]; /* the rows' pictures, a row's in slot i % 8 */
+  } list;
 } ram;
 
 static const uint8_t *page_rec(int i) {
-  const uint32_t *idx = (const uint32_t *)(np_media + hdr->index);
-  return np_media + idx[i];
+  const uint32_t *idx = (const uint32_t *)(med + hdr->index);
+  return med + idx[i];
 }
 static void level_tile(const nv_level_t *L, int c, int r, int d, color_t *out, int stride) {
   int T = 1 << pv.shift, cols = (L->w + T - 1) >> pv.shift;
-  const uint32_t *offs = (const uint32_t *)(np_media + L->tiles);
+  const uint32_t *offs = (const uint32_t *)(med + L->tiles);
   uint32_t a = offs[r * cols + c], b = offs[r * cols + c + 1];
-  tile(np_media + a, b - a, MIN(T, L->w - c * T), MIN(T, L->h - r * T), d, out, stride);
+  tile(med + a, b - a, MIN(T, L->w - c * T), MIN(T, L->h - r * T), d, out, stride);
 }
 
 static void page_open(int i) {
@@ -306,6 +312,7 @@ static void zoom_to(int z) {
 }
 
 static void pictures(void) {
+  memset(&pv, 0, sizeof pv);
   pv.pages = (int)hdr->count, pv.doc = hdr->flags & NV_DOCUMENT;
   pv.cx = pv.cy = 32768;
   page_open(0);
@@ -372,7 +379,7 @@ static uint32_t frame_ms(int f) { return (uint32_t)((uint64_t)f * 100000 / vv.v-
 
 static void frame(int f) {
   const nv_video_t *v = vv.v;
-  const uint8_t *p = np_media + v->frame[f], *end = np_media + v->frame[f + 1];
+  const uint8_t *p = med + v->frame[f], *end = med + v->frame[f + 1];
   int nt = vv.cols * vv.rows;
   const uint8_t *bits = p;
   p += (nt + 7) / 8;
@@ -432,7 +439,8 @@ static void seek(int f, uint32_t now) {
 }
 
 static void video(void) {
-  vv.v = (const nv_video_t *)(np_media + hdr->index);
+  memset(&vv, 0, sizeof vv);
+  vv.v = (const nv_video_t *)(med + hdr->index);
   vv.n = (int)hdr->count;
   vv.cols = (vv.v->w + vv.v->tw - 1) / vv.v->tw, vv.rows = (vv.v->h + vv.v->th - 1) / vv.v->th;
   vv.x0 = (SCREEN_W - vv.v->w) / 2, vv.y0 = (SCREEN_H - vv.v->h) / 2;
@@ -510,7 +518,7 @@ static void chunk_for(uint32_t pos) {
   if (s < 0) {
     s = bk.lru;
     bk.lru ^= 1;
-    np_inflate(ram.book.chunk[s], NV_CHUNK, np_media + bk.at[lo], bk.at[lo + 1] - bk.at[lo], (np_inflate_tables_t *)inflate_tables);
+    np_inflate(ram.book.chunk[s], NV_CHUNK, med + bk.at[lo], bk.at[lo + 1] - bk.at[lo], (np_inflate_tables_t *)inflate_tables);
     bk.slot[s] = lo;
   } else bk.lru = s ^ 1;
   bk.cur = ram.book.chunk[s], bk.cur_a = bk.start[lo], bk.cur_b = bk.start[lo + 1];
@@ -660,7 +668,8 @@ static void book_show(void) {
 }
 
 static void book(void) {
-  bk.b = (const nv_book_t *)(np_media + hdr->index);
+  memset(&bk, 0, sizeof bk);
+  bk.b = (const nv_book_t *)(med + hdr->index);
   bk.start = bk.b->start, bk.at = bk.b->start + bk.b->chunks + 1, bk.len = bk.b->bytes;
   bk.slot[0] = bk.slot[1] = -1, bk.size = 1;
   chunk_for(0);
@@ -704,18 +713,144 @@ static void nothing(void) {
   }
 }
 
-int main(void) {
-  np_app_begin();
-  gfx_buf = strip;
-  hdr = (const nv_header_t *)np_media;
-  down = eadk_keyboard_scan(); /* (keys still down from the home screen wait to be let go) */
-  bool ok = np_media && (uintptr_t)np_numview_end - (uintptr_t)np_media >= sizeof *hdr && hdr->magic == NV_MAGIC &&
-            hdr->version == NV_VERSION;
-  if (ok && hdr->jpeg_len) jpeg_setup(&jpg, np_media + hdr->jpeg, hdr->jpeg_len);
+/* one file: its table, n bytes; back when it's left */
+static void show(const uint8_t *t, uint32_t n) {
+  med = t, hdr = (const nv_header_t *)t;
+  bool ok = t && n >= sizeof *hdr && hdr->magic == NV_MAGIC && hdr->version == NV_VERSION;
+  if (ok && hdr->jpeg_len) jpeg_setup(&jpg, med + hdr->jpeg, hdr->jpeg_len);
   if (!ok) nothing();
   else if (hdr->kind == NV_PICTURES && (NV_KINDS & 1)) pictures();
   else if (hdr->kind == NV_VIDEO && (NV_KINDS & 2)) video();
   else if (hdr->kind == NV_BOOK && (NV_KINDS & 4)) book();
   else nothing();
+}
+
+/* ================================================================== the list, for several files */
+#define LIST_TOP 0x3B4252 /* (NumPlay's Settings: its colours, its rows) */
+#define LIST_BOTTOM 0x171A21
+#define ROW_H 38
+#define PITCH (ROW_H + 4)
+#define EDGE 12 /* (the rows' margin, top and bottom) */
+#define TW NV_THUMB_W
+#define TH NV_THUMB_H
+#define ROUND 5 /* (a picture's corners) */
+#define SLOTS 8
+
+static struct {
+  const nv_library_t *lib;
+  const nv_entry_t *e;
+  uint32_t bytes;
+  int n, sel, y0;     /* y0: the first row's top, unscrolled */
+  int scroll, cursor; /* (they slide to where they go) */
+  int slot[SLOTS];
+  uint8_t round[ROUND][ROUND]; /* how much of each corner pixel is in, of 32 */
+} ls;
+
+static const color_t *thumb(int i) {
+  color_t *t = ram.list.thumb[i % SLOTS];
+  if (ls.slot[i % SLOTS] != i) {
+    const nv_entry_t *e = &ls.e[i];
+    for (int k = 0; k < TW * TH; k++) t[k] = 0x2945; /* (none, or broken: a dark one) */
+    if (e->thumb_bytes && e->thumb < ls.bytes && e->thumb_bytes <= ls.bytes - e->thumb)
+      tile(np_media + e->thumb, e->thumb_bytes, TW, TH, 1, t, TW);
+    ls.slot[i % SLOTS] = i;
+  }
+  return t;
+}
+
+static void thumb_draw(const color_t *t, int x, int y) {
+  for (int row = MAX(y, gfx_y0); row < MIN(y + TH, gfx_y1); row++) {
+    int j = row - y, cj = j < ROUND ? j : j >= TH - ROUND ? TH - 1 - j : -1;
+    color_t *o = strip + (row - gfx_y0) * SCREEN_W + x;
+    const color_t *s = t + j * TW;
+    for (int i = 0; i < TW; i++) {
+      int ci = i < ROUND ? i : i >= TW - ROUND ? TW - 1 - i : -1;
+      o[i] = cj < 0 || ci < 0 || ls.round[cj][ci] >= 32 ? s[i] : gfx_mix(o[i], s[i], ls.round[cj][ci]);
+    }
+  }
+}
+
+static void list_scene(void *ctx) {
+  gfx_vgrad(0, 0, SCREEN_W, SCREEN_H, LIST_TOP, LIST_BOTTOM);
+  gfx_rrect(10, ls.cursor - ls.scroll, SCREEN_W - 20, ROW_H, 10, WHITE, 46);
+  for (int i = 0; i < ls.n; i++) {
+    int y = ls.y0 + i * PITCH - ls.scroll;
+    if (y >= gfx_y1 || y + ROW_H <= gfx_y0) continue;
+    const nv_entry_t *e = &ls.e[i];
+    char name[40] = "", tag[28];
+    if (e->at < ls.bytes && ls.bytes - e->at >= sizeof(nv_header_t))
+      memcpy(name, ((const nv_header_t *)(np_media + e->at))->title, sizeof ((nv_header_t *)0)->title);
+    memcpy(tag, e->tag, sizeof e->tag);
+    name[sizeof name - 1] = tag[sizeof e->tag] = 0;
+    thumb_draw(thumb(i), 16, y + 4);
+    gfx_text(&np_font_body, 68, y + 17, name, WHITE, 256);
+    gfx_text(&np_font_small, 68, y + 30, tag, WHITE, 150);
+  }
+}
+
+/* where the list scrolls to for the row picked to be in sight */
+static int scroll_for(int sel) {
+  int top = ls.y0 + sel * PITCH, s = ls.scroll;
+  if (top - s < EDGE) s = top - EDGE;
+  if (top + ROW_H - s > SCREEN_H - EDGE) s = top + ROW_H - (SCREEN_H - EDGE);
+  return MAX(0, s);
+}
+static int slide(int v, int to) { return (to - v) / 2 ? v + (to - v) / 2 : to; }
+
+static void list(uint32_t bytes) {
+  ls.lib = (const nv_library_t *)np_media, ls.e = (const nv_entry_t *)(np_media + sizeof *ls.lib);
+  ls.bytes = bytes, ls.n = ls.lib->count;
+  int h = ls.n * PITCH - 4;
+  ls.y0 = h <= SCREEN_H - 2 * EDGE ? (SCREEN_H - h) / 2 : EDGE;
+  ls.cursor = ls.y0;
+  for (int y = 0; y < ROUND; y++)
+    for (int x = 0; x < ROUND; x++) {
+      int in = 0; /* (4 x 4 points in each pixel, in eighths) */
+      for (int sy = 0; sy < 4; sy++)
+        for (int sx = 0; sx < 4; sx++) {
+          int dx = 8 * ROUND - (8 * x + 2 * sx + 1), dy = 8 * ROUND - (8 * y + 2 * sy + 1);
+          in += dx * dx + dy * dy <= 64 * ROUND * ROUND;
+        }
+      ls.round[y][x] = (uint8_t)(2 * in);
+    }
+  bool fresh = true;
+  for (;;) {
+    if (fresh) { /* (the list as it was: the file shown used the RAM and the JPEG tables) */
+      for (int i = 0; i < SLOTS; i++) ls.slot[i] = -1;
+      if (ls.lib->jpeg_len && ls.lib->jpeg < bytes && ls.lib->jpeg_len <= bytes - ls.lib->jpeg)
+        jpeg_setup(&jpg, np_media + ls.lib->jpeg, ls.lib->jpeg_len);
+      gfx_render(list_scene, NULL, 0, SCREEN_H);
+      fresh = false;
+    }
+    keys((uint32_t)eadk_timing_millis());
+    if (quit_key() || pressed(eadk_key_back)) return;
+    if (pressed(eadk_key_ok) || pressed(eadk_key_exe)) {
+      const nv_entry_t *e = &ls.e[ls.sel];
+      bool in = e->at < bytes && e->bytes <= bytes - e->at;
+      show(in ? np_media + e->at : NULL, in ? e->bytes : 0);
+      if (quit_key()) return;
+      fresh = true;
+      continue;
+    }
+    if (held(eadk_key_down)) ls.sel = MIN(ls.sel + 1, ls.n - 1);
+    if (held(eadk_key_up)) ls.sel = MAX(ls.sel - 1, 0);
+    int to = scroll_for(ls.sel), at = ls.y0 + ls.sel * PITCH;
+    if (ls.scroll != to || ls.cursor != at) {
+      ls.scroll = slide(ls.scroll, to), ls.cursor = slide(ls.cursor, at);
+      gfx_render(list_scene, NULL, 0, SCREEN_H);
+    } else eadk_timing_msleep(10);
+  }
+}
+
+int main(void) {
+  np_app_begin();
+  gfx_buf = strip;
+  down = eadk_keyboard_scan(); /* (keys still down from the home screen wait to be let go) */
+  uint32_t n = np_media ? (uint32_t)((uintptr_t)np_numview_end - (uintptr_t)np_media) : 0;
+  const nv_library_t *lib = (const nv_library_t *)np_media;
+  if (n >= sizeof *lib && lib->magic == NV_LIBRARY && lib->version == NV_VERSION && lib->count &&
+      lib->count <= (n - sizeof *lib) / sizeof(nv_entry_t))
+    list(n);
+  else show(np_media, n);
   return np_app_end();
 }
