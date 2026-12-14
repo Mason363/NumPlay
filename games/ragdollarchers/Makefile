@@ -84,8 +84,9 @@ data:
 	$(Q) python3 tools/pack.py
 
 # Host tests (computer build with sanitizers)
-HOST_CFLAGS = -std=gnu11 -O2 -g -DHOST=1 -DEPSILON_XL=1 -Isrc -I$(L) -Wall -Wextra -Wno-unused-parameter
-HOST_CXXFLAGS = -std=gnu++11 -O2 -g -DHOST=1 -Isrc/box2d -Isrc -fno-exceptions -fno-rtti -Wno-unused-but-set-variable -Wno-unused-variable
+HOST_SAN ?= -fsanitize=address,undefined -fno-omit-frame-pointer
+HOST_CFLAGS = -std=gnu11 -O2 -g $(HOST_SAN) -DHOST=1 -DEPSILON_XL=1 -Isrc -I$(L) -Wall -Wextra -Wno-unused-parameter
+HOST_CXXFLAGS = -std=gnu++11 -O2 -g $(HOST_SAN) -DHOST=1 -Isrc/box2d -Isrc -fno-exceptions -fno-rtti -Wno-unused-but-set-variable -Wno-unused-variable
 HOST_C = src/ui.c src/game.c src/arrows.c src/draw.c src/res.c src/save.c $(L)/gfx.c $(L)/font_data.c $(L)/xfont.c tests/test_game.c
 HOST_OBJ = $(patsubst %.c,build/host/c/%.o,$(notdir $(HOST_C)))
 HOST_PHYS = $(patsubst src/%.cpp,build/host/cpp/%.o,$(PHYS))
@@ -108,7 +109,7 @@ build/host/data.o: src/data.S src/data.bin
 
 build/test-game: $(HOST_OBJ) $(HOST_PHYS) build/host/data.o
 	@echo "HOST    $@"
-	$(Q) $(HOST_CXX) $^ -lm -o $@
+	$(Q) $(HOST_CXX) $(HOST_SAN) $^ -lm -o $@
 
 host: build/test-game
 test: host

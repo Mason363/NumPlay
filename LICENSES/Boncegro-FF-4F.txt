@@ -1,0 +1,7 @@
+Boncegro FF 4F
+Designer: Sergiy S. Tkachenko (4th february type foundry)
+
+Boncegro FF 4F is a commercial typeface distributed under the 4th february
+End User License Agreement (EULA). Bitmap glyphs extracted from Ragdoll Archers
+remain subject to their original font license terms and are not covered by
+NumPlay's GPL-3.0 code license.

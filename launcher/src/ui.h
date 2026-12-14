@@ -4,11 +4,14 @@
 
 #define SHOT_W 192
 #define SHOT_H 144
+#define ICON_S 44 /* a classic's icon */
 
 /* Sets up the launcher's buffers in the arena (again after each game). */
 void ui_init(void);
 /* Decoded screenshot (palette indices), or NULL if it cannot be decoded. */
 const uint8_t *ui_shot(int game, int shot);
+/* A classic's icon (palette indices, ICON_S square), or NULL. */
+const uint8_t *ui_icon(int game);
 
 /* Key presses with auto-repeat for held arrows. */
 typedef struct {

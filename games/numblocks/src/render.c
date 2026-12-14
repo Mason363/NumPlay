@@ -1186,8 +1186,12 @@ typedef struct {
   float ex, ey, ez;            /* where it is (cache coordinates) */
   int light;
   float dist;
+  const uint8_t *spx;          /* an item drawn as a picture: its sprite's pixels (spr_pin) */
 } Draw;
 static Draw draws[N_DRAW];
+#if !NB_DIMS
+_Static_assert(N_DRAW + 1 < ICON_SLOTS, "the icons kept for a frame (spr_pin: the draws' and the hand's) leave a slot");
+#endif
 static int ndraws;
 
 static inline void ray_dir(int px, int py, float *d) {
@@ -1285,6 +1289,16 @@ int held_texel(int b, int face, int u, int v) {
 /* how lit the player's hand is (0..32): the light where the eyes are */
 int view_light(void) { return light_shade(0, cam_i >= 0 ? vl[cam_i] : 15); }
 
+/* the picture an item is drawn as (item_hit), -1 if none: a block's small cube, or nothing */
+static int item_picture(const Entity *e) {
+  if (e->type == E_BOBBER) return SP_BOBBER;
+  int id = e->item.id;
+  if (id < 256 && (blk_model[id] == M_CUBE || blk_model[id] == M_LEAVES || blk_model[id] == M_GLASS ||
+                   blk_model[id] == M_SLAB))
+    return -1;
+  return item_icon(id);
+}
+
 static void ents_frame(void) {
   ndraws = 0;
   for (int i = 0; i < N_ENT && ndraws < N_DRAW; i++) {
@@ -1322,6 +1336,8 @@ static void ents_frame(void) {
     d->e = e, d->ex = ex, d->ey = ey, d->ez = ez, d->dist = dist;
     int cx = (int)floorf(ex), cy = (int)floorf(ey + 0.2f), cz = (int)floorf(ez);
     d->light = (unsigned)cx < VCX && (unsigned)cy < VCY && (unsigned)cz < VCZ ? vl[VC_I(cx, cy, cz)] : 15;
+    int ic = IS_MOB(e->type) || (e->type == E_ARROW && e->item.id == I_ARROW) ? -1 : item_picture(e);
+    d->spx = ic >= 0 ? spr_pin(ic) : NULL;
     ndraws++;
   }
 }
@@ -1529,8 +1545,9 @@ static bool boxes_hit(const Box *bx, int n, const float *d, float *best_t, uint1
 }
 
 /* texel (x, y) of sprite ic met at t along d: the nearest yet, unless see-through */
-static bool spr_hit(const Draw *dr, int ic, int x, int y, const float *d, float t, float *best_t, uint16_t *col) {
-  const uint8_t *px = spr_px + spr_off[ic] + y * ((spr_w[ic] + 1) / 2);
+static bool spr_hit(const Draw *dr, int ic, const uint8_t *spx, int x, int y, const float *d, float t, float *best_t,
+                    uint16_t *col) {
+  const uint8_t *px = spx + y * ((spr_w[ic] + 1) / 2);
   int i = (x & 1) ? px[x >> 1] >> 4 : px[x >> 1] & 15;
   if (!i || t >= *best_t) return false;
   *best_t = t;
@@ -1619,7 +1636,7 @@ static bool item_hit(const Draw *dr, const float *d, float *best_t, uint16_t *co
   float hx = d[0] * t - rel[0], hy = d[1] * t - rel[1], hz = d[2] * t - rel[2];
   float u = (hx * rgx + hz * rgz) / (2 * half) + 0.5f, v = 0.5f - (hx * upx + hy * upy + hz * upz) / (2 * half);
   if (u < 0 || u >= 1 || v < 0 || v >= 1) return false;
-  return spr_hit(dr, ic, (int)(u * spr_w[ic]), (int)(v * spr_h[ic]), d, t, best_t, col);
+  return spr_hit(dr, ic, dr->spx, (int)(u * spr_w[ic]), (int)(v * spr_h[ic]), d, t, best_t, col);
 }
 
 /* an arrow (RenderArrow): two strips of entity/arrow.png's shaft, 16 x 4 texels of 0.05625 blocks, along its way
@@ -1645,7 +1662,8 @@ static bool arrow_hit(const Draw *dr, const float *f, const float *d, float *bes
     float t = ((k ? 0 : -11) - f[9 + k]) / l[k], a = f[10] + l[1] * t, b = f[11] + l[2] * t;
     float u = k ? f[9] + l[0] * t + 12 : (a + 2) * 1.25f, v = ((k == 2 ? a : b) + 2) * 1.25f;
     if (t > 0 && u >= 0 && u < (k ? 16 : 5) && v >= 0 && v < 5)
-      any |= spr_hit(dr, SP_ARROW_ENTITY, (int)u, (int)v + (k ? 0 : 5), d, t, best_t, col);
+      any |= spr_hit(dr, SP_ARROW_ENTITY, spr_px + spr_off[SP_ARROW_ENTITY], (int)u, (int)v + (k ? 0 : 5), d, t, best_t,
+                     col);
   }
   return any;
 }
@@ -2182,6 +2200,7 @@ static void strips_sent(bool still) { shown_ok = still; }
 void render_frame(const Camera *c, uint32_t tod) {
   uint16_t buf[STRIP_N] __attribute__((aligned(4)));
   strip = buf;
+  spr_frame();
   uint16_t cbuf[SR][RW];             /* a strip of the picture */
   float zbuf[SR][RW];                /* and how far each pixel's ray went (entities are hidden behind) */
   bool still = still_screen();

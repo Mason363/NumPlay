@@ -25,7 +25,7 @@ import zlib
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
 import emu  # noqa: E402
-from test_progress import COPY, copy_lines, held, in_place  # noqa: E402
+from test_progress import COPY, copy_lines, held, in_place, place  # noqa: E402
 
 GAMES_JSON = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "games", "games.json")))
 # (a game that reads its files where they are keeps them, with copies in NumPlay's script)
@@ -383,6 +383,38 @@ GAMES = {
     "brawlstars": ("BrawlStars.nwa", "brawlstars.sav",
                    presses((1500, "ok"), (2500, "ok")), 4500,
                    presses((1500, "right")), 3500),
+    # a new career, its team; Home saves. Next time, from the copy, the menu, then screen off and on, Home
+    "retrobowl": ("RetroBowl.nwa", "retrobowl.sav",
+                  presses((1500, "ok"), (2500, "ok"), (3500, "ok")), 6000,
+                  presses((1500, "down")), 3500),
+    # Quick Match, the tip-off and a run; Home saves. Next time, from the copy, the menu, then screen off and on, Home
+    "basketballstars": ("BasketballStars.nwa", "basketballstars.sav",
+                        presses((1500, "down"), (1800, "down"), (2100, "ok"), (4800, "right", 1200)), 7000,
+                        presses((1500, "down")), 3500),
+    # a run, a jump or two; Home saves. Next time, from the copy, the menu, then screen off and on, Home
+    "zombietsunami": ("ZombieTsunami.nwa", "zombietsunami.sav",
+                      presses((1500, "ok"), (2500, "ok"), (3500, "ok"), (4500, "ok")), 6500,
+                      presses((1500, "down")), 3500),
+    # the climb started, the hammer swung; Home saves the climb. Next time, from the copy, it goes on, then screen off
+    # and on, Home
+    "gettingoverit": ("GettingOverIt.nwa", "gettingoverit.sav",
+                      presses((1500, "ok"), (2500, "right", 800), (3500, "up", 800)), 6000,
+                      presses((1500, "ok")), 3500),
+    # a game, turning a while; Home saves. Next time, from the copy, the menu, then screen off and on, Home
+    "snakeio": ("SnakeIo.nwa", "snakeio.sav",
+                presses((1500, "ok"), (2500, "ok"), (3500, "left", 600)), 6000,
+                presses((1500, "right")), 3500),
+    "slitherio": ("SlitherIo.nwa", "slitherio.sav",
+                  presses((1500, "ok"), (2500, "ok"), (3500, "left", 600)), 6000,
+                  presses((1500, "right")), 3500),
+    "paperio2": ("PaperIo2.nwa", "paperio2.sav",
+                 presses((1500, "ok"), (2500, "ok"), (3500, "left", 600)), 6000,
+                 presses((1500, "right")), 3500),
+    # Marathon started past how to play, a piece moved; Home saves. Next time, from the copy, the menu, screen off and on, Home
+    "apotris": ("Apotris.nwa", "apotris.sav",
+                presses((1500, "ok"), (2000, "ok"), (2500, "ok"), (3000, "down"), (3300, "down"), (3600, "down"),
+                        (4000, "ok"), (4600, "ok"), (6000, "left", 300)), 7000,
+                presses((1500, "ok")), 3000),
     # Play, the first level, the gas held a while; Home saves. Next time, from the copy, the map, then screen off and on, Home
     "motox3m": ("MotoX3M.nwa", "motox3m.sav",
                 presses((1500, "ok"), (2200, "ok"), (3000, "up", 4000)), 9000,
@@ -516,7 +548,10 @@ COPIES = {"championisland": "champion_saves.py", "numblocks": "numblocks_saves.p
           "fourplayer": "fourplayer_saves.py", "circloo": "circloo_saves.py", "doodlejump": "doodlejump_saves.py",
           "flappydunk": "flappydunk_saves.py", "gswitch2": "gswitch2_saves.py",
           "worldshardestgame": "whg_saves.py", "ragdollarchers": "ragdollarchers_saves.py",
-          "brawlstars": "brawlstars_saves.py"}
+          "brawlstars": "brawlstars_saves.py", "retrobowl": "retrobowl_saves.py",
+          "basketballstars": "basketballstars_saves.py", "zombietsunami": "zombietsunami_saves.py",
+          "gettingoverit": "gettingoverit_saves.py", "snakeio": "snakeio_saves.py", "slitherio": "slitherio_saves.py",
+          "paperio2": "paperio2_saves.py", "apotris": "apotris_saves.py"}
 
 
 def paperclips_ok(v):
@@ -603,6 +638,27 @@ def brawlstars_ok(v):
     for x in v[:-4]:
         h = (h ^ x) * 16777619 & 0xFFFFFFFF
     return struct.unpack_from("<I", v, len(v) - 4)[0] == h
+
+
+def fnv_last(v):
+    """an FNV-1a sum of the rest at the end"""
+    h = 2166136261
+    for x in v[:-4]:
+        h = (h ^ x) * 16777619 & 0xFFFFFFFF
+    return len(v) > 4 and struct.unpack_from("<I", v, len(v) - 4)[0] == h
+
+
+def crc_last(v):
+    """a CRC-32 of the rest at the end"""
+    return len(v) > 4 and zlib.crc32(v[:-4]) == struct.unpack_from("<I", v, len(v) - 4)[0]
+
+
+def head_ok(v, magic, fmt, version):
+    """the magic, then the version (and the size, when the format has one)"""
+    if len(v) < 12 or struct.unpack_from("<I", v)[0] != magic:
+        return False
+    h = struct.unpack_from(fmt, v, 4)
+    return h[0] == version and (len(h) < 2 or h[1] == len(v))
 
 
 def gswitch2_ok(v):
@@ -784,9 +840,9 @@ CHECKS = {
     # the best score ("I", version 1, the best at 4): some invaders shot; then kept, or beaten
     "invaders": (lambda v: len(v) == 8 and v[:2] == b"I\1" and struct.unpack_from("<I", v, 4)[0] >= 20,
                  lambda v: len(v) == 8 and v[:2] == b"I\1" and struct.unpack_from("<I", v, 4)[0] >= 20),
-    # how to play read, the game's moves (at 32) kept: 40 then 36; then 2 more
-    "uttt": (lambda v: len(v) == 114 and v[:2] == b"U\1" and v[4] & 1 and v[5] == 2 and v[32:34] == bytes([40, 36]),
-             lambda v: v[5] == 3 and v[34] == 2),
+    # how to play read, the game's moves (at 56) kept: 40 then 36; then 2 more
+    "uttt": (lambda v: len(v) == 138 and v[:2] == b"U\2" and v[4] & 1 and v[5] == 2 and v[56:58] == bytes([40, 36]),
+             lambda v: v[5] == 3 and v[58] == 2),
     # how to play seen and the first level played last; then the second
     "sokoban": (lambda v: len(v) == 314 and v[:4] == b"S\1\1\0", lambda v: len(v) == 314 and v[:4] == b"S\1\1\1"),
     # "M", version 1, the guide read, level 1 (at 4) in play: X's put by the hint (1s in the cells, at 26); then two cats
@@ -905,6 +961,20 @@ CHECKS = {
     "ragdollarchers": (ragdollarchers_ok, ragdollarchers_ok),
     # "BSTS", version 2, with an FNV-1a sum; after the reinstall, restored from brawlstars_saves.py
     "brawlstars": (brawlstars_ok, brawlstars_ok),
+    # "RDB2", version 4, its size, an FNV-1a sum; after the reinstall, from retrobowl_saves.py
+    "retrobowl": (lambda v: head_ok(v, 0x32424452, "<HH", 4) and fnv_last(v),) * 2,
+    # version 4, a CRC-32; after the reinstall, from basketballstars_saves.py
+    "basketballstars": (lambda v: head_ok(v, 0x42535452, "<I", 4) and len(v) == 132 and crc_last(v),) * 2,
+    # "ZTS1", version 3, its size, an FNV-1a sum; after the reinstall, from zombietsunami_saves.py
+    "zombietsunami": (lambda v: head_ok(v, 0x5A545331, "<II", 3) and fnv_last(v),) * 2,
+    # version 1, its size, an FNV-1a sum: a climb under way (has_run at 8); after the reinstall, from the copy
+    "gettingoverit": (lambda v: head_ok(v, 0x474F4931, "<HH", 1) and v[8] == 1 and fnv_last(v),) * 2,
+    # version 1, a CRC-32; after the reinstall, from the copy
+    "snakeio": (lambda v: head_ok(v, 0x534E4B49, "<I", 1) and len(v) == 36 and crc_last(v),) * 2,
+    "slitherio": (lambda v: head_ok(v, 0x534C5448, "<I", 1) and len(v) == 32 and crc_last(v),) * 2,
+    "paperio2": (lambda v: head_ok(v, 0x50494F32, "<I", 1) and len(v) == 36 and crc_last(v),) * 2,
+    # "APO1", version 1, its size; how to play seen (3685); after the reinstall, from apotris_saves.py
+    "apotris": (lambda v: head_ok(v, 0x314F5041, "<HH", 1) and v[3685] == 1,) * 2,
     "breakout": (lambda v: len(v) == 12 and v[:2] == b"B\2" and v[4] == 1 and struct.unpack_from("<I", v, 8)[0] >= 10,
                  lambda v: v[4] == 0 and struct.unpack_from("<I", v, 8)[0] >= 1),  # best kept, shake off
     # Air Hockey and the easy computer chosen; then the normal computer and Tanks, the tallies of the six games kept
@@ -951,11 +1021,19 @@ def records(buf):
 
 
 def through_launcher(index, keys, home, start=800):
-    """The same session, started from NumPlay's carousel (game `index`); the game's keys come `start` ms
-    after OK on its card."""
-    lead = [(1200 + 300 * i, 1290 + 300 * i, K["right"]) for i in range(index)]
-    ok = 1500 + 300 * index
+    """The same session, started from NumPlay's carousel (game `index`, or (the Classics card, its place there):
+    test_progress.place); the game's keys come `start` ms after OK on its card."""
+    card, k = index if isinstance(index, tuple) else (index, None)
+    lead = [(1200 + 300 * i, 1290 + 300 * i, K["right"]) for i in range(card)]
+    ok = 1500 + 300 * card
+    if k is not None:  # Classics opens: across, then down, to its icon
+        moves = ["right"] * (k % 3) + ["down"] * (k // 3)
+        for j, m in enumerate(moves):
+            lead.append((ok + 900 + 250 * j, ok + 990 + 250 * j, K[m]))
+        lead.append((ok, ok + 90, K["ok"]))
+        ok += 900 + 250 * len(moves)
     lead.append((ok, ok + 90, K["ok"]))
+    lead.sort()
     shift = ok + start
     return lead + [(a + shift, b + shift, k) for a, b, k in keys], home + shift
 
@@ -1108,7 +1186,7 @@ def main():
         if i % n != k - 1:
             continue
         if a.numplay:  # (NumPlay keeps its own copy, packed: tests/test_progress.py)
-            problems, stack, recs = play(name, a.numplay, a.out, order.index(name))
+            problems, stack, recs = play(name, a.numplay, a.out, place(order, name))
         else:
             problems, stack, recs = play(name, os.path.join(a.apps, GAMES[name][0]), a.out, copy=COPIES.get(name))
         status = "ok" if not problems else "FAIL"

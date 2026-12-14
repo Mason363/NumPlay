@@ -1,6 +1,7 @@
 /* Level data: built-in levels are streamed chunk by chunk into a window of
  * resident objects; custom levels are copied into it whole. */
 #include "level.h"
+#include "pack.h"
 #include <string.h>
 
 uint8_t level_scratch[SCRATCH_BYTES];
@@ -250,8 +251,24 @@ LObj *level_big_scratch(unsigned *cap) {
 
 /* ------------------------------------------------------------ loading */
 
+#if ND_POOL
+/* The level whose pack nd_pool holds (-1: none) */
+static int pool_level = -1;
+static bool pack_use(unsigned index) {
+  const LevelPack *p = &level_packs[index];
+  if (!p->len || (int)index == pool_level) return true;
+  pool_level = -1;
+  if (inflate_raw(nd_pool, p->size, p->data, p->len) != p->size) return false;
+  pool_level = (int)index;
+  return true;
+}
+#endif
+
 bool level_load_builtin(Level *L, unsigned index) {
   if (index >= LEVEL_COUNT) return false;
+#if ND_POOL
+  if (!pack_use(index)) return false;
+#endif
   const LevelDef *d = &level_defs[index];
   if (d->count > MAX_LEVEL_OBJS) return false;
   memset(L, 0, sizeof(*L));

@@ -403,6 +403,16 @@ typedef struct { float x, y, z, yaw, pitch; } Camera;
 void render_frame(const Camera *c, uint32_t time_of_day);
 /* the HUD and screens draw over each strip of the screen before it is sent */
 void hud_strip(uint16_t *buf, int y0, int rows);
+/* sprite id's pixels (data.h). NumPlay's icons are packed: gui.c unpacks them into ICON_SLOTS as asked for, and
+ * spr_pin's stay there until spr_frame, the next frame (what the world and the hand read a pixel at a time) */
+#if NB_DIMS
+static inline const uint8_t *spr_pin(int id) { return spr_px + spr_off[id]; }
+static inline void spr_frame(void) {}
+#else
+#define ICON_SLOTS 16
+const uint8_t *spr_pin(int id);
+void spr_frame(void);
+#endif
 void camera_reset(void);
 extern uint32_t ticks_run;   /* the player moved at once: the camera with them (main.c) */
 #endif

@@ -5,7 +5,7 @@ NWLINK = node node_modules/nwlink/bin/nwlink
 WARN = -Wall -Wextra -Werror -Wno-misleading-indentation
 # Like the calculator's build: no fused multiply-add, so replays play out the same.
 HOST_FP = -ffp-contract=off
-CORE = src/game.c src/trig.c src/level.c src/inflate.c src/leveldata.c src/objdefs.c src/assets.c src/assets_lv.c src/gfx.c src/scene.c src/fx.c src/save.c
+CORE = src/game.c src/trig.c src/level.c src/inflate.c src/leveldata.c src/objdefs.c src/assets.c src/assets_lv.c src/pack.c src/gfx.c src/scene.c src/fx.c src/save.c
 COMMON = $(CORE) src/ui.c src/app.c src/menu.c src/play.c src/editor.c
 DEVICE_SOURCES = $(COMMON) src/platform_eadk.c src/main.c
 # NumDash.nwa has Meltdown's and SubZero's levels too (ND_EXTRA_LEVELS); NumPlay's
@@ -22,12 +22,14 @@ build: build/numdash.nwa
 node_modules/nwlink/bin/nwlink: package.json package-lock.json
 	npm ci
 	touch $@
-# Regenerates the level data and artwork (needs Python 3 with numpy and Pillow).
+# Regenerates the level data and artwork (needs Python 3 with numpy and Pillow), then NumPlay's packs of them.
 levels:
 	$(PYTHON) tools/levels.py
+	$(PYTHON) tools/pack.py
 assets:
 	$(PYTHON) tools/assets.py
 	$(PYTHON) tools/assets_lv.py
+	$(PYTHON) tools/pack.py
 build/.stamp:
 	mkdir -p build
 	touch $@
@@ -83,5 +85,5 @@ build/sim-module.o: $(COMMON) src/platform_eadk.c src/main.c $(HEADERS) node_mod
 # the other targets (platform/port.mk): make port TARGET=sdl, web, nspire, ti84ce
 PORT_ID = numdash
 PORT_NAME = NumDash
-PORT_SRC = src/game.c src/trig.c src/level.c src/inflate.c src/leveldata.c src/objdefs.c src/assets.c src/assets_lv.c src/gfx.c src/scene.c src/fx.c src/save.c src/ui.c src/app.c src/menu.c src/play.c src/editor.c src/platform_eadk.c src/main.c
+PORT_SRC = src/game.c src/trig.c src/level.c src/inflate.c src/leveldata.c src/objdefs.c src/assets.c src/assets_lv.c src/pack.c src/gfx.c src/scene.c src/fx.c src/save.c src/ui.c src/app.c src/menu.c src/play.c src/editor.c src/platform_eadk.c src/main.c
 include ../../platform/port.mk

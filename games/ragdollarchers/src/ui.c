@@ -12,7 +12,7 @@
 #include "save.h"
 #include "ui.h"
 
-enum { SCR_MENU = 0, SCR_PLAY, SCR_SETTINGS, SCR_RESET, SCR_TIP };
+enum { SCR_MENU = 0, SCR_PLAY, SCR_SETTINGS, SCR_RESET, SCR_TIP, SCR_CONFIRM_MENU, SCR_HOWTO, SCR_CREDITS };
 enum { R_TABS = 0, R_CONTROL, R_MIDDLE, R_ARROWS, R_GEAR };
 enum { TAB_SOLO = 0, TAB_PVP, TAB_TWO };
 
@@ -51,7 +51,8 @@ static Progress prog;
 static int screen, from_screen;
 static int tab, region, mid_sel, arrow_sel, arrow_top, edit_slot;
 static int set_sel;      /* Settings item, below */
-static int reset_sel;    /* 0 cancel, 1 reset */
+static int reset_sel;    /* 0 cancel, 1 confirm */
+static int last_score;   /* last solo run score kept on menu after death */
 static bool new_arrows;  /* the last run unlocked some */
 static uint32_t prev_keys, last_ms, acc_ms;
 /* the world's own edges, kept between its steps; keys held on entering play wait for their release */
@@ -59,7 +60,7 @@ static uint32_t world_prev, world_mask;
 static int last_screen;
 static bool dirty;
 
-enum { S_SHAKING = 0, S_CRUELTY, S_SQUARE, S_BLOOD, S_DOTS, S_MENU, S_CONTINUE, S_RESET, S_COUNT };
+enum { S_SHAKING = 0, S_CRUELTY, S_SQUARE, S_BLOOD, S_DOTS, S_MENU, S_CONTINUE, S_HOWTO, S_CREDITS, S_RESET, S_COUNT };
 
 static bool pressed(uint32_t keys, uint32_t bit) { return (keys & bit) && !(prev_keys & bit); }
 
@@ -105,7 +106,14 @@ static void draw_control_area(void) {
   if (tab == TAB_TWO && !coop_chosen()) {
     text_c(F8, cx, y, "P1: XNT LN", C_WHITE);
     text_c(F8, cx, y + lh, "SQUARE SHOOTS", C_WHITE);
-    text_c(F8, cx, y + 2 * lh, "P2: ARROWS, OK", C_WHITE);
+    text_c(F8, cx, y + 2 * lh, "SHIFT JUMPS", C_ORANGE);
+    text_c(F8, cx, y + 3 * lh + 2, "P2: ARROWS, OK", C_WHITE);
+    text_c(F8, cx, y + 4 * lh + 2, "0 JUMPS", C_ORANGE);
+  } else if (tab == TAB_TWO && coop_chosen()) {
+    text_c(F8, cx, y, "TOP: XNT LN", C_WHITE);
+    text_c(F8, cx, y + lh, "SQUARE SHOOTS", C_WHITE);
+    text_c(F8, cx, y + 2 * lh + 2, "BOT: ARROWS", C_WHITE);
+    text_c(F8, cx, y + 3 * lh + 2, "OK SHOOTS", C_WHITE);
   } else {
     text(F8, PANEL_X + 6, y, "HOLD OK", C_WHITE);
     text(F8, PANEL_X + 6, y + lh, "AND RELEASE", C_WHITE);
@@ -223,17 +231,40 @@ static void draw_pvp_stats(void) {
   text(F10, CARD_X, ROW_Y0 + 114, b, C_WHITE);
 }
 
+static void draw_coop_stats(void) {
+  int hp = (int)(up_value(UP_HEALTH, prog.up_health) + 0.5f);
+  int st = (int)(up_value(UP_STAMINA, prog.up_stamina) + 0.5f);
+  int dm = (int)(up_value(UP_DAMAGE, prog.up_damage) + 0.5f);
+  int ps = (int)(up_value(UP_PULL, prog.up_pull) + 0.5f);
+  char b[4][20];
+  snprintf(b[0], sizeof b[0], "HEALTH %d", hp);
+  snprintf(b[1], sizeof b[1], "STAMINA %d", st);
+  snprintf(b[2], sizeof b[2], "DAMAGE %d", dm);
+  snprintf(b[3], sizeof b[3], "PULL SPEED %d", ps);
+  static const color_t C[4] = { C_RED, C_BLUE, C_ORANGE, C_ORANGE };
+  text(F10, CARD_X, ROW_Y0, "CO-OP ARCHERS", C_MUTED);
+  for (int i = 0; i < 4; i++) text(F10, CARD_X, ROW_Y0 + 16 + i * 14, b[i], C[i]);
+  if (prog.up_armor > 0) {
+    char ab[16];
+    snprintf(ab, sizeof ab, "ARMOR %u", (unsigned)prog.up_armor);
+    text(F10, CARD_X, ROW_Y0 + 16 + 4 * 14, ab, C_RED);
+  }
+  text(F8, CARD_X, ROW_Y0 + 92, "HOLD THE TOWER", C_WHITE);
+  text(F8, CARD_X, ROW_Y0 + 104, "TOGETHER", C_WHITE);
+}
+
 static void draw_gear(void) {
   gfx_rrect(GEAR_X + 2, GEAR_Y, 20, 16, 2, C_LIGHT, 256);
   draw_pic(PIC_GEAR_DARK, GEAR_X + 2 + 10 - 6, GEAR_Y + 2);
   if (region == R_GEAR) focus_box(GEAR_X + 2, GEAR_Y, 20, 16, 2);
 }
 
-static void draw_menu(void) {
+static void draw_menu_bg(bool show_keys) {
   draw_world(HUD_TOWER);
   draw_control_area();
   draw_middle();
   if (tab == TAB_SOLO) draw_arrow_cards();
+  else if (tab == TAB_TWO && coop_chosen()) draw_coop_stats();
   else draw_pvp_stats();
   draw_gear();
   if (new_arrows && tab == TAB_SOLO) text(F8, GEAR_X + 28, GEAR_Y + 5, "NEW ARROWS UNLOCKED", C_ORANGE);
@@ -243,8 +274,9 @@ static void draw_menu(void) {
   snprintf(buf, sizeof buf, "%lu", (unsigned long)prog.skulls);
   text(F12, 21, 6, buf, C_WHITE);
   draw_tabs();
-  snprintf(buf, sizeof buf, "SCORE %d/%u", g.kills, prog.high_score);
+  snprintf(buf, sizeof buf, "SCORE %d/%u", last_score, prog.high_score);
   text_r(F10, SCREEN_W - 4, 6, buf, C_WHITE);
+  if (!show_keys) return;
   const char *k = "ARROWS MOVE  OK PLAY  BACK SETTINGS  HOME QUIT";
   if (region == R_MIDDLE && tab == TAB_SOLO) k = "ARROWS MOVE  OK BUY  BACK SETTINGS  HOME QUIT";
   else if (region == R_MIDDLE) k = "ARROWS MOVE  OK PICK AND PLAY  HOME QUIT";
@@ -253,6 +285,8 @@ static void draw_menu(void) {
   else if (region == R_GEAR) k = "ARROWS MOVE  OK SETTINGS  HOME QUIT";
   key_line(k);
 }
+
+static void draw_menu(void) { draw_menu_bg(true); }
 
 /* ------------------------------------------------------------------ Panels */
 static void panel_at(int x, int w) {
@@ -272,7 +306,7 @@ static void toggle(int x, int y, const char *label, bool on, bool focus) {
 }
 
 static void draw_settings(void) {
-  if (from_screen == SCR_MENU) draw_menu();
+  if (from_screen == SCR_MENU) draw_menu_bg(false);
   else draw_world(HUD_TOWER | HUD_TOP);
   panel();
   text_c(F15, SP_X + SP_W / 2, SP_Y + 10, "SETTINGS", C_WHITE);
@@ -295,13 +329,60 @@ static void draw_settings(void) {
   int by = SP_Y + SP_H - 30;
   light_button(SP_X + 34, by, 70, 18, "MENU", C_LIGHT, set_sel == S_MENU);
   light_button(SP_X + SP_W - 104, by, 70, 18, "CONTINUE", C_LIGHT, set_sel == S_CONTINUE);
-  /* Reset Progress, under the panel */
-  int rw = 110, rxp = 160 - rw / 2, ryp = SP_Y + SP_H + 10;
-  gfx_rrect(rxp, ryp, rw, 20, 2, 0x4A49, 256);
-  text_c(F10, 160, ryp + (20 - text_h(F10)) / 2, "RESET PROGRESS", C_WHITE);
-  if (set_sel == S_RESET) focus_box(rxp, ryp, rw, 20, 2);
+  /* Bottom utility row under the panel: How to play, Credits, Reset */
+  int ryp = SP_Y + SP_H + 10;
+  int bw = 78, gap = 7;
+  int x0 = 160 - (3 * bw + 2 * gap) / 2;
+  static const char *const ULAB[3] = { "HOW TO PLAY", "CREDITS", "RESET" };
+  static const int USEL[3] = { S_HOWTO, S_CREDITS, S_RESET };
+  for (int i = 0; i < 3; i++) {
+    int bx = x0 + i * (bw + gap);
+    gfx_rrect(bx, ryp, bw, 20, 2, 0x4A49, 256);
+    text_c(fit_font(F10, ULAB[i], bw - 6), bx + bw / 2, ryp + (20 - text_h(F8)) / 2, ULAB[i], C_WHITE);
+    if (set_sel == USEL[i]) focus_box(bx, ryp, bw, 20, 2);
+  }
   key_line(set_sel == S_DOTS ? "LEFT RIGHT COLOR  BACK CONTINUE  HOME QUIT"
                              : "ARROWS MOVE  OK SET  BACK CONTINUE  HOME QUIT");
+}
+
+static void draw_confirm_menu(void) {
+  draw_world(HUD_TOWER | HUD_TOP);
+  panel();
+  text_c(F15, 160, SP_Y + 34, "QUIT THIS RUN?", C_WHITE);
+  int by = SP_Y + SP_H - 38;
+  light_button(SP_X + 34, by, 70, 18, "CANCEL", C_LIGHT, reset_sel == 0);
+  light_button(SP_X + SP_W - 104, by, 70, 18, "QUIT", C_RED, reset_sel == 1);
+  key_line("LEFT RIGHT CHOOSE  OK CONFIRM  BACK CANCEL");
+}
+
+static void draw_howto(void) {
+  if (from_screen == SCR_MENU) draw_menu_bg(false);
+  else draw_world(HUD_TOWER | HUD_TOP);
+  panel_at(14, 292);
+  text_c(F15, 160, SP_Y + 10, "HOW TO PLAY", C_WHITE);
+  int lx = 26, y = SP_Y + 32, lh = 13;
+  text(F8, lx, y, "1P: UP/DOWN AIM, HOLD OK SHOOT, SHIFT JUMP", C_WHITE); y += lh;
+  text(F8, lx, y, "1 2 3 OR TOOLBOX SWITCHES EQUIPPED ARROWS", C_WHITE); y += lh;
+  text(F8, lx, y, "2P VERSUS: P1 XNT/LN/SQUARE/SHIFT, P2 ARROWS/OK/0", C_ORANGE); y += lh;
+  text(F8, lx, y, "2P CO-OP: TOP XNT/LN/SQUARE, BOT ARROWS/OK", C_ORANGE); y += lh + 4;
+  text(F8, lx, y, "HIT APPLES FOR HEALTH, STAMINA AND LIVES", C_GREEN); y += lh;
+  text(F8, lx, y, "EARN SKULLS TO UPGRADE AND UNLOCK 33 ARROWS", C_BLUE); y += lh;
+  text(F8, lx, y, "BACK PAUSES  HOME SAVES AND QUITS", C_MUTED);
+  key_line("OK OR BACK RETURN");
+}
+
+static void draw_credits(void) {
+  if (from_screen == SCR_MENU) draw_menu_bg(false);
+  else draw_world(HUD_TOWER | HUD_TOP);
+  panel_at(14, 292);
+  text_c(F15, 160, SP_Y + 12, "CREDITS", C_WHITE);
+  text_c(F10, 160, SP_Y + 38, "INSPIRED BY RAGDOLL ARCHERS", C_WHITE);
+  text_c(F10, 160, SP_Y + 52, "BY ERICETTO. NOT AFFILIATED.", C_WHITE);
+  text_c(F8, 160, SP_Y + 74, "PICTURES AND DATA FROM RAGDOLL ARCHERS", C_MUTED);
+  text_c(F8, 160, SP_Y + 88, "BONCEGRO FF 4F FONT BY SERGIY S. TKACHENKO", C_MUTED);
+  text_c(F8, 160, SP_Y + 102, "PHYSICS BY BOX2D 2.3.1 (ERIN CATTO, ZLIB)", C_MUTED);
+  text_c(F10, 160, SP_Y + 124, "MADE AS PART OF NUMPLAY", C_ORANGE);
+  key_line("OK OR BACK RETURN");
 }
 
 static void draw_reset(void) {
@@ -352,12 +433,16 @@ static void scene_cb(void *ctx) {
     case SCR_SETTINGS: draw_settings(); break;
     case SCR_RESET: draw_reset(); break;
     case SCR_TIP: draw_tip(); break;
+    case SCR_CONFIRM_MENU: draw_confirm_menu(); break;
+    case SCR_HOWTO: draw_howto(); break;
+    case SCR_CREDITS: draw_credits(); break;
     default: break;
   }
 }
 
 /* ------------------------------------------------------------------ Frame logic */
 static void to_menu(void) {
+  if (g.mode == MODE_SOLO) last_score = g.kills;
   save_write(&prog);
   game_start(MODE_MENU);
   screen = SCR_MENU;
@@ -462,11 +547,11 @@ static void settings_keys(bool up, bool dn, bool lt, bool rt, bool ok, bool bk) 
   if (bk) { screen = from_screen; return; }
   switch (set_sel) {
     case S_SHAKING: case S_CRUELTY: case S_SQUARE: case S_BLOOD:
-      if (lt && (set_sel & 1)) set_sel--;
+      if (ok) { prog.off ^= (uint8_t)BIT[set_sel]; save_write(&prog); }
+      else if (lt && (set_sel & 1)) set_sel--;
       else if (rt && !(set_sel & 1)) set_sel++;
       else if (up && set_sel >= 2) set_sel -= 2;
       else if (dn) set_sel = set_sel >= 2 ? S_DOTS : set_sel + 2;
-      if (ok) { prog.off ^= (uint8_t)BIT[set_sel]; save_write(&prog); }
       break;
     case S_DOTS:
       if (lt || rt) {
@@ -480,15 +565,25 @@ static void settings_keys(bool up, bool dn, bool lt, bool rt, bool ok, bool bk) 
       if (lt) set_sel = S_MENU;
       if (rt) set_sel = S_CONTINUE;
       if (up) set_sel = S_DOTS;
-      if (dn) set_sel = S_RESET;
+      if (dn) set_sel = (set_sel == S_MENU) ? S_HOWTO : S_CREDITS;
       if (ok) {
-        if (set_sel == S_MENU && from_screen == SCR_PLAY) to_menu();
-        else screen = from_screen;
+        if (set_sel == S_MENU && from_screen == SCR_PLAY) {
+          reset_sel = 0;
+          screen = SCR_CONFIRM_MENU;
+        } else {
+          screen = from_screen;
+        }
       }
       break;
-    case S_RESET:
-      if (up) set_sel = S_CONTINUE;
-      if (ok) { reset_sel = 0; screen = SCR_RESET; }
+    case S_HOWTO: case S_CREDITS: case S_RESET:
+      if (lt && set_sel > S_HOWTO) set_sel--;
+      if (rt && set_sel < S_RESET) set_sel++;
+      if (up) set_sel = (set_sel == S_HOWTO) ? S_MENU : S_CONTINUE;
+      if (ok) {
+        if (set_sel == S_HOWTO) screen = SCR_HOWTO;
+        else if (set_sel == S_CREDITS) screen = SCR_CREDITS;
+        else { reset_sel = 0; screen = SCR_RESET; }
+      }
       break;
   }
 }
@@ -505,6 +600,7 @@ void ui_init(uint16_t *strip, void *scratch) {
   region = R_CONTROL;
   mid_sel = arrow_sel = arrow_top = edit_slot = 0;
   set_sel = S_SHAKING;
+  last_score = 0;
   new_arrows = false;
   prev_keys = world_prev = world_mask = 0;
   last_screen = screen;
@@ -581,7 +677,17 @@ bool ui_frame(uint32_t keys, uint32_t now_ms) {
         new_arrows = false;
         arrow_sel = arrow_top = 0;
         to_menu();
+        last_score = 0;
       }
+      break;
+    case SCR_CONFIRM_MENU:
+      if (lt || rt) reset_sel ^= 1;
+      if (bk || (ok && reset_sel == 0)) screen = SCR_SETTINGS;
+      else if (ok) to_menu();
+      break;
+    case SCR_HOWTO:
+    case SCR_CREDITS:
+      if (ok || bk) screen = SCR_SETTINGS;
       break;
     case SCR_TIP:
       if (ok || bk) screen = SCR_PLAY;

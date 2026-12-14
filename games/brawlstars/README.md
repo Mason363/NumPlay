@@ -52,7 +52,7 @@
 
 ## Good to know
 
-* **Brawlers** are shown as their portraits, not the original's 3D models.
+* **Brawlers** are drawn from their own 3D models, facing 8 ways.
 * **Left out:** online play, gems and the shop, star powers, skins, sound, Robo Rumble and Boss Fight.
 * **Bots** play every other Brawler, and each mode has one map.
 * **Tokens and Brawl Box contents** are close to the original, not exact.
@@ -61,7 +61,7 @@
 
 Inspired by Brawl Stars by Supercell, not affiliated with them.
 
-* The pictures, maps and numbers come from the game's own files.
+* The pictures, 3D models, maps and numbers come from the game's own files.
 * Lilita One font by Juan Montoreano (SIL Open Font License 1.1).
 
 Made as part of NumPlay.

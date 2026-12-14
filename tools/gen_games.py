@@ -108,7 +108,8 @@ def main():
         return [f"  {{{c_str(i)}, {c_str(g['title'])}, {c_str(g['tagline'])}, {c_str(g.get('credit'))},",
                 f"   {g['top']}, {g['bottom']}, {g['accent']}, np_{i}_begin, np_{i}_end, np_{i}_main,",
                 f"   {r(f'np_{i}_data')}, {r(f'np_{i}_init')}, {z(s['data'])}, {r(f'np_{i}_bss')}, {z(s['bss'])},",
-                f"   np_{i}_shots, {len(g['shots'])}, {prefix}records, {prefix}progress, "
+                f"   np_{i}_shots, {1 if g.get('classic') else len(g['shots'])}, {int(bool(g.get('classic')))}, "
+                f"{prefix}records, {prefix}progress, "
                 f"{g.get('heap', 0) if ram else est}}}"]  # (the calculator: its heap; the simulator: its size)
 
     if a.simulator:

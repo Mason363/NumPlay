@@ -1,6 +1,7 @@
 #pragma GCC optimize ("O2")  /* (drawn every frame: fast, while the rest of the game is built small) */
 #include "scene.h"
 #include "fx.h"
+#include "pack.h"
 #include <math.h>
 #include <string.h>
 #include "../../common/np_text.h"
@@ -445,7 +446,7 @@ static uint8_t item_strips(const Item *it) {
     /* (no FPU: as draw_prog, the corners' rows in 256ths of a pixel) */
     const int32_t cy = it->y * 64, m10 = (int32_t)(m.m10 * 65536), m11 = (int32_t)(m.m11 * 65536);
     int32_t lo8 = INT32_MAX, hi8 = INT32_MIN;
-    for (const uint8_t *p = tile_prog_data + tile_prog_off[it->spr]; *p;) {
+    for (const uint8_t *p = tile_prog(it->spr); *p;) {
       int op = p[0] & 0x7f, k4 = (p[0] & TOP_BIG) ? 4 : 1, n = 4;
       int32_t q[16];
       if (op == TOP_POLY) {
@@ -469,7 +470,7 @@ static uint8_t item_strips(const Item *it) {
     r1 = ((hi8 + 255) >> 8) + 1;
 #else
     float lo = 1e9f, hi = -1e9f;
-    for (const uint8_t *p = tile_prog_data + tile_prog_off[it->spr]; *p;) {
+    for (const uint8_t *p = tile_prog(it->spr); *p;) {
       ProgOp o;
       float a, b;
       if (m.aligned && (p[0] & 0x7f) == TOP_RECT) {
@@ -527,7 +528,7 @@ static void prepare_items(void) {
       if (first[k] != s) continue;
       left--;
       const Item *it = &items[order[k]];
-      for (const uint8_t *p = tile_prog_data + tile_prog_off[it->spr]; *p;) {
+      for (const uint8_t *p = tile_prog(it->spr); *p;) {
         /* (each op's colour type, as prog_op finds it) */
         int op = p[0] & 0x7f;
         if (op == TOP_POLY) p += 2 + p[1] * 2;
@@ -813,7 +814,7 @@ static void draw_prog(const Item *it) {
   const int32_t m00 = (int32_t)(m.m00 * 65536), m01 = (int32_t)(m.m01 * 65536), m10 = (int32_t)(m.m10 * 65536),
                 m11 = (int32_t)(m.m11 * 65536);
   bool add = (it->kind & K_ADD) != 0;
-  for (const uint8_t *p = tile_prog_data + tile_prog_off[it->spr]; *p;) {
+  for (const uint8_t *p = tile_prog(it->spr); *p;) {
     /* the op (prog_op): its points in local units, whole numbers */
     int op = p[0] & 0x7f, k4 = (p[0] & TOP_BIG) ? 4 : 1, n = 4, ct;
     int32_t q[16];
@@ -881,7 +882,7 @@ static void draw_prog(const Item *it) {
   prog_xform(it, &m);
   const float cx = m.cx, cy = m.cy, m00 = m.m00, m01 = m.m01, m10 = m.m10, m11 = m.m11;
   bool add = (it->kind & K_ADD) != 0;
-  for (const uint8_t *p = tile_prog_data + tile_prog_off[it->spr]; *p;) {
+  for (const uint8_t *p = tile_prog(it->spr); *p;) {
     if (m.aligned && (p[0] & 0x7f) == TOP_RECT) {
       /* a rectangle turned by quarter turns (most ops: the pixel art): the same corners as below, each worked
          out once (in the turn's matrix one of m00 and m01 is 0, and one of m10 and m11) */

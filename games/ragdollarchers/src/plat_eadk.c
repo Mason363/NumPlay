@@ -22,7 +22,7 @@ uint32_t plat_keys(void) {
   if (k & KEY(eadk_key_left)) r |= KB_LEFT;
   if (k & KEY(eadk_key_right)) r |= KB_RIGHT;
   if (k & (KEY(eadk_key_back) | KEY(eadk_key_backspace))) r |= KB_BACK;
-  if (k & (KEY(eadk_key_home) | KEY(eadk_key_on_off))) r |= KB_HOME;
+  if (k & KEY(eadk_key_home)) r |= KB_HOME;
   if (k & (KEY(eadk_key_shift) | KEY(eadk_key_alpha) | KEY(eadk_key_zero))) r |= KB_JUMP;
   if (k & KEY(eadk_key_one)) r |= KB_SLOT1;
   if (k & KEY(eadk_key_two)) r |= KB_SLOT2;

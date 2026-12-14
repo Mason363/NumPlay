@@ -70,6 +70,7 @@ static void rotate(Mat *a, float deg, int axis) {   /* glRotate about x (0), y (
 /* ---------------------------------------------------------------- this frame's model */
 enum { H_NONE, H_ARM, H_BLOCK, H_ITEM };
 static int kind, model_id, icon;     /* what is drawn: the block, or the item's icon */
+static const uint8_t *icon_px;       /* (the icon's pixels) */
 static int nbox;
 static float box[5][6];              /* the model's boxes, in its pixels (x0 y0 z0 x1 y1 z1) */
 static float org[3], dx0[3], ddx[3], ddy[3];   /* the eye and the ray of pixel (x, y), in the model */
@@ -213,6 +214,7 @@ void hand_frame(void) {
         kind = H_NONE;
         return;
       }
+      icon_px = spr_pin(icon);
       static const float slab[6] = {0, 0, 7.5f, 16, 16, 8.5f};
       memcpy(box[0], slab, sizeof slab);
     }
@@ -295,10 +297,10 @@ static inline uint16_t shade(uint16_t c, int s) {
   uint32_t rb = ((uint32_t)(c & 0xF81F) * (uint32_t)s >> 5) & 0xF81F, g = ((uint32_t)(c & 0x07E0) * (uint32_t)s >> 5) & 0x07E0;
   return (uint16_t)(rb | g);
 }
-static inline int sprite_texel(int id, int u, int v) {   /* -1: see-through */
+static inline int sprite_texel(int id, const uint8_t *px, int u, int v) {   /* -1: see-through */
   int w = spr_w[id], h = spr_h[id];
   u = u * w >> 4, v = v * h >> 4;
-  const uint8_t *s = spr_px + spr_off[id] + v * ((w + 1) / 2);
+  const uint8_t *s = px + v * ((w + 1) / 2);
   int i = (u & 1) ? s[u >> 1] >> 4 : s[u >> 1] & 15;
   return i ? SPR_PAL(id)[i] : -1;
 }
@@ -332,14 +334,14 @@ static int arm_texel(int f, const float *p) {
     case 4: u = 4 + x, v = 4 + y; break;
     default: u = 16 - x, v = 4 + y; break;
   }
-  return sprite_texel(SP_ARM, clamp15(u), clamp15(v));
+  return sprite_texel(SP_ARM, spr_px + spr_off[SP_ARM], clamp15(u), clamp15(v));
 }
 
 /* an item: from where the ray enters its slab (point p, through face f, at t), through the texel
  * cells it crosses, a pixel thick, to the first solid one */
 static int item_texel(const float *p, const float *d, int *f) {
   int cx = clamp15(p[0]), cy = clamp15(p[1]);
-  int c = sprite_texel(icon, cx, 15 - cy);
+  int c = sprite_texel(icon, icon_px, cx, 15 - cy);
   if (c >= 0) return c;
   /* see-through there: on through the slab */
   float ix = d[0] ? 1 / d[0] : 1e30f, iy = d[1] ? 1 / d[1] : 1e30f;
@@ -356,7 +358,7 @@ static int item_texel(const float *p, const float *d, int *f) {
       cy += sy, ty += sty, *f = sy > 0 ? 2 : 3;
     }
     if ((unsigned)cx > 15 || (unsigned)cy > 15) return -1;
-    c = sprite_texel(icon, cx, 15 - cy);
+    c = sprite_texel(icon, icon_px, cx, 15 - cy);
     if (c >= 0) return c;
   }
   return -1;

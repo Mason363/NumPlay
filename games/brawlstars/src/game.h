@@ -66,6 +66,7 @@ typedef struct {
   float super_pct;    /* 0.0 .. 100.0 */
   float atk_cd;
   float combat_t;     /* seconds since last attack or damage (auto-heal at 3.0s) */
+  float bush_t;       /* seconds continuously inside a bush */
   float respawn_t;
   float poison_t;
   uint8_t poison_src;
@@ -73,6 +74,8 @@ typedef struct {
   float slow_t;
   float invis_t;
   float hurt_t;
+  float walk_t;       /* walk cycle clock, runs while moving */
+  uint32_t walk_tick; /* last tick it moved */
   /* Dash / Leap / Burst state */
   float dash_t, dash_vx, dash_vy;
   bool dash_leap, dash_break;
@@ -83,6 +86,7 @@ typedef struct {
   float burst_a;
   /* bot state */
   float bot_t, bot_dx, bot_dy;
+  uint16_t last_wave[MAX_FIGHTERS];
 } Fighter;
 
 typedef struct {
@@ -109,6 +113,7 @@ typedef struct {
   int dmg;
   uint8_t bounces;
   uint16_t hit_mask;
+  uint16_t wave_id;
 } Proj;
 
 typedef struct {
@@ -167,6 +172,8 @@ typedef struct {
   int blue_score, red_score;
   int safe_blue_hp, safe_red_hp, safe_max_hp;
   float safe_bx, safe_by, safe_rx, safe_ry;
+  uint16_t wave_seq;
+  uint16_t safe_wave_hit[MAX_FIGHTERS];
   float gas_margin;   /* Showdown poison margin in tiles */
   int alive_count;
   int player_rank;

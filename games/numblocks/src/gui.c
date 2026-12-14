@@ -22,12 +22,89 @@ static uint32_t frame_no;
 /* ---------------------------------------------------------------- drawing */
 static inline uint16_t *row_at(int y) { return clip_buf + (y - clip_y0) * SCREEN_W; }
 
+#if NB_DIMS
+#define spr_get(id, tmp, n) (spr_px + spr_off[id])
+#else
+/* NumPlay's icons (data.h: SPR_ICON0 to SPR_ICON1), unpacked as they are drawn: the last ones asked for kept in
+ * slots, as long as the hotbar's, the hand's and the items lying around, drawn every frame, fit */
+static uint8_t icon_mem[ICON_SLOTS][128];
+static uint16_t icon_key[ICON_SLOTS];    /* the icon's place in icon_lz + 1 (0: none) */
+static uint16_t icon_seen[ICON_SLOTS];   /* when it was last asked for (icon_clock) */
+static uint16_t icon_clock, icon_pins;   /* (pins: a bit a slot, kept for this frame) */
+static uint16_t icon_strip;              /* icon_clock when this strip began */
+
+/* np_lz.h's stream, its matches reaching back into icon_dict too (as if it came just before; a match all in one or
+ * the other), until n bytes are out (a match may go on past them, up to 128) */
+__attribute__((optimize("O2"))) static void icon_unpack(const uint8_t *in, uint8_t *out, int n) {
+  uint8_t *o = out, *end = out + n;
+  while (o < end) {
+    unsigned flags = *in++ | 0x100u;
+    do {
+      if (flags & 1)
+        *o++ = *in++;
+      else {
+        int k = (int)(o - out) - ((in[0] | (in[1] & 15) << 8) + 1), m = (in[1] >> 4) + 3;
+        const uint8_t *s = k < 0 ? icon_dict + ICON_DICT + k : out + k;
+        in += 2;
+        do *o++ = *s++;
+        while (--m);
+      }
+      flags >>= 1;
+    } while (flags > 1 && o < end);
+  }
+}
+
+/* the slot holding icon id (unpacked into the one asked for longest ago, unless kept for this frame or, but for a pin,
+ * drawn in this strip); -1 if they all are */
+static int icon_slot(int id, bool pin) {
+  unsigned key = spr_off[id] + 1u;
+  int s = -1, age = -1;
+  for (int k = 0; k < ICON_SLOTS; k++)
+    if (icon_key[k] == key) {
+      s = k;
+      break;
+    }
+  if (s < 0) {
+    int strip = pin ? 0 : (uint16_t)(icon_clock - icon_strip);
+    for (int k = 0; k < ICON_SLOTS; k++) {
+      int a = icon_key[k] ? (uint16_t)(icon_clock - icon_seen[k]) : 0xFFFF;
+      if (!(icon_pins >> k & 1) && a >= strip && a > age) age = a, s = k;
+    }
+    if (s < 0) return -1;
+    icon_unpack(icon_lz + spr_off[id], icon_mem[s], 128);
+    icon_key[s] = (uint16_t)key;
+  }
+  icon_seen[s] = ++icon_clock;
+  if (pin) icon_pins |= (uint16_t)(1u << s);
+  return s;
+}
+
+void spr_frame(void) { icon_pins = 0; }
+
+const uint8_t *spr_pin(int id) {
+  if (id < SPR_ICON0 || id >= SPR_ICON1) return spr_px + spr_off[id];
+  int s = icon_slot(id, true);
+  return icon_mem[s < 0 ? 0 : s];   /* (never all kept: at most N_DRAW + 1 a frame) */
+}
+
+/* (drawn at once: when every slot is kept, its first n bytes unpacked into tmp) */
+static const uint8_t *spr_get(int id, uint8_t *tmp, int n) {
+  if (id < SPR_ICON0 || id >= SPR_ICON1) return spr_px + spr_off[id];
+  int s = icon_slot(id, false);
+  if (s >= 0) return icon_mem[s];
+  icon_unpack(icon_lz + spr_off[id], tmp, n);
+  return tmp;
+}
+#endif
+
 static void sprite_part(int id, int x, int y, int sx, int sy, int w, int h) {
-  int stride = (spr_w[id] + 1) / 2;
-  const uint8_t *px = spr_px + spr_off[id];
-  const uint16_t *pal = SPR_PAL(id);
   /* (the rows in the strip, the columns on the screen) */
   int r0 = clip_y0 - y > 0 ? clip_y0 - y : 0, r1 = clip_y1 - y < h ? clip_y1 - y : h;
+  if (r0 >= r1) return;
+  int stride = (spr_w[id] + 1) / 2;
+  uint8_t tmp[128] __attribute__((unused));
+  const uint8_t *px = spr_get(id, tmp, (sy + r1) * stride);
+  const uint16_t *pal = SPR_PAL(id);
   int c0 = x < 0 ? -x : 0, c1 = x + w > SCREEN_W ? SCREEN_W - x : w;
   for (int r = r0; r < r1; r++) {
     uint16_t *d = row_at(y + r);
@@ -205,7 +282,7 @@ static void number(int n, char *buf) {
 
 /* ---------------------------------------------------------------- items (RenderItem.renderItemOverlays) */
 static void draw_stack(const Stack *s, int x, int y) {
-  if (!s->id) return;
+  if (!s->id || y + 20 <= clip_y0 || y >= clip_y1) return;   /* (all it draws is in rows y to y + 19) */
   int ic = item_icon(s->id);
   if (ic >= 0) sprite(ic, x, y);
   int d = item_dur(s->id);
@@ -2403,6 +2480,9 @@ void hud_strip(uint16_t *buf, int y0, int rows) {
   clip_buf = buf;
   clip_y0 = y0;
   clip_y1 = y0 + rows;
+#if !NB_DIMS
+  icon_strip = icon_clock;
+#endif
   if (y0 == 0) frame_no++, hand_frame();
   hand_strip(buf, y0, rows);
   if (pl.sleep_timer) {

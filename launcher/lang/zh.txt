@@ -2,6 +2,9 @@
 # (see tools/lang.py). The games' names and taglines come from games/games.json.
 Settings	设置
 Reset, uninstall, more	重置、卸载及更多
+Classics	经典游戏
+, 	、
+ and more	等
 Toolbox	工具箱
 Examples	示例
 MATRICES	矩阵
@@ -72,6 +75,7 @@ Poker hands, wild jokers	扑克牌型，狂野小丑
 Buckshot Roulette	恶魔轮盘
 You, the Dealer, one shotgun	你、庄家、一把霰弹枪
 Block Blast	方块爆破
+Apotris	Apotris
 Fit the blocks, blast the lines	摆放方块，消除整行
 Suika Game	西瓜游戏
 Merge the fruit into a watermelon	合成水果，直到大西瓜
@@ -79,6 +83,7 @@ Portal Returns	传送门归来
 Think with portals	用传送门思考
 Tetris	俄罗斯方块
 Stack and clear lines	堆叠并消除行
+Thirteen ways to stack	十三种堆叠玩法
 Chrome Dino	Chrome 小恐龙
 Jump, duck, survive	跳跃、蹲下、活下去
 Chess	国际象棋
@@ -122,6 +127,7 @@ Inspired by Minecraft, not affiliated with Mojang	灵感来自《我的世界》
 By Tatone26, from All the Apps	作者 Tatone26，出自 All the Apps
 Inspired by Tatone26's All the Apps	灵感来自 Tatone26 的 All the Apps
 Based on 2048 by Gabriele Cirulli	改编自 Gabriele Cirulli 的 2048
+Based on Apotris by akouzoukos	改编自 akouzoukos 的 Apotris
 Based on Block Blast! by Hungry Studio	改编自 Hungry Studio 的 Block Blast!
 Based on Suika Game by Aladdin X	改编自 Aladdin X 的西瓜游戏
 Based on Core Ball by Yang Hao	改编自随机（Yang Hao）的酷啵

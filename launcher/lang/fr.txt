@@ -3,6 +3,9 @@
 # Based on the French of Gabriel (Mason363/NumPlay#31).
 Settings	Réglages
 Reset, uninstall, more	Effacer, supprimer, plus
+Classics	Classiques
+, 	, 
+ and more	 et plus
 Toolbox	Boîte à outils
 Examples	Exemples
 MATRICES	MATRICES
@@ -73,6 +76,7 @@ Poker hands, wild jokers	Mains de poker, jokers fous
 Buckshot Roulette	Buckshot Roulette
 You, the Dealer, one shotgun	Toi, le croupier, un fusil
 Block Blast	Block Blast
+Apotris	Apotris
 Fit the blocks, blast the lines	Place les blocs, fais sauter les lignes
 Suika Game	Suika Game
 Merge the fruit into a watermelon	Fusionne les fruits jusqu'à la pastèque
@@ -80,6 +84,7 @@ Portal Returns	Portal Returns
 Think with portals	Pense avec les portails
 Tetris	Tetris
 Stack and clear lines	Empile et efface les lignes
+Thirteen ways to stack	Treize façons d'empiler
 Chrome Dino	Chrome Dino
 Jump, duck, survive	Saute, baisse-toi, survis
 Chess	Échecs
@@ -123,6 +128,7 @@ Inspired by Minecraft, not affiliated with Mojang	Inspiré de Minecraft, sans li
 By Tatone26, from All the Apps	Par Tatone26, tiré d'All the Apps
 Inspired by Tatone26's All the Apps	Inspiré d'All the Apps de Tatone26
 Based on 2048 by Gabriele Cirulli	D'après 2048 de Gabriele Cirulli
+Based on Apotris by akouzoukos	D'après Apotris d'akouzoukos
 Based on Block Blast! by Hungry Studio	D'après Block Blast! de Hungry Studio
 Based on Suika Game by Aladdin X	D'après Suika Game d'Aladdin X
 Based on Core Ball by Yang Hao	D'après Core Ball de Yang Hao

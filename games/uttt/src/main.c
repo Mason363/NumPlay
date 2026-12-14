@@ -2,7 +2,7 @@
  * to the small board in the same place; win three small boards in a row.
  *
  * Two players on one calculator, or one against the computer, easy, normal or hard (a search
- * deeper and deeper for a second: src/rules.h). The number pad is a small board, 7 at the top
+ * deeper and deeper for a second: src/rules.h). Classic Tic-Tac-Toe too, in the menu. The number pad is a small board, 7 at the top
  * left; the arrows and OK work too. The game in progress and the games won are kept.
  *
  * Inside NumPlay it draws with the launcher's strips, shapes and fonts (launcher/src/gfx.c) and
@@ -59,14 +59,16 @@ static uint32_t rnd(void) {
 #define SQUARE HEX(0x353D66)
 #define PALE HEX(0xB9C2E8)
 
-/* uttt.sav: the opponent, the game in progress as its moves, and the games won */
+/* uttt.sav: the opponent, the game in progress as its moves, and the games won (version 1 had no Classic:
+   no `classic` byte, `score[0]` only) */
 static struct {
   uint8_t magic, version, opp, human; /* opp: 0 a friend, 1 to 3 the computer, easy to hard; human: the
                                          player's side against it */
-  uint8_t flags, n, cur, pad;         /* flags: 1 how to play was read; n: moves played; cur: the cursor */
-  uint16_t score[4][3];               /* [opp][X or the player, O or the computer, draws] */
+  uint8_t flags, n, cur, classic;     /* flags: 1 how to play was read; n: moves played; cur: the cursor */
+  uint16_t score[2][4][3];            /* [Ultimate, Classic][opp][X or the player, O or the computer, draws] */
   uint8_t moves[81];
 } sv;
+#define V1_SIZE 114
 #define SAVE_NAME "uttt.sav"
 
 static color_t strip[SCREEN_W * STRIP_H];
@@ -74,6 +76,7 @@ static pos_t pos;
 static uint32_t turn_t;
 static int pick = -1, ov, sel, sure, res, opp; /* pick: the small board chosen with a number on a free move;
                                                 opp: the next game's opponent, chosen in the menu */
+static pos_t start(void) { return (pos_t){.next = (int8_t)(classic ? 0 : -1)}; }
 static color_t team[2];                    /* X red, O blue */
 enum { OV_NONE, OV_MENU, OV_HELP };
 
@@ -85,7 +88,7 @@ static char *num(char *o, unsigned v) {
 }
 static bool cpu_turn(void) { return sv.opp && pos.turn != sv.human && !res; }
 static void save(void) {
-  sv.magic = 'U', sv.version = 1;
+  sv.magic = 'U', sv.version = 2;
   np_file_write(SAVE_NAME, &sv, sizeof sv);
 }
 
@@ -106,16 +109,17 @@ static void move(int m) {
     /* the score's column: X and O, or the player and the computer, then draws */
     int w = res - 1;
     if (sv.opp && w < 2) w = w != sv.human;
-    sv.score[sv.opp][w]++;
+    sv.score[classic][sv.opp][w]++;
   } else {
     aim();
   }
   save();
 }
 
-static void new_game(void) {
+static void new_game(bool c) {
   sv.opp = (uint8_t)opp;
-  pos = (pos_t){.next = -1};
+  sv.classic = classic = c;
+  pos = start();
   sv.n = 0, pick = -1, res = 0, turn_t = now;
   sv.human ^= sv.opp != 0; /* against the computer, X and O swap every game */
   aim();
@@ -168,13 +172,14 @@ static void overlay(void) {
     button(188, T("Play"), true);
     return;
   }
-  box(60, 44, 200, 152, PLATE); /* a small board: its # in the middle, under the choices */
-  for (int i = 1; i < 3; i++) gfx_fill(60 + 200 * i / 3 - 1, 50, 3, 140, SQUARE), gfx_fill(66, 44 + 152 * i / 3 - 1, 188, 3, SQUARE);
-  gfx_text_center(&np_font_title, 160, 72, T("Paused"), WHITE, 256);
-  const char *items[3] = {T("Resume"), T("New game"), sure ? T("Quit game?") : T("Quit game")};
-  for (int i = 0; i < 3; i++) button(84 + 30 * i, items[i], sel == i);
-  text(160, 188, OPP[opp], sel == 1 ? WHITE : PALE); /* the new game's opponent: Left, Right */
-  if (sel == 1) text(100, 188, "<", WHITE), text(220, 188, ">", WHITE);
+  box(60, 30, 200, 184, PLATE); /* a small board: its # in the middle, under the choices */
+  for (int i = 1; i < 3; i++) gfx_fill(60 + 200 * i / 3 - 1, 36, 3, 172, SQUARE), gfx_fill(66, 30 + 184 * i / 3 - 1, 188, 3, SQUARE);
+  gfx_text_center(&np_font_title, 160, 58, T("Paused"), WHITE, 256);
+  const char *items[4] = {T("Resume"), T("Ultimate"), T("Classic"), sure ? T("Quit game?") : T("Quit game")};
+  for (int i = 0; i < 4; i++) button(68 + 28 * i, items[i], sel == i);
+  bool game = sel == 1 || sel == 2; /* a new game's opponent: Left, Right */
+  text(160, 200, OPP[opp], game ? WHITE : PALE);
+  if (game) text(100, 200, "<", WHITE), text(220, 200, ">", WHITE);
 }
 
 static void scene(void *ctx) {
@@ -185,7 +190,16 @@ static void scene(void *ctx) {
   int who = pos.turn, last = sv.n ? sv.moves[sv.n - 1] : -1, w = res ? res - 1 : who;
   int cur = !res && !cpu_turn() ? sv.cur : -1;
   color_t tint = gfx_mix(team[!who], SQUARE, 10); /* the last move's cell */
-  for (int b = 0; b < 9; b++) {
+  if (classic) { /* one board, its cells where Ultimate's small boards are */
+    box(OX - 9, OY - 9, 230, 230, PLATE);
+    if (!res) gfx_rrect(OX - 9, OY - 9, 230, 230, 7, team[who], 50);
+    for (int c = 0; c < 9; c++) {
+      int x0 = OX + c % 3 * BP, y0 = OY + c / 3 * BP, t = pos.mark[1][0] >> c & 1;
+      box(x0 - 3, y0 - 3, 70, 70, c == cur ? WHITE : c == last ? tint : SQUARE);
+      if ((pos.mark[0][0] | pos.mark[1][0]) >> c & 1) mark(t, x0 + 32, y0 + 32, 44, team[t]);
+    }
+  }
+  for (int b = 0; b < 9 && !classic; b++) {
     int x0 = OX + b % 3 * BP, y0 = OY + b / 3 * BP, won = pos.won[1] >> b & 1;
     bool open = !(pos.over >> b & 1), taken = (pos.won[0] | pos.won[1]) >> b & 1;
     box(x0 - 3, y0 - 3, 70, 70, taken ? gfx_mix(team[won], PLATE, 9) : open ? PLATE : HEX(0x2B2E3D));
@@ -204,7 +218,7 @@ static void scene(void *ctx) {
     if (taken) mark(won, x0 + 32, y0 + 32, 52, team[won]);
   }
   for (int i = 0; res && res < 3 && i < 8; i++) /* the winning line */
-    if ((pos.won[w] & LINES[i]) == LINES[i]) {
+    if (((classic ? pos.mark[w][0] : pos.won[w]) & LINES[i]) == LINES[i]) {
       int a = __builtin_ctz(LINES[i]), z = 31 - __builtin_clz(LINES[i]);
       stroke(OX + 32 + a % 3 * BP, OY + 32 + a / 3 * BP, OX + 32 + z % 3 * BP, OY + 32 + z / 3 * BP, 74, 3, WHITE);
     }
@@ -219,7 +233,7 @@ static void scene(void *ctx) {
   for (int i = 0; i < 3; i++) {
     int y = 136 + 22 * i;
     gfx_text(&np_font_small, 244, y, SIDE[sv.opp != 0][i], i < 2 ? team[i ^ (sv.opp && sv.human)] : PALE, 256);
-    *num(s, sv.score[sv.opp][i]) = 0;
+    *num(s, sv.score[classic][sv.opp][i]) = 0;
     gfx_text_right(&np_font_small, 306, y, s, WHITE, 256);
   }
   text(PX, 214, res ? T("OK  new game") : T("1-9, OK  play"), PALE);
@@ -230,13 +244,20 @@ static void scene(void *ctx) {
 /* ------------------------------------------------------------ the loop */
 static void load(void) {
   uint8_t *v = (uint8_t *)&sv;
-  bool ok = np_file_read(SAVE_NAME, &sv, sizeof sv) == sizeof sv && v[0] == 'U' && v[1] == 1;
+  int32_t size = np_file_read(SAVE_NAME, &sv, sizeof sv);
+  if (size == V1_SIZE && v[0] == 'U' && v[1] == 1) { /* version 1: its moves, at 32, after the scores */
+    for (int i = 80; i >= 0; i--) sv.moves[i] = v[32 + i];
+    for (int i = 32; i < 56; i++) v[i] = 0;
+    sv.classic = 0, sv.version = 2, size = sizeof sv;
+  }
+  bool ok = size == sizeof sv && v[0] == 'U' && v[1] == 2;
   for (uint32_t i = 0; i < sizeof sv && !ok; i++) v[i] = 0;
   if (!ok) sv.human = 1; /* (the first game against the computer: the player is X) */
-  sv.opp &= 3, sv.human &= 1;
+  sv.opp &= 3, sv.human &= 1, sv.classic &= 1;
+  classic = sv.classic;
   /* the game in progress, played again move by move: a move that can't be played ends it there */
   int n = sv.n;
-  pos = (pos_t){.next = -1};
+  pos = start();
   for (sv.n = 0; sv.n < n && sv.n < 81 && !result(&pos); sv.n++) {
     uint16_t mv[9];
     int m = sv.moves[sv.n];
@@ -245,7 +266,7 @@ static void load(void) {
     play(&pos, m);
   }
   res = result(&pos);
-  if (sv.cur >= 81) sv.cur = 40;
+  if (sv.cur >= (classic ? 9 : 81)) sv.cur = classic ? 4 : 40;
 }
 
 int main(void) {
@@ -274,25 +295,25 @@ int main(void) {
     int dy = !!(hit & KEY(eadk_key_down)) - !!(hit & KEY(eadk_key_up));
     if (ov == OV_HELP) {
       if (ok || back) ov = OV_NONE;
-    } else if (ov) { /* Resume, New game (against whom: Left, Right), Quit game (OK twice) */
-      if (dy) sel = (sel + dy + 3) % 3, sure = 0;
-      if (sel == 1) opp = (opp + dx + 4) % 4;
+    } else if (ov) { /* Resume, Ultimate or Classic (against whom: Left, Right), Quit game (OK twice) */
+      if (dy) sel = (sel + dy + 4) % 4, sure = 0;
+      if (sel == 1 || sel == 2) opp = (opp + dx + 4) % 4;
       if (back) ov = OV_NONE;
       if (ok) {
-        if (sel == 2 && sure) break;
-        sure = sel == 2, ov = sure;
-        if (sel == 1) new_game();
+        if (sel == 3 && sure) break;
+        sure = sel == 3, ov = sure;
+        if (sel == 1 || sel == 2) new_game(sel == 2);
       }
     } else if (back) {
       if (pick >= 0) pick = -1;
       else ov = OV_MENU, sel = sure = 0, opp = sv.opp;
     } else if (res) {
-      if (ok) opp = sv.opp, new_game();
+      if (ok) opp = sv.opp, new_game(classic);
     } else if (cpu_turn()) {
       if (!dirty && now - turn_t > 450) { /* the board shown first, then the computer thinks */
         deadline = now + 1000;
         static const uint8_t DEPTH[4] = {0, 1, 3, 30}, NOISE[4] = {0, 90, 10, 0};
-        int m = think(&pos, DEPTH[sv.opp], NOISE[sv.opp]);
+        int m = think(&pos, DEPTH[sv.opp], NOISE[sv.opp] | classic); /* (Classic: equal moves taken in turn) */
         if (quit) break;
         move(m), dirty = true;
       }
@@ -306,6 +327,8 @@ int main(void) {
         if (mv[digit]) pick = digit, aim();
       } else if (digit >= 0) {
         if (mv[b] >> digit & 1) move(b * 9 + digit);
+      } else if ((dx || dy) && classic) { /* the cursor over the 3 x 3 cells */
+        sv.cur = (uint8_t)((sv.cur / 3 + dy + 3) % 3 * 3 + (sv.cur % 3 + dx + 3) % 3);
       } else if (dx || dy) { /* the cursor over the 9 x 9 cells */
         int gx = (sv.cur / 9 % 3 * 3 + sv.cur % 3 + dx + 9) % 9, gy = (sv.cur / 27 * 3 + sv.cur % 9 / 3 + dy + 9) % 9;
         sv.cur = (uint8_t)(gy / 3 * 27 + gx / 3 * 9 + gy % 3 * 3 + gx % 3), pick = -1;

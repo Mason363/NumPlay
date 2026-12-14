@@ -136,6 +136,28 @@ def check(code):
     return missing
 
 
+def shorts(keep, owner, tables, xl):
+    """NumPlay's own texts (not a big game's, which has its own letters, nor Rust's) take their commonest letters
+    of three UTF-8 bytes in two (np_utf8() in games/common/np_text.h reads them): a letter's index here in 64s, from
+    0xF5 on (never in UTF-8), then 0x80 + the rest. 704 at most; those used twice or less stay as they are."""
+    count = {}
+    for f in keep:
+        part = next((p for d, p in owner.items() if f == d or f.startswith(d + "/")), None)
+        if not (f.endswith(CODE_EXT) and part) or part in xl:
+            continue
+        src = os.path.join(ROOT, f)
+        if not os.path.exists(src):
+            continue
+        for m in MARK.finditer(open(src, encoding="utf-8", errors="surrogateescape").read()):
+            tr = tables[part].get(m.group(2))
+            if tr is not None and not m.group(1):
+                for c in tr:
+                    if ord(c) >= 0x800:
+                        count[c] = count.get(c, 0) + 1
+    best = sorted((c for c in count if count[c] > 2), key=lambda c: (-count[c], ord(c)))[:11 * 64]
+    return {c: i for i, c in enumerate(best)}
+
+
 def tree(code, out):
     """A copy of what builds NumPlay, translated."""
     files = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"], cwd=ROOT,
@@ -151,6 +173,7 @@ def tree(code, out):
             owner[os.path.relpath(d, ROOT)] = part
     used = []  # every translated text of NumPlay, for its fonts
     xl = {p: [] for p in parts(code) if p in big()}  # ...and of each big game, which has its own letters
+    short = shorts(keep, owner, tables, xl)
     for f in keep:
         src, dst = os.path.join(ROOT, f), os.path.join(out, f)
         if not os.path.exists(src):
@@ -166,6 +189,9 @@ def tree(code, out):
                 if tr is None:
                     return m.group(0)
                 (xl[part] if part in xl else used).append(tr)
+                if short and part not in xl and not m.group(1):
+                    tr = "".join("\\%03o\\%03o" % (0xF5 + short[c] // 64, 0x80 + short[c] % 64) if c in short else c
+                                 for c in tr)
                 return f'T{m.group(1)}("{tr}")'
             text = MARK.sub(put, text)
             open(dst, "w", encoding="utf-8", errors="surrogateescape").write(text)
@@ -180,6 +206,8 @@ def tree(code, out):
     # the common header turns NP_TEXT_EXTRA on, and names the language (NP_TEXT_FR...)
     h = os.path.join(out, "games/common/np_text.h")
     text = open(h).read().replace("#define NP_TEXT_EXTRA 0", "#define NP_TEXT_EXTRA 1\n#define NP_TEXT_%s 1" % code.upper())
+    if short:
+        text = text.replace("#define NP_TEXT_SHORTS 0", "#define NP_TEXT_SHORTS 1")
     open(h, "w").write(text)
     # the games' names, taglines and credits
     gj = os.path.join(out, "games/games.json")
@@ -193,10 +221,10 @@ def tree(code, out):
             if key in lt:
                 g[k] = json.loads(f'"{lt[key]}"')
                 used.append(lt[key])
-    # (the screenshots in 16 colours, not 48: room for the translations and their letters; at the
+    # (the pictures in 12 colours, not 16: room for the translations and their letters; at the
     # carousel's size they look the same)
     for g in games:
-        g["colors"] = min(g.get("colors", 48), 16)
+        g["colors"] = min(g.get("colors", 16), 12)
     json.dump(games, open(gj, "w"), indent=2, ensure_ascii=False)
     # node packages some games build with
     for nm in ("games/numdash/node_modules",):
@@ -220,6 +248,14 @@ def tree(code, out):
         subprocess.run([sys.executable, os.path.join(ROOT, "tools/xfont.py"), "table",
                         os.path.join(ROOT, "assets/fonts/fusion-pixel-12px.bin"), os.path.join(out, h),
                         os.path.join(out, f)], check=True)
+    if short:
+        codes = sorted(short, key=short.get)
+        with open(os.path.join(out, "launcher/src/np_xfont.h"), "a") as fh:
+            fh.write(f"/* NumPlay's texts' commonest letters, in two bytes there (tools/lang.py, np_utf8()) */\n"
+                     f"const uint16_t np_xshort[{len(codes)}] = {{\n")
+            for i in range(0, len(codes), 16):
+                fh.write("  " + ", ".join(str(ord(c)) for c in codes[i:i + 16]) + ",\n")
+            fh.write("};\n")
     # the Makefile's: this language, and its big games (make lang builds each on its own, make kit-langs puts it in
     # the kit)
     open(os.path.join(out, "lang.mk"), "w").write(

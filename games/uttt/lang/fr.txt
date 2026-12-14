@@ -8,7 +8,8 @@ Win three small boards in a row. Your cell sends the other player to the small b
 Play	Jouer
 Paused	Pause
 Resume	Reprendre
-New game	Nouvelle partie
+Ultimate	Ultime
+Classic	Classique
 Quit game?	Quitter le jeu ?
 Quit game	Quitter le jeu
 Draw	Égalité

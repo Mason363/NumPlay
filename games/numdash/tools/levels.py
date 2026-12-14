@@ -948,14 +948,12 @@ def emit_objdefs():
     for pname, ops in od.TILE_PROGS.items():
         prog_index[pname] = len(progs) + 1
         progs.append(od.encode_prog(ops))
-    # (NumPlay's NumDash leaves out Meltdown's and SubZero's, the last ones)
-    nbase = len(progs) - (len(od.objdefs_dl.PROGS) - od.N_PROGS_BASE)
-    for k, sel in enumerate((progs, progs[:nbase])):
-        c.append(('#if ND_EXTRA_LEVELS', '#else')[k])
-        prog_bytes, prog_off = share(sel)
-        prog_off = [prog_off[0] if prog_off else 0] + prog_off
-        c.append('const uint8_t tile_prog_data[%d] = {%s};' % (max(1, len(prog_bytes)), ','.join(str(b) for b in prog_bytes) or '0'))
-        c.append('const uint16_t tile_prog_off[%d] = {%s};' % (len(prog_off), ','.join(str(v) for v in prog_off)))
+    # (NumPlay's NumDash has those its objects draw, some packed: tools/pack.py)
+    c.append("#if ND_EXTRA_LEVELS   /* (NumPlay's NumDash: in src/pack.c, by tools/pack.py) */")
+    prog_bytes, prog_off = share(progs)
+    prog_off = [prog_off[0] if prog_off else 0] + prog_off
+    c.append('const uint8_t tile_prog_data[%d] = {%s};' % (max(1, len(prog_bytes)), ','.join(str(b) for b in prog_bytes) or '0'))
+    c.append('const uint16_t tile_prog_off[%d] = {%s};' % (len(prog_off), ','.join(str(v) for v in prog_off)))
     c.append('#endif')
     c += ['const ObjDef objdefs[OT_COUNT] = {', '  {0,0,0,0,0,0,0,0,0,0,0,0,0},']
     parts_out = []

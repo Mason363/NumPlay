@@ -31,7 +31,7 @@ enum {
 
 static BSProfile prof;
 static int screen, ret_screen, confirm_ret;
-static int sel, scroll, page;
+static int sel, confirm_sel, scroll, page;
 static bool confirm_match; /* the quit dialog leaves a match, else the game */
 static uint32_t prev_keys, latch, last_ms, acc_ms;
 static bool dirty;
@@ -259,9 +259,9 @@ static void draw_guide(void) {
       "Inspired by Brawl Stars by Supercell.",
       "Not affiliated with them.",
       "",
-      "Pictures, maps and numbers from Brawl Stars",
-      "by Supercell. Lilita One font by Juan",
-      "Montoreano, SIL Open Font License 1.1.",
+      "Pictures, models, maps and numbers from",
+      "Brawl Stars by Supercell. Lilita One font by",
+      "Juan Montoreano, SIL Open Font License 1.1.",
       "",
       "Made as part of NumPlay",
     };
@@ -297,8 +297,8 @@ static void draw_confirm(void) {
   gfx_rrect(64, 70, 192, 96, 8, COL_PANEL, 256);
   gfx_rrect_outline(64, 70, 192, 96, 8, 2, COL_GOLD, 256);
   draw_bsfont_center(1, 160, 84, confirm_match ? "QUIT MATCH?" : "QUIT BRAWL STARS?", COL_WHITE, COL_DARK);
-  draw_button(80, 124, 76, 28, 0, "YES", sel == 0, COL_RED);
-  draw_button(164, 124, 76, 28, 0, "NO", sel == 1, 0x24DF);
+  draw_button(80, 124, 76, 28, 0, "YES", confirm_sel == 0, COL_RED);
+  draw_button(164, 124, 76, 28, 0, "NO", confirm_sel == 1, 0x24DF);
   draw_keybar("Left Right pick   OK choose   Back no");
 }
 
@@ -365,7 +365,7 @@ static void open_guide(int back) {
 static void ask_quit(bool match) {
   confirm_match = match;
   confirm_ret = screen;
-  sel = 1;
+  confirm_sel = 1;
   screen = SCR_CONFIRM;
 }
 
@@ -510,8 +510,8 @@ bool ui_step(void) {
       break;
 
     case SCR_CONFIRM:
-      if (lt || rt) { sel ^= 1; dirty = true; }
-      if (bk || (ok && sel == 1)) { sel = confirm_match ? 2 : 0; screen = confirm_ret; dirty = true; }
+      if (lt || rt) { confirm_sel ^= 1; dirty = true; }
+      if (bk || (ok && confirm_sel == 1)) { screen = confirm_ret; dirty = true; }
       else if (ok) {
         if (!confirm_match) { save_write(&prof); return false; }
         save_write(&prof);

@@ -283,21 +283,43 @@ static void test_fuzz_ui(void) {
                                 KB_SLOT1, KB_SLOT2, KB_SLOT3, KB_P2_UP, KB_P2_DOWN, KB_P2_FIRE, KB_P2_JUMP };
   int nk = (int)(sizeof all_keys / sizeof all_keys[0]);
 
+  /* Down+OK in the same frame on SQUARE/BLOOD must toggle only that setting without OOB */
+  store_sav_len = store_py_len = 0;
+  ui_init(strip, scratch);
+  ui_frame(KB_BACK, mock_ms += 17); /* pause/settings at S_SHAKING */
+  ui_frame(0, mock_ms += 17);
+  ui_frame(KB_DOWN, mock_ms += 17); /* S_SQUARE */
+  ui_frame(0, mock_ms += 17);
+  ui_frame(KB_DOWN | KB_OK, mock_ms += 17);
+  ui_frame(0, mock_ms += 17);
+  Progress sp;
+  save_load(&sp);
+  assert(sp.off == SET_SQUARE);
+  ui_frame(KB_RIGHT, mock_ms += 17); /* S_BLOOD */
+  ui_frame(0, mock_ms += 17);
+  ui_frame(KB_DOWN | KB_OK, mock_ms += 17);
+  ui_frame(0, mock_ms += 17);
+  save_load(&sp);
+  assert(sp.off == (SET_SQUARE | SET_BLOOD));
+  assert(!ui_frame(KB_HOME, mock_ms += 17));
+
   for (int session = 0; session < 300; session++) {
+    store_sav_len = store_py_len = 0;
+    ui_init(strip, scratch);
     uint32_t k = 0;
     for (int step = 0; step < 30; step++) {
       rng ^= rng << 13; rng ^= rng >> 17; rng ^= rng << 5;
       if ((rng & 3) == 0) k = all_keys[rng % (uint32_t)nk];
-      else if ((rng & 3) == 1) k = 0;
+      else if ((rng & 3) == 1) k = all_keys[rng % (uint32_t)nk] | all_keys[(rng >> 8) % (uint32_t)nk];
+      else if ((rng & 3) == 2) k = 0;
       mock_ms += 17;
       bool keep = ui_frame(k, mock_ms);
       assert(keep);
-      if ((step % 3 == 2 || step == 29) && ui_dirty()) ui_draw();
+      if ((step % 5 == 4 || step == 29) && ui_dirty()) ui_draw();
     }
+    mock_ms += 17;
+    assert(!ui_frame(KB_HOME, mock_ms));
   }
-  /* Verify Home saves and exits cleanly */
-  mock_ms += 20;
-  assert(!ui_frame(KB_HOME, mock_ms));
   printf("  [ok] 300 random-key UI & gameplay fuzz sessions + Home exit\n");
 }
 

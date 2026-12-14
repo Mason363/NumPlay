@@ -1,4 +1,4 @@
-<!-- README.md translated: 7abf1fe72114068f696d4a09ebcd94e42c6101fd -->
+<!-- README.md translated: 569697002559ee58298800d871290c9a8c4d79f1 -->
 <p align="center">
   <img src="docs/media/icon.png" width="96" alt="Icône de NumPlay">
 </p>
@@ -8,7 +8,7 @@
 <p align="center"><a href="README.md">English</a> &nbsp;·&nbsp; <b>Français</b></p>
 
 <p align="center">
-  <b>27 jeux pour ta calculatrice dans une seule app, et 54 autres jeux à part.</b><br>
+  <b>27 jeux pour ta calculatrice dans une seule app, et 61 autres jeux à part.</b><br>
   Pour la NumWorks, <a href="#choisis-ta-calculatrice">TI-84 Plus CE, TI-Nspire CX et Casio fx-CG50</a>, en anglais, français et chinois.
 </p>
 
@@ -58,10 +58,10 @@ Dépose tes fichiers dans [NumPlay Studio](https://mason363.github.io/NumPlay/cu
 
 <table>
   <tr>
-    <td align="center" width="20%"><a href="docs/calculators/numworks.md"><img src="docs/media/calcs/numworks.png" height="150" alt="NumWorks"><br><b>NumWorks</b></a><br><sub>N0110, N0115, N0120<br>81 jeux</sub><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay.nwa">Télécharger</a></td>
+    <td align="center" width="20%"><a href="docs/calculators/numworks.md"><img src="docs/media/calcs/numworks.png" height="150" alt="NumWorks"><br><b>NumWorks</b></a><br><sub>N0110, N0115, N0120<br>88 jeux</sub><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay.nwa">Télécharger</a></td>
     <td align="center" width="20%"><a href="docs/calculators/ti-84-plus-ce.md"><img src="docs/media/calcs/ti84ce.png" height="150" alt="TI-84 Plus CE"><br><b>TI-84 Plus CE</b></a><br><sub>et TI-83 Premium CE<br>15 jeux</sub><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay-TI84CE.zip">Télécharger</a> · <a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay.b84">En un fichier</a></td>
-    <td align="center" width="20%"><a href="docs/calculators/ti-nspire.md"><img src="docs/media/calcs/nspire.png" height="150" alt="TI-Nspire CX II"><br><b>TI-Nspire CX</b></a><br><sub>CX et CX II, avec Ndless<br>82 jeux</sub><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay-Nspire.zip">Télécharger</a> · <a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay.tns">En un fichier</a></td>
-    <td align="center" width="20%"><a href="docs/calculators/casio-fx-cg50.md"><img src="docs/media/calcs/casio_cg50.png" height="150" alt="Casio fx-CG50"><br><b>Casio fx-CG50</b></a><br><sub>et Graph 90+E, fx-CG10, fx-CG20<br>76 jeux</sub><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay-CasioCG.zip">Télécharger</a> · <a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay.g3a">En un fichier</a></td>
+    <td align="center" width="20%"><a href="docs/calculators/ti-nspire.md"><img src="docs/media/calcs/nspire.png" height="150" alt="TI-Nspire CX II"><br><b>TI-Nspire CX</b></a><br><sub>CX et CX II, avec Ndless<br>90 jeux</sub><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay-Nspire.zip">Télécharger</a> · <a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay.tns">En un fichier</a></td>
+    <td align="center" width="20%"><a href="docs/calculators/casio-fx-cg50.md"><img src="docs/media/calcs/casio_cg50.png" height="150" alt="Casio fx-CG50"><br><b>Casio fx-CG50</b></a><br><sub>et Graph 90+E, fx-CG10, fx-CG20<br>84 jeux</sub><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay-CasioCG.zip">Télécharger</a> · <a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay.g3a">En un fichier</a></td>
     <td align="center" width="20%"><a href="docs/porting.md"><img src="docs/media/calcs/raspberrypi.png" height="110" alt="Un Raspberry Pi 5"><br><b>Autre chose</b></a><br><sub>un ordinateur, un Raspberry Pi,<br>une carte avec un écran</sub></td>
   </tr>
 </table>
@@ -70,7 +70,7 @@ La Casio Graph 35+E II arrive plus tard.
 
 ## Jeux
 
-Les jeux avec un anneau bleu sont tous dans **NumPlay.nwa**. Les autres jeux se téléchargent à part.
+Les jeux avec un anneau bleu sont tous dans **NumPlay.nwa**, les classiques ensemble dans ses Classiques. Les autres jeux se téléchargent à part.
 
 <table>
   <tr>
@@ -94,6 +94,11 @@ Les jeux avec un anneau bleu sont tous dans **NumPlay.nwa**. Les autres jeux se 
     <td align="center"><a href="games/amongus/README.md"><img src="docs/media/readme/thumb_amongus.png" width="240" alt="Among Us"><br><b>Among Us</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/AmongUs.nwa">Télécharger</a></td>
   </tr>
   <tr>
+    <td align="center"><a href="games/slitherio/README.md"><img src="docs/media/readme/thumb_slitherio.png" width="240" alt="Slither.io"><br><b>Slither.io</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/SlitherIo.nwa">Télécharger</a></td>
+    <td align="center"><a href="games/paperio2/README.md"><img src="docs/media/readme/thumb_paperio2.png" width="240" alt="Paper.io 2"><br><b>Paper.io 2</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/PaperIo2.nwa">Télécharger</a></td>
+    <td align="center"><a href="games/snakeio/README.md"><img src="docs/media/readme/thumb_snakeio.png" width="240" alt="Snake.io"><br><b>Snake.io</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/SnakeIo.nwa">Télécharger</a></td>
+  </tr>
+  <tr>
     <td align="center"><a href="games/clashroyale/README.md"><img src="docs/media/readme/thumb_clashroyale.png" width="240" alt="Clash Royale"><br><b>Clash Royale</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/ClashRoyale.nwa">Télécharger</a></td>
     <td align="center"><a href="games/undertale/README.md"><img src="docs/media/readme/thumb_undertale.png" width="240" alt="Undertale"><br><b>Undertale</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/Undertale.nwa">Télécharger</a></td>
     <td align="center"><a href="games/deltarune/README.md"><img src="docs/media/readme/thumb_deltarune.png" width="240" alt="Deltarune"><br><b>Deltarune</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/Deltarune.nwa">Télécharger</a></td>
@@ -109,107 +114,116 @@ Les jeux avec un anneau bleu sont tous dans **NumPlay.nwa**. Les autres jeux se 
     <td align="center"><a href="games/crossyroad/README.md"><img src="docs/media/readme/thumb_crossyroad.png" width="240" alt="Crossy Road"><br><b>Crossy Road</b></a></td>
   </tr>
   <tr>
+    <td align="center"><a href="games/retrobowl/README.md"><img src="docs/media/readme/thumb_retrobowl.png" width="240" alt="Retro Bowl"><br><b>Retro Bowl</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/RetroBowl.nwa">Télécharger</a></td>
     <td align="center"><a href="games/rider/README.md"><img src="docs/media/readme/thumb_rider.png" width="240" alt="Rider"><br><b>Rider</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/Rider.nwa">Télécharger</a></td>
     <td align="center"><a href="games/motox3m/README.md"><img src="docs/media/readme/thumb_motox3m.png" width="240" alt="Moto X3M"><br><b>Moto X3M</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/MotoX3M.nwa">Télécharger</a></td>
-    <td align="center"><a href="games/ragdollarchers/README.md"><img src="docs/media/readme/thumb_ragdollarchers.png" width="240" alt="Ragdoll Archers"><br><b>Ragdoll Archers</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/RagdollArchers.nwa">Télécharger</a></td>
   </tr>
   <tr>
+    <td align="center"><a href="games/basketballstars/README.md"><img src="docs/media/readme/thumb_basketballstars.png" width="240" alt="Basketball Stars"><br><b>Basketball Stars</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/BasketballStars.nwa">Télécharger</a></td>
+    <td align="center"><a href="games/ragdollarchers/README.md"><img src="docs/media/readme/thumb_ragdollarchers.png" width="240" alt="Ragdoll Archers"><br><b>Ragdoll Archers</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/RagdollArchers.nwa">Télécharger</a></td>
     <td align="center"><a href="games/brawlstars/README.md"><img src="docs/media/readme/thumb_brawlstars.png" width="240" alt="Brawl Stars"><br><b>Brawl Stars</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/BrawlStars.nwa">Télécharger</a></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="games/zombietsunami/README.md"><img src="docs/media/readme/thumb_zombietsunami.png" width="240" alt="Zombie Tsunami"><br><b>Zombie Tsunami</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/ZombieTsunami.nwa">Télécharger</a></td>
     <td align="center"><a href="games/circloo/README.md"><img src="docs/media/readme/thumb_circloo.png" width="240" alt="circloO"><br><b>circloO</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/CircloO.nwa">Télécharger</a></td>
     <td align="center"><a href="games/numdrive/README.md"><img src="docs/media/readme/thumb_numdrive.png" width="240" alt="NumDrive"><br><b>NumDrive</b></a></td>
   </tr>
   <tr>
     <td align="center"><a href="games/leveldevil/README.md"><img src="docs/media/readme/thumb_leveldevil.png" width="240" alt="Level Devil"><br><b>Level Devil</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/LevelDevil.nwa">Télécharger</a></td>
+    <td align="center"><a href="games/gettingoverit/README.md"><img src="docs/media/readme/thumb_gettingoverit.png" width="240" alt="Getting Over It"><br><b>Getting Over It</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/GettingOverIt.nwa">Télécharger</a></td>
     <td align="center"><a href="games/worldshardestgame/README.md"><img src="docs/media/readme/thumb_worldshardestgame.png" width="240" alt="The World's Hardest Game"><br><b>The World's Hardest Game</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/WorldsHardestGame.nwa">Télécharger</a></td>
-    <td align="center"><a href="games/hillclimb/README.md"><img src="docs/media/readme/thumb_hillclimb.png" width="240" alt="Hill Climb Racing"><br><b>Hill Climb Racing</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/HillClimbRacing.nwa">Télécharger</a></td>
   </tr>
   <tr>
+    <td align="center"><a href="games/hillclimb/README.md"><img src="docs/media/readme/thumb_hillclimb.png" width="240" alt="Hill Climb Racing"><br><b>Hill Climb Racing</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/HillClimbRacing.nwa">Télécharger</a></td>
     <td align="center"><a href="games/pvz/README.md"><img src="docs/media/readme/thumb_pvz.png" width="240" alt="Plants vs. Zombies"><br><b>Plants vs. Zombies</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/PlantsVsZombies.nwa">Télécharger</a></td>
     <td align="center"><a href="games/famidash/README.md"><img src="docs/media/readme/thumb_famidash.png" width="240" alt="Famidash"><br><b>Famidash</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/Famidash.nwa">Télécharger</a></td>
-    <td align="center"><a href="games/doom/README.md"><img src="docs/media/readme/thumb_doom.png" width="240" alt="Doom"><br><b>Doom</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/Doom.nwa">Télécharger</a></td>
   </tr>
   <tr>
+    <td align="center"><a href="games/doom/README.md"><img src="docs/media/readme/thumb_doom.png" width="240" alt="Doom"><br><b>Doom</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/Doom.nwa">Télécharger</a></td>
     <td align="center"><a href="games/isaac/README.md"><img src="docs/media/readme/thumb_isaac.png" width="240" alt="The Binding of Isaac"><br><b>The Binding of Isaac</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/BindingOfIsaac.nwa">Télécharger</a></td>
     <td align="center"><a href="games/cookieclicker/README.md"><img src="docs/media/readme/thumb_cookieclicker.png" width="240" alt="Cookie Clicker"><br><b>Cookie Clicker</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/CookieClicker.nwa">Télécharger</a></td>
-    <td align="center"><a href="games/jetpackjoyride/README.md"><img src="docs/media/readme/thumb_jetpackjoyride.png" width="240" alt="Jetpack Joyride"><br><b>Jetpack Joyride</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/JetpackJoyride.nwa">Télécharger</a></td>
   </tr>
   <tr>
+    <td align="center"><a href="games/jetpackjoyride/README.md"><img src="docs/media/readme/thumb_jetpackjoyride.png" width="240" alt="Jetpack Joyride"><br><b>Jetpack Joyride</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/JetpackJoyride.nwa">Télécharger</a></td>
     <td align="center"><a href="games/angrybirds/README.md"><img src="docs/media/readme/thumb_angrybirds.png" width="240" alt="Angry Birds"><br><b>Angry Birds</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/AngryBirds.nwa">Télécharger</a></td>
     <td align="center"><a href="games/fnf/README.md"><img src="docs/media/readme/thumb_fnf.png" width="240" alt="Friday Night Funkin'"><br><b>Friday Night Funkin'</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/FridayNightFunkin.nwa">Télécharger</a></td>
-    <td align="center"><a href="games/kingdomrush/README.md"><img src="docs/media/readme/thumb_kingdomrush.png" width="240" alt="Kingdom Rush"><br><b>Kingdom Rush</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/KingdomRush.nwa">Télécharger</a></td>
   </tr>
   <tr>
+    <td align="center"><a href="games/kingdomrush/README.md"><img src="docs/media/readme/thumb_kingdomrush.png" width="240" alt="Kingdom Rush"><br><b>Kingdom Rush</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/KingdomRush.nwa">Télécharger</a></td>
     <td align="center"><a href="games/mrbullet/README.md"><img src="docs/media/readme/thumb_mrbullet.png" width="240" alt="Mr Bullet"><br><b>Mr Bullet</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/MrBullet.nwa">Télécharger</a></td>
     <td align="center"><a href="games/sonic/README.md"><img src="docs/media/readme/thumb_sonic.png" width="240" alt="Sonic the Hedgehog"><br><b>Sonic the Hedgehog</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/SonicTheHedgehog.nwa">Télécharger</a></td>
-    <td align="center"><a href="games/portal/README.md"><img src="docs/media/readme/thumb_portal.png" width="240" alt="Portal Returns"><br><b>Portal Returns</b></a></td>
   </tr>
   <tr>
+    <td align="center"><a href="games/portal/README.md"><img src="docs/media/readme/thumb_portal.png" width="240" alt="Portal Returns"><br><b>Portal Returns</b></a></td>
     <td align="center"><a href="games/stickmanhook/README.md"><img src="docs/media/readme/thumb_stickmanhook.png" width="240" alt="Stickman Hook"><br><b>Stickman Hook</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/StickmanHook.nwa">Télécharger</a></td>
     <td align="center"><a href="games/blockblast/README.md"><img src="docs/media/readme/thumb_blockblast.png" width="240" alt="Block Blast"><br><b>Block Blast</b></a></td>
-    <td align="center"><a href="games/suika/README.md"><img src="docs/media/readme/thumb_suika.png" width="240" alt="Suika Game"><br><b>Suika Game</b></a></td>
   </tr>
   <tr>
+    <td align="center"><a href="games/suika/README.md"><img src="docs/media/readme/thumb_suika.png" width="240" alt="Suika Game"><br><b>Suika Game</b></a></td>
     <td align="center"><a href="games/tombofthemask/README.md"><img src="docs/media/readme/thumb_tombofthemask.png" width="240" alt="Tomb of the Mask"><br><b>Tomb of the Mask</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/TombOfTheMask.nwa">Télécharger</a></td>
     <td align="center"><a href="games/gswitch2/README.md"><img src="docs/media/readme/thumb_gswitch2.png" width="240" alt="G-Switch 2"><br><b>G-Switch 2</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/GSwitch2.nwa">Télécharger</a></td>
-    <td align="center"><a href="games/monkeymart/README.md"><img src="docs/media/readme/thumb_monkeymart.png" width="240" alt="Monkey Mart"><br><b>Monkey Mart</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/MonkeyMart.nwa">Télécharger</a></td>
   </tr>
   <tr>
+    <td align="center"><a href="games/monkeymart/README.md"><img src="docs/media/readme/thumb_monkeymart.png" width="240" alt="Monkey Mart"><br><b>Monkey Mart</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/MonkeyMart.nwa">Télécharger</a></td>
     <td align="center"><a href="games/badtime/README.md"><img src="docs/media/readme/thumb_badtime.png" width="240" alt="Bad Time Simulator"><br><b>Bad Time Simulator</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/BadTimeSimulator.nwa">Télécharger</a></td>
     <td align="center"><a href="games/catninja/README.md"><img src="docs/media/readme/thumb_catninja.png" width="240" alt="Cat Ninja"><br><b>Cat Ninja</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/CatNinja.nwa">Télécharger</a></td>
-    <td align="center"><a href="games/championisland/README.md"><img src="docs/media/readme/thumb_championisland.png" width="240" alt="Champion Island"><br><b>Champion Island</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/ChampionIsland.nwa">Télécharger</a></td>
   </tr>
   <tr>
+    <td align="center"><a href="games/championisland/README.md"><img src="docs/media/readme/thumb_championisland.png" width="240" alt="Champion Island"><br><b>Champion Island</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/ChampionIsland.nwa">Télécharger</a></td>
     <td align="center"><a href="games/numpowder/README.md"><img src="docs/media/readme/thumb_numpowder.png" width="240" alt="NumPowder"><br><b>NumPowder</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPowder.nwa">Télécharger</a></td>
     <td align="center"><a href="games/finalearth2/README.md"><img src="docs/media/readme/thumb_finalearth2.png" width="240" alt="The Final Earth 2"><br><b>The Final Earth 2</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/FinalEarth2.nwa">Télécharger</a></td>
-    <td align="center"><a href="games/paperclips/README.md"><img src="docs/media/readme/thumb_paperclips.png" width="240" alt="Universal Paperclips"><br><b>Universal Paperclips</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/UniversalPaperclips.nwa">Télécharger</a></td>
   </tr>
   <tr>
+    <td align="center"><a href="games/paperclips/README.md"><img src="docs/media/readme/thumb_paperclips.png" width="240" alt="Universal Paperclips"><br><b>Universal Paperclips</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/UniversalPaperclips.nwa">Télécharger</a></td>
     <td align="center"><a href="games/dune/README.md"><img src="docs/media/readme/thumb_dune.png" width="240" alt="Dune"><br><b>Dune</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/Dune.nwa">Télécharger</a></td>
     <td align="center"><a href="games/flappybird/README.md"><img src="docs/media/readme/thumb_flappybird.png" width="240" alt="Flappy Bird"><br><b>Flappy Bird</b></a></td>
+  </tr>
+  <tr>
     <td align="center"><a href="games/doodlejump/README.md"><img src="docs/media/readme/thumb_doodlejump.png" width="240" alt="Doodle Jump"><br><b>Doodle Jump</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/DoodleJump.nwa">Télécharger</a></td>
-  </tr>
-  <tr>
     <td align="center"><a href="games/dinorun/README.md"><img src="docs/media/readme/thumb_dinorun.png" width="240" alt="Chrome Dino"><br><b>Chrome Dino</b></a></td>
-    <td align="center"><a href="games/tetris/README.md"><img src="docs/media/readme/thumb_tetris.png" width="240" alt="Tetris"><br><b>Tetris</b></a></td>
-    <td align="center"><a href="games/pacman/README.md"><img src="docs/media/readme/thumb_pacman.png" width="240" alt="Pac-Man"><br><b>Pac-Man</b></a></td>
+    <td align="center"><a href="games/tetris/README.md"><img src="docs/media/readme/thumb_tetris.png" width="240" alt="Tetris"><br><b>Tetris</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/Tetris.nwa">Télécharger</a></td>
   </tr>
   <tr>
+    <td align="center"><a href="games/apotris/README.md"><img src="docs/media/readme/thumb_apotris.png" width="240" alt="Apotris"><br><b>Apotris</b></a></td>
+    <td align="center"><a href="games/pacman/README.md"><img src="docs/media/readme/thumb_pacman.png" width="240" alt="Pac-Man"><br><b>Pac-Man</b></a></td>
     <td align="center"><a href="games/donkeykong/README.md"><img src="docs/media/readme/thumb_donkeykong.png" width="240" alt="Donkey Kong"><br><b>Donkey Kong</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/DonkeyKong.nwa">Télécharger</a></td>
+  </tr>
+  <tr>
     <td align="center"><a href="games/flappydunk/README.md"><img src="docs/media/readme/thumb_flappydunk.png" width="240" alt="Flappy Dunk"><br><b>Flappy Dunk</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/FlappyDunk.nwa">Télécharger</a></td>
     <td align="center"><a href="games/towerblock/README.md"><img src="docs/media/readme/thumb_towerblock.png" width="240" alt="Tower Blocks"><br><b>Tower Blocks</b></a></td>
+    <td align="center"><a href="games/coreball/README.md"><img src="docs/media/readme/thumb_coreball.png" width="240" alt="Core Ball"><br><b>Core Ball</b></a></td>
   </tr>
   <tr>
-    <td align="center"><a href="games/coreball/README.md"><img src="docs/media/readme/thumb_coreball.png" width="240" alt="Core Ball"><br><b>Core Ball</b></a></td>
     <td align="center"><a href="games/uno/README.md"><img src="docs/media/readme/thumb_uno.png" width="240" alt="UNO"><br><b>UNO</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/UNO.nwa">Télécharger</a></td>
     <td align="center"><a href="games/imposter/README.md"><img src="docs/media/readme/thumb_imposter.png" width="240" alt="Imposter"><br><b>Imposter</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/Imposter.nwa">Télécharger</a></td>
+    <td align="center"><a href="games/twoplayer/README.md"><img src="docs/media/readme/thumb_twoplayer.png" width="240" alt="2 Players"><br><b>2 Players</b></a></td>
   </tr>
   <tr>
-    <td align="center"><a href="games/twoplayer/README.md"><img src="docs/media/readme/thumb_twoplayer.png" width="240" alt="2 Players"><br><b>2 Players</b></a></td>
     <td align="center"><a href="games/fourplayer/README.md"><img src="docs/media/readme/thumb_fourplayer.png" width="240" alt="2 3 4 Players"><br><b>2 3 4 Players</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/FourPlayers.nwa">Télécharger</a></td>
     <td align="center"><a href="games/chess/README.md"><img src="docs/media/readme/thumb_chess.png" width="240" alt="Chess"><br><b>Chess</b></a></td>
+    <td align="center"><a href="games/invaders/README.md"><img src="docs/media/readme/thumb_invaders.png" width="240" alt="Space Invaders"><br><b>Space Invaders</b></a></td>
   </tr>
   <tr>
-    <td align="center"><a href="games/invaders/README.md"><img src="docs/media/readme/thumb_invaders.png" width="240" alt="Space Invaders"><br><b>Space Invaders</b></a></td>
     <td align="center"><a href="games/breakout/README.md"><img src="docs/media/readme/thumb_breakout.png" width="240" alt="Block Breaker"><br><b>Block Breaker</b></a></td>
     <td align="center"><a href="games/snake/README.md"><img src="docs/media/readme/thumb_snake.png" width="240" alt="Snake"><br><b>Snake</b></a></td>
+    <td align="center"><a href="games/connectfour/README.md"><img src="docs/media/readme/thumb_connectfour.png" width="240" alt="Connect Four"><br><b>Connect Four</b></a></td>
   </tr>
   <tr>
-    <td align="center"><a href="games/connectfour/README.md"><img src="docs/media/readme/thumb_connectfour.png" width="240" alt="Connect Four"><br><b>Connect Four</b></a></td>
     <td align="center"><a href="games/mahjong/README.md"><img src="docs/media/readme/thumb_mahjong.png" width="240" alt="Mahjong"><br><b>Mahjong</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/Mahjong.nwa">Télécharger</a></td>
     <td align="center"><a href="games/g2048/README.md"><img src="docs/media/readme/thumb_g2048.png" width="240" alt="2048"><br><b>2048</b></a></td>
+    <td align="center"><a href="games/solitaire/README.md"><img src="docs/media/readme/thumb_solitaire.png" width="240" alt="Solitaire"><br><b>Solitaire</b></a></td>
   </tr>
   <tr>
-    <td align="center"><a href="games/solitaire/README.md"><img src="docs/media/readme/thumb_solitaire.png" width="240" alt="Solitaire"><br><b>Solitaire</b></a></td>
     <td align="center"><a href="games/minesweeper/README.md"><img src="docs/media/readme/thumb_minesweeper.png" width="240" alt="Minesweeper"><br><b>Minesweeper</b></a></td>
     <td align="center"><a href="games/uttt/README.md"><img src="docs/media/readme/thumb_uttt.png" width="240" alt="Ultimate Tic-Tac-Toe"><br><b>Ultimate Tic-Tac-Toe</b></a></td>
+    <td align="center"><a href="games/sudoku/README.md"><img src="docs/media/readme/thumb_sudoku.png" width="240" alt="Sudoku"><br><b>Sudoku</b></a></td>
   </tr>
   <tr>
-    <td align="center"><a href="games/sudoku/README.md"><img src="docs/media/readme/thumb_sudoku.png" width="240" alt="Sudoku"><br><b>Sudoku</b></a></td>
     <td align="center"><a href="games/sokoban/README.md"><img src="docs/media/readme/thumb_sokoban.png" width="240" alt="Sokoban"><br><b>Sokoban</b></a></td>
     <td align="center"><a href="https://github.com/Mason363/NumWorks-Super-Mario-64"><b>Super Mario 64</b></a></td>
+    <td align="center"><a href="https://github.com/Mason363/NumWorks-Super-Mario-Bros"><b>Super Mario Bros.</b></a></td>
   </tr>
   <tr>
-    <td align="center"><a href="https://github.com/Mason363/NumWorks-Super-Mario-Bros"><b>Super Mario Bros.</b></a></td>
     <td align="center"><a href="#feuille-de-route"><b>D'autres arrivent</b></a></td>
   </tr>
 </table>
@@ -324,7 +338,7 @@ Puis lis **[Make your own NumWorks game](docs/make-a-game.md)** (en anglais). Po
 [Vote](https://github.com/Mason363/NumPlay/issues?q=is%3Aissue+is%3Aopen+label%3A%22on+roadmap%22+sort%3Areactions-%2B1-desc) 👍 pour le prochain jeu. Les plus demandés passent en premier.
 
 <details>
-<summary><b>Faits avant : 52 de plus</b></summary>
+<summary><b>Faits avant : 73 de plus</b></summary>
 
 - [x] Celeste
 - [x] Hollow Knight
@@ -390,9 +404,6 @@ Puis lis **[Make your own NumWorks game](docs/make-a-game.md)** (en anglais). Po
 - [x] Hollow Knight: Fungal Wastes
 - [x] circloO
 - [x] Kingdom Rush : les héros
-
-</details>
-
 - [x] Retro-Go : plus de ROM tiennent
 - [x] Retro-Go : Game & Watch et Mega Drive
 - [x] Ragdoll Archers
@@ -402,13 +413,22 @@ Puis lis **[Make your own NumWorks game](docs/make-a-game.md)** (en anglais). Po
 - [x] TI-84 Plus CE : des jeux plus rapides
 - [x] NumPlay Studio : installer directement sur la calculatrice
 - [x] NumPlay Studio : les jeux Game Boy prêts pour les calculatrices TI
+
+</details>
+
 - [x] Sauvegardes : un fichier par jeu au lieu de deux
+- [x] Retro Bowl
+- [x] Basketball Stars
+- [x] Zombie Tsunami
+- [x] Getting Over It
+- [x] Snake.io, contre des bots
+- [x] Slither.io, contre des bots
+- [x] Paper.io 2, contre des bots
+- [x] Apotris
+- [x] Les Classiques dans NumPlay, et le morpion classique
 - [ ] Hollow Knight : plus d'Hallownest après Mantis Village
-- [ ] Zombie Tsunami
 - [ ] Deltarune : la suite du chapitre 1, et chaque chapitre suivant
 - [ ] Papers, Please
-- [ ] Retro Bowl
-- [ ] Getting Over It
 - [ ] Fez
 - [ ] Grand Theft Auto, le premier
 - [ ] Run 3
@@ -416,10 +436,8 @@ Puis lis **[Make your own NumWorks game](docs/make-a-game.md)** (en anglais). Po
 - [ ] Undertale : les routes Pacifiste et Génocide
 - [ ] NumDash : Press Start et Power Trip
 - [ ] Hill Climb Racing 2
-- [ ] Basketball Stars
 - [ ] Baldi's Basics
 - [ ] OvO
-- [ ] Paper.io 2, contre des bots
 - [ ] Animal Well
 - [ ] Into the Breach
 - [ ] Infinite Pizza
@@ -510,8 +528,16 @@ NumPlay est un projet de fan. Si un jeu te plaît, joue à l'original et soutien
 - **circloO** de Florian van Strien a inspiré le circloO de NumPlay, qui joue les 14 niveaux et les 6 niveaux du mode difficile du jeu, lus dans sa version web, et suit ses règles, ses couleurs et ses nombres. Sa physique suit **[Box2D](https://box2d.org)** d'Erin Catto (licence zlib, [licence](LICENSES/Zlib-Box2D.txt)), le moteur du jeu, et sa police est **Open Sans** (Apache License 2.0, [licence](LICENSES/Apache-2.0-OpenSans.txt)). Sans lien avec Florian van Strien.
 - **G-Switch 2** de Vasco Freitas (Serius Games) a inspiré le G-Switch 2 de NumPlay, qui reprend les images de Frederico Martins et les niveaux du jeu, lus dans sa version web, son lettrage, Verdana de Matthew Carter pour Microsoft, et suit ses règles et ses nombres. **thatbignguy** l'a apporté à NumPlay. Sans lien avec eux.
 - **[The World's Hardest Game](https://armorgames.com/play/1043/the-worlds-hardest-game)** de Stephen Critoph (Snubby Land), publié par Armor Games en 2008, a inspiré The World's Hardest Game de NumPlay, qui lit ses 30 niveaux, les trajets de ses points et son titre dans le fichier Flash du jeu, et suit ses règles et ses nombres. **Bobydeluxe** l'a apporté à NumPlay. Sans lien avec Snubby Land ni Armor Games.
-- **[Ragdoll Archers](https://www.crazygames.com/game/ragdoll-archers)** d'Ericetto a inspiré Ragdoll Archers de NumPlay, qui reprend les images du jeu, sa police Boncegro et les nombres, flèches, bots et boss lus dans ses fichiers, sur [Box2D](https://box2d.org) 2.3.1 d'Erin Catto ([licence zlib](LICENSES/Zlib-Box2D.txt)). Sans lien avec Ericetto.
+- **[Ragdoll Archers](https://www.crazygames.com/game/ragdoll-archers)** d'Ericetto a inspiré Ragdoll Archers de NumPlay, qui reprend les images du jeu, sa police **Boncegro FF 4F** de Sergiy S. Tkachenko ([notice](LICENSES/Boncegro-FF-4F.txt)) et les nombres, flèches, bots et boss lus dans ses fichiers, sur [Box2D](https://box2d.org) 2.3.1 d'Erin Catto ([licence zlib](LICENSES/Zlib-Box2D.txt)). Sans lien avec Ericetto.
 - **[Brawl Stars](https://supercell.com/en/games/brawlstars/)** de Supercell a inspiré le Brawl Stars de NumPlay, qui joue les 22 Brawlers, les 5 modes et les cartes du jeu de 2018 avec leurs propres nombres et reprend ses portraits, ses tuiles et ses images, lus dans son paquet Android. Ses bots sont ceux de NumPlay. Sa police est **Lilita One** de Juan Montoreano (SIL Open Font License, [licence](LICENSES/OFL-1.1-LilitaOne.txt)). Sans lien avec Supercell.
+- **Retro Bowl** de New Star Games a inspiré le Retro Bowl de NumPlay, qui reprend les images, les équipes, les noms et les tracés du jeu, lus dans ses fichiers, et les polices **Emulogic** de Freaky Fonts ([avis](LICENSES/Emulogic.txt)) et **8-bit Operator+** de GrandChaos9000 (SIL Open Font License, [licence](LICENSES/8bitOperatorPlus.txt)). Sans lien avec New Star Games.
+- **Basketball Stars** de Madpuffers a inspiré le Basketball Stars de NumPlay, qui joue les matchs, les bots, les supers et le tournoi du jeu avec leurs propres nombres et reprend ses images et ses polices **Impact** et **CF Crack and Bold**, lues dans sa version web. Sa physique suit **[Nape](https://github.com/deltaluca/nape)** de Luca Deltodesco (licence BSD, [licence](LICENSES/BSD-2-Clause-Nape.txt)), le moteur du jeu. Sans lien avec Madpuffers.
+- **Zombie Tsunami** de Mobigame a inspiré le Zombie Tsunami de NumPlay, qui reprend les images, les missions et les nombres du jeu, lus dans son paquet Android, et la police **Berlin Sans FB Demi** de David Berlow (Font Bureau, [avis](LICENSES/BerlinSansFBDemi.txt)). Sans lien avec Mobigame.
+- **Getting Over It** de griffpatch sur Scratch, un hommage au Getting Over It de Bennett Foddy, a inspiré le Getting Over It de NumPlay, qui reprend la montagne, les décors et les sprites du projet (CC BY-SA 2.0, [licence](LICENSES/CC-BY-SA-2.0-Scratch.txt)) et suit ses nombres. Sans lien avec griffpatch ni Bennett Foddy.
+- **Snake.io** de Kooapps a inspiré le Snake.io de NumPlay, qui reprend les skins, les boutons, les icônes et les tuiles du jeu. Ses bots sont ceux de NumPlay. Sans lien avec Kooapps.
+- **[slither.io](https://slither.io)** de Steve Howse (Lowtech Studios) a inspiré le Slither.io de NumPlay, qui reprend le logo, le fond, les motifs des skins et les accessoires du jeu web. Ses bots sont ceux de NumPlay. Sans lien avec Lowtech Studios.
+- **Paper.io 2** de Voodoo a inspiré le Paper.io 2 de NumPlay, qui reprend le logo, la mascotte, la couronne, les couleurs et le rythme du jeu web. Ses bots sont ceux de NumPlay. Sans lien avec Voodoo.
+- **[Apotris](https://apotris.com)** d'akouzoukos et ses contributeurs (GNU AGPL v3, [licence](LICENSES/AGPL-3.0-Apotris.txt)) est porté sur NumPlay depuis sa propre source, version 4.2.0 : son moteur, ses modes, son CPU, ses images, ses polices et ses nombres sont ceux de l'original. Sans lien avec eux.
 - **Among Us** d'Innersloth a inspiré l'Among Us de NumPlay, qui joue le Skeld avec les images du jeu, lues dans sa version Android, et suit ses règles et ses nombres. Ses bots sont ceux de NumPlay. Ses textes sont en **Liberation Sans** (SIL Open Font License, [licence](LICENSES/OFL-1.1-LiberationSans.txt)). Sans lien avec Innersloth.
 - Le jeu de soirée **Imposter** a inspiré l'Imposter de NumPlay, écrit en C pour NumPlay avec ses propres mots et images et la police Nunito de NumPlay.
 - L'app de soirée **2 3 4 Player Games** de JindoBlu a inspiré le 2 3 4 Players de NumPlay, écrit en C pour NumPlay avec ses propres mini-jeux, joueurs et images et la police Nunito de NumPlay. Sans lien avec eux.
@@ -553,7 +579,7 @@ NumPlay est un projet de fan. Si un jeu te plaît, joue à l'original et soutien
 
 NumPlay est sous [licence publique générale GNU v3.0](LICENSE). Copyright (c) 2026 Mason Chen. Le code et les polices d'autres personnes gardent leurs propres licences : les fichiers `UNLICENSE` dans les dossiers des jeux et le dossier [LICENSES](LICENSES). Les noms, les illustrations et la musique des jeux qui inspirent NumPlay appartiennent à leurs créateurs et n'en font pas partie.
 
-<sub>Jeux de fans non officiels, sans lien avec NumWorks, Texas Instruments, Casio, RobTop Games (Geometry Dash, Geometry Dash Meltdown, Geometry Dash SubZero), Hipster Whale (Crossy Road), les créateurs de Drive Mad, LocalThunk ou Playstack (Balatro), Mike Klubnika ou Critical Reflex (Buckshot Roulette), Hungry Studio (Block Blast!), Aladdin X (Suika Game), Voodoo (Flappy Dunk), Lima Sky (Doodle Jump), Mojang ou Microsoft (Minecraft), Maddy Makes Games (Celeste), Team Cherry (Hollow Knight), Toby Fox (Undertale, Deltarune), jcw87 (Bad Time Simulator), Imangi Studios (Temple Run), id Software (Doom), Edmund McMillen, Florian Himsl ou Nicalis (The Binding of Isaac), PopCap Games ou Electronic Arts (Plants vs. Zombies), Scott Cawthon (Five Nights at Freddy's, Five Nights at Freddy's 2, Five Nights at Freddy's 3, Five Nights at Freddy's 4, FNAF World), SEGA (Sonic the Hedgehog, Master System, Game Gear, SG-1000), SYBO ou Kiloo (Subway Surfers), Fingersoft (Hill Climb Racing), Unept (Level Devil), Halfbrick (Jetpack Joyride), Madbox (Stickman Hook), Nintendo (Donkey Kong, Game Boy, NES), Team Lava (Dune!), Inlogic Software (Dune Rider), TinyDobbins (Monkey Mart), Playgendary (Tomb of the Mask), Mattel (UNO), the Funkin' Crew (Friday Night Funkin'), Rovio Entertainment (Angry Birds), Kodub (PolyTrack), Frank Lantz ou Everybody House Games (Universal Paperclips), les créateurs de Snow Rider 3D, Ketchapp (Rider), TFDSoft (Famidash), Brodie Lockard ou Activision (Shanghai), Atari (Pong), Disney (Tron), Orteil ou DashNet (Cookie Clicker), Taito ou Midway (Space Invaders), Thinking Rabbit ou Falcon (Sokoban), Oakever Games (Meowdoku), Vasco Freitas ou Serius Games (G-Switch 2), Stephen Critoph, Ericetto (Ragdoll Archers), Snubby Land ou Armor Games (The World's Hardest Game), Florian van Strien (The Final Earth 2, circloO), les développeurs de The Powder Toy (The Powder Toy), MateoConLechuga (Portal Returns), Valve (Portal), .GEARS (Flappy Bird), Bandai Namco (Pac-Man), Hasbro (Connect Four), Google (Snake, Solitaire, Block Breaker, Chrome Dino, Doodle Champion Island Games), STUDIO4°C ou Microsoft (Minesweeper), ducalex (Retro-Go), Coleco (ColecoVision), Supercell (Clash Royale, Brawl Stars), Richman Stewart ou TrackMill (Cat Ninja), Ironhide Game Studio ou Armor Games (Kingdom Rush), Lion Studios (Mr Bullet), Lexaloffle (PICO-8), Madpuffers (Moto X3M), Innersloth (Among Us), JindoBlu (2 3 4 Player Games), bzhxx (LCD-Game-Emulator, gwenesis). TI-84 Plus CE, TI-83 Premium CE et TI-Nspire sont des marques de Texas Instruments, fx-CG50, Graph 90+E et Graph 35+E II de Casio, Raspberry Pi de Raspberry Pi Ltd. Tetris est une marque de The Tetris Company, Chrome de Google LLC, Minecraft de Mojang Synergies AB, Pac-Man de Bandai Namco, Connect Four de Hasbro, DOOM de ZeniMax Media, Sonic the Hedgehog, Master System, Game Gear et SG-1000 de SEGA, Space Invaders de Taito, UNO de Mattel, Angry Birds de Rovio Entertainment, Clash Royale de Supercell, et Donkey Kong, Game Boy, Game Boy Color, NES et Game & Watch de Nintendo, Mega Drive et Genesis de SEGA.</sub>
+<sub>Jeux de fans non officiels, sans lien avec NumWorks, Texas Instruments, Casio, RobTop Games (Geometry Dash, Geometry Dash Meltdown, Geometry Dash SubZero), Hipster Whale (Crossy Road), les créateurs de Drive Mad, LocalThunk ou Playstack (Balatro), Mike Klubnika ou Critical Reflex (Buckshot Roulette), Hungry Studio (Block Blast!), Aladdin X (Suika Game), Voodoo (Flappy Dunk, Paper.io 2), Lima Sky (Doodle Jump), Mojang ou Microsoft (Minecraft), Maddy Makes Games (Celeste), Team Cherry (Hollow Knight), Toby Fox (Undertale, Deltarune), jcw87 (Bad Time Simulator), Imangi Studios (Temple Run), id Software (Doom), Edmund McMillen, Florian Himsl ou Nicalis (The Binding of Isaac), PopCap Games ou Electronic Arts (Plants vs. Zombies), Scott Cawthon (Five Nights at Freddy's, Five Nights at Freddy's 2, Five Nights at Freddy's 3, Five Nights at Freddy's 4, FNAF World), SEGA (Sonic the Hedgehog, Master System, Game Gear, SG-1000), SYBO ou Kiloo (Subway Surfers), Fingersoft (Hill Climb Racing), Unept (Level Devil), Halfbrick (Jetpack Joyride), Madbox (Stickman Hook), Nintendo (Donkey Kong, Game Boy, NES), Team Lava (Dune!), Inlogic Software (Dune Rider), TinyDobbins (Monkey Mart), Playgendary (Tomb of the Mask), Mattel (UNO), the Funkin' Crew (Friday Night Funkin'), Rovio Entertainment (Angry Birds), Kodub (PolyTrack), Frank Lantz ou Everybody House Games (Universal Paperclips), les créateurs de Snow Rider 3D, Ketchapp (Rider), TFDSoft (Famidash), Brodie Lockard ou Activision (Shanghai), Atari (Pong), Disney (Tron), Orteil ou DashNet (Cookie Clicker), Taito ou Midway (Space Invaders), Thinking Rabbit ou Falcon (Sokoban), Oakever Games (Meowdoku), Vasco Freitas ou Serius Games (G-Switch 2), Stephen Critoph, Ericetto (Ragdoll Archers), Snubby Land ou Armor Games (The World's Hardest Game), Florian van Strien (The Final Earth 2, circloO), les développeurs de The Powder Toy (The Powder Toy), MateoConLechuga (Portal Returns), Valve (Portal), .GEARS (Flappy Bird), Bandai Namco (Pac-Man), Hasbro (Connect Four), Google (Snake, Solitaire, Block Breaker, Chrome Dino, Doodle Champion Island Games), STUDIO4°C ou Microsoft (Minesweeper), ducalex (Retro-Go), Coleco (ColecoVision), Supercell (Clash Royale, Brawl Stars), Richman Stewart ou TrackMill (Cat Ninja), Ironhide Game Studio ou Armor Games (Kingdom Rush), Lion Studios (Mr Bullet), Lexaloffle (PICO-8), Madpuffers (Moto X3M, Basketball Stars), Innersloth (Among Us), JindoBlu (2 3 4 Player Games), New Star Games (Retro Bowl), Mobigame (Zombie Tsunami), griffpatch ou Bennett Foddy (Getting Over It), Kooapps (Snake.io), Steve Howse ou Lowtech Studios (slither.io), akouzoukos (Apotris), bzhxx (LCD-Game-Emulator, gwenesis). TI-84 Plus CE, TI-83 Premium CE et TI-Nspire sont des marques de Texas Instruments, fx-CG50, Graph 90+E et Graph 35+E II de Casio, Raspberry Pi de Raspberry Pi Ltd. Tetris est une marque de The Tetris Company, Chrome de Google LLC, Minecraft de Mojang Synergies AB, Pac-Man de Bandai Namco, Connect Four de Hasbro, DOOM de ZeniMax Media, Sonic the Hedgehog, Master System, Game Gear et SG-1000 de SEGA, Space Invaders de Taito, UNO de Mattel, Angry Birds de Rovio Entertainment, Clash Royale de Supercell, et Donkey Kong, Game Boy, Game Boy Color, NES et Game & Watch de Nintendo, Mega Drive et Genesis de SEGA.</sub>
 
 ## Galerie
 
@@ -695,5 +721,17 @@ NumPlay est sous [licence publique générale GNU v3.0](LICENSE). Copyright (c) 
   </tr>
   <tr>
     <td align="center"><img src="docs/media/gallery/brawlstars.gif" alt="Brawl Stars : Shelly et son équipe disputent les gemmes aux bots dans Hard Rock Mine"><br><a href="games/brawlstars/README.md"><b>Brawl Stars</b></a></td>
+    <td align="center"><img src="docs/media/gallery/retrobowl.gif" alt="Retro Bowl : une course au centre, puis une passe lancée et échappée, incomplète au troisième essai"><br><a href="games/retrobowl/README.md"><b>Retro Bowl</b></a></td>
+    <td align="center"><img src="docs/media/gallery/basketballstars.gif" alt="Basketball Stars : l'entre-deux gagné, une course jusqu'au panier et un dunk, puis une interception"><br><a href="games/basketballstars/README.md"><b>Basketball Stars</b></a></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/media/gallery/zombietsunami.gif" alt="Zombie Tsunami : la horde saute les trous dans Paris, puis devient GiantZ et écrase les voitures"><br><a href="games/zombietsunami/README.md"><b>Zombie Tsunami</b></a></td>
+    <td align="center"><img src="docs/media/gallery/gettingoverit.gif" alt="Getting Over It : le chat dans son pot balance le marteau sur les blocs jaunes, puis retombe sur les blocs Scratch"><br><a href="games/gettingoverit/README.md"><b>Getting Over It</b></a></td>
+    <td align="center"><img src="docs/media/gallery/snakeio.gif" alt="Snake.io : le serpent jaune tourne dans l'arène et mange les points et les étoiles pendant que les bots passent"><br><a href="games/snakeio/README.md"><b>Snake.io</b></a></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/media/gallery/slitherio.gif" alt="Slither.io : le serpent orange tourne parmi les orbes lumineux pendant que les bots glissent autour"><br><a href="games/slitherio/README.md"><b>Slither.io</b></a></td>
+    <td align="center"><img src="docs/media/gallery/paperio2.gif" alt="Paper.io 2 : deux boucles tracées depuis la base et refermées, et le territoire vert grandit"><br><a href="games/paperio2/README.md"><b>Paper.io 2</b></a></td>
+    <td align="center"><img src="docs/media/gallery/apotris.gif" alt="Apotris : une partie de Marathon, les pièces posées et quatre lignes effacées"><br><a href="games/apotris/README.md"><b>Apotris</b></a></td>
   </tr>
 </table>

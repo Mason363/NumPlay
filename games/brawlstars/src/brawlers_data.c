@@ -229,6 +229,9 @@ static const char MAP_DATA_4[694] =
   "..RR....1.1.1....RR.."
 ;
 
+const int8_t BS_BODY_RED[BRAWLER_COUNT] = { -1, -1, -1, 0, -1, -1, -1, -1, -1, 1, -1, -1, -1, -1, 2, -1, -1, 3, 4, -1, -1, -1 };
+const uint16_t BS_WALK_MS[BRAWLER_COUNT] = { 690, 667, 833, 1289, 700, 667, 528, 644, 549, 622, 667, 622, 500, 500, 667, 867, 714, 633, 644, 622, 644, 549 };
+
 const MapDef BS_MAPS[MODE_COUNT] = {
   { "GEM GRAB", "Hard Rock Mine", 0, 0, 21, 33, MAP_DATA_0 },
   { "SHOWDOWN", "Skull Creek", 1, 1, 60, 60, MAP_DATA_1 },

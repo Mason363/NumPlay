@@ -2,7 +2,7 @@
 
 <img src="../media/calcs/nspire.png" height="200" align="right" alt="TI-Nspire CX">
 
-82 games for the TI-Nspire CX and CX II, CAS or not: NumBlocks, Hollow Knight, NumDrive, Celeste, Balatro, Undertale and more. The same games as on the NumWorks, made for this calculator's screen and keys.
+90 games for the TI-Nspire CX and CX II, CAS or not: NumBlocks, Hollow Knight, NumDrive, Celeste, Balatro, Undertale and more. The same games as on the NumWorks, made for this calculator's screen and keys.
 
 <a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay-Nspire.zip"><img src="https://img.shields.io/badge/Download-NumPlay--Nspire.zip-1E7F74?style=for-the-badge" alt="Download NumPlay-Nspire.zip"></a>
 
@@ -93,7 +93,7 @@ The NumWorks keys: `left`, `up`, `down`, `right`, `ok`, `back`, `home`, `onoff`,
 
 A key you set gives only the new key: `del = back` takes ⌫ off del. Two Nspire keys can give the same NumWorks key.
 
-## The 82 games
+## The 90 games
 
 | Game | |
 | --- | --- |
@@ -179,6 +179,14 @@ A key you set gives only the new key: `del = back` takes ⌫ off del. Two Nspire
 | [The World's Hardest Game](../../games/worldshardestgame/README.md) | Dodge the dots, grab the coins |
 | [Ragdoll Archers](../../games/ragdollarchers/README.md) | Bows, arrows and ragdolls |
 | [Brawl Stars](../../games/brawlstars/README.md) | Brawl against bots |
+| [Retro Bowl](../../games/retrobowl/README.md) | Arcade football career |
+| [Basketball Stars](../../games/basketballstars/README.md) | Dunks, blocks and supers |
+| [Zombie Tsunami](../../games/zombietsunami/README.md) | Grow the zombie horde |
+| [Getting Over It](../../games/gettingoverit/README.md) | Climb with a hammer |
+| [Snake.io](../../games/snakeio/README.md) | Grow the longest snake |
+| [Slither.io](../../games/slitherio/README.md) | Eat, grow, cut them off |
+| [Paper.io 2](../../games/paperio2/README.md) | Claim the most ground |
+| [Apotris](../../games/apotris/README.md) | Thirteen ways to stack |
 
 <br clear="right">
 

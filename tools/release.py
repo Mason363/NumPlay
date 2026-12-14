@@ -81,6 +81,13 @@ ALONE = {
     "worldshardestgame": ("The World's Hardest Game", "Snubby Land's red square past the blue dots: all 30 levels, read from the original"),
     "ragdollarchers": ("Ragdoll Archers", "Ericetto's ragdoll bow duels: solo with all 33 arrows, the upgrades and the bosses, PvP and 2 players"),
     "brawlstars": ("Brawl Stars", "Supercell's brawls against bots: all 22 classic Brawlers, Gem Grab, Showdown, Brawl Ball, Bounty and Heist"),
+    "retrobowl": ("Retro Bowl", "New Star Games' football: 32 teams, plays, drives and a franchise career with the draft, staff and offers"),
+    "basketballstars": ("Basketball Stars", "Madpuffers' 1 on 1 and 2 on 2 basketball: its physics, bots and supers, the tournament and 2 players"),
+    "zombietsunami": ("Zombie Tsunami", "Mobigame's zombie horde runner: every transformation, the market, missions and scratch cards"),
+    "gettingoverit": ("Getting Over It", "griffpatch's Scratch climb with a hammer: all 162 screens of the mountain, up into space"),
+    "snakeio": ("Snake.io", "Kooapps' snake arena against bots: boost, cut them off, the Reaper and 16 skins"),
+    "slitherio": ("Slither.io", "the slither.io arena against bots: orbs, boost, kills, 16 skins and 7 hats"),
+    "paperio2": ("Paper.io 2", "Voodoo's territory game against bots: draw loops, take land and cut their trails"),
     "numpico": ("NumPico", "PICO-8 carts on the calculator: add your own .p8 and .p8.png carts in NumPlay Studio"),
 }
 VARIANTS = [

@@ -30,6 +30,26 @@ import emu  # noqa: E402
 
 K = emu.KEYS
 COPY = "numplay_saves.py"
+CLASSIC = {g["id"] for g in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "games",
+                                                         "games.json"))) if g.get("classic")}
+
+
+def cards(ids):
+    """NumPlay's cards for its games `ids` (games.json's order): each game's id, the classics one card, "classics",
+    where the first of them is"""
+    out = []
+    for i in ids:
+        if i not in CLASSIC:
+            out.append(i)
+        elif "classics" not in out:
+            out.append("classics")
+    return out
+
+
+def place(ids, name):
+    """where game `name` is in a NumPlay of the games `ids`: its card, or the Classics card and its place there"""
+    c = cards(ids)
+    return (c.index("classics"), [i for i in ids if i in CLASSIC].index(name)) if name in CLASSIC else c.index(name)
 
 
 def records(buf):
@@ -209,7 +229,7 @@ def main():
             problems.append("the other script changed")
 
         # to the settings card, open it, Reset on the first game's row, then the red button
-        n = len(games)
+        n = len(cards([g["id"] for g in games]))
         lead = [(1200 + 300 * i, "right") for i in range(n)] + [(1500 + 300 * n, "ok"), (2600 + 300 * n, "ok"),
                                                                 (3400 + 300 * n, "right")]
         t = 3900 + 300 * n

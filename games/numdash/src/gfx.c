@@ -1,5 +1,6 @@
 #pragma GCC optimize ("O2")  /* (drawn every frame: fast, while the rest of the game is built small) */
 #include "gfx.h"
+#include "pack.h"
 #include <math.h>
 #include <string.h>
 #include "../../common/np_text.h"
@@ -356,7 +357,7 @@ static void sampler_init(Sampler *sm, int spr, color_t tint, unsigned alpha) {
   const Sprite *s = sprite_def(spr);
   bool lv = spr >= SPR_COUNT;
   sm->s = s;
-  sm->data = (lv ? sprite_blob_lv : sprite_blob) + s->off;
+  sm->data = sprite_data(s, lv ? sprite_blob_lv : sprite_blob);
   sm->stride = s->fmt == 1 ? s->w : (s->w + 1) / 2;
   unsigned al = alpha > 256 ? 256 : alpha;
   for (int k = 0; k < 16; k++) {

@@ -4,7 +4,7 @@ with less, and its games use the RAM after it up to the end of what there is (to
 
 1. custom builds of Epsilon 25.2 give apps 133652 bytes: NumBlocks, the hungriest game, starts there;
 2. with 124000 bytes, NumBlocks doesn't fit: OK on its card doesn't start it (the card says how much it lacks),
-   while NumDash, which fits, starts and makes no access outside the app's RAM.
+   while Crossy Road, which fits, starts and makes no access outside the app's RAM.
 
 Usage: test_small_ram.py build/compiled/NumPlay.nwa [--out DIR]
 """
@@ -55,11 +55,12 @@ def main():
     problems += sorted(set(c.violations))
     if changed(before, after) > 0.02:
         problems.append("NumBlocks started with 124000 bytes of RAM, too little")
-    # NumDash, the first: OK
-    c, (home, game) = run(a.nwa, a.out, 124000, "numdash_124000", ((2600, "ok"), (6000, "ok")), (2500, 8800), 9000)
+    # Crossy Road, the second: Right, OK
+    c, (home, game) = run(a.nwa, a.out, 124000, "crossyroad_124000", ((2500, "right"), (3600, "ok")), (3500, 8800),
+                          9000)
     problems += sorted(set(c.violations))
     if changed(home, game) < 0.3:
-        problems.append("NumDash didn't start with 124000 bytes of RAM")
+        problems.append("Crossy Road didn't start with 124000 bytes of RAM")
     for p in problems:
         print("   ", p)
     print("PASS" if not problems else "FAIL")

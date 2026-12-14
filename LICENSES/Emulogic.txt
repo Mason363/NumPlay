@@ -1,0 +1,5 @@
+Emulogic Font
+Designed by Freaky Fonts.
+
+Freeware pixel font baked into bitmap glyph data in games/retrobowl/src/data.bin
+for calculator rendering. No standalone TTF file is redistributed in this repository.

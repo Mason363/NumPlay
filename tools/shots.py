@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Packs a game's screenshots for the launcher's carousel.
 
-Each screenshot is scaled to 192x144 (60 %), reduced to at most 48 colours (by default)
+Each screenshot is scaled to 192x144 (60 %), reduced to at most 16 colours (by default; more look the same at that size)
 and compressed with raw DEFLATE; the launcher inflates it when the card is on
 screen. On the calculator everything goes in the game's block of flash, so
 uninstalling the game frees its screenshots too.
 
+A classic (games.json "classic") has its icon instead, ICON pixels square (--icon): the launcher's
+Classics shows it.
+
 Usage: shots.py --id numdash --index 1 out.c shot1.png shot2.png ...
+       shots.py --id snake --index 19 --icon out.c src/icon.png
 """
 import argparse
 import os
@@ -18,6 +22,7 @@ import zlib
 from PIL import Image
 
 W, H = 192, 144
+ICON = 44  # (ICON_S in launcher/src/ui.h)
 
 
 def rgb565(r, g, b):
@@ -48,10 +53,13 @@ def quantize(im, colors):
     return im.quantize(colors=colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
 
 
-def pack(path, colors):
-    im = Image.open(path).convert("RGB")
-    if im.size != (W, H):
-        im = im.resize((W, H), Image.LANCZOS)
+def pack(path, colors, size=(W, H)):
+    im = Image.open(path).convert("RGBA")
+    if im.size != size:
+        im = im.resize(size, Image.LANCZOS)
+    flat = Image.new("RGBA", size, (0, 0, 0, 255))  # (an icon's see-through corners: the launcher rounds them)
+    flat.alpha_composite(im)
+    im = flat.convert("RGB")
     q = quantize(im, colors)
     idx = q.tobytes()
     used = max(idx) + 1
@@ -72,7 +80,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--id", required=True)
     ap.add_argument("--index", type=int, required=True)
-    ap.add_argument("--colors", type=int, default=48)
+    ap.add_argument("--colors", type=int, default=16)
+    ap.add_argument("--icon", action="store_true", help="the one picture is a classic's icon")
     ap.add_argument("out")
     ap.add_argument("shots", nargs="+")
     a = ap.parse_args()
@@ -82,16 +91,17 @@ def main():
     total = 0
     entries = []
     for k, path in enumerate(a.shots):
-        pal, z = pack(path, a.colors)
+        w, h = (ICON, ICON) if a.icon else (W, H)
+        pal, z = pack(path, a.colors, (w, h))
         total += len(z) + 2 * len(pal) + 16
         lines += c_array("color_t", f"pal{k}", pal, 16, "S")
         lines += c_array("uint8_t", f"z{k}", list(z), 32, "S")
-        entries.append(f"  {{{W}, {H}, {len(pal)}, {len(z)}, pal{k}, z{k}}},")
+        entries.append(f"  {{{w}, {h}, {len(pal)}, {len(z)}, pal{k}, z{k}}},")
     lines.append(f"const np_shot_t np_{a.id}_shots[{len(entries)}] S = {{")
     lines += entries
     lines.append("};")
     open(a.out, "w").write("\n".join(lines) + "\n")
-    print(f"shots {a.id}: {len(a.shots)} screenshots, {total} bytes")
+    print(f"shots {a.id}: {'its icon' if a.icon else f'{len(a.shots)} screenshots'}, {total} bytes")
 
 
 if __name__ == "__main__":

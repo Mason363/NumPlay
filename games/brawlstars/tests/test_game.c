@@ -13,7 +13,7 @@
 #include "ui.h"
 
 /* Load packed data.bin from disk for host testing */
-uint8_t bs_data_bin_buf[262144];
+uint8_t bs_data_bin_buf[1048576];
 extern const uint8_t bs_data_bin[];
 #ifdef __APPLE__
 __asm__(".globl _bs_data_bin\n_bs_data_bin = _bs_data_bin_buf\n");
@@ -28,7 +28,7 @@ static void load_host_data(void) {
   assert(f != NULL);
   size_t n = fread(bs_data_bin_buf, 1, sizeof bs_data_bin_buf, f);
   fclose(f);
-  assert(n > 1000);
+  assert(n > 1000 && n < sizeof bs_data_bin_buf);
 }
 static uint32_t h_keys = 0, h_ms = 0;
 static struct { char name[48]; uint8_t buf[1024]; size_t len; } store[8];
@@ -190,7 +190,7 @@ int main(void) {
     bs.f[1].gems = 10;
     game_step(0, 0);
   }
-  assert(bs.finished && bs.player_won && bs.match_t > 15.9f);
+  assert(bs.finished && bs.player_won && bs.match_t >= 14.9f && bs.match_t < 15.6f);
   /* Bounty draw */
   game_start(&p, MODE_BOUNTY, 0);
   for (int i = 0; i < MAX_PICKUPS; i++) bs.pickups[i].active = false;
@@ -199,10 +199,45 @@ int main(void) {
     game_step(0, 0);
   }
   assert(bs.finished && bs.draw && bs.delta_trophies == 0);
-  /* Heist safe */
-  game_start(&p, MODE_HEIST, 0);
+  /* Heist safe: piercing/wave shots hit once per volley; throwers and Mortis also damage safe */
+  game_start(&p, MODE_HEIST, 8); /* Nita: single piercing shockwave, 740 dmg */
   assert(bs.safe_red_hp == 30000 && bs.safe_ry < bs.safe_by);
-  /* Brawl Ball: a ball in the top goal scores for blue, the back wall does not */
+  for (int i = 1; i < bs.n_fighters; i++) { bs.f[i].alive = false; bs.f[i].respawn_t = 99; }
+  bs.f[0].x = bs.safe_rx; bs.f[0].y = bs.safe_ry + 24.0f; bs.f[0].aim_a = -1.5708f;
+  game_step(KEY_TOOLBOX, KEY_TOOLBOX);
+  for (int t = 0; t < 40; t++) game_step(0, 0);
+  assert(30000 - bs.safe_red_hp == 740);
+  /* Poco (13) and Frank (20): 4-pellet wave deals 660 / 1200 once on Brawler and safe */
+  const int wave_brawlers[2] = { 13, 20 };
+  const int wave_dmgs[2] = { 660, 1200 };
+  for (int w = 0; w < 2; w++) {
+    game_start(&p, MODE_HEIST, (uint8_t)wave_brawlers[w]);
+    for (int i = 1; i < bs.n_fighters; i++) { bs.f[i].alive = false; bs.f[i].respawn_t = 99; }
+    bs.f[0].x = bs.safe_rx; bs.f[0].y = bs.safe_ry + 20.0f; bs.f[0].aim_a = -1.5708f;
+    game_step(KEY_TOOLBOX, KEY_TOOLBOX);
+    for (int t = 0; t < 40; t++) game_step(0, 0);
+    assert(30000 - bs.safe_red_hp == wave_dmgs[w]);
+    bs.f[3].alive = true; bs.f[3].hp = bs.f[3].max_hp = 5000;
+    bs.f[3].x = bs.f[0].x; bs.f[3].y = bs.f[0].y - 84.0f;
+    bs.f[0].ammo = 3.0f; bs.f[0].atk_cd = 0.0f; bs.f[0].aim_a = -1.5708f;
+    game_step(KEY_TOOLBOX, KEY_TOOLBOX);
+    for (int t = 0; t < 45; t++) game_step(0, 0);
+    assert(5000 - bs.f[3].hp == wave_dmgs[w]);
+  }
+  /* Barley (6), Dynamike (9), Mortis (11) all damage the safe point-blank */
+  const uint8_t safe_hitters[3] = { 6, 9, 11 };
+  for (int h = 0; h < 3; h++) {
+    game_start(&p, MODE_HEIST, safe_hitters[h]);
+    for (int i = 1; i < bs.n_fighters; i++) { bs.f[i].alive = false; bs.f[i].respawn_t = 99; }
+    bs.f[0].x = bs.safe_rx; bs.f[0].y = bs.safe_ry + 24.0f; bs.f[0].aim_a = -1.5708f;
+    game_step(KEY_TOOLBOX, KEY_TOOLBOX);
+    for (int t = 0; t < 60; t++) game_step(0, 0);
+    assert(bs.safe_red_hp < 30000);
+  }
+  game_start(&p, MODE_HEIST, 0);
+  for (int t = 0; t < 60 * 35 && !bs.finished; t++) game_step(0, 0);
+  assert(bs.safe_red_hp < 30000 || bs.safe_blue_hp < 30000);
+  /* Brawl Ball: a ball in the top goal scores for blue and resets players, the back wall does not */
   game_start(&p, MODE_BRAWLBALL, 0);
   assert(bs.goal_x0 == 7 && bs.goal_x1 == 13);
   for (int i = 0; i < 6; i++) { bs.f[i].alive = false; bs.f[i].respawn_t = 99; }
@@ -211,7 +246,7 @@ int main(void) {
   assert(bs.blue_score == 0);
   bs.ball.x = 10.5f * TILE_PX; bs.ball.y = 20.0f; bs.ball.vy = -200.0f;
   for (int t = 0; t < 20; t++) game_step(0, 0);
-  assert(bs.blue_score == 1 && bs.red_score == 0);
+  assert(bs.blue_score == 1 && bs.red_score == 0 && bs.f[0].alive);
   /* Trophies */
   assert(game_trophy_delta(0, MODE_GEMGRAB, 1, true, false) == 8);
   assert(game_trophy_delta(0, MODE_GEMGRAB, 1, false, false) == 0);

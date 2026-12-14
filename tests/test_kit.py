@@ -141,9 +141,9 @@ def started(nwa, index):
 def session(nwa, ids, name, out, tag):
     """test_games' two sessions of a game in this NumPlay, with its keys from when it starts (as on its own);
     its own copy brings its saves back"""
-    start = started(nwa, ids.index(name))
+    start = started(nwa, test_games.place(ids, name))
     LAST.clear()
-    problems, stack, recs = test_games.play(name, nwa, out, ids.index(name), copy=test_games.COPIES.get(name)
+    problems, stack, recs = test_games.play(name, nwa, out, test_games.place(ids, name), copy=test_games.COPIES.get(name)
                                             if name in XL else None, tag=tag, start=start)
     for c in LAST:
         if name not in c.entered:

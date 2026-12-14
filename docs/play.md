@@ -11,6 +11,8 @@
 | **Home** | Quit, from anywhere |
 | **On/Off** | Turn the screen off, in NumPlay and every game. Press it again to go on |
 
+The **Classics** card holds Solitaire, Minesweeper, 2048 and the other classics: arrows pick, **OK** plays, **Back** goes back to the cards.
+
 The last card, **Settings**, can:
 
 - **Reset** a game's progress, or every game's at once: hold **OK** on the red button to confirm (levels you made are kept)
@@ -1024,6 +1026,138 @@ Pick a Brawler and a mode in the lobby, then brawl against bots. Hits fill your 
 
 <br clear="right">
 
+## Retro Bowl
+
+<img src="../games/retrobowl/docs/shot.png" width="320" align="right" alt="Retro Bowl">
+
+| Key | What it does |
+| --- | --- |
+| **Arrows** or **8 4 6 2** | Aim a pass, steer the runner |
+| **OK** or **EXE** | Snap, throw, kick, choose |
+| **Shift** | Hand off, bullet pass, dive |
+| **Alpha** | Audible before the snap, scout in the draft |
+| **Toolbox** or **Var** | Timeout |
+| **Back** | Pause or go back |
+| **Home** | Save and quit |
+
+Pick a team and play its season. On offense you snap, then throw to an open receiver or run. Your defense plays itself. Between games, sign and train your stars, hire coaches, fix up the facilities and keep the fans happy. Win the playoffs to reach the Retro Bowl.
+
+<br clear="right">
+
+## Basketball Stars
+
+<img src="../games/basketballstars/docs/shot.png" width="320" align="right" alt="Basketball Stars">
+
+| Key | What it does |
+| --- | --- |
+| **Left**, **Right** | Run |
+| **Up** | Jump |
+| **OK** or **EXE** | Shoot with the ball, steal without it |
+| **Down** | Block, or fake a shot |
+| **Shift**, or a double tap | Dash |
+| **Var** or **Toolbox** | Super, once its ball is full |
+| **Back** | Pause |
+| **Home** | Save and quit |
+
+Score more than the other team before the clock runs out. Jump and shoot: near the hoop it's a dunk. Your super's ball fills as you play. Win the tournament's four rounds for the cup. With 2 players, player 1 uses **ln**, **i**, **x,n,t**, **log**, **Shift** and **Alpha**, player 2 the arrows, **OK** and **⌫**.
+
+<br clear="right">
+
+## Zombie Tsunami
+
+<img src="../games/zombietsunami/docs/shot.png" width="320" align="right" alt="Zombie Tsunami">
+
+| Key | What it does |
+| --- | --- |
+| **OK**, **EXE** or **Up** | Jump, hold to jump higher |
+| **Back** | Pause |
+| **Home** | Save and quit |
+
+Your zombies run on by themselves. Bite people to grow the horde, jump the gaps and smash the cars, buses and tanks with enough zombies. Bonuses turn the horde into a giant, a dragon, a UFO and more. Coins buy upgrades, missions raise your level, and every 100 brains bring a scratch card.
+
+<br clear="right">
+
+## Getting Over It
+
+<img src="../games/gettingoverit/docs/shot.png" width="320" align="right" alt="Getting Over It">
+
+| Key | What it does |
+| --- | --- |
+| **Left**, **Right** | Swing the hammer around the pot |
+| **Up**, **Down** | Reach further or closer |
+| **Shift** (hold) | Swing slowly |
+| **Back** | Pause |
+| **Home** | Save and quit |
+
+Climb the mountain with only a hammer. Hook it on a ledge and push to lift the pot. A slip can send you all the way down. The climb is saved where you are.
+
+<br clear="right">
+
+## Snake.io
+
+<img src="../games/snakeio/docs/shot.png" width="320" align="right" alt="Snake.io">
+
+| Key | What it does |
+| --- | --- |
+| **Arrows** or **8 4 6 2** | Steer |
+| **OK**, **EXE** or **Shift** (hold) | Boost |
+| **Back** | Pause |
+| **Home** | Save and quit |
+
+Eat dots to grow. A snake that runs into another's body dies and turns into food, so cut the bots off. Hit the Reaper in its lightning zone for a big prize.
+
+<br clear="right">
+
+## Slither.io
+
+<img src="../games/slitherio/docs/shot.png" width="320" align="right" alt="Slither.io">
+
+| Key | What it does |
+| --- | --- |
+| **Arrows** or **8 4 6 2** | Steer |
+| **OK**, **EXE** or **Shift** (hold) | Boost, it costs length |
+| **Back** | Pause |
+| **Home** | Save and quit |
+
+Eat the glowing orbs to grow. Run into another snake's body and you're out, so make the bots run into yours and eat what they leave. Try to reach the top of the leaderboard.
+
+<br clear="right">
+
+## Paper.io 2
+
+<img src="../games/paperio2/docs/shot.png" width="320" align="right" alt="Paper.io 2">
+
+| Key | What it does |
+| --- | --- |
+| **Arrows** or **8 4 6 2** | Steer |
+| **Back** | Pause |
+| **Home** | Save and quit |
+
+Leave your land and come back to it: the loop you drew becomes yours. A bot that crosses your trail before you're back knocks you out, and you can do the same to them. Take the most ground.
+
+<br clear="right">
+
+## Apotris
+
+<img src="../games/apotris/docs/shot.png" width="320" align="right" alt="Apotris">
+
+| Key | What it does |
+| --- | --- |
+| **Left**, **right** or **4**, **6** | Move |
+| **Down** or **2** | Soft drop |
+| **Up** or **8** | Hard drop |
+| **OK** or **9** | Rotate |
+| **Toolbox** or **7** | Rotate left |
+| **x,n,t** or **3** | Rotate twice |
+| **Backspace** or **1** | Hold |
+| **var** or **5** | Zone |
+| **Back** | Pause |
+| **Home** | Save and quit |
+
+Pieces fall. Fill a row across to clear it. Pick one of 13 modes: Marathon for 150 lines, Sprint for 40 against the clock, Dig through garbage, a CPU Battle and more. Settings change the look and the handling.
+
+<br clear="right">
+
 ## NumPico
 
 <img src="../games/numpico/docs/shot.png" width="320" align="right" alt="NumPico playing Combo Pool">
@@ -1331,9 +1465,9 @@ Fill the grid so every row, column and 3×3 box holds 1 to 9 once. The row, colu
 | --- | --- |
 | **1** to **9** | Take that cell of the small board you must play in (the number pad is a small board, 7 at the top left). On a free move, the first number picks the board |
 | **Arrows**, then **OK** or **EXE** | Move over the cells, then take one |
-| **Back** | Menu: Resume, New game (**Left / Right** choose a friend or the computer: easy, normal, hard), Quit game |
+| **Back** | Menu: Resume, Ultimate or Classic (**Left / Right** choose a friend or the computer: easy, normal, hard), Quit game |
 
-Nine small boards make a big one. The cell you take sends the other player to the small board in the same place; a small board won or full is closed, and a player sent there plays anywhere. Win three small boards in a row. The boards you may play in light up in your colour, and the games won and drawn are kept for every opponent.
+Nine small boards make a big one. The cell you take sends the other player to the small board in the same place; a small board won or full is closed, and a player sent there plays anywhere. Win three small boards in a row. The boards you may play in light up in your colour, and the games won and drawn are kept for every opponent. Classic is plain Tic-Tac-Toe on one board.
 
 <br clear="right">
 

@@ -305,13 +305,75 @@ bool game_is_hidden(const Fighter *target, uint8_t viewer_team, float vx, float 
     return dist2(target->x, target->y, vx, vy) > (36.0f * 36.0f);
   }
   int tx = (int)(target->x / TILE_PX), ty = (int)(target->y / TILE_PX);
-  if (tile_at(tx, ty) == TILE_BUSH && target->combat_t > 0.6f) {
+  if (tile_at(tx, ty) == TILE_BUSH && target->bush_t >= 0.35f && target->combat_t > 0.6f) {
     return dist2(target->x, target->y, vx, vy) > (34.0f * 34.0f);
   }
   return false;
 }
 
-static void spawn_proj(Fighter *f, float ang, float spd_u, float rng_u, int dmg, uint8_t style, bool is_sup, bool brk) {
+static uint16_t g_spawn_wave_id;
+
+static uint16_t next_wave_id(void) {
+  uint16_t id = ++bs.wave_seq;
+  if (!id) id = ++bs.wave_seq;
+  return id;
+}
+
+static bool damage_safe_at(uint8_t team, float x, float y, float r, int dmg) {
+  if (bs.mode != MODE_HEIST || dmg <= 0) return false;
+  float sx = (team == 0) ? bs.safe_rx : bs.safe_bx;
+  float sy = (team == 0) ? bs.safe_ry : bs.safe_by;
+  if (dist2(x, y, sx, sy) >= r * r) return false;
+  if (team == 0) {
+    bs.safe_red_hp -= dmg;
+    if (bs.safe_red_hp <= 0) { bs.safe_red_hp = 0; finish_match(true, 1); }
+  } else {
+    bs.safe_blue_hp -= dmg;
+    if (bs.safe_blue_hp <= 0) { bs.safe_blue_hp = 0; finish_match(false, 2); }
+  }
+  return true;
+}
+
+static float lob_range_units(const Fighter *f, float ang, float max_rng_u) {
+  float max_d = (max_rng_u / 3.0f) * (float)TILE_PX + 8.0f;
+  float best_d = max_d;
+  float cx = cosf(ang), cy = sinf(ang);
+  for (int i = 0; i < bs.n_fighters; i++) {
+    const Fighter *o = &bs.f[i];
+    if (!o->active || !o->alive || o->team == f->team) continue;
+    float dx = o->x - f->x, dy = o->y - f->y;
+    float proj = dx * cx + dy * cy;
+    if (proj <= 4.0f || proj >= best_d) continue;
+    float perp = dx * cy - dy * cx;
+    if (perp * perp < 24.0f * 24.0f) best_d = proj;
+  }
+  if (bs.mode == MODE_SHOWDOWN) {
+    for (int i = 0; i < bs.n_boxes; i++) {
+      if (!bs.boxes[i].active) continue;
+      float dx = (bs.boxes[i].tx + 0.5f) * TILE_PX - f->x;
+      float dy = (bs.boxes[i].ty + 0.5f) * TILE_PX - f->y;
+      float proj = dx * cx + dy * cy;
+      if (proj <= 4.0f || proj >= best_d) continue;
+      float perp = dx * cy - dy * cx;
+      if (perp * perp < 24.0f * 24.0f) best_d = proj;
+    }
+  }
+  if (bs.mode == MODE_HEIST) {
+    float sx = (f->team == 0) ? bs.safe_rx : bs.safe_bx;
+    float sy = (f->team == 0) ? bs.safe_ry : bs.safe_by;
+    float dx = sx - f->x, dy = sy - f->y;
+    float proj = dx * cx + dy * cy;
+    if (proj > 4.0f && proj < best_d) {
+      float perp = dx * cy - dy * cx;
+      if (perp * perp < 28.0f * 28.0f) best_d = proj;
+    }
+  }
+  float d_from_muzzle = best_d - 8.0f;
+  if (d_from_muzzle < 4.0f) d_from_muzzle = 4.0f;
+  return clampf(d_from_muzzle * 3.0f / (float)TILE_PX, 0.75f, max_rng_u);
+}
+
+static void spawn_proj_at(Fighter *f, float x, float y, float ang, float spd_u, float rng_u, int dmg, uint8_t style, bool is_sup, bool brk) {
   for (int i = 0; i < MAX_PROJS; i++) {
     if (!bs.projs[i].active) {
       Proj *p = &bs.projs[i];
@@ -323,8 +385,8 @@ static void spawn_proj(Fighter *f, float ang, float spd_u, float rng_u, int dmg,
       p->is_super = is_sup;
       p->break_walls = brk;
       float spd = (spd_u / 300.0f) * (float)TILE_PX;
-      p->x = f->x + cosf(ang) * 8.0f;
-      p->y = f->y + sinf(ang) * 8.0f;
+      p->x = x;
+      p->y = y;
       p->start_x = p->x;
       p->start_y = p->y;
       p->vx = cosf(ang) * spd;
@@ -332,9 +394,14 @@ static void spawn_proj(Fighter *f, float ang, float spd_u, float rng_u, int dmg,
       p->max_dist = (rng_u / 3.0f) * (float)TILE_PX;
       p->dmg = scale_stat(dmg, f->power_lvl, f->cubes);
       p->bounces = (style == 6) ? 3 : 0;
+      p->wave_id = g_spawn_wave_id;
       return;
     }
   }
+}
+
+static void spawn_proj(Fighter *f, float ang, float spd_u, float rng_u, int dmg, uint8_t style, bool is_sup, bool brk) {
+  spawn_proj_at(f, f->x + cosf(ang) * 8.0f, f->y + sinf(ang) * 8.0f, ang, spd_u, rng_u, dmg, style, is_sup, brk);
 }
 
 static void spawn_pet(Fighter *f, uint8_t kind, float x, float y, int hp) {
@@ -397,9 +464,10 @@ static void fire_volley(Fighter *f, float ang, bool is_sup) {
                  36.0f, 4.5f, scale_stat(bd->sup_dmg, f->power_lvl, f->cubes));
     } else if (ss == 6) {
       /* Barley 5-bottle Last Call */
+      float lr = lob_range_units(f, ang, (float)bd->sup_range);
       for (int k = 0; k < 5; k++) {
         float a = ang + ((float)k - 2.0f) * 0.22f;
-        spawn_proj(f, a, 1750.0f, bd->sup_range, bd->sup_dmg, 2, true, false);
+        spawn_proj(f, a, 1750.0f, lr, bd->sup_dmg, 2, true, false);
       }
     } else if (ss == 7) {
       spawn_pet(f, 1, f->x + cosf(ang) * 36.0f, f->y + sinf(ang) * 36.0f, 2800);
@@ -407,19 +475,21 @@ static void fire_volley(Fighter *f, float ang, bool is_sup) {
       spawn_pet(f, 0, f->x + cosf(ang) * 36.0f, f->y + sinf(ang) * 36.0f, 4000);
     } else if (ss == 9) {
       /* Dynamike Big Barrel o' Boom */
-      spawn_proj(f, ang, 1750.0f, bd->sup_range, bd->sup_dmg, 2, true, true);
+      spawn_proj(f, ang, 1750.0f, lob_range_units(f, ang, (float)bd->sup_range), bd->sup_dmg, 2, true, true);
     } else if (ss == 10 || ss == 12 || ss == 15) {
       /* El Primo / Crow / Piper leap */
       float a = (ss == 15) ? (ang + 3.14159f) : ang;
       if (ss == 15) {
+        int bdmg = scale_stat(800, f->power_lvl, f->cubes);
         for (int k = 0; k < 3; k++) {
           spawn_area(f->id, f->team, AREA_BOOM, f->x + cosf((float)k * 2.1f) * 14.0f,
                      f->y + sinf((float)k * 2.1f) * 14.0f, 26.0f, 0.35f, 0);
           break_walls_radius(f->x, f->y, 26.0f, f->id);
           for (int e = 0; e < bs.n_fighters; e++) {
             if (bs.f[e].alive && bs.f[e].team != f->team && dist2(bs.f[e].x, bs.f[e].y, f->x, f->y) < 34.0f * 34.0f)
-              damage_fighter(&bs.f[e], scale_stat(800, f->power_lvl, f->cubes), f->id);
+              damage_fighter(&bs.f[e], bdmg, f->id);
           }
+          damage_safe_at(f->team, f->x, f->y, 34.0f, bdmg);
         }
       }
       if (ss == 12) {
@@ -465,11 +535,14 @@ static void fire_volley(Fighter *f, float ang, bool is_sup) {
     } else if (ss == 18) {
       spawn_pet(f, 3, f->x + cosf(ang) * 32.0f, f->y + sinf(ang) * 32.0f, 2800);
     } else if (ss == 19) {
-      /* Frank Stunning Blow */
-      for (int k = 0; k < 4; k++) {
-        float a = ang + ((float)k - 1.5f) * 0.24f;
+      /* Frank Stunning Blow (7-ray solid arc, single-hit per target via wave_id) */
+      g_spawn_wave_id = next_wave_id();
+      for (int k = 0; k < 7; k++) {
+        float frac = (float)k / 6.0f - 0.5f;
+        float a = ang + frac * 1.05f;
         spawn_proj(f, a, 5200.0f, bd->sup_range, bd->sup_dmg, 8, true, true);
       }
+      g_spawn_wave_id = 0;
     } else if (ss == 20) {
       /* Leon Smoke Bomb invisibility */
       f->invis_t = 7.0f;
@@ -502,11 +575,18 @@ static void fire_volley(Fighter *f, float ang, bool is_sup) {
 
   int pellets = bd->atk_pellets;
   float spread_rad = (float)bd->atk_spread * 0.01745f;
+  float rng = (pstyle == 2) ? lob_range_units(f, ang, (float)bd->atk_range) : (float)bd->atk_range;
+  /* Poco (13) and Frank (20) fire solid wide single-hit waves (7 rays so zero gap straight ahead) */
+  if (f->brawler == 13 || f->brawler == 20) {
+    g_spawn_wave_id = next_wave_id();
+    pellets = 7;
+  }
   for (int k = 0; k < pellets; k++) {
     float frac = pellets > 1 ? ((float)k / (float)(pellets - 1) - 0.5f) : 0.0f;
     float a = ang + frac * spread_rad;
-    spawn_proj(f, a, (float)bd->proj_spd, bd->atk_range, bd->atk_dmg, pstyle, false, false);
+    spawn_proj(f, a, (float)bd->proj_spd, rng, bd->atk_dmg, pstyle, false, false);
   }
+  g_spawn_wave_id = 0;
   if (bd->atk_burst > 1) {
     f->burst_left = (uint8_t)(bd->atk_burst - 1);
     f->burst_t = 0.075f;
@@ -583,11 +663,15 @@ static void init_fighter(int idx, uint8_t brawler, uint8_t team, uint8_t pwr, fl
 }
 
 void game_start(BSProfile *prof, uint8_t mode, uint8_t brawler) {
+  static uint32_t match_seq = 0;
+  match_seq++;
   memset(&bs, 0, sizeof bs);
   bs.prof = prof;
   bs.mode = mode % MODE_COUNT;
   if (brawler >= BRAWLER_COUNT) brawler = 0;
-  bs.rng = 0xB5202611u ^ (uint32_t)(mode * 997 + brawler * 37 + (prof ? prof->total_wins * 13 : 0));
+  bs.rng = 0xB5202611u ^ (plat_millis() * 2654435761u) ^ (match_seq * 1597334677u)
+         ^ (uint32_t)(mode * 997 + brawler * 37 + (prof ? prof->total_wins * 13 : 0));
+  if (bs.rng == 0) bs.rng = 0xB5202611u;
 
   const MapDef *md = &BS_MAPS[bs.mode];
   bs.theme = md->theme;
@@ -693,6 +777,68 @@ void game_start(BSProfile *prof, uint8_t mode, uint8_t brawler) {
   set_banner(md->map_name, 1.6f);
 }
 
+/* Tile-grid BFS from goal back to fighter for 3v3 maps (21x33) */
+static bool nav_bfs_dir(float sx, float sy, float tx, float ty, float *odx, float *ody) {
+  int mw = bs.map_w, mh = bs.map_h;
+  int stx = (int)(sx / TILE_PX), sty = (int)(sy / TILE_PX);
+  int gtx = (int)(tx / TILE_PX), gty = (int)(ty / TILE_PX);
+  if (stx < 0) stx = 0;
+  if (stx >= mw) stx = mw - 1;
+  if (sty < 0) sty = 0;
+  if (sty >= mh) sty = mh - 1;
+  if (gtx < 0) gtx = 0;
+  if (gtx >= mw) gtx = mw - 1;
+  if (gty < 0) gty = 0;
+  if (gty >= mh) gty = mh - 1;
+  if (stx == gtx && sty == gty) { *odx = tx - sx; *ody = ty - sy; return true; }
+
+  int ncells = mw * mh;
+  if (ncells > 21 * 33) { *odx = tx - sx; *ody = ty - sy; return false; }
+
+  uint16_t q[21 * 33];
+  uint8_t dist[21 * 33];
+  memset(dist, 0xFF, (size_t)ncells);
+
+  int goal = gty * mw + gtx;
+  int start = sty * mw + stx;
+  int qh = 0, qt = 0;
+  dist[goal] = 0;
+  q[qt++] = (uint16_t)goal;
+
+  /* Expand backwards from goal to start */
+  static const int DX[4] = { 1, -1, 0, 0 };
+  static const int DY[4] = { 0, 0, 1, -1 };
+  while (qh < qt) {
+    int cur = q[qh++];
+    if (cur == start) break;
+    int cx = cur % mw, cy = cur / mw;
+    uint8_t nd = (uint8_t)(dist[cur] + 1);
+    if (nd == 0xFF) continue;
+    for (int d = 0; d < 4; d++) {
+      int nx = cx + DX[d], ny = cy + DY[d];
+      if (nx < 0 || nx >= mw || ny < 0 || ny >= mh) continue;
+      int ni = ny * mw + nx;
+      if (dist[ni] != 0xFF) continue;
+      uint8_t tile = bs.tiles[ni];
+      if (ni != start && tile_blocks_move(tile)) continue;
+      dist[ni] = nd;
+      q[qt++] = (uint16_t)ni;
+    }
+  }
+
+  if (dist[start] == 0xFF) { *odx = tx - sx; *ody = ty - sy; return false; }
+  int best_x = stx, best_y = sty, best_d = dist[start];
+  for (int d = 0; d < 4; d++) {
+    int nx = stx + DX[d], ny = sty + DY[d];
+    if (nx < 0 || nx >= mw || ny < 0 || ny >= mh) continue;
+    int nd = dist[ny * mw + nx];
+    if (nd < best_d) { best_d = nd; best_x = nx; best_y = ny; }
+  }
+  *odx = ((best_x + 0.5f) * TILE_PX) - sx;
+  *ody = ((best_y + 0.5f) * TILE_PX) - sy;
+  return true;
+}
+
 static void move_fighter(Fighter *f, float dx, float dy, float dt) {
   if (dx == 0.0f && dy == 0.0f) return;
   float len = sqrtf(dx * dx + dy * dy);
@@ -703,8 +849,10 @@ static void move_fighter(Fighter *f, float dx, float dy, float dt) {
   if (f->invis_t > 0.0f) spd *= 1.22f;
   float nx = f->x + dx * spd * dt;
   float ny = f->y + dy * spd * dt;
+  float ox = f->x, oy = f->y;
   if (!pos_blocked(nx, f->y, 6.0f)) f->x = nx;
   if (!pos_blocked(f->x, ny, 6.0f)) f->y = ny;
+  if (f->x != ox || f->y != oy) { f->walk_t += dt; f->walk_tick = bs.tick; }
   f->x = clampf(f->x, 7.0f, (float)(bs.map_w * TILE_PX - 7));
   f->y = clampf(f->y, 7.0f, (float)(bs.map_h * TILE_PX - 7));
   f->aim_a = atan2f(dy, dx);
@@ -726,9 +874,10 @@ static void step_ai(Fighter *f, float dt) {
   float tx = bs.map_w * 0.5f * TILE_PX;
   float ty = bs.map_h * 0.5f * TILE_PX;
   bool want_goal = false;
+  bool use_bfs = false;
 
   if (bs.mode == MODE_SHOWDOWN) {
-    /* Stay inside poison gas first! */
+    /* Stay inside poison gas first */
     float mpx = (bs.gas_margin + 3.0f) * TILE_PX;
     if (f->x < mpx || f->x > bs.map_w * TILE_PX - mpx || f->y < mpx || f->y > bs.map_h * TILE_PX - mpx) {
       want_goal = true;
@@ -752,7 +901,7 @@ static void step_ai(Fighter *f, float dt) {
       }
     }
   } else if (bs.mode == MODE_GEMGRAB) {
-    if (f->gems >= 5) { tx = f->spawn_x; ty = f->spawn_y; want_goal = true; }
+    if (f->gems >= 5) { tx = f->spawn_x; ty = f->spawn_y; want_goal = true; use_bfs = true; }
     else {
       float gd = 160.0f * 160.0f;
       for (int i = 0; i < MAX_PICKUPS; i++) {
@@ -762,43 +911,72 @@ static void step_ai(Fighter *f, float dt) {
         }
       }
       if (!want_goal) { tx = bs.gem_x; ty = bs.gem_y; want_goal = true; }
+      use_bfs = true;
     }
   } else if (bs.mode == MODE_BRAWLBALL && bs.ball.active) {
+    use_bfs = true;
+    float goal_cx = (bs.goal_x0 + bs.goal_x1 + 1) * 0.5f * TILE_PX;
     if (f->has_ball) {
-      tx = bs.map_w * 0.5f * TILE_PX;
-      ty = (f->team == 0) ? (1.5f * TILE_PX) : ((bs.map_h - 1.5f) * TILE_PX);
+      tx = goal_cx;
+      ty = (f->team == 0) ? (0.5f * TILE_PX) : ((bs.map_h - 0.5f) * TILE_PX);
       want_goal = true;
-      if (fabsf(f->y - ty) < 88.0f) {
+      /* Kick toward goal when lined up and in range */
+      bool aligned_x = (f->x >= (bs.goal_x0 - 1) * TILE_PX && f->x <= (bs.goal_x1 + 2) * TILE_PX);
+      if (aligned_x && fabsf(f->y - ty) < 105.0f) {
         kick_ball(f, atan2f(ty - f->y, tx - f->x), f->super_pct >= 100.0f);
       }
     } else {
       tx = bs.ball.x; ty = bs.ball.y; want_goal = true;
     }
   } else if (bs.mode == MODE_HEIST) {
+    use_bfs = true;
     tx = (f->team == 0) ? bs.safe_rx : bs.safe_bx;
     ty = (f->team == 0) ? bs.safe_ry : bs.safe_by;
     want_goal = true;
+  } else if (bs.mode == MODE_BOUNTY) {
+    use_bfs = true;
+    /* Contest the center Blue Star first, then hunt enemies */
+    for (int i = 0; i < MAX_PICKUPS; i++) {
+      if (bs.pickups[i].active && bs.pickups[i].kind == PICK_BLUESTAR) {
+        tx = bs.pickups[i].x; ty = bs.pickups[i].y; want_goal = true; break;
+      }
+    }
+    if (!want_goal) {
+      float hd = 1e12f;
+      for (int i = 0; i < bs.n_fighters; i++) {
+        const Fighter *o = &bs.f[i];
+        if (!o->active || !o->alive || o->team == f->team) continue;
+        float d = dist2(f->x, f->y, o->x, o->y);
+        if (d < hd) { hd = d; tx = o->x; ty = o->y; want_goal = true; }
+      }
+    }
   }
 
-  float dx = 0.0f, dy = 0.0f;
   const BrawlerDef *bd = &BS_BRAWLERS[f->brawler];
   float rng_px = ((float)bd->atk_range / 3.0f) * (float)TILE_PX;
-
-  if (f->hp < f->max_hp / 3 && foe >= 0 && foe_d < 110.0f * 110.0f) {
-    /* Retreat to heal */
-    dx = f->x - bs.f[foe].x; dy = f->y - bs.f[foe].y;
-  } else if (foe >= 0 && foe_d < (rng_px * 1.4f) * (rng_px * 1.4f)) {
-    float d = sqrtf(foe_d);
-    if (d > rng_px * 0.72f) { dx = bs.f[foe].x - f->x; dy = bs.f[foe].y - f->y; }
-    else { dx = -(bs.f[foe].y - f->y); dy = (bs.f[foe].x - f->x); }
-  } else if (want_goal) {
-    dx = tx - f->x; dy = ty - f->y;
-  }
+  bool ball_carrier_push = (bs.mode == MODE_BRAWLBALL && f->has_ball);
 
   if (f->bot_t <= 0.0f) {
-    f->bot_t = 0.35f + (float)(rng_next() & 7) * 0.06f;
-    f->bot_dx = dx + (float)rand_i(-20, 20);
-    f->bot_dy = dy + (float)rand_i(-20, 20);
+    float dx = 0.0f, dy = 0.0f;
+    if (f->hp < f->max_hp / 4 && !ball_carrier_push && foe >= 0 && foe_d < 95.0f * 95.0f) {
+      /* Retreat to heal */
+      dx = f->x - bs.f[foe].x; dy = f->y - bs.f[foe].y;
+    } else if (!ball_carrier_push && foe >= 0 && foe_d < (rng_px * 1.15f) * (rng_px * 1.15f) &&
+               !(bs.mode == MODE_HEIST && dist2(f->x, f->y, tx, ty) < rng_px * rng_px)) {
+      float d = sqrtf(foe_d);
+      if (d > rng_px * 0.72f) { dx = bs.f[foe].x - f->x; dy = bs.f[foe].y - f->y; }
+      else { dx = -(bs.f[foe].y - f->y); dy = (bs.f[foe].x - f->x); }
+    } else if (want_goal) {
+      if (use_bfs) {
+        nav_bfs_dir(f->x, f->y, tx, ty, &dx, &dy);
+      } else {
+        dx = tx - f->x; dy = ty - f->y;
+      }
+    }
+    f->bot_t = use_bfs ? (0.20f + (float)(rng_next() & 3) * 0.02f) : (0.32f + (float)(rng_next() & 7) * 0.05f);
+    float jitter = use_bfs ? 3.0f : 18.0f;
+    f->bot_dx = dx + (float)rand_i(-(int)jitter, (int)jitter);
+    f->bot_dy = dy + (float)rand_i(-(int)jitter, (int)jitter);
   }
   move_fighter(f, f->bot_dx, f->bot_dy, dt);
 
@@ -806,11 +984,11 @@ static void step_ai(Fighter *f, float dt) {
   if (f->atk_cd <= 0.0f && !f->has_ball) {
     float tgt_a = 0.0f;
     bool shoot = false;
-    if (foe >= 0 && foe_d < (rng_px * 1.05f) * (rng_px * 1.05f)) {
-      tgt_a = atan2f(bs.f[foe].y - f->y, bs.f[foe].x - f->x);
-      shoot = true;
-    } else if (bs.mode == MODE_HEIST && dist2(f->x, f->y, tx, ty) < rng_px * rng_px) {
+    if (bs.mode == MODE_HEIST && dist2(f->x, f->y, tx, ty) < (rng_px * 1.1f) * (rng_px * 1.1f)) {
       tgt_a = atan2f(ty - f->y, tx - f->x);
+      shoot = true;
+    } else if (foe >= 0 && foe_d < (rng_px * 1.05f) * (rng_px * 1.05f)) {
+      tgt_a = atan2f(bs.f[foe].y - f->y, bs.f[foe].x - f->x);
       shoot = true;
     } else if (bs.mode == MODE_SHOWDOWN) {
       for (int b = 0; b < bs.n_boxes; b++) {
@@ -863,7 +1041,7 @@ void game_step(uint32_t keys, uint32_t pressed) {
     }
 
     const BrawlerDef *bd = &BS_BRAWLERS[f->brawler];
-    /* Reload ammo & passive Darryl super charge */
+    /* Reload ammo and passive Darryl super charge */
     float rrate = 1000.0f / (float)bd->reload_ms;
     f->ammo = clampf(f->ammo + rrate * dt, 0.0f, 3.0f);
     if (f->brawler == 18) f->super_pct = clampf(f->super_pct + 3.4f * dt, 0.0f, 100.0f);
@@ -871,6 +1049,11 @@ void game_step(uint32_t keys, uint32_t pressed) {
     if (f->hurt_t > 0.0f) f->hurt_t -= dt;
     if (f->slow_t > 0.0f) f->slow_t -= dt;
     if (f->invis_t > 0.0f) f->invis_t -= dt;
+    if (tile_at((int)(f->x / TILE_PX), (int)(f->y / TILE_PX)) == TILE_BUSH && f->combat_t > 0.6f) {
+      f->bush_t += dt;
+    } else {
+      f->bush_t = 0.0f;
+    }
 
     /* Poison DoT */
     if (f->poison_t > 0.0f) {
@@ -922,20 +1105,23 @@ void game_step(uint32_t keys, uint32_t pressed) {
         f->dash_t = 0.0f;
       }
       if (!f->dash_leap) {
-        for (int e = 0; e < bs.n_fighters; e++) {
+        for (int e = 0; e < bs.n_fighters && f->dash_dmg > 0; e++) {
           if (bs.f[e].alive && bs.f[e].team != f->team && dist2(bs.f[e].x, bs.f[e].y, f->x, f->y) < 18.0f * 18.0f) {
             damage_fighter(&bs.f[e], f->dash_dmg, f->id);
             f->dash_dmg = 0;
           }
         }
+        if (f->dash_dmg > 0 && damage_safe_at(f->team, nx, ny, 24.0f, f->dash_dmg))
+          f->dash_dmg = 0;
       } else if (f->dash_t <= 0.0f) {
-        /* Landing impact! */
+        /* Landing impact */
         if (f->dash_break) break_walls_radius(f->x, f->y, 28.0f, f->id);
         spawn_area(f->id, f->team, AREA_BOOM, f->x, f->y, 28.0f, 0.35f, 0);
         for (int e = 0; e < bs.n_fighters; e++) {
           if (bs.f[e].alive && bs.f[e].team != f->team && dist2(bs.f[e].x, bs.f[e].y, f->x, f->y) < 34.0f * 34.0f)
             damage_fighter(&bs.f[e], f->dash_dmg, f->id);
         }
+        damage_safe_at(f->team, f->x, f->y, 34.0f, f->dash_dmg);
         if (f->brawler == 12) {
           for (int k = 0; k < 8; k++)
             spawn_proj(f, (float)k * 0.7854f, 3200.0f, 22, bd->sup_dmg, 4, true, false);
@@ -1069,6 +1255,7 @@ void game_step(uint32_t keys, uint32_t pressed) {
               if (dist2(bx, by, p->x, p->y) < 30.0f * 30.0f) damage_box(b, p->dmg);
             }
           }
+          damage_safe_at(p->team, p->x, p->y, 32.0f, p->dmg);
         }
       }
       continue;
@@ -1097,7 +1284,7 @@ void game_step(uint32_t keys, uint32_t pressed) {
       } else {
         if (p->style == 5) {
           for (int s = 0; s < 6; s++)
-            spawn_proj(&bs.f[p->owner], (float)s * 1.0472f, 3200.0f, 14, 480, 0, false, false);
+            spawn_proj_at(&bs.f[p->owner], p->x, p->y, (float)s * 1.0472f, 3200.0f, 14, 480, 0, false, false);
         } else if (p->style == 1) {
           spawn_area(p->owner, p->team, AREA_BOOM, p->x, p->y, 20.0f, 0.25f, 0);
         }
@@ -1107,25 +1294,23 @@ void game_step(uint32_t keys, uint32_t pressed) {
     }
     p->x = nx; p->y = ny;
 
-    /* Check Heist Safe hits */
-    if (bs.mode == MODE_HEIST) {
-      float sx = (p->team == 0) ? bs.safe_rx : bs.safe_bx;
-      float sy = (p->team == 0) ? bs.safe_ry : bs.safe_by;
-      if (dist2(p->x, p->y, sx, sy) < 18.0f * 18.0f) {
-        if (p->team == 0) {
-          bs.safe_red_hp -= p->dmg;
-          if (bs.safe_red_hp <= 0) { bs.safe_red_hp = 0; finish_match(true, 1); }
-        } else {
-          bs.safe_blue_hp -= p->dmg;
-          if (bs.safe_blue_hp <= 0) { bs.safe_blue_hp = 0; finish_match(false, 2); }
-        }
-        if (p->style != 3 && p->style != 7) { p->active = false; continue; }
+    /* Check Heist Safe hits (bit 15 and wave_id prevent duplicate hits) */
+    if (bs.mode == MODE_HEIST && !(p->hit_mask & 0x8000u)) {
+      if (p->wave_id && bs.safe_wave_hit[p->owner] == p->wave_id) {
+        p->hit_mask |= 0x8000u;
+      } else if (damage_safe_at(p->team, p->x, p->y, 18.0f, p->dmg)) {
+        p->hit_mask |= 0x8000u;
+        if (p->wave_id) bs.safe_wave_hit[p->owner] = p->wave_id;
+        if (p->style != 3 && p->style != 7 && p->style != 8) { p->active = false; continue; }
       }
     }
 
     /* Check Pet hits */
     for (int pt = 0; pt < MAX_PETS; pt++) {
+      uint16_t pbit = (pt < 5) ? (uint16_t)(1u << (10 + pt)) : 0u;
+      if (pbit && (p->hit_mask & pbit)) continue;
       if (bs.pets[pt].active && bs.pets[pt].team != p->team && dist2(p->x, p->y, bs.pets[pt].x, bs.pets[pt].y) < 12.0f * 12.0f) {
+        p->hit_mask |= pbit;
         bs.pets[pt].hp -= p->dmg;
         if (bs.pets[pt].hp <= 0) bs.pets[pt].active = false;
         if (p->style != 3 && p->style != 7) { p->active = false; break; }
@@ -1138,7 +1323,12 @@ void game_step(uint32_t keys, uint32_t pressed) {
       Fighter *foe = &bs.f[e];
       if (!foe->active || !foe->alive || foe->team == p->team) continue;
       if (p->hit_mask & (1u << e)) continue;
+      if (p->wave_id && foe->last_wave[p->owner] == p->wave_id) {
+        p->hit_mask |= (uint16_t)(1u << e);
+        continue;
+      }
       if (dist2(p->x, p->y, foe->x, foe->y) < 11.5f * 11.5f) {
+        if (p->wave_id) foe->last_wave[p->owner] = p->wave_id;
         int dmg = p->dmg;
         if (bs.f[p->owner].brawler == 15 && !p->is_super) {
           float frac = clampf(p->dist / (p->max_dist > 1.0f ? p->max_dist : 1.0f), 0.0f, 1.0f);
@@ -1159,12 +1349,12 @@ void game_step(uint32_t keys, uint32_t pressed) {
         }
         if (p->style == 5) {
           for (int s = 0; s < 6; s++)
-            spawn_proj(&bs.f[p->owner], (float)s * 1.0472f, 3200.0f, 14, 480, 0, false, false);
+            spawn_proj_at(&bs.f[p->owner], p->x, p->y, (float)s * 1.0472f, 3200.0f, 14, 480, 0, false, false);
         } else if (p->style == 10) {
           /* Penny coin splash behind target */
           float a = atan2f(p->vy, p->vx);
           for (int s = -1; s <= 1; s++)
-            spawn_proj(&bs.f[p->owner], a + (float)s * 0.25f, 2600.0f, 12, 840, 3, false, false);
+            spawn_proj_at(&bs.f[p->owner], p->x, p->y, a + (float)s * 0.25f, 2600.0f, 12, 840, 3, false, false);
         } else if (p->style == 9 && p->bounces < 2) {
           /* Jessie shock bounce to another enemy */
           for (int e2 = 0; e2 < bs.n_fighters; e2++) {
@@ -1185,7 +1375,7 @@ void game_step(uint32_t keys, uint32_t pressed) {
     if (p->active && p->dist >= p->max_dist) {
       if (p->style == 5) {
         for (int s = 0; s < 6; s++)
-          spawn_proj(&bs.f[p->owner], (float)s * 1.0472f, 3200.0f, 14, 480, 0, false, false);
+          spawn_proj_at(&bs.f[p->owner], p->x, p->y, (float)s * 1.0472f, 3200.0f, 14, 480, 0, false, false);
       }
       p->active = false;
     }
@@ -1206,6 +1396,7 @@ void game_step(uint32_t keys, uint32_t pressed) {
             if (a->kind == AREA_SLOW) bs.f[e].slow_t = 1.1f;
           }
         }
+        damage_safe_at(a->team, a->x, a->y, a->r + 10.0f, a->dmg);
       }
     } else if (a->kind == AREA_MINE) {
       for (int e = 0; e < bs.n_fighters; e++) {
@@ -1230,6 +1421,7 @@ void game_step(uint32_t keys, uint32_t pressed) {
           if (bs.f[e].alive && bs.f[e].team != a->team && dist2(bs.f[e].x, bs.f[e].y, a->x, a->y) < a->r * a->r)
             damage_fighter(&bs.f[e], a->dmg, a->owner);
         }
+        damage_safe_at(a->team, a->x, a->y, a->r + 10.0f, a->dmg);
       }
     }
     if (a->ttl <= 0.0f) a->active = false;
@@ -1275,7 +1467,7 @@ void game_step(uint32_t keys, uint32_t pressed) {
     int lead = (bg >= 10 && bg > rg) ? 0 : ((rg >= 10 && rg > bg) ? 1 : -1);
     if (lead != bs.countdown_team) {
       bs.countdown_team = lead;
-      bs.countdown_t = 16.0f;
+      bs.countdown_t = 15.0f;
       if (lead == 0) set_banner("BLUE COUNTDOWN!", 1.4f);
       else if (lead == 1) set_banner("RED COUNTDOWN!", 1.4f);
     }
@@ -1301,12 +1493,33 @@ void game_step(uint32_t keys, uint32_t pressed) {
         bs.blue_score++;
         set_banner("BLUE GOAL!", 1.5f);
         if (bs.blue_score >= 2) finish_match(true, 1);
-        else { bs.ball.x = bs.map_w * 0.5f * TILE_PX; bs.ball.y = bs.map_h * 0.5f * TILE_PX; bs.ball.vx = bs.ball.vy = 0; }
+        else {
+          /* Reset ball and all players to spawns on goal */
+          bs.ball.x = bs.map_w * 0.5f * TILE_PX; bs.ball.y = bs.map_h * 0.5f * TILE_PX;
+          bs.ball.vx = bs.ball.vy = 0; bs.ball.carrier = -1;
+          for (int fi = 0; fi < bs.n_fighters; fi++) {
+            Fighter *rf = &bs.f[fi];
+            rf->x = rf->spawn_x; rf->y = rf->spawn_y;
+            rf->alive = true; rf->respawn_t = 0.0f; rf->hp = rf->max_hp;
+            rf->ammo = 3.0f; rf->has_ball = false; rf->stun_t = 0.0f; rf->dash_t = 0.0f;
+          }
+          memset(bs.projs, 0, sizeof bs.projs);
+        }
       } else if (in_goal && ny > (bs.map_h - 1) * TILE_PX) {
         bs.red_score++;
         set_banner("RED GOAL!", 1.5f);
         if (bs.red_score >= 2) finish_match(false, 2);
-        else { bs.ball.x = bs.map_w * 0.5f * TILE_PX; bs.ball.y = bs.map_h * 0.5f * TILE_PX; bs.ball.vx = bs.ball.vy = 0; }
+        else {
+          bs.ball.x = bs.map_w * 0.5f * TILE_PX; bs.ball.y = bs.map_h * 0.5f * TILE_PX;
+          bs.ball.vx = bs.ball.vy = 0; bs.ball.carrier = -1;
+          for (int fi = 0; fi < bs.n_fighters; fi++) {
+            Fighter *rf = &bs.f[fi];
+            rf->x = rf->spawn_x; rf->y = rf->spawn_y;
+            rf->alive = true; rf->respawn_t = 0.0f; rf->hp = rf->max_hp;
+            rf->ammo = 3.0f; rf->has_ball = false; rf->stun_t = 0.0f; rf->dash_t = 0.0f;
+          }
+          memset(bs.projs, 0, sizeof bs.projs);
+        }
       } else {
         if (tile_blocks_proj(tile) || ny < 12.0f || ny > bs.map_h * TILE_PX - 12) {
           if ((int)(bs.ball.x / TILE_PX) != tx) bs.ball.vx = -bs.ball.vx * 0.7f;

@@ -21,10 +21,12 @@ print("XL_GAMES := " + " ".join(g["id"] for g in games if g.get("xl")))
 for n, g in enumerate(games, 1):
     i = g["id"]
     print(f"INDEX_{i} := {n}")
-    print(f"SHOTS_{i} := " + " ".join(f"games/{i}/{s}" for s in g["shots"]))
-    print(f"SHOTS_REL_{i} := " + " ".join(g["shots"]))
-    if g.get("colors"):
-        print(f"COLORS_{i} := --colors {g['colors']}")
+    shots = ["src/icon.png"] if g.get("classic") else g["shots"]  # (a classic: its icon, in Classics)
+    print(f"SHOTS_{i} := " + " ".join(f"games/{i}/{s}" for s in shots))
+    print(f"SHOTS_REL_{i} := " + " ".join(shots))
+    flags = (["--icon"] if g.get("classic") else []) + ([f"--colors {g['colors']}"] if g.get("colors") else [])
+    if flags:
+        print(f"COLORS_{i} := " + " ".join(flags))
     if g.get("app"):
         print(f"NWA_{i} := {g['app']}")
         print(f"APPID_{g['app'][:-4]} := {i}")

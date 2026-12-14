@@ -31,7 +31,7 @@ def main():
     st = os.path.join(a.out, "storage.bin")
     save = bytes(range(30))
     write_storage(st, [("pi.py", b"\x01print(3.14159)\n\x00"), ("snake.sav", save)])
-    # the home screen: Crossy Road, Block Blast, Suika Game, Portal Returns, Tetris, Chrome Dino, Doodle Jump, Chess...:
+    # the home screen: Crossy Road, Block Blast, Suika Game, Portal Returns, Apotris, Chrome Dino, Doodle Jump, Chess...:
     # Right seven times, OK
     c = emu.Calculator(a.nwa, storage_file=st)
     c.enable_checks(reads=True)

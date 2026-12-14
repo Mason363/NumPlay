@@ -251,6 +251,14 @@ extern const uint8_t rain_run[][4], snow_run[][4], rain_idx[257], snow_idx[257];
 
 extern const uint8_t spr_px[], spr_w[], spr_h[], spr_alpha[];
 extern const uint16_t spr_off[];
+/* NumPlay's block and item icons (16 x 16), SPR_ICON0 to SPR_ICON1, are packed: spr_off is where each starts in
+ * icon_lz (np_lz.h's stream, its matches reaching back into icon_dict too), gui.c unpacks them (spr_pin) */
+#define SPR_ICON0 33
+#define SPR_ICON1 413
+#if !NB_DIMS
+#define ICON_DICT 1600
+extern const uint8_t icon_lz[], icon_dict[ICON_DICT];
+#endif
 extern const uint16_t spr_pals[], spr_po[];
 #define SPR_PAL(i) (spr_pals + spr_po[i])   /* sprite i's colours, from 1 (0 is see-through) */
 extern const uint16_t blk_icon[B_N];   /* sprite of its icon */

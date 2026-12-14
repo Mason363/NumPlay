@@ -63,6 +63,12 @@ static void scroll(list_t *l) {
 
 static void draw_thumb(int game, int x, int y, int w, int h) {
   const np_game_t *g = &np_games[game];
+  if (g->classic) { /* its icon, on its colour */
+    const uint8_t *icon = ui_icon(game);
+    gfx_rrect(x, y, w, h, 5, gfx_rgb(g->bottom), 256);
+    if (icon) gfx_image(icon, g->shots[0].palette, g->shots[0].ncolors, ICON_S, ICON_S, x + (w - h + 4) / 2, y + 2, h - 4, h - 4, 5, 0);
+    return;
+  }
   const uint8_t *px = ui_shot(game, 0);
   if (px) gfx_image(px, g->shots[0].palette, g->shots[0].ncolors, SHOT_W, SHOT_H, x, y, w, h, 5, 0);
   else gfx_rrect(x, y, w, h, 5, gfx_rgb(g->top), 256);

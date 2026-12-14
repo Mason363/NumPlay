@@ -3,7 +3,8 @@
  *   the big board won, a draw;
  * - thousands of random games: every move legal, the game always ends, never more than 81 moves;
  * - the computer at every level only ever plays legal moves, takes a win in one, never hands one
- *   over, and the levels beat each other in order: hard over normal over easy over random. */
+ *   over, and the levels beat each other in order: hard over normal over easy over random;
+ * - Classic Tic-Tac-Toe: its rules, and the hard computer never loses, whatever the other player does. */
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -50,7 +51,7 @@ static bool is_legal(const pos_t *p, int m) {
 static int cpu(const pos_t *p, int level, long calls) {
   static const int depth[4] = {0, 1, 3, 30}, noise[4] = {0, 90, 10, 0};
   ticks = 0, budget = calls;
-  return think(p, depth[level], noise[level]);
+  return think(p, depth[level], noise[level] | classic);
 }
 
 static void rules(void) {
@@ -119,7 +120,7 @@ static void random_games(void) {
 /* a game between two levels (0: random), the hard one searching `calls` x 512 nodes a move; 1 if X
    wins, 2 if O does, 3 a draw */
 static int match(int x, int o, long calls) {
-  pos_t p = {.next = -1};
+  pos_t p = {.next = (int8_t)(classic ? 0 : -1)};
   while (!result(&p)) {
     int lv = p.turn ? o : x, m = lv ? cpu(&p, lv, lv == 3 ? calls : 1 << 30) : random_move(&p);
     CHECK(is_legal(&p, m), "level %d played an illegal move %d", lv, m);
@@ -174,10 +175,65 @@ static void computer(void) {
   printf("%d nodes in %.2f s here\n", nodes, (double)(clock() - t0) / CLOCKS_PER_SEC);
 }
 
+/* Classic: every game the other player can play against the hard computer, as X and as O; how many */
+static int hard_games(pos_t *p, int cpu_side, int *lost) {
+  if (result(p)) {
+    *lost += result(p) == 2 - cpu_side;
+    return 1;
+  }
+  if (p->turn == cpu_side) {
+    pos_t q = *p;
+    int m = cpu(p, 3, 1 << 30);
+    CHECK(is_legal(p, m), "classic: illegal %d", m);
+    play(&q, m);
+    return hard_games(&q, cpu_side, lost);
+  }
+  int n = 0;
+  for (unsigned k = ~(p->mark[0][0] | p->mark[1][0]) & 0777; k; k &= k - 1) {
+    pos_t q = *p;
+    play(&q, __builtin_ctz(k));
+    n += hard_games(&q, cpu_side, lost);
+  }
+  return n;
+}
+
+static void classic_games(void) {
+  classic = true;
+  pos_t p = {.next = 0};
+  uint16_t mv[9];
+  CHECK(legal(&p, mv) == 9 && mv[0] == 0777, "classic: 9 moves, in the first board");
+  int seq[] = {0, 3, 1, 4, 2}; /* X takes the top row */
+  for (int i = 0; i < 5; i++) {
+    CHECK(!result(&p) && p.next == 0, "classic: move %d", i);
+    play(&p, seq[i]);
+  }
+  CHECK(result(&p) == 1, "classic: X wins, %d", result(&p));
+  p = (pos_t){.next = 0};
+  int draw[] = {0, 4, 8, 1, 7, 6, 2, 5, 3};
+  for (int i = 0; i < 9; i++) play(&p, draw[i]);
+  CHECK(result(&p) == 3, "classic: full, a draw: %d", result(&p));
+  for (int side = 0; side < 2; side++) {
+    int lost = 0;
+    p = (pos_t){.next = 0};
+    int n = hard_games(&p, side, &lost);
+    printf("classic: hard as %c, %d games, %d lost\n", side ? 'O' : 'X', n, lost);
+    CHECK(!lost, "classic: hard lost");
+  }
+  int hh = 0, nr = 0;
+  for (int i = 0; i < 10; i++) {
+    hh += match(3, 3, 1 << 30) == 3;
+    nr += (match(2, 0, 0) == 1) + (match(0, 2, 0) == 2);
+  }
+  printf("classic: hard against itself %d draws out of 10, normal beat random %d out of 20\n", hh, nr);
+  CHECK(hh == 10 && nr >= 14, "classic: levels");
+  classic = false;
+}
+
 int main(void) {
   rules();
   random_games();
   computer();
+  classic_games();
   printf(fails ? "%d FAILED\n" : "all checks passed\n", fails);
   return fails != 0;
 }

@@ -183,7 +183,8 @@ def table(T, games, mods, out):
     for g in games:
         e, m = info[g], mods[g]
         L.append(f"  {{{c(g)}, {c(e['title'])}, {c(e['tagline'])}, {c(e.get('credit'))}, {e['top']}, {e['bottom']}, "
-                 f"{e['accent']}, NULL, NULL, np_{g}_main, NULL, NULL, 0, NULL, 0, np_{g}_shots, {len(e['shots'])}, "
+                 f"{e['accent']}, NULL, NULL, np_{g}_main, NULL, NULL, 0, NULL, 0, np_{g}_shots, "
+                 f"{1 if e.get('classic') else len(e['shots'])}, {int(bool(e.get('classic')))}, "
                  f"{g}_records, {g}_records, {m['code'] + m['data']}}},")
     L += ["};", f"const int np_game_count = {len(games)};", "", "const np_bundle_game_t np_bundle_games[] = {"]
     for g in games:

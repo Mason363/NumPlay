@@ -2,7 +2,7 @@
 
 <img src="../media/calcs/casio_cg50.png" height="200" align="right" alt="Casio fx-CG50">
 
-76 games for the Casio fx-CG50, Graph 90+E, fx-CG10 and fx-CG20: NumBlocks, Hollow Knight, NumDrive, Balatro, Undertale, NumDash and more. The same games as on the NumWorks, made for this calculator's screen and keys.
+84 games for the Casio fx-CG50, Graph 90+E, fx-CG10 and fx-CG20: NumBlocks, Hollow Knight, NumDrive, Balatro, Undertale, NumDash and more. The same games as on the NumWorks, made for this calculator's screen and keys.
 
 <a href="https://github.com/Mason363/NumPlay/releases/latest/download/NumPlay-CasioCG.zip"><img src="https://img.shields.io/badge/Download-NumPlay--CasioCG.zip-1E7F74?style=for-the-badge" alt="Download NumPlay-CasioCG.zip"></a>
 
@@ -39,7 +39,7 @@ Or pick just the games you want in [NumPlay Studio](https://mason363.github.io/N
 
 Games save by themselves, and when you leave with Home.
 
-## The 76 games
+## The 84 games
 
 An add-in can be 2 MB at most, so Celeste, FNAF World and Champion Island aren't here.
 
@@ -121,6 +121,14 @@ An add-in can be 2 MB at most, so Celeste, FNAF World and Champion Island aren't
 | [The World's Hardest Game](../../games/worldshardestgame/README.md) | Dodge the dots, grab the coins |
 | [Ragdoll Archers](../../games/ragdollarchers/README.md) | Bows, arrows and ragdolls |
 | [Brawl Stars](../../games/brawlstars/README.md) | Brawl against bots |
+| [Retro Bowl](../../games/retrobowl/README.md) | Arcade football career |
+| [Basketball Stars](../../games/basketballstars/README.md) | Dunks, blocks and supers |
+| [Zombie Tsunami](../../games/zombietsunami/README.md) | Grow the zombie horde |
+| [Getting Over It](../../games/gettingoverit/README.md) | Climb with a hammer |
+| [Snake.io](../../games/snakeio/README.md) | Grow the longest snake |
+| [Slither.io](../../games/slitherio/README.md) | Eat, grow, cut them off |
+| [Paper.io 2](../../games/paperio2/README.md) | Claim the most ground |
+| [Apotris](../../games/apotris/README.md) | Thirteen ways to stack |
 
 <br clear="right">
 

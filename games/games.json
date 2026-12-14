@@ -259,8 +259,33 @@
     ]
   },
   {
-    "id": "tetris",
+    "id": "apotris",
     "rank": 10,
+    "title": "Apotris",
+    "tagline": "Thirteen ways to stack",
+    "credit": "Based on Apotris by akouzoukos",
+    "top": "0xF6E24A",
+    "bottom": "0xC5715A",
+    "accent": "0xDE59EE",
+    "colors": 16,
+    "records": [
+      "apotris.sav"
+    ],
+    "shots": [
+      "docs/shot.png"
+    ],
+    "repo": "https://github.com/Mason363/NumPlay/tree/main/games/apotris",
+    "ports": [
+      "sdl",
+      "web",
+      "nspire",
+      "casio-cg"
+    ],
+    "app": "Apotris.nwa"
+  },
+  {
+    "id": "tetris",
+    "rank": 61,
     "title": "Tetris",
     "tagline": "Stack and clear lines",
     "credit": "By Tatone26, from All the Apps",
@@ -274,7 +299,8 @@
     "shots": [
       "docs/shot1.png"
     ],
-    "repo": "https://github.com/Tatone26/Numworks-games/tree/main/apps/tetris"
+    "repo": "https://github.com/Tatone26/Numworks-games/tree/main/apps/tetris",
+    "default": false
   },
   {
     "id": "dinorun",
@@ -478,154 +504,6 @@
     ]
   },
   {
-    "id": "snake",
-    "rank": 19,
-    "title": "Snake",
-    "tagline": "Eat apples, grow long",
-    "credit": "Inspired by Tatone26's All the Apps",
-    "top": "0x5B9A36",
-    "bottom": "0x16330B",
-    "accent": "0x4E7CF6",
-    "records": [
-      "snake.sav"
-    ],
-    "shots": [
-      "docs/shot.png"
-    ],
-    "app": "Snake.nwa",
-    "repo": "https://github.com/Mason363/NumPlay/tree/main/games/snake",
-    "ports": [
-      "sdl",
-      "web",
-      "nspire",
-      "casio-cg"
-    ]
-  },
-  {
-    "id": "connectfour",
-    "rank": 24,
-    "title": "Connect Four",
-    "tagline": "Four in a row wins",
-    "credit": "Inspired by Tatone26's All the Apps",
-    "top": "0x2A66D0",
-    "bottom": "0x0A1F4A",
-    "accent": "0xF4C20D",
-    "records": [
-      "connect4.sav"
-    ],
-    "shots": [
-      "docs/shot.png"
-    ],
-    "app": "ConnectFour.nwa",
-    "repo": "https://github.com/Mason363/NumPlay/tree/main/games/connectfour",
-    "ports": [
-      "sdl",
-      "web",
-      "nspire",
-      "casio-cg",
-      "ti84ce"
-    ]
-  },
-  {
-    "id": "solitaire",
-    "rank": 29,
-    "title": "Solitaire",
-    "tagline": "The classic card game",
-    "credit": "Inspired by Tatone26's All the Apps",
-    "top": "0x34A249",
-    "bottom": "0x123F20",
-    "accent": "0x1A73E8",
-    "records": [
-      "solitaire.sav"
-    ],
-    "shots": [
-      "docs/shot.png"
-    ],
-    "app": "Solitaire.nwa",
-    "repo": "https://github.com/Mason363/NumPlay/tree/main/games/solitaire",
-    "ports": [
-      "sdl",
-      "web",
-      "nspire",
-      "casio-cg",
-      "ti84ce"
-    ]
-  },
-  {
-    "id": "g2048",
-    "rank": 23,
-    "title": "2048",
-    "tagline": "Slide, merge, reach 2048",
-    "credit": "Based on 2048 by Gabriele Cirulli",
-    "top": "0xC9A26B",
-    "bottom": "0x3C2E22",
-    "accent": "0xEDC22E",
-    "records": [
-      "g2048.sav"
-    ],
-    "shots": [
-      "docs/shot.png"
-    ],
-    "app": "2048.nwa",
-    "repo": "https://github.com/Mason363/NumPlay/tree/main/games/g2048",
-    "ports": [
-      "sdl",
-      "web",
-      "nspire",
-      "casio-cg"
-    ]
-  },
-  {
-    "id": "minesweeper",
-    "rank": 28,
-    "title": "Minesweeper",
-    "tagline": "Clear the field, flag the mines",
-    "credit": null,
-    "top": "0x6F7C8C",
-    "bottom": "0x1C222B",
-    "accent": "0xE0301E",
-    "records": [
-      "mines.sav"
-    ],
-    "shots": [
-      "docs/shot.png"
-    ],
-    "app": "Minesweeper.nwa",
-    "repo": "https://github.com/Mason363/NumPlay/tree/main/games/minesweeper",
-    "ports": [
-      "sdl",
-      "web",
-      "nspire",
-      "casio-cg",
-      "ti84ce"
-    ]
-  },
-  {
-    "id": "breakout",
-    "rank": 22,
-    "title": "Block Breaker",
-    "tagline": "Break every brick",
-    "credit": null,
-    "top": "0x3A3440",
-    "bottom": "0x0E0B10",
-    "accent": "0x5784E6",
-    "records": [
-      "breakout.sav"
-    ],
-    "shots": [
-      "docs/shot.png"
-    ],
-    "app": "BlockBreaker.nwa",
-    "repo": "https://github.com/Mason363/NumPlay/tree/main/games/breakout",
-    "ports": [
-      "sdl",
-      "web",
-      "nspire",
-      "casio-cg",
-      "ti84ce"
-    ]
-  },
-  {
     "id": "twoplayer",
     "rank": 14,
     "title": "2 Players",
@@ -678,6 +556,108 @@
     ]
   },
   {
+    "id": "solitaire",
+    "rank": 29,
+    "title": "Solitaire",
+    "tagline": "The classic card game",
+    "credit": "Inspired by Tatone26's All the Apps",
+    "top": "0x34A249",
+    "bottom": "0x123F20",
+    "accent": "0x1A73E8",
+    "records": [
+      "solitaire.sav"
+    ],
+    "shots": [
+      "docs/shot.png"
+    ],
+    "app": "Solitaire.nwa",
+    "repo": "https://github.com/Mason363/NumPlay/tree/main/games/solitaire",
+    "ports": [
+      "sdl",
+      "web",
+      "nspire",
+      "casio-cg",
+      "ti84ce"
+    ],
+    "classic": true
+  },
+  {
+    "id": "minesweeper",
+    "rank": 28,
+    "title": "Minesweeper",
+    "tagline": "Clear the field, flag the mines",
+    "credit": null,
+    "top": "0x6F7C8C",
+    "bottom": "0x1C222B",
+    "accent": "0xE0301E",
+    "records": [
+      "mines.sav"
+    ],
+    "shots": [
+      "docs/shot.png"
+    ],
+    "app": "Minesweeper.nwa",
+    "repo": "https://github.com/Mason363/NumPlay/tree/main/games/minesweeper",
+    "ports": [
+      "sdl",
+      "web",
+      "nspire",
+      "casio-cg",
+      "ti84ce"
+    ],
+    "classic": true
+  },
+  {
+    "id": "g2048",
+    "rank": 23,
+    "title": "2048",
+    "tagline": "Slide, merge, reach 2048",
+    "credit": "Based on 2048 by Gabriele Cirulli",
+    "top": "0xC9A26B",
+    "bottom": "0x3C2E22",
+    "accent": "0xEDC22E",
+    "records": [
+      "g2048.sav"
+    ],
+    "shots": [
+      "docs/shot.png"
+    ],
+    "app": "2048.nwa",
+    "repo": "https://github.com/Mason363/NumPlay/tree/main/games/g2048",
+    "ports": [
+      "sdl",
+      "web",
+      "nspire",
+      "casio-cg"
+    ],
+    "classic": true
+  },
+  {
+    "id": "snake",
+    "rank": 19,
+    "title": "Snake",
+    "tagline": "Eat apples, grow long",
+    "credit": "Inspired by Tatone26's All the Apps",
+    "top": "0x5B9A36",
+    "bottom": "0x16330B",
+    "accent": "0x4E7CF6",
+    "records": [
+      "snake.sav"
+    ],
+    "shots": [
+      "docs/shot.png"
+    ],
+    "app": "Snake.nwa",
+    "repo": "https://github.com/Mason363/NumPlay/tree/main/games/snake",
+    "ports": [
+      "sdl",
+      "web",
+      "nspire",
+      "casio-cg"
+    ],
+    "classic": true
+  },
+  {
     "id": "sudoku",
     "rank": 27,
     "title": "Sudoku",
@@ -701,7 +681,34 @@
       "nspire",
       "casio-cg",
       "ti84ce"
-    ]
+    ],
+    "classic": true
+  },
+  {
+    "id": "connectfour",
+    "rank": 24,
+    "title": "Connect Four",
+    "tagline": "Four in a row wins",
+    "credit": "Inspired by Tatone26's All the Apps",
+    "top": "0x2A66D0",
+    "bottom": "0x0A1F4A",
+    "accent": "0xF4C20D",
+    "records": [
+      "connect4.sav"
+    ],
+    "shots": [
+      "docs/shot.png"
+    ],
+    "app": "ConnectFour.nwa",
+    "repo": "https://github.com/Mason363/NumPlay/tree/main/games/connectfour",
+    "ports": [
+      "sdl",
+      "web",
+      "nspire",
+      "casio-cg",
+      "ti84ce"
+    ],
+    "classic": true
   },
   {
     "id": "uttt",
@@ -727,7 +734,8 @@
       "nspire",
       "casio-cg",
       "ti84ce"
-    ]
+    ],
+    "classic": true
   },
   {
     "id": "sokoban",
@@ -753,7 +761,34 @@
       "nspire",
       "casio-cg",
       "ti84ce"
-    ]
+    ],
+    "classic": true
+  },
+  {
+    "id": "breakout",
+    "rank": 22,
+    "title": "Block Breaker",
+    "tagline": "Break every brick",
+    "credit": null,
+    "top": "0x3A3440",
+    "bottom": "0x0E0B10",
+    "accent": "0x5784E6",
+    "records": [
+      "breakout.sav"
+    ],
+    "shots": [
+      "docs/shot.png"
+    ],
+    "app": "BlockBreaker.nwa",
+    "repo": "https://github.com/Mason363/NumPlay/tree/main/games/breakout",
+    "ports": [
+      "sdl",
+      "web",
+      "nspire",
+      "casio-cg",
+      "ti84ce"
+    ],
+    "classic": true
   },
   {
     "id": "meowdoku",
@@ -2302,6 +2337,195 @@
       "docs/shot.png"
     ],
     "repo": "https://github.com/Mason363/NumPlay/tree/main/games/brawlstars",
+    "default": false,
+    "xl": true,
+    "ports": [
+      "sdl",
+      "web",
+      "nspire",
+      "casio-cg"
+    ]
+  },
+  {
+    "id": "retrobowl",
+    "rank": 54,
+    "title": "Retro Bowl",
+    "tagline": "Arcade football career",
+    "credit": "Based on Retro Bowl by New Star Games",
+    "top": "0x3B8A2E",
+    "bottom": "0x163A12",
+    "accent": "0xE8202A",
+    "colors": 16,
+    "records": [
+      "retrobowl.sav",
+      "retrobowl_saves.py"
+    ],
+    "shots": [
+      "docs/shot.png"
+    ],
+    "repo": "https://github.com/Mason363/NumPlay/tree/main/games/retrobowl",
+    "default": false,
+    "xl": true,
+    "ports": [
+      "sdl",
+      "web",
+      "nspire",
+      "casio-cg"
+    ]
+  },
+  {
+    "id": "basketballstars",
+    "rank": 55,
+    "title": "Basketball Stars",
+    "tagline": "Dunks, blocks and supers",
+    "credit": "Based on Basketball Stars by Madpuffers",
+    "top": "0x7A2EB8",
+    "bottom": "0x2B0D52",
+    "accent": "0xFF9900",
+    "colors": 16,
+    "records": [
+      "basketballstars.sav",
+      "basketballstars_saves.py"
+    ],
+    "shots": [
+      "docs/shot.png"
+    ],
+    "repo": "https://github.com/Mason363/NumPlay/tree/main/games/basketballstars",
+    "default": false,
+    "xl": true,
+    "ports": [
+      "sdl",
+      "web",
+      "nspire",
+      "casio-cg"
+    ]
+  },
+  {
+    "id": "zombietsunami",
+    "rank": 56,
+    "title": "Zombie Tsunami",
+    "tagline": "Grow the zombie horde",
+    "credit": "Based on Zombie Tsunami by Mobigame",
+    "top": "0x6E7B85",
+    "bottom": "0x2A2E31",
+    "accent": "0x8BD33A",
+    "colors": 16,
+    "records": [
+      "zombietsunami.sav",
+      "zombietsunami_saves.py"
+    ],
+    "shots": [
+      "docs/shot.png"
+    ],
+    "repo": "https://github.com/Mason363/NumPlay/tree/main/games/zombietsunami",
+    "default": false,
+    "xl": true,
+    "ports": [
+      "sdl",
+      "web",
+      "nspire",
+      "casio-cg"
+    ]
+  },
+  {
+    "id": "gettingoverit",
+    "rank": 57,
+    "title": "Getting Over It",
+    "tagline": "Climb with a hammer",
+    "credit": "Based on griffpatch's Scratch Getting Over It",
+    "top": "0x4A4A4A",
+    "bottom": "0x1C1C1C",
+    "accent": "0xFFC61A",
+    "colors": 16,
+    "records": [
+      "gettingoverit.sav",
+      "gettingoverit_saves.py"
+    ],
+    "shots": [
+      "docs/shot.png"
+    ],
+    "repo": "https://github.com/Mason363/NumPlay/tree/main/games/gettingoverit",
+    "default": false,
+    "xl": true,
+    "ports": [
+      "sdl",
+      "web",
+      "nspire",
+      "casio-cg"
+    ]
+  },
+  {
+    "id": "snakeio",
+    "rank": 58,
+    "title": "Snake.io",
+    "tagline": "Grow the longest snake",
+    "credit": "Based on Snake.io by Kooapps",
+    "top": "0x3A3236",
+    "bottom": "0x1C181A",
+    "accent": "0xFFD21F",
+    "colors": 16,
+    "records": [
+      "snakeio.sav",
+      "snakeio_saves.py"
+    ],
+    "shots": [
+      "docs/shot.png"
+    ],
+    "repo": "https://github.com/Mason363/NumPlay/tree/main/games/snakeio",
+    "default": false,
+    "xl": true,
+    "ports": [
+      "sdl",
+      "web",
+      "nspire",
+      "casio-cg"
+    ]
+  },
+  {
+    "id": "slitherio",
+    "rank": 59,
+    "title": "Slither.io",
+    "tagline": "Eat, grow, cut them off",
+    "credit": "Based on slither.io by Steve Howse",
+    "top": "0x1E2833",
+    "bottom": "0x0A0E13",
+    "accent": "0xFF8A3D",
+    "colors": 16,
+    "records": [
+      "slitherio.sav",
+      "slitherio_saves.py"
+    ],
+    "shots": [
+      "docs/shot.png"
+    ],
+    "repo": "https://github.com/Mason363/NumPlay/tree/main/games/slitherio",
+    "default": false,
+    "xl": true,
+    "ports": [
+      "sdl",
+      "web",
+      "nspire",
+      "casio-cg"
+    ]
+  },
+  {
+    "id": "paperio2",
+    "rank": 60,
+    "title": "Paper.io 2",
+    "tagline": "Claim the most ground",
+    "credit": "Based on Paper.io 2 by Voodoo",
+    "top": "0x8FD14F",
+    "bottom": "0x3E8E2A",
+    "accent": "0xFFE14D",
+    "colors": 16,
+    "records": [
+      "paperio2.sav",
+      "paperio2_saves.py"
+    ],
+    "shots": [
+      "docs/shot.png"
+    ],
+    "repo": "https://github.com/Mason363/NumPlay/tree/main/games/paperio2",
     "default": false,
     "xl": true,
     "ports": [

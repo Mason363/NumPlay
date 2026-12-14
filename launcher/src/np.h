@@ -58,6 +58,7 @@ typedef struct {
   uint32_t bss_size;
   const np_shot_t *shots;
   uint8_t nshots;
+  uint8_t classic;                       /* in Classics (home.c): its one picture its icon, ICON_S square */
   const char *const *records;            /* save files, deleted on uninstall (name*: all starting so) */
   const char *const *progress;           /* the ones Reset deletes (not levels made in an editor) */
 #if NP_SIMULATOR || NP_BUNDLE

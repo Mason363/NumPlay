@@ -1,0 +1,26 @@
+/* Platform interface for Zombie Tsunami. */
+#ifndef ZT_PLAT_H
+#define ZT_PLAT_H
+#include <stdbool.h>
+#include <stdint.h>
+
+enum {
+  KB_OK    = 1u << 0,
+  KB_UP    = 1u << 1,
+  KB_DOWN  = 1u << 2,
+  KB_LEFT  = 1u << 3,
+  KB_RIGHT = 1u << 4,
+  KB_BACK  = 1u << 5,
+  KB_HOME  = 1u << 6,
+  KB_ACT   = 1u << 7,
+};
+
+uint32_t plat_keys(void);
+uint32_t plat_millis(void);
+void plat_sleep(uint32_t ms);
+void plat_push(int x, int y, int w, int h, const uint16_t *px);
+bool plat_save(const char *name, const void *data, uint32_t len);
+const uint8_t *plat_load(const char *name, uint32_t *len);
+void plat_begin(void);
+int plat_end(void);
+#endif

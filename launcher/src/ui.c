@@ -49,6 +49,28 @@ const uint8_t *ui_shot(int game, int shot) {
   return best->px;
 }
 
+/* the classics' icons, side by side in one slot (its shot: those decoded, a bit each) */
+const uint8_t *ui_icon(int game) {
+  if (game < 0 || !np_game_installed(game) || !nslots) return 0;
+  const np_shot_t *s = &np_games[game].shots[0];
+  int k = 0; /* its place among the classics */
+  for (int i = 0; i < game; i++) k += np_games[i].classic;
+  if (s->w != ICON_S || s->h != ICON_S || k >= 15 || (k + 1) * ICON_S * ICON_S > SHOT_W * SHOT_H) return 0;
+  slot_t *sheet = 0, *best = &slots[0];
+  for (int i = 0; i < nslots; i++) {
+    if (slots[i].game == -2) sheet = &slots[i];
+    if (slots[i].used < best->used) best = &slots[i];
+  }
+  if (!sheet) sheet = best, sheet->game = -2, sheet->shot = 0;
+  sheet->used = ++lru_clock;
+  uint8_t *px = sheet->px + k * ICON_S * ICON_S;
+  if (!(sheet->shot >> k & 1)) {
+    if (np_inflate(px, ICON_S * ICON_S, s->z, s->zsize, tables) != ICON_S * ICON_S) return 0;
+    sheet->shot |= (int16_t)(1 << k);
+  }
+  return px;
+}
+
 /* ---- input */
 uint32_t ui_poll(ui_keys_t *k) {
   uint32_t now = np_millis(), keys = np_keys();

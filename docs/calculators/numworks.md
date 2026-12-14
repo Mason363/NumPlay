@@ -2,7 +2,7 @@
 
 <img src="../media/calcs/numworks.png" height="200" align="right" alt="NumWorks">
 
-27 games in one app, NumPlay.nwa, and 54 big games that install on their own. For the N0110, N0115 and N0120.
+27 games in one app, NumPlay.nwa, and 61 big games that install on their own. For the N0110, N0115 and N0120.
 
 ## Install
 
@@ -34,26 +34,26 @@ The games use the calculator's own keys: arrows to move, **OK** and **EXE** to a
 | [Block Blast](../../games/blockblast/README.md) | Fit the blocks, blast the lines |
 | [Suika Game](../../games/suika/README.md) | Merge the fruit into a watermelon |
 | [Portal Returns](../../games/portal/README.md) | Think with portals |
-| [Tetris](../../games/tetris/README.md) | Stack and clear lines |
+| [Apotris](../../games/apotris/README.md) | Thirteen ways to stack |
 | [Chrome Dino](../../games/dinorun/README.md) | Jump, duck, survive |
 | [Chess](../../games/chess/README.md) | Bots, puzzles, 2 players |
 | [Flappy Bird](../../games/flappybird/README.md) | Flap through the pipes |
 | [Tower Blocks](../../games/towerblock/README.md) | Stack the blocks as high as you can |
 | [Core Ball](../../games/coreball/README.md) | Stick every ball to the spinning core |
 | [Pac-Man](../../games/pacman/README.md) | Eat dots, dodge ghosts |
-| [Snake](../../games/snake/README.md) | Eat apples, grow long |
-| [Connect Four](../../games/connectfour/README.md) | Four in a row wins |
-| [Solitaire](../../games/solitaire/README.md) | The classic card game |
-| [2048](../../games/g2048/README.md) | Slide, merge, reach 2048 |
-| [Minesweeper](../../games/minesweeper/README.md) | Clear the field, flag the mines |
-| [Block Breaker](../../games/breakout/README.md) | Break every brick |
 | [2 Players](../../games/twoplayer/README.md) | Pong and more, side by side |
 | [Space Invaders](../../games/invaders/README.md) | Stop the invasion, one cannon |
+| [Solitaire](../../games/solitaire/README.md) | The classic card game |
+| [Minesweeper](../../games/minesweeper/README.md) | Clear the field, flag the mines |
+| [2048](../../games/g2048/README.md) | Slide, merge, reach 2048 |
+| [Snake](../../games/snake/README.md) | Eat apples, grow long |
 | [Sudoku](../../games/sudoku/README.md) | Fill the grid, 1 to 9 |
+| [Connect Four](../../games/connectfour/README.md) | Four in a row wins |
 | [Ultimate Tic-Tac-Toe](../../games/uttt/README.md) | Tic-tac-toe in tic-tac-toe |
 | [Sokoban](../../games/sokoban/README.md) | Push every box home |
+| [Block Breaker](../../games/breakout/README.md) | Break every brick |
 
-## The 54 big games
+## The 61 big games
 
 Each one installs on its own, the same way.
 
@@ -113,6 +113,13 @@ Each one installs on its own, the same way.
 | [The World's Hardest Game](../../games/worldshardestgame/README.md) | Dodge the dots, grab the coins | [WorldsHardestGame.nwa](https://github.com/Mason363/NumPlay/releases/latest/download/WorldsHardestGame.nwa) |
 | [Ragdoll Archers](../../games/ragdollarchers/README.md) | Bows, arrows and ragdolls | [RagdollArchers.nwa](https://github.com/Mason363/NumPlay/releases/latest/download/RagdollArchers.nwa) |
 | [Brawl Stars](../../games/brawlstars/README.md) | Brawl against bots | [BrawlStars.nwa](https://github.com/Mason363/NumPlay/releases/latest/download/BrawlStars.nwa) |
+| [Retro Bowl](../../games/retrobowl/README.md) | Arcade football career | [RetroBowl.nwa](https://github.com/Mason363/NumPlay/releases/latest/download/RetroBowl.nwa) |
+| [Basketball Stars](../../games/basketballstars/README.md) | Dunks, blocks and supers | [BasketballStars.nwa](https://github.com/Mason363/NumPlay/releases/latest/download/BasketballStars.nwa) |
+| [Zombie Tsunami](../../games/zombietsunami/README.md) | Grow the zombie horde | [ZombieTsunami.nwa](https://github.com/Mason363/NumPlay/releases/latest/download/ZombieTsunami.nwa) |
+| [Getting Over It](../../games/gettingoverit/README.md) | Climb with a hammer | [GettingOverIt.nwa](https://github.com/Mason363/NumPlay/releases/latest/download/GettingOverIt.nwa) |
+| [Snake.io](../../games/snakeio/README.md) | Grow the longest snake | [SnakeIo.nwa](https://github.com/Mason363/NumPlay/releases/latest/download/SnakeIo.nwa) |
+| [Slither.io](../../games/slitherio/README.md) | Eat, grow, cut them off | [SlitherIo.nwa](https://github.com/Mason363/NumPlay/releases/latest/download/SlitherIo.nwa) |
+| [Paper.io 2](../../games/paperio2/README.md) | Claim the most ground | [PaperIo2.nwa](https://github.com/Mason363/NumPlay/releases/latest/download/PaperIo2.nwa) |
 
 <br clear="right">
 

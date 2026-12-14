@@ -47,6 +47,42 @@ void draw_spr(int spr, int x, int y) {
   }
 }
 
+static inline color_t blend565(color_t dst, color_t src, int alpha) {
+  if (alpha >= 256) return src;
+  if (alpha <= 0) return dst;
+  int ia = 256 - alpha;
+  int r = (((src >> 11) & 31) * alpha + ((dst >> 11) & 31) * ia) >> 8;
+  int g = (((src >> 5) & 63) * alpha + ((dst >> 5) & 63) * ia) >> 8;
+  int b = ((src & 31) * alpha + (dst & 31) * ia) >> 8;
+  return (color_t)((r << 11) | (g << 5) | b);
+}
+
+static void draw_spr_alpha(int spr, int x, int y, int alpha) {
+  if (alpha >= 256) { draw_spr(spr, x, y); return; }
+  if (alpha <= 0) return;
+  SprInfo si;
+  res_spr_info(spr, &si);
+  int dx = x + si.ox, dy = y + si.oy;
+  int y0 = dy > gfx_y0 ? dy : gfx_y0;
+  int y1 = dy + si.h < gfx_y1 ? dy + si.h : gfx_y1;
+  int x0 = dx > 0 ? dx : 0;
+  int x1 = dx + si.w < SCREEN_W ? dx + si.w : SCREEN_W;
+  if (y0 >= y1 || x0 >= x1) return;
+  const uint8_t *pal = res_spr_pal(spr);
+  const uint8_t *px = res_spr_px(spr);
+  bool opaque = (si.flags & 1) != 0;
+  bool wide = (si.flags & 2) != 0;
+  for (int yy = y0; yy < y1; yy++) {
+    uint32_t row = (uint32_t)(yy - dy) * si.w;
+    color_t *d = gfx_buf + (yy - gfx_y0) * SCREEN_W;
+    for (int xx = x0; xx < x1; xx++) {
+      uint32_t at = row + (uint32_t)(xx - dx);
+      unsigned k = wide ? px[at] : ((px[at >> 1] >> ((at & 1) * 4)) & 15u);
+      if (k || opaque) d[xx] = blend565(d[xx], res_u16(pal + k * 2), alpha);
+    }
+  }
+}
+
 int draw_bsfont_width(int fidx, const char *s) {
   BSFont f;
   res_font(fidx, &f);
@@ -98,6 +134,20 @@ void draw_bsfont_center(int fidx, int cx, int y, const char *s, color_t col, col
   draw_bsfont_outline(fidx, cx - draw_bsfont_width(fidx, s) / 2, y, s, col, out_col);
 }
 
+/* Sprite for a Brawler's facing (8 ways from its aim) and pose (idle, or 4 walk frames) */
+static int body_sprite(const Fighter *f) {
+  int d = (int)floorf(f->aim_a * (float)BODY_DIRS / 6.2831853f + 0.5f);
+  d = ((d % BODY_DIRS) + BODY_DIRS) % BODY_DIRS;
+  int fr = 0;
+  if (bs.tick - f->walk_tick <= 2u) {
+    int ms = (int)(f->walk_t * 1000.0f) % BS_WALK_MS[f->brawler];
+    fr = 1 + ms * (BODY_FRAMES - 1) / BS_WALK_MS[f->brawler];
+  }
+  int red = f->team != bs.f[0].team ? BS_BODY_RED[f->brawler] : -1;
+  int base = red >= 0 ? SPR_BODY_RED_0 + red * BODY_DIRS * BODY_FRAMES : SPR_BODY_0 + f->brawler * BODY_DIRS * BODY_FRAMES;
+  return base + d * BODY_FRAMES + fr;
+}
+
 static void draw_fighter_unit(const Fighter *f, int camx, int camy) {
   if (!f->active || !f->alive) return;
   if (!f->is_player && game_is_hidden(f, bs.f[0].team, bs.f[0].x, bs.f[0].y)) return;
@@ -106,12 +156,31 @@ static void draw_fighter_unit(const Fighter *f, int camx, int camy) {
   int sy = (int)f->y - camy;
   if (sx < -24 || sx > SCREEN_W + 24 || sy < -28 || sy > SCREEN_H + 24) return;
 
-  /* Ground rings: Super glow + team indicator */
-  if (f->super_pct >= 100.0f) {
-    draw_ring(sx, sy + 5, 12 + (int)((bs.tick / 8) & 1), 0xFFE0);
+  /* Smooth bush fade: enemies fade 256 -> 0 over 0.35s when entering bushes at range;
+     friendly brawlers smoothly dim to translucent (140) while hidden in bushes. */
+  int alpha = 256;
+  if (f->bush_t > 0.0f) {
+    float u = f->bush_t / 0.35f;
+    if (u > 1.0f) u = 1.0f;
+    if (f->team != bs.f[0].team) {
+      float dx = f->x - bs.f[0].x, dy = f->y - bs.f[0].y;
+      if (dx * dx + dy * dy > 34.0f * 34.0f) {
+        alpha = (int)((1.0f - u) * 256.0f);
+        if (alpha <= 4) return;
+      }
+    } else {
+      alpha = 256 - (int)(u * 116.0f);
+    }
   }
-  color_t rcol = f->is_player ? 0x37FF : (f->team == bs.f[0].team ? 0x3C9F : 0xF945);
-  draw_ring(sx, sy + 5, 9, rcol);
+
+  /* Ground rings: Super glow + team indicator */
+  if (alpha > 96) {
+    if (f->super_pct >= 100.0f) {
+      draw_ring(sx, sy + 5, 12 + (int)((bs.tick / 8) & 1), 0xFFE0);
+    }
+    color_t rcol_ring = f->is_player ? 0x37FF : (f->team == bs.f[0].team ? 0x3C9F : 0xF945);
+    draw_ring(sx, sy + 5, 9, rcol_ring);
+  }
 
   /* Live player aim pointer */
   if (f->is_player) {
@@ -127,30 +196,33 @@ static void draw_fighter_unit(const Fighter *f, int camx, int camy) {
     lift = (int)(24.0f * 4.0f * u * (1.0f - u));
   }
 
-  /* Brawler badge (flickers while Leon is invisible) */
+  /* The Brawler's model, facing its aim, walking while it moves (flickers while Leon is invisible) */
+  int body = body_sprite(f);
+  SprInfo bi;
+  res_spr_info(body, &bi);
+  int top = sy + 5 - lift + bi.oy;
   if (f->invis_t <= 0.0f || (bs.tick & 2)) {
-    gfx_circle(sx, sy - 3 - lift, 10, rcol, 256); /* team colour around the badge */
-    draw_spr(SPR_BADGE_0 + f->brawler, sx, sy - 3 - lift);
+    draw_spr_alpha(body, sx, sy + 5 - lift, alpha);
   }
   if (f->hurt_t > 0.0f) {
-    gfx_fill_alpha(sx - 7, sy - 10 - lift, 14, 14, 0xFFFF, 110);
+    gfx_fill_alpha(sx + bi.ox, top, bi.w, bi.h, 0xFFFF, 110);
   }
   if (f->stun_t > 0.0f) {
-    draw_spr(SPR_HIT, sx, sy - 16 - lift);
+    draw_spr(SPR_HIT, sx, top - 4);
   }
   if (f->poison_t > 0.0f) {
-    gfx_fill(sx + 6, sy - 12 - lift, 4, 4, 0x37E3);
+    gfx_fill(sx + 6, top + 2, 4, 4, 0x37E3);
   }
 
   /* Overhead HP bar + Ammo bar (for player) */
   int bw = 22;
-  int bx = sx - bw / 2, by = sy - 19 - lift;
-  gfx_fill(bx - 1, by - 1, bw + 2, 5, 0x0841);
+  int bx = sx - bw / 2, by = top - 6;
+  gfx_fill_alpha(bx - 1, by - 1, bw + 2, 5, 0x0841, alpha);
   int hw = (f->hp * bw) / (f->max_hp > 0 ? f->max_hp : 1);
   if (hw < 0) hw = 0;
   if (hw > bw) hw = bw;
   color_t hcol = f->is_player ? 0x3FE6 : (f->team == bs.f[0].team ? 0x3C9F : 0xF945);
-  gfx_fill(bx, by, hw, 3, hcol);
+  gfx_fill_alpha(bx, by, hw, 3, hcol, alpha);
 
   if (f->is_player) {
     for (int k = 0; k < 3; k++) {
@@ -290,7 +362,7 @@ void draw_battle(void) {
     draw_spr(SPR_T_SAFE, (int)bs.safe_rx - camx - 13, (int)bs.safe_ry - camy - 14);
   }
 
-  /* 4. Pickups (Gems, Power Cubes, Blue Star) & Brawl Ball */
+  /* 4. Pickups (Gems, Power Cubes, Blue Star) and Brawl Ball */
   for (int i = 0; i < MAX_PICKUPS; i++) {
     const Pickup *pk = &bs.pickups[i];
     if (!pk->active) continue;

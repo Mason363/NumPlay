@@ -29,6 +29,7 @@
 
 #define T(s) (s)
 #define NP_TEXT_EXTRA 0
+#define NP_TEXT_SHORTS 0 /* (1: NumPlay's commonest letters in two bytes, see np_utf8) */
 
 /* Accents of np_latin() */
 enum { NP_ACC_NONE, NP_ACC_ACUTE, NP_ACC_GRAVE, NP_ACC_CIRC, NP_ACC_DIAER, NP_ACC_CEDIL, NP_ACC_TILDE, NP_ACC_RING };
@@ -70,6 +71,13 @@ int np_xadvance(uint32_t cp, int scale);
 #define NP_TEXT_FN static inline
 #endif
 
+#if NP_TEXT_EXTRA && NP_TEXT_SHORTS && !defined(NP_XFONT)
+/* NumPlay's own texts (tools/lang.py): their commonest letters in two bytes, 0xF5 or more (never in UTF-8) then
+ * 0x80 to 0xBF, its index in np_xshort (launcher/src/np_xfont.h) */
+extern const uint16_t np_xshort[];
+#define NP_XSHORT 1
+#endif
+
 /* The next code point of a UTF-8 string, *s moved past it (0 at the end). */
 NP_TEXT_FN uint32_t np_utf8(const char **s) {
   const uint8_t *p = (const uint8_t *)*s;
@@ -78,6 +86,12 @@ NP_TEXT_FN uint32_t np_utf8(const char **s) {
     if (c) (*s)++;
     return c;
   }
+#ifdef NP_XSHORT
+  if (c >= 0xF5 && (p[1] & 0xC0) == 0x80) {
+    (*s) += 2;
+    return np_xshort[(c - 0xF5) << 6 | (p[1] & 0x3F)];
+  }
+#endif
   int n = c >= 0xF0 ? 3 : c >= 0xE0 ? 2 : c >= 0xC0 ? 1 : 0;
   c &= 0x3F >> n;
   for (int i = 1; i <= n; i++) {

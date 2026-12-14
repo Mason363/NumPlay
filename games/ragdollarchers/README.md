@@ -75,7 +75,8 @@ With two players on one keypad, the left player aims with **x,n,t** and **ln**, 
 
 Inspired by Ragdoll Archers by Ericetto, not affiliated with them. Go play the original, with sound and online PvP.
 
-* The pictures and font come from the game's own files, and its numbers, bots and bosses follow the game's own data.
+* Pictures, sprites and game data from Ragdoll Archers by Ericetto.
+* Boncegro FF 4F font by Sergiy S. Tkachenko ([notice](../../LICENSES/Boncegro-FF-4F.txt)).
 * Physics by [Box2D](https://box2d.org) 2.3.1 by Erin Catto (zlib license).
 
 Made as part of NumPlay.

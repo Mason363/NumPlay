@@ -416,6 +416,89 @@ def pack_sprite(im):
     return bs, pal, alpha
 
 
+def lz_pack(data, dic):
+    """games/common/np_lz.h's stream of data (a flag byte for 8 items, set: a literal; a match: distance - 1 in 12
+    bits, length - 3 in 4), its matches reaching back into dic too, as if it came just before, but each all in dic or
+    all in data; parsed optimally"""
+    buf, p0 = bytes(dic) + bytes(data), len(dic)
+    n = len(buf)
+    best, step = [0] * (n + 1), [None] * (n + 1)
+    for i in range(n - 1, p0 - 1, -1):
+        best[i], step[i] = 9 + best[i + 1], None
+        for a, b in ((max(0, i - 4096), p0), (max(p0, i - 4096), n)):
+            lo, hi, at = 3, min(18, n - i), -1   # the longest match there (any shorter one is a part of it)
+            while lo <= hi:
+                mid = (lo + hi) // 2
+                p = buf.find(buf[i:i + mid], a, min(b, i + mid - 1))
+                if p >= 0:
+                    lo, at, length = mid + 1, p, mid
+                else:
+                    hi = mid - 1
+            for k in range(3, length + 1 if at >= 0 else 3):
+                if 17 + best[i + k] < best[i]:
+                    best[i], step[i] = 17 + best[i + k], (k, i - at)
+    out, i, items, flag_at = bytearray(), p0, 8, 0
+    while i < n:
+        if items == 8:
+            flag_at, items = len(out), 0
+            out.append(0)
+        if step[i]:
+            k, d = step[i]
+            out += bytes([(d - 1) & 255, (d - 1) >> 8 | (k - 3) << 4])
+            i += k
+        else:
+            out[flag_at] |= 1 << items
+            out.append(buf[i])
+            i += 1
+        items += 1
+    return bytes(out)
+
+
+def lz_unpack(packed, dic, n):
+    """gui.c's icon_unpack"""
+    out, i = bytearray(), 0
+    while len(out) < n:
+        flags = packed[i]
+        i += 1
+        for b in range(8):
+            if len(out) >= n:
+                break
+            if flags >> b & 1:
+                out.append(packed[i])
+                i += 1
+            else:
+                d, k = (packed[i] | (packed[i + 1] & 15) << 8) + 1, (packed[i + 1] >> 4) + 3
+                i += 2
+                j = len(out) - d
+                assert j >= 0 or j + k <= 0
+                for _ in range(k):
+                    out.append(dic[len(dic) + j] if j < 0 else out[j])
+                    j += 1
+    return bytes(out)
+
+
+def icon_packed(spans):
+    """NumPlay's block and item icons, each packed on its own (lz_pack) as gui.c unpacks one when it is drawn; their
+    dictionary the rows that two icons or more have, the most common first. The packed icons, the dictionary, where
+    each icon starts (the same icon twice: once)"""
+    icons = [bytes(s) for s in spans]
+    assert all(len(b) == 128 for b in icons)
+    count = {}
+    for b in dict.fromkeys(icons):
+        for r in dict.fromkeys(b[k:k + 8] for k in range(0, 128, 8)):
+            count[r] = count.get(r, 0) + 1
+    dic = b''.join(sorted((r for r in count if count[r] >= 2), key=lambda r: -count[r]))
+    assert len(dic) <= 4096 - 128
+    lz, at = bytearray(), {}
+    for b in icons:
+        if b not in at:
+            at[b] = len(lz)
+            z = lz_pack(b, dic)
+            assert lz_unpack(z, dic, 128) == b
+            lz += z
+    return bytes(lz), dic, [at[b] for b in icons]
+
+
 import items  # noqa: E402
 import names  # noqa: E402
 
@@ -713,14 +796,27 @@ def generate(jar, dims):
     # the furnace's flame, full, is drawn from the row above its own (Minecraft's
     # drawTexturedModalRect(..., 12 - k, 14, k + 1) with k = 13): the sprite before it stays there
     flame = [n for n, im in sprites].index('flame')
-    data, offs = share(spans, glue=[(flame - 1, flame)])
+    if dims:
+        data, offs = share(spans, glue=[(flame - 1, flame)])
+    else:
+        # NumPlay's block and item icons (from ICON0 to the flame) packed (icon_packed); the rest as NumBlocks.nwa's,
+        # the row above the flame the last icon's
+        i0, i1 = len(SPRITES), first_gui
+        assert flame == i1
+        tail = spans[i1 - 1][-((sizes_[flame][0] + 1) // 2):]
+        data, sub = share(spans[:i0] + [tail] + spans[i1:], glue=[(i0, i0 + 1)])
+        lz, dic, ioffs = icon_packed(spans[i0:i1])
+        offs = sub[:i0] + ioffs + sub[i0 + 1:]
     assert len(data) < 1 << 16
     out.append(f'const uint8_t spr_px[{len(data)}] = {{' + ','.join(str(v) for v in data) + '};')
-    spr_bytes = len(data)
+    spr_bytes = len(data) + (0 if dims else len(lz) + len(dic))
     out.append(f'const uint16_t spr_off[{len(sprites)}] = {{' + ','.join(str(v) for v in offs) + '};')
     out.append(f'const uint8_t spr_w[{len(sprites)}] = {{' + ','.join(str(w) for w, h in sizes_) + '};')
     out.append(f'const uint8_t spr_h[{len(sprites)}] = {{' + ','.join(str(h) for w, h in sizes_) + '};')
     out.append(f'const uint8_t spr_alpha[{len(sprites)}] = {{' + ','.join(str(v) for v in flags2) + '};')
+    if not dims:
+        out.append(f'const uint8_t icon_lz[{len(lz)}] = {{' + ','.join(str(v) for v in lz) + '};')
+        out.append(f'const uint8_t icon_dict[ICON_DICT] = {{' + ','.join(str(v) for v in dic) + '};')
     # the colours each sprite draws (its palette from index 1 on), in one table where they can share:
     # sprite i's colour k is spr_pals[spr_po[i] + k]
     pool, poffs = share(spals, words=True)
@@ -930,6 +1026,7 @@ def generate(jar, dims):
     out.append('const uint8_t biome_rain[256] = {' + ','.join(str(v) for v in rain) + '};')
     info = dict(names=names, n_states=len(S), items=I, recipes=len(rec), smelt=len(smelt), sprites=sprites,
                 first_gui=first_gui, first_gui_d=first_gui_d, extra=extra, gui_names=gui_names, spr_bytes=spr_bytes,
+                dict_bytes=0 if dims else len(dic),
                 allrle=len(allrle))
     return out, info
 
@@ -1021,6 +1118,10 @@ def main():
     for i, n in enumerate(names):
         h.append(f'#define TX_{n.upper().replace("@", "")} {i}')
     h += ['', 'extern const uint8_t spr_px[], spr_w[], spr_h[], spr_alpha[];', 'extern const uint16_t spr_off[];',
+          '/* NumPlay\'s block and item icons (16 x 16), SPR_ICON0 to SPR_ICON1, are packed: spr_off is where each starts in',
+          ' * icon_lz (np_lz.h\'s stream, its matches reaching back into icon_dict too), gui.c unpacks them (spr_pin) */',
+          f'#define SPR_ICON0 {len(SPRITES)}', f'#define SPR_ICON1 {first_gui}', '#if !NB_DIMS',
+          f'#define ICON_DICT {info["dict_bytes"]}', 'extern const uint8_t icon_lz[], icon_dict[ICON_DICT];', '#endif',
           'extern const uint16_t spr_pals[], spr_po[];', '#define SPR_PAL(i) (spr_pals + spr_po[i])   /* sprite i\'s colours, from 1 (0 is see-through) */', 'extern const uint16_t blk_icon[B_N];   /* sprite of its icon */']
     for i, sp in enumerate(SPRITES):
         h.append(f'#define SP_{sp[0].upper()} {i}')

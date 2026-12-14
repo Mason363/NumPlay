@@ -1,0 +1,6 @@
+Berlin Sans FB Demi Bold
+Copyright (c) Font Bureau, Inc.
+
+Commercial typeface bundled in the upstream reference app and bitmap-baked
+into games/zombietsunami/src/data.bin for calculator display. No standalone
+TTF/OTF font file is redistributed in this repository.

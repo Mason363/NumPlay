@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Packs Brawl Stars v14.45 pictures, Lilita One bitmap fonts, the 22 Brawlers, 5 maps and the icon."""
+"""Packs Brawl Stars v14.45 pictures, the Brawlers' 3D models as battle sprites, Lilita One bitmap fonts,
+the 22 Brawlers, 5 maps and the icon."""
 import ast
 import os
 import struct
 import subprocess
 import sys
+import zipfile
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -12,6 +14,8 @@ SRC_DIR = os.path.expanduser("~/Documents/Assets/gamesrc/brawlstars")
 SPR_DIR = os.path.join(SRC_DIR, "extracted", "sprites_clean")
 RAW_DIR = os.path.join(SRC_DIR, "spec", "raw")
 APK_DIR = os.path.join(SRC_DIR, "dl", "apk")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import models  # noqa: E402
 
 
 def rgb565(r, g, b):
@@ -78,24 +82,6 @@ def pack_pal_sprite(im, ox, oy, max_colors=15, opaque=False):
     if len(blob) & 3:
         blob += b"\x00" * (4 - (len(blob) & 3))
     return blob
-
-
-def circle_mask_badge(im, size=18):
-    """Create a crisp circular arena head badge with 1px dark Brawl Stars outline from the portrait."""
-    im = im.convert("RGBA").resize((size, size), Image.LANCZOS)
-    out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    cx = (size - 1) * 0.5
-    r_outer = size * 0.5
-    r_inner = r_outer - 1.3
-    for y in range(size):
-        for x in range(size):
-            d = ((x - cx) ** 2 + (y - cx) ** 2) ** 0.5
-            if d <= r_inner:
-                r, g, b, a = im.getpixel((x, y))
-                out.putpixel((x, y), (r, g, b, 255))
-            elif d <= r_outer:
-                out.putpixel((x, y), (16, 16, 24, 255))
-    return out
 
 
 def pack_ttf_font(ttf_path, px_size):
@@ -219,15 +205,35 @@ def main():
     def load_spr(fname):
         return Image.open(os.path.join(SPR_DIR, fname)).convert("RGBA")
 
-    # 1. All 22 Brawler 34x34 card portraits (opaque 15-color) + 18x18 circular battlefield badges!
+    # 1. All 22 Brawler 34x34 card portraits (opaque 15-color)
     for i, b in enumerate(BRAWLERS):
         im = load_spr(f"ui_hero_icon_{b[1]}_small.png")
         card = im.resize((34, 34), Image.LANCZOS)
         add_img(f"SPR_PORTRAIT_{i}", card, max_colors=15, opaque=True, center=False)
-    for i, b in enumerate(BRAWLERS):
-        im = load_spr(f"ui_hero_icon_{b[1]}_small.png")
-        badge = circle_mask_badge(im, 18)
-        add_img(f"SPR_BADGE_{i}", badge, max_colors=15, opaque=False, center=True)
+
+    # Battle sprites from each Brawler's own 3D model, feet on the pivot (tools/models.py)
+    if not all(os.path.exists(models.sprite_name(i, "blue", models.DIRS - 1, models.WALK_FRAMES))
+               for i in range(len(BRAWLERS))):
+        models.main()
+    nframes = 1 + models.WALK_FRAMES
+    zf = zipfile.ZipFile(models.APK)
+    btab = models.brawler_table(zf)
+    walk_ms = [models.walk_ms(zf, b) for b in btab]
+    red_slot = []
+
+    def add_bodies(name, team, which):
+        for k, i in enumerate(which):
+            for d in range(models.DIRS):
+                for f in range(nframes):
+                    im = Image.open(models.sprite_name(i, team, d, f)).convert("RGBA")
+                    bb = im.split()[3].point(lambda v: 255 if v >= 96 else 0).getbbox()
+                    enums.append(name if (k, d, f) == (0, 0, 0) else None)
+                    blobs.append(pack_pal_sprite(im.crop(bb), bb[0] - models.ORIGIN[0], bb[1] - models.ORIGIN[1]))
+
+    add_bodies("SPR_BODY_0", "blue", range(len(BRAWLERS)))
+    reds = [i for i, b in enumerate(btab) if b["red"] != b["blue"]]
+    red_slot = [reds.index(i) if i in reds else -1 for i in range(len(BRAWLERS))]
+    add_bodies("SPR_BODY_RED_0", "red", reds)
 
     # 2. Arena tiles from level.sc (16x22, feet on the 16x16 cell)
     def add_tile(enum_name, fname, w=16, h=22, opaque=False):
@@ -325,12 +331,15 @@ def main():
         "enum {",
     ]
     for i, nm in enumerate(enums):
-        h.append(f"  {nm} = {i},")
+        if nm:
+            h.append(f"  {nm} = {i},")
     h += [
         f"  SPR_COUNT = {npics},",
         "};",
         "",
         "#define BRAWLER_COUNT 22",
+        f"#define BODY_DIRS {models.DIRS}",
+        f"#define BODY_FRAMES {nframes} /* idle, then the walk cycle */",
         "typedef struct {",
         "  const char *name;",
         "  uint8_t rarity;",
@@ -353,6 +362,8 @@ def main():
         "} BrawlerDef;",
         "",
         "extern const BrawlerDef BS_BRAWLERS[BRAWLER_COUNT];",
+        "extern const int8_t BS_BODY_RED[BRAWLER_COUNT];  /* slot in the red team's bodies, -1 = same as blue */",
+        "extern const uint16_t BS_WALK_MS[BRAWLER_COUNT]; /* one walk cycle */",
         "",
         "enum { MODE_GEMGRAB = 0, MODE_SHOWDOWN, MODE_BRAWLBALL, MODE_BOUNTY, MODE_HEIST, MODE_COUNT };",
         "typedef struct {",
@@ -405,6 +416,9 @@ def main():
             esc = r.replace("\\", "\\\\").replace('"', '\\"')
             c.append(f'  "{esc}"')
         c.append(";")
+    c.append("")
+    c.append("const int8_t BS_BODY_RED[BRAWLER_COUNT] = { " + ", ".join(map(str, red_slot)) + " };")
+    c.append("const uint16_t BS_WALK_MS[BRAWLER_COUNT] = { " + ", ".join(map(str, walk_ms)) + " };")
     c.append("")
     c.append("const MapDef BS_MAPS[MODE_COUNT] = {")
     for idx, (mname, map_disp, mode_id, theme, key) in enumerate(pick_maps):

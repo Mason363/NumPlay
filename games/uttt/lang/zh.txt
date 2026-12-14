@@ -8,7 +8,8 @@ Win three small boards in a row. Your cell sends the other player to the small b
 Play	开始
 Paused	暂停
 Resume	继续
-New game	新游戏
+Ultimate	终极
+Classic	经典
 Quit game?	退出游戏？
 Quit game	退出游戏
 Draw	平局

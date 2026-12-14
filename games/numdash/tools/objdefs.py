@@ -176,7 +176,6 @@ import objdefs_dash  # noqa: E402  (Dash's)
 OBJECTS += objdefs_dash.OBJS
 # Meltdown's and SubZero's, only in NumDash.nwa (ND_EXTRA_LEVELS): types from
 # EXTRA_FIRST on; the other levels are compiled without their GD ids (EXTRA_IDS)
-N_PROGS_BASE = len(objdefs_dl.PROGS)
 import objdefs_ms  # noqa: E402
 EXTRA_FIRST = len(OBJECTS) + 1
 OBJECTS += objdefs_ms.OBJS
