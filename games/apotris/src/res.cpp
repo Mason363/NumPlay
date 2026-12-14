@@ -2,7 +2,7 @@
 #include "../../common/np_lz.h"
 
 extern "C" const uint8_t apo_data[]; /* packed (tools/pack.py) */
-extern "C" const uint8_t apo_data_end[];
+extern "C" const uint32_t apo_data_size;
 
 /* unpacked into RAM the first time a blob is asked for */
 static uint8_t data[APO_DATA_SIZE] __attribute__((aligned(4)));
@@ -14,7 +14,7 @@ static inline uint32_t rd32(const uint8_t* p) {
 
 static const uint8_t* all() {
     if (!ready) {
-        np_lz_unpack(apo_data, (uint32_t)(apo_data_end - apo_data), data, sizeof data);
+        np_lz_unpack(apo_data, apo_data_size, data, sizeof data);
         ready = true;
     }
     return data;
