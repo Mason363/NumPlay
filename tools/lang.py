@@ -221,10 +221,11 @@ def tree(code, out):
             if key in lt:
                 g[k] = json.loads(f'"{lt[key]}"')
                 used.append(lt[key])
-    # (the pictures in 12 colours, not 16: room for the translations and their letters; at the
-    # carousel's size they look the same)
+    # (NumPlay.nwa's pictures in 12 colours, not 16: room for the translations and their letters; at the
+    # carousel's size they look the same. The big games keep the English kit's, which their kit objects must match)
     for g in games:
-        g["colors"] = min(g.get("colors", 16), 12)
+        if not g.get("xl"):
+            g["colors"] = min(g.get("colors", 16), 12)
     json.dump(games, open(gj, "w"), indent=2, ensure_ascii=False)
     # node packages some games build with
     for nm in ("games/numdash/node_modules",):
