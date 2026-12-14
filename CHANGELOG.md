@@ -2,6 +2,13 @@
 
 What's new in each version of NumPlay. Every file of every version is on the [downloads page](https://github.com/Mason363/NumPlay/releases).
 
+## 1.25.0: Classics, Apotris and seven new games
+
+- **NumPlay:** the classics together in a Classics card. Apotris takes Tetris's place.
+- **New games:** Retro Bowl, Basketball Stars, Zombie Tsunami, Getting Over It, Snake.io, Slither.io and Paper.io 2.
+- **Ultimate Tic-Tac-Toe:** classic Tic-Tac-Toe too.
+- **Brawl Stars** and **Ragdoll Archers:** closer to the originals.
+
 ## 1.24.46: One save file a game, and more games in French and Chinese
 
 - **Saves:** NumPlay's games keep their saves in `numplay_saves.py`, each big game in its own script. Old save files move there the first time you play.
