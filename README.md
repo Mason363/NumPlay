@@ -225,6 +225,9 @@ Games with a blue ring are all in **NumPlay.nwa**, the classics together in its 
   <tr>
     <td align="center"><a href="#roadmap"><b>More on the way</b></a></td>
   </tr>
+  <tr>
+    <td align="center"><a href="games/orbitrelay/README.md"><img src="games/orbitrelay/docs/gameplay.png" width="240" alt="Orbit Relay"><br><b>Orbit Relay</b></a><br><a href="https://github.com/Mason363/NumPlay/releases/latest/download/OrbitRelay.nwa">Download</a></td>
+  </tr>
 </table>
 
 ## Your own games
@@ -466,6 +469,8 @@ Then read **[Make your own NumWorks game](docs/make-a-game.md)**. To help with N
 - [ ] NumDash: xStep to Fingerdash
 
 ## Credits
+
+- **Orbit Relay** is an original orbital arcade game by **[Bobydeluxe](https://github.com/Bobydeluxe)**. [Game and controls](games/orbitrelay/README.md).
 
 NumPlay is a fan project. If you enjoy a game here, play the original and support its makers. More NumWorks games: [Numcraft](https://github.com/yannis300307/NumcraftRust), [Celeste Classic](https://github.com/BenchatonDev/Celeste-Numworks), [Tatone26's All the Apps](https://github.com/Tatone26/Numworks-games), the apps on [Nwagyu](https://nwagyu.org/guide/) and [yannis300307's list](https://gist.github.com/yannis300307/9123136f90877107ec0d49ba96b303e5).
 
