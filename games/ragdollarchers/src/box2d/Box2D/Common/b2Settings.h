@@ -1,5 +1,6 @@
 /* Altered for NumPlay's Mr Bullet (NumWorks calculator): a
- * tighter fattening of boxes in the broad phase (fewer contacts that never touch) */
+ * tighter fattening of boxes in the broad phase (fewer contacts that never touch), polygons of 4 corners, a
+ * limit on contacts */
 /*
 * Copyright (c) 2006-2009 Erin Catto http://www.box2d.org
 *
@@ -53,7 +54,10 @@ typedef double float64;
 
 /// The maximum number of vertices on a convex polygon. You cannot increase
 /// this too much because b2BlockAllocator has a maximum object size.
-#define b2_maxPolygonVertices	8
+#define b2_maxPolygonVertices	4	// (8 in Box2D: the game only has boxes)
+
+/// (NumPlay) The most contacts at once: their memory and the solver's stay within the calculator's.
+#define b2_maxContacts	96
 
 /// This is used to fatten AABBs in the dynamic tree. This allows proxies
 /// to move by a small amount without triggering a tree adjustment.

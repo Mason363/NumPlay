@@ -1431,6 +1431,7 @@ static void handle_arrow_hit(int aidx, int other_tag, int other_body, float spee
     ar->stuck_part = pi;
     ar->life = (sp->special == SP_TNT) ? 1.4f : 4.5f;
     ar->weld_joint = world_weld(ar->body, other_body, wx, wy);
+    world_no_collide(ar->body);
   } else if (ok == TAG_GROUND || ok == TAG_PROP_KIND) {
     if (ar->is_bullet) {
       burst_sparks(wx, wy, 0xFFE0, 4, 2.2f);
@@ -1446,6 +1447,7 @@ static void handle_arrow_hit(int aidx, int other_tag, int other_body, float spee
     ar->stuck = true;
     ar->life = (sp->special == SP_TNT) ? 1.4f : 4.0f;
     ar->weld_joint = world_weld(ar->body, other_body, wx, wy);
+    world_no_collide(ar->body);
   }
 }
 

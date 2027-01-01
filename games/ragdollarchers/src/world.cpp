@@ -66,7 +66,7 @@ static uint16_t mask_for(int cat) {
   const uint16_t B = 1u << WC_PROP;
   switch (cat) {
     case WC_GROUND:  return (uint16_t)(R | A | P | H | B);
-    case WC_RAGDOLL: return (uint16_t)(G | A | B | R);
+    case WC_RAGDOLL: return (uint16_t)(G | A | B); /* (not each other: too many contacts) */
     case WC_ARROW:   return (uint16_t)(G | R | A | P | B);
     case WC_APPLE:   return (uint16_t)(G | A | B);
     case WC_HELMET:  return (uint16_t)(G | B);
@@ -170,6 +170,15 @@ extern "C" void world_add_circle(int id, float r, float cx, float cy,
   fd.filter.maskBits = mask_for(cat);
   fd.filter.groupIndex = group;
   bodies[id]->CreateFixture(&fd);
+}
+
+extern "C" void world_no_collide(int id) {
+  if (id < 0 || id >= W_BODIES || !bodies[id]) return;
+  for (b2Fixture *f = bodies[id]->GetFixtureList(); f; f = f->GetNext()) {
+    b2Filter flt = f->GetFilterData();
+    flt.maskBits = 0;
+    f->SetFilterData(flt);
+  }
 }
 
 extern "C" void world_set_mass(int id, float mass) {

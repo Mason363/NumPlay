@@ -1,4 +1,4 @@
-/* Altered for NumPlay's Mr Bullet (NumWorks calculator): 2 KB chunks */
+/* Altered for NumPlay's Mr Bullet (NumWorks calculator): 2 KB chunks, HasFree */
 /*
 * Copyright (c) 2006-2009 Erin Catto http://www.box2d.org
 *
@@ -46,6 +46,9 @@ public:
 	void Free(void* p, int32 size);
 
 	void Clear();
+
+	/// (NumPlay) Is there a freed block of this size to use again, without more memory?
+	bool HasFree(int32 size) const { return m_freeLists[s_blockSizeLookup[size]] != NULL; }
 
 private:
 

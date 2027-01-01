@@ -1,4 +1,4 @@
-/* Altered for NumPlay's Mr Bullet (NumWorks calculator): no new contact past the memory limit */
+/* Altered for NumPlay's Mr Bullet (NumWorks calculator): no new contact past the memory limit or a count */
 /*
 * Copyright (c) 2006-2009 Erin Catto http://www.box2d.org
 *
@@ -238,8 +238,9 @@ void b2ContactManager::AddPair(void* proxyUserDataA, void* proxyUserDataB)
 		return;
 	}
 
-	// (NumPlay: no new contact when Box2D's memory is near its limit)
-	if (b2_heap_limit && b2_heap_now > b2_heap_limit)
+	// (NumPlay: no new contact past b2_maxContacts, or when Box2D's memory is near its limit and no freed block is left)
+	if (m_contactCount >= b2_maxContacts ||
+		(b2_heap_limit && b2_heap_now > b2_heap_limit && !m_allocator->HasFree(sizeof(b2Contact))))
 	{
 		return;
 	}

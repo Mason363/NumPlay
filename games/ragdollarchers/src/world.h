@@ -38,6 +38,7 @@ void world_add_box(int id, float hx, float hy, float cx, float cy,
 void world_add_circle(int id, float r, float cx, float cy,
                       float density, float friction, float restitution,
                       int cat, int16_t group, bool sensor);
+void world_no_collide(int id);
 void world_set_mass(int id, float mass);
 
 int world_revolute(int a, int b, float ax, float ay, float bx, float by,
