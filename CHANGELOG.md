@@ -2,6 +2,10 @@
 
 What's new in each version of NumPlay. Every file of every version is on the [downloads page](https://github.com/Mason363/NumPlay/releases).
 
+## 1.25.1: Ragdoll Archers fix
+
+- **Ragdoll Archers:** arrows keep hitting and the tower stays solid in long games.
+
 ## 1.25.0: Classics, Apotris and seven new games
 
 - **NumPlay:** the classics together in a Classics card. Apotris takes Tetris's place.
