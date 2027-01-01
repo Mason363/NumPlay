@@ -79,6 +79,7 @@ ALONE = {
     "doodlejump": ("Doodle Jump", "Lima Sky's endless climb on graph paper: every platform, spring, jetpack and monster, with the game's own pictures"),
     "flappydunk": ("Flappy Dunk", "Voodoo's winged ball through the hoops: the endless run and all 51 challenges, with the game's balls, wings, hoops and flames"),
     "gswitch2": ("G-Switch 2", "Vasco Freitas's gravity-flipping runner: all 3 Story levels (30 checkpoints), 63 Endless chunks and 2 to 8 player Multiplayer"),
+    "orbitrelay": ("Orbit Relay", "six orbital obstacle courses and an endless route, by Bobydeluxe"),
     "worldshardestgame": ("The World's Hardest Game", "Snubby Land's red square past the blue dots: all 30 levels, read from the original"),
     "ragdollarchers": ("Ragdoll Archers", "Ericetto's ragdoll bow duels: solo with all 33 arrows, the upgrades and the bosses, PvP and 2 players"),
     "brawlstars": ("Brawl Stars", "Supercell's brawls against bots: all 22 classic Brawlers, Gem Grab, Showdown, Brawl Ball, Bounty and Heist"),
